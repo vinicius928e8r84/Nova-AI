@@ -1,3 +1,5 @@
+import os
+import shlex
 import socket
 import struct
 import subprocess
@@ -5,9 +7,14 @@ import sys
 import time
 
 
-PORTA_IPHONE = 41247
-LARGURA_RETRATO = 1242
-ALTURA_RETRATO = 2208
+LOOPBACK = 'localhost'
+
+
+def medida(variavel, padrao):
+    valor = int(os.environ.get(variavel) or padrao)
+    if not 1 <= valor <= 65535:
+        raise ValueError(f'{variavel} deve estar entre 1 e 65535.')
+    return valor
 
 
 def ler(conexao, tamanho):
@@ -37,7 +44,7 @@ def iniciar_rfb(conexao):
 
 
 def converter(ponto, quadro):
-    base = (LARGURA_RETRATO, ALTURA_RETRATO)
+    base = (medida('IPHONE_SHOT_LARGURA', 1242), medida('IPHONE_SHOT_ALTURA', 2208))
     if quadro[0] > quadro[1]:
         base = base[::-1]
     if any(not 0 <= eixo < limite for eixo, limite in zip(ponto, base)):
@@ -81,20 +88,22 @@ def arrastar(conexao, quadro, valores):
 
 
 def encaminhar(porta_mac, ssh):
+    porta_iphone = medida('IPHONE_VNC_PORT', 41247)
+    binario = os.environ.get('IPHONE_TROLLVNC_BIN') or '/var/mobile/.iphone-auto/trollvncserver'
+    reverso = f'{LOOPBACK}:{porta_iphone}'
     comando = (
         'DISABLE_TWEAKS=1 /var/jb/usr/bin/timeout -k 2 20 '
-        '/var/mobile/.iphone-auto/trollvncserver '
-        f'-reverse 127.0.0.1:{PORTA_IPHONE} -B off -C off -i off -I off'
+        f'{shlex.quote(binario)} -reverse {reverso} -B off -C off -i off -I off'
     )
-    destino = f'127.0.0.1:{PORTA_IPHONE}:127.0.0.1:{porta_mac}'
-    return subprocess.Popen([*ssh, '-o', 'ExitOnForwardFailure=yes', '-R', destino,
-                             'mobile@127.0.0.1', comando], stdin=subprocess.DEVNULL,
+    destino = f'{reverso}:{LOOPBACK}:{porta_mac}'
+    opcoes = ['-o', 'ExitOnForwardFailure=yes', '-R', destino]
+    return subprocess.Popen([ssh[0], *opcoes, *ssh[1:], comando], stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 
 
 def tocar(ssh, argumentos):
     with socket.socket() as ouvinte:
-        ouvinte.bind(('127.0.0.1', 0))
+        ouvinte.bind((LOOPBACK, 0))
         ouvinte.listen(1)
         ouvinte.settimeout(8)
         tunel = encaminhar(ouvinte.getsockname()[1], ssh)
@@ -115,7 +124,7 @@ def tocar(ssh, argumentos):
 
 
 if __name__ == '__main__':
-    separador = sys.argv.index('--')
+    separador = sys.argv.index('--gesto')
     try:
         tocar(sys.argv[1:separador], sys.argv[separador + 1:])
     except ValueError as erro:

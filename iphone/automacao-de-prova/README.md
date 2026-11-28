@@ -1,31 +1,43 @@
 # iPhone de prova por USB
 
-O script roda no `fm-mac`. Use sempre `lockf -t 600 /tmp/fm-mac.lock`, inclusive para uma sequência inteira de captura, toque e conferência. Nada precisa rodar dentro do Nova.
+Ferramenta do Mac de prova, independente do Nova. Rode todos os comandos sob o mesmo lock usado pelos demais agentes. No Mac compartilhado, use `/tmp/fm-mac.lock`; não escolha outro lock se alguém usar o mesmo aparelho.
 
 ```sh
-ssh fm-mac 'lockf -t 600 /tmp/fm-mac.lock /bin/bash -s' <<'MAC'
-set -e
 cd "$HOME/.local/share/iphone-auto"
-./iphone.sh abrir com.apple.springboard
-sleep .5
-./iphone.sh abrir com.apple.springboard
-sleep .5
-./iphone.sh shot inicio.png
-./iphone.sh abrir com.apple.camera
-sleep 1
-./iphone.sh shot camera.png
-MAC
+lockf -t 600 "${IPHONE_AUTO_LOCK:-/tmp/fm-mac.lock}" /bin/bash -c '
+  set -e
+  ./iphone.sh abrir com.apple.springboard
+  sleep 1
+  ./iphone.sh abrir com.apple.springboard
+  sleep 1
+  ./iphone.sh shot inicio.png
+  ./iphone.sh abrir com.apple.camera
+  sleep 1
+  ./iphone.sh shot camera.png
+'
 ```
 
-- `shot <arquivo.png>` grava no Mac. Se a tela estiver apagada, `abrir com.apple.springboard` pressiona Início; outra pressão abre a tela inicial no aparelho de prova. O comando não desbloqueia um aparelho que exija código.
-- `tap <x> <y>` e `swipe <x1> <y1> <x2> <y2> [ms]` usam pixels da captura, a partir do canto superior esquerdo. A prova foi feita em retrato (1242 × 2208). O gesto dura 350 ms por padrão.
-- `abrir <bundle>` usa `uiopen`; faça captura em seguida para confirmar que o app apareceu.
+- `shot <arquivo.png>` grava no Mac. `abrir com.apple.springboard` pressiona Início para acordar a tela ou voltar à tela inicial; não desbloqueia um aparelho que exija código.
+- `tap <x> <y>` e `swipe <x1> <y1> <x2> <y2> [ms]` usam pixels da captura, a partir do canto superior esquerdo. O gesto dura 350 ms por padrão. A prova foi feita em retrato.
+- `abrir <bundle>` usa `uiopen`; faça uma captura em seguida para confirmar que o app apareceu.
 - `log <segundos>` transmite o log do iPhone para a saída padrão por até o tempo solicitado (1 a 999 segundos).
 
-## Reaplicar ou remover
+## Instalação
 
-No Mac, os arquivos `iphone.sh`, `toque.py` e este README ficam em `~/.local/share/iphone-auto/`, junto do venv criado com `python3 -m venv venv` e `venv/bin/pip install pymobiledevice3==11.66.1`. A [captura DVT](https://github.com/doronz88/pymobiledevice3) depende do pareamento USB e da imagem de desenvolvedor montada. A conexão SSH usa a chave e o `known_hosts_iphone` já existentes no Mac.
+1. No Mac, copie `iphone.sh`, `toque.py` e este README para `~/.local/share/iphone-auto/`. Nessa pasta, rode `python3 -m venv venv` e `venv/bin/pip install pymobiledevice3==11.66.1`. A [captura DVT](https://github.com/doronz88/pymobiledevice3) depende do pareamento USB e da imagem de desenvolvedor montada.
+2. Use um encaminhamento SSH por USB já configurado. O iPhone de prova precisa ter jailbreak rootless, `uiopen` e `timeout`. Confira o host do iPhone no `known_hosts` antes de usar o script; ele não aceita uma chave de host nova automaticamente.
+3. Para toque, guarde `dpkg -l` antes de copiar o executável. Baixe o [TrollVNC 3.2-272 rootless](https://github.com/owngoal-dev/TrollVNC/releases/tag/v3.2-272), arquivo `com.82flex.trollvnc_3.2-272_iphoneos-arm64.deb`. Confira o SHA-256 `eff873a15d6b5a2afb287111f04a8a89532cb4bf7acbf63b5e3160c8a27753df`, igual ao do índice do Havoc. Em uma máquina com `dpkg-deb`, use `dpkg-deb -x <arquivo.deb> <pasta-temporaria>`. Copie **somente** `var/jb/usr/bin/trollvncserver` da pasta extraída para `/var/mobile/.iphone-auto/trollvncserver` no iPhone, como `mobile`, com permissão `700`. Faça a cópia sob o lock do Mac. Não instale o pacote inteiro: ele carrega um serviço persistente. O script roda o binário sob demanda, com conexão reversa por SSH restrita ao loopback, sem publicar o VNC na rede.
 
-Para toque, o [TrollVNC 3.2-272 rootless](https://github.com/owngoal-dev/TrollVNC/releases/tag/v3.2-272) vem do pacote `com.82flex.trollvnc_3.2-272_iphoneos-arm64.deb`. A soma SHA-256 do arquivo oficial coincide com a do índice do Havoc: `eff873a15d6b5a2afb287111f04a8a89532cb4bf7acbf63b5e3160c8a27753df`. Extraia somente `var/jb/usr/bin/trollvncserver` e copie como `mobile` para `/var/mobile/.iphone-auto/trollvncserver` no iPhone, com permissão `700`. **Não instale o pacote inteiro:** o instalador carrega um serviço persistente. O script executa o binário só durante cada comando, em conexão reversa por SSH, sem anunciar na rede nem abrir servidor VNC no iPhone. A captura e o log não dependem desse binário.
+## Configuração
 
-Para desfazer, sob o mesmo lock: remova esse executável no iPhone e a pasta vazia `/var/mobile/.iphone-auto`; remova `~/.local/share/iphone-auto/` no Mac depois de guardar as provas e `pacotes-antes.txt`, se necessário. Não há pacote, serviço persistente nem configuração do Nova a restaurar.
+| Variável | Padrão |
+| --- | --- |
+| `IPHONE_AUTO_LOCK` | `/tmp/fm-mac.lock` no exemplo acima; o lock é aplicado pelo chamador. |
+| `IPHONE_AUTO_VENV` | `venv` ao lado de `iphone.sh`. |
+| `IPHONE_SSH_HOST`, `IPHONE_SSH_PORT`, `IPHONE_SSH_USER` | `localhost`, `2222`, `mobile`. |
+| `IPHONE_SSH_IDENTITY`, `IPHONE_SSH_KNOWN_HOSTS` | Se não definidas, são usadas a identidade e a lista de hosts configuradas no OpenSSH. Informe só caminhos locais; não passe o conteúdo da chave. |
+| `PYMOBILEDEVICE3_UDID` | O primeiro aparelho USB; defina localmente se houver mais de um. O SSH deve apontar para o mesmo aparelho. |
+| `IPHONE_SHOT_LARGURA`, `IPHONE_SHOT_ALTURA` | `1242`, `2208` em retrato. Ajuste para as dimensões do PNG de outro aparelho. |
+| `IPHONE_TROLLVNC_BIN`, `IPHONE_VNC_PORT` | `/var/mobile/.iphone-auto/trollvncserver`, `41247` no loopback do iPhone. |
+
+Para remover, sob o mesmo lock: apague o executável copiado no iPhone e a pasta vazia que o abrigava; no Mac, remova os três arquivos da ferramenta. Apague o venv apenas se nenhum outro programa, inclusive o Nova, estiver usando esse caminho. Não há pacote, serviço persistente nem configuração do Nova a restaurar.
