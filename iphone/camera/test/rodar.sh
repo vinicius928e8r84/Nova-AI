@@ -5,8 +5,17 @@ P="$D/.."
 T="$(mktemp -d "${TMPDIR:-/tmp}/ponte-testes.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 QUADROS="-framework Foundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreImage -framework ImageIO -framework QuartzCore"
-FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m"
-OUTRAS="$P/Runtime.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m"
+if [ -f "$P/Tweak.x" ]; then
+    sed 's/^%ctor {$/__attribute__((constructor)) static void iniciarPonte(void) {/' "$P/Tweak.x" > "$T/Ponte_inteira.m"
+    cp "$P/Pipeline.h" "$T/Pipeline.h"
+    FONTES="$T/Ponte_inteira.m"
+    DEFINE=-DPONTE_INTEIRA
+    OUTRAS=
+else
+    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m"
+    DEFINE=
+    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m"
+fi
 
 for otimizacao in -O0 -O2; do
     clang -dynamiclib -fobjc-arc -Wno-unused-function -Werror "$otimizacao" -undefined dynamic_lookup \
@@ -14,5 +23,5 @@ for otimizacao in -O0 -O2; do
     echo "compilou sem aviso com $otimizacao"
 done
 
-clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ponte_test" "$D/ponte_test.m" $OUTRAS
-"$T/ponte_test"
+clang -fobjc-arc -Wno-unused-function $DEFINE -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/ponte_test" "$D/ponte_test.m" $OUTRAS
+"$T/ponte_test" "$(awk '/^Version: / { print $2 }' "$P/control")"

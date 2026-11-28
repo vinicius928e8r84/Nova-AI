@@ -1,7 +1,11 @@
 #import <Foundation/Foundation.h>
+#ifdef PONTE_INTEIRA
+#include "Ponte_inteira.m"
+#else
 #include "Controle.m"
-
-void MSHookMessageEx(Class classe, SEL seletor, IMP substituto, IMP *original) {}
+#include "Estado.m"
+#include "Ganchos.m"
+#endif
 
 static int falhas = 0;
 
@@ -61,11 +65,16 @@ static void concessao(void) {
     g_faulted = NO; g_enabled = NO; g_continuous = NO; g_expires = 0;
 }
 
-int main(void) {
+#include "contratos.h"
+
+int main(int argc, const char *argv[]) {
     @autoreleasepool {
         caminhoDoToken();
         caminhoDoSocket();
         concessao();
+        contratoDoControle();
+        contratoDoEstado(argc == 2 ? @(argv[1]) : nil);
+        contratoDosGanchos();
     }
     printf(falhas ? "PONTE: %d FALHAS\n" : "PONTE: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
