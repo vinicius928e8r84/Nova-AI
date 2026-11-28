@@ -157,7 +157,7 @@ test('nenhum teste em Objective-C ou shell do iPhone fica de fora do job mac', (
 });
 
 test('o job mac executa os rodar.sh do iPhone com bash e só eles', () => {
-  assert.deepEqual(portao.arquivosDoJob(lista, 'mac', versionados), [['mac-do-iphone', ['iphone/camera/test/rodar.sh', 'iphone/idioma/test/rodar.sh', 'iphone/proxy/tool/test/rodar.sh'], 'bash']]);
+  assert.deepEqual(portao.arquivosDoJob(lista, 'mac', versionados), [['mac-do-iphone', ['iphone/camera/test/rodar.sh', 'iphone/idioma/test/rodar.sh', 'iphone/modelo/test/rodar.sh', 'iphone/proxy/tool/test/rodar.sh'], 'bash']]);
 });
 
 test('grupo com executar só pode executar arquivo que ele mesmo cobre', () => {
@@ -168,10 +168,10 @@ test('grupo com executar só pode executar arquivo que ele mesmo cobre', () => {
 });
 
 test('rodar.sh novo de outra pasta do iPhone é executado pelo job mac, mas só depois de coberto pelo grupo', () => {
-  const novo = 'iphone/modelo/test/rodar.sh';
+  const novo = 'iphone/exemplo/test/rodar.sh';
   const [, executados] = portao.arquivosDoJob(lista, 'mac', [...versionados, novo])[0];
   assert.ok(executados.includes(novo));
-  assert.match(portao.conferir(lista, [...versionados, novo]).join('\n'), /iphone\/modelo\/test\/rodar\.sh/);
+  assert.match(portao.conferir(lista, [...versionados, novo]).join('\n'), /iphone\/exemplo\/test\/rodar\.sh/);
 });
 
 test('grupo com executar sem com é problema', () => {
