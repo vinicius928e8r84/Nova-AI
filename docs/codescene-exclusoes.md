@@ -53,7 +53,7 @@ Isto não é exclusão do painel: o arquivo continua analisado. É a exceção d
 
 ### PR #313 (lote 27, #235): os nove `.m` novos da ponte da câmera
 
-O `Tweak.x` tinha a extensão `.x`, que o painel não analisa, então nunca teve nota. Ao virar nove `.m` por uma divisão mecânica, o código ruim de sempre apareceu como arquivo novo e reprovou o gate "New code is healthy" (nove arquivos abaixo de 10) e o de regras críticas (67 achados). Decisão do dono (28/11): exceção só para esta PR, com o merge feito com o check "CodeScene Code Health Review (main)" vermelho. Motivo: corte mecânico do `Tweak.x` (#235), código movido sem mudança, refatorado nos lotes 28 a 36 (#236 a #244). Esses lotes continuam cobrados normalmente: os `.m` já existirão e o gate compara com a nota anterior.
+O `Tweak.x` tinha a extensão `.x`, que o painel não analisa, então nunca teve nota. Ao virar nove `.m` por uma divisão mecânica, o código ruim de sempre apareceu como arquivo novo e reprovou o gate "New code is healthy" (nove arquivos abaixo de 10) e o de regras críticas (67 achados). Exceção do dono (28/11): CodeScene vermelho aceito só nesta PR; os achados ficam visíveis e são corrigidos nos lotes 28 a 36. Nenhuma supressão foi feita. Motivo: corte mecânico do `Tweak.x` (#235), código movido sem mudança, refatorado nos lotes 28 a 36 (#236 a #244). Esses lotes continuam cobrados normalmente: os `.m` já existirão e o gate compara com a nota anterior.
 
 | Arquivo | Achados | Funções |
 | --- | ---: | --- |
