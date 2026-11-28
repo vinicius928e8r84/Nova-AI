@@ -46,3 +46,25 @@ A lista `ignorarCodigo` de `scripts/regras/configuracao.json` (o que as regras d
 3. toda linha desta lista ainda casa com algum arquivo.
 
 Mudar uma das duas listas é mudar a outra na mesma PR. Mudar `configuracao.json` é mudar as regras: PR própria, atenção ALTA, revisão do dono (`CONTRIBUTING.md`). O painel do CodeScene não se atualiza sozinho: depois do merge, alguém copia o bloco acima para o painel e roda uma análise nova.
+
+## Supressões por PR
+
+Isto não é exclusão do painel: o arquivo continua analisado. É a supressão de achados de um check de PR, feita no servidor do CodeScene por quem tem permissão de escrita (os agentes só leem).
+
+### PR #313 (lote 27, #235): os nove `.m` novos da ponte da câmera
+
+Motivo gravado em cada supressão: `Corte mecânico do Tweak.x (#235); código movido sem mudança; refatorado nos lotes 28 a 36 (#236-#244)`.
+
+O `Tweak.x` tinha a extensão `.x`, que o painel não analisa, então nunca teve nota. Ao virar nove `.m` por uma divisão mecânica, o código ruim de sempre apareceu como arquivo novo e reprovou o gate "New code is healthy" e o de regras críticas. Decisão do dono (28/11): exceção só para esta PR. Os lotes 28 a 36 refatoram um arquivo cada e são cobrados normalmente.
+
+| Arquivo | Achados suprimidos | Funções |
+| --- | ---: | --- |
+| `iphone/camera/Audio.m` | 6 | `bridgeMovieSinkRender`, `fetchAudio`, `sampleWithAudioPacket` |
+| `iphone/camera/CicloDoGrafo.m` | 8 | `bridgeGraphCommit`, `bridgeGraphStart`, `bridgeGraphStop`, `resumeContextConnections`, `suppressedPhysicalStart` |
+| `iphone/camera/Controle.m` | 9 | `httpGetOverUnix`, `isCameraSocketPath`, `isHexTokenPath`, `readControl` |
+| `iphone/camera/Estado.m` | 1 | `saveStatus` |
+| `iphone/camera/Foto.m` | 12 | `bridgeDevicePrepare`, `bridgeGNRRender`, `bridgeOutputEmit`, `bridgeStreamPrepareStill` |
+| `iphone/camera/Ganchos.m` | 3 | `installHooks` |
+| `iphone/camera/Grafo.m` | 8 | `createVideoSourceWithFormat`, `redirectedConnect` |
+| `iphone/camera/Quadros.m` | 15 | `VCPDrawFrame`, `copySample`, `imageFromJPEG`, `produce`, `startProducer` |
+| `iphone/camera/Saidas.m` | 5 | `bridgeCompressorRender`, `bridgeQueueSinkRender` |
