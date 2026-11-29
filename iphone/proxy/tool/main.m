@@ -36,6 +36,11 @@ static int wifi_power(void) {
     return on ? 1 : 0;
 }
 
+static const char *rotulo_do_wifi(int wifi) {
+    if (wifi == 1) return "on";
+    return wifi == 0 ? "off" : "unknown";
+}
+
 static int port_open(int port) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) return 0;
@@ -91,7 +96,36 @@ static int cmd_status(void) {
            cfg ? cfg.localPort : 8899,
            upstream.UTF8String,
            daemon ? "running" : "stopped",
-           wifi == 1 ? "on" : (wifi == 0 ? "off" : "unknown"), geteuid());
+           rotulo_do_wifi(wifi), geteuid());
+    return 0;
+}
+
+static int ligar_proxy_local(ProxyConfig *cfg) {
+    restart_daemon(cfg.localPort);
+    if (!port_open(cfg.localPort)) {
+        fprintf(stderr, "erro: o proxy local não subiu em 127.0.0.1:%d (veja /var/jb/var/log/novaproxy.log)\n", cfg.localPort);
+        return 3;
+    }
+    NSString *err = nil;
+    if (!SysProxyApply(@"127.0.0.1", cfg.localPort, &err)) {
+        fprintf(stderr, "erro ao aplicar no Wi-Fi: %s\n", err.UTF8String);
+        return 4;
+    }
+    return 0;
+}
+
+static void avisar_esquema_adivinhado(ProxyConfig *cfg) {
+    if (!cfg.schemeGuessed) return;
+    fprintf(stderr, "aviso: a string não dizia o esquema; usei %s pela porta %d "
+                    "(para escolher, use socks5://, socks4://, http:// ou https:// na frente)\n",
+            cfg.scheme.UTF8String, cfg.port);
+}
+
+static int relatar_proxy_aplicado(ProxyConfig *cfg) {
+    int wifi = wifi_power();
+    printf("ok %s://%s:%d via 127.0.0.1:%d wifi=%s\n", cfg.scheme.UTF8String, cfg.host.UTF8String, cfg.port,
+           cfg.localPort, rotulo_do_wifi(wifi));
+    if (wifi == 0) fprintf(stderr, "aviso: Wi-Fi desligado no momento\n");
     return 0;
 }
 
@@ -107,27 +141,10 @@ static int cmd_set(NSString *raw) {
         return 2;
     }
 
-    restart_daemon(cfg.localPort);
-    if (!port_open(cfg.localPort)) {
-        fprintf(stderr, "erro: o proxy local não subiu em 127.0.0.1:%d (veja /var/jb/var/log/novaproxy.log)\n", cfg.localPort);
-        return 3;
-    }
-
-    if (!SysProxyApply(@"127.0.0.1", cfg.localPort, &err)) {
-        fprintf(stderr, "erro ao aplicar no Wi-Fi: %s\n", err.UTF8String);
-        return 4;
-    }
-
-    if (cfg.schemeGuessed) {
-        fprintf(stderr, "aviso: a string não dizia o esquema; usei %s pela porta %d "
-                        "(para escolher, use socks5://, socks4://, http:// ou https:// na frente)\n",
-                cfg.scheme.UTF8String, cfg.port);
-    }
-    int wifi = wifi_power();
-    printf("ok %s://%s:%d via 127.0.0.1:%d wifi=%s\n", cfg.scheme.UTF8String, cfg.host.UTF8String, cfg.port,
-           cfg.localPort, wifi == 1 ? "on" : (wifi == 0 ? "off" : "unknown"));
-    if (wifi == 0) fprintf(stderr, "aviso: Wi-Fi desligado no momento\n");
-    return 0;
+    int falha = ligar_proxy_local(cfg);
+    if (falha) return falha;
+    avisar_esquema_adivinhado(cfg);
+    return relatar_proxy_aplicado(cfg);
 }
 
 static int cmd_reapply(void) {
@@ -206,28 +223,56 @@ static void usage(void) {
             "  novaproxy proxyd            (daemon, roda pelo launchd)\n");
 }
 
+static int subcomando_set(int argc, char **argv) {
+    if (argc < 4) { usage(); return 1; }
+    return cmd_set([NSString stringWithUTF8String:argv[3]]);
+}
+
+static int subcomando_clear(int argc, char **argv) { return cmd_clear(); }
+
+static int subcomando_reapply(int argc, char **argv) { return cmd_reapply(); }
+
+static int subcomando_status(int argc, char **argv) { return cmd_status(); }
+
+static int subcomando_check(int argc, char **argv) {
+    return cmd_check(argc >= 4 && strcmp(argv[3], "system") == 0);
+}
+
+typedef struct {
+    const char *nome;
+    int (*executar)(int argc, char **argv);
+} SubcomandoDoProxy;
+
+static const SubcomandoDoProxy kSubcomandos[] = {
+    { "set", subcomando_set },
+    { "clear", subcomando_clear },
+    { "reapply", subcomando_reapply },
+    { "status", subcomando_status },
+    { "check", subcomando_check },
+};
+
+static int executar_subcomando(int argc, char **argv) {
+    for (size_t i = 0; i < sizeof(kSubcomandos) / sizeof(kSubcomandos[0]); i++) {
+        if (strcmp(argv[2], kSubcomandos[i].nome) == 0) return kSubcomandos[i].executar(argc, argv);
+    }
+    usage();
+    return 1;
+}
+
+static int cmd_proxyd(void) {
+    ProxyConfig *cfg = nil;
+    int waits = 0;
+    while (!(cfg = [ProxyConfig load])) {
+        if (waits++ % 12 == 0) fprintf(stderr, "[novaproxy] aguardando configuração...\n");
+        sleep(5);
+    }
+    return run_forwarder(cfg);
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc >= 2 && strcmp(argv[1], "proxyd") == 0) {
-            ProxyConfig *cfg = nil;
-            int waits = 0;
-            while (!(cfg = [ProxyConfig load])) {
-                if (waits++ % 12 == 0) fprintf(stderr, "[novaproxy] aguardando configuração...\n");
-                sleep(5);
-            }
-            return run_forwarder(cfg);
-        }
-        if (argc >= 3 && strcmp(argv[1], "proxy") == 0) {
-            NSString *sub = [NSString stringWithUTF8String:argv[2]];
-            if ([sub isEqualToString:@"set"]) {
-                if (argc < 4) { usage(); return 1; }
-                return cmd_set([NSString stringWithUTF8String:argv[3]]);
-            }
-            if ([sub isEqualToString:@"clear"]) return cmd_clear();
-            if ([sub isEqualToString:@"reapply"]) return cmd_reapply();
-            if ([sub isEqualToString:@"status"]) return cmd_status();
-            if ([sub isEqualToString:@"check"]) return cmd_check(argc >= 4 && strcmp(argv[3], "system") == 0);
-        }
+        if (argc >= 2 && strcmp(argv[1], "proxyd") == 0) return cmd_proxyd();
+        if (argc >= 3 && strcmp(argv[1], "proxy") == 0) return executar_subcomando(argc, argv);
         usage();
         return 1;
     }

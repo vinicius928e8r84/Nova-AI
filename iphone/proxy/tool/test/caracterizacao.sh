@@ -141,7 +141,7 @@ caracterizar_config() {
     quebrar_config porta-zero-passa 'port <= 0 || port > 65535' 'port < 0 || port > 65535'
     quebrar_config texto-da-faixa-de-porta 'porta fora da faixa 1-65535' 'porta fora da faixa 1-65536'
     quebrar_config casamento-parcial 'm.range.length != s.length' 'm.range.length > s.length'
-    quebrar_config crase-nao-fecha "b == '\`')" "b == '\"')"
+    quebrar_config crase-nao-fecha "@\"\\\"'\`\"" "@\"\\\"'\""
     quebrar_config barras-no-fim 'while ([s hasSuffix:@"/"])' 'if ([s hasSuffix:@"/"])'
     quebrar_config load-aceita-porta-zero 'c.port <= 0) return nil;' 'c.port < 0) return nil;'
     quebrar_config load-esquema-invalido-vira-socks4 ': @"socks5";' ': @"socks4";'
@@ -152,7 +152,7 @@ caracterizar_config() {
 
 caracterizar_sysproxy() {
     caracterizar_cenas sysproxy
-    quebrar_sysproxy porta-do-proxy 'proxies[@"HTTPPort"] = @(port);' 'proxies[@"HTTPPort"] = @(port + 1);'
+    quebrar_sysproxy porta-do-proxy 'proxies[@"HTTPPort"] = @(destino.porta);' 'proxies[@"HTTPPort"] = @(destino.porta + 1);'
     quebrar_sysproxy https-desligado 'proxies[@"HTTPSEnable"] = @1;' 'proxies[@"HTTPSEnable"] = @0;'
     quebrar_sysproxy socks-nao-sai-do-apply '[proxies removeObjectForKey:@"SOCKSPort"];' ''
     quebrar_sysproxy excecoes-sem-rede-local '@[@"*.local", @"169.254/16"]' '@[@"*.local"]'

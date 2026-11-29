@@ -42,81 +42,139 @@ static NSArray<NSString *> *Match(NSString *pattern, NSString *s) {
     return g;
 }
 
-+ (instancetype)parse:(NSString *)raw error:(NSString **)error {
-    NSString *s = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (s.length == 0) { if (error) *error = @"proxy vazio"; return nil; }
+#define PADRAO_HOST "([A-Za-z0-9._-]{3,})"
+#define PADRAO_USUARIO "([^:@\\s]+)"
+#define PADRAO_PORTA "(\\d{1,5})"
 
-    if (s.length >= 2) {
-        unichar a = [s characterAtIndex:0], b = [s characterAtIndex:s.length - 1];
-        if ((a == '"' && b == '"') || (a == '\'' && b == '\'') || (a == '`' && b == '`')) {
-            s = [[s substringWithRange:NSMakeRange(1, s.length - 2)] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-        }
+static NSDictionary<NSString *, NSString *> *HostPortaUsuarioSenha(NSArray<NSString *> *g) {
+    return @{ @"host": g[0], @"porta": g[1], @"usuario": g[2], @"senha": g[3] };
+}
+
+static NSDictionary<NSString *, NSString *> *UsuarioSenhaHostPorta(NSArray<NSString *> *g) {
+    return @{ @"usuario": g[0], @"senha": g[1], @"host": g[2], @"porta": g[3] };
+}
+
+static NSDictionary<NSString *, NSString *> *SoHostPorta(NSArray<NSString *> *g) {
+    return @{ @"host": g[0], @"porta": g[1], @"usuario": @"", @"senha": @"" };
+}
+
+typedef struct {
+    __unsafe_unretained NSString *padrao;
+    NSDictionary<NSString *, NSString *> *(*partes)(NSArray<NSString *> *);
+} FormatoDeProxy;
+
+static const FormatoDeProxy kFormatos[] = {
+    { @PADRAO_HOST ":" PADRAO_PORTA ":" PADRAO_USUARIO ":(.+)", HostPortaUsuarioSenha },
+    { @PADRAO_USUARIO ":(.*)@" PADRAO_HOST ":" PADRAO_PORTA, UsuarioSenhaHostPorta },
+    { @PADRAO_HOST ":" PADRAO_PORTA "@" PADRAO_USUARIO ":(.+)", HostPortaUsuarioSenha },
+    { @PADRAO_HOST ":" PADRAO_PORTA, SoHostPorta },
+};
+
+static NSDictionary<NSString *, NSString *> *PartesDe(NSString *s) {
+    for (size_t i = 0; i < sizeof(kFormatos) / sizeof(kFormatos[0]); i++) {
+        NSArray<NSString *> *grupos = Match(kFormatos[i].padrao, s);
+        if (grupos) return kFormatos[i].partes(grupos);
     }
+    return nil;
+}
+
+static NSString *Aparado(NSString *s) {
+    return [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+}
+
+static BOOL EntreAspas(NSString *s) {
+    if (s.length < 2) return NO;
+    unichar inicio = [s characterAtIndex:0];
+    unichar fim = [s characterAtIndex:s.length - 1];
+    return inicio == fim && [@"\"'`" rangeOfString:[NSString stringWithCharacters:&inicio length:1]].location != NSNotFound;
+}
+
+static NSString *SemAspas(NSString *s) {
+    if (!EntreAspas(s)) return s;
+    return Aparado([s substringWithRange:NSMakeRange(1, s.length - 2)]);
+}
+
+static NSString *SemBarrasNoFim(NSString *s) {
     while ([s hasSuffix:@"/"]) s = [s substringToIndex:s.length - 1];
-    if (s.length == 0) { if (error) *error = @"proxy vazio"; return nil; }
+    return s;
+}
 
-    NSString *scheme = nil;
+static NSString *EsquemaDe(NSString *s) {
     NSRange sep = [s rangeOfString:@"://"];
-    if (sep.location != NSNotFound) {
-        scheme = [[s substringToIndex:sep.location] lowercaseString];
-        s = [s substringFromIndex:NSMaxRange(sep)];
-    }
-    if (scheme && !SchemeSupported(scheme)) {
-        if (error) *error = [NSString stringWithFormat:@"esquema não suportado: %@ (use socks5, socks4, http ou https)", scheme];
-        return nil;
-    }
+    return sep.location == NSNotFound ? nil : [[s substringToIndex:sep.location] lowercaseString];
+}
 
-    static NSString *const H = @"([A-Za-z0-9._-]{3,})";
-    static NSString *const U = @"([^:@\\s]+)";
-    NSString *host = nil, *portStr = nil, *user = @"", *pass = @"";
-    NSArray<NSString *> *g;
-    if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5}):%@:(.+)", H, U], s))) {
-        host = g[0]; portStr = g[1]; user = g[2]; pass = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(.*)@%@:(\\d{1,5})", U, H], s))) {
-        user = g[0]; pass = g[1]; host = g[2]; portStr = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5})@%@:(.+)", H, U], s))) {
-        host = g[0]; portStr = g[1]; user = g[2]; pass = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5})", H], s))) {
-        host = g[0]; portStr = g[1];
-    } else {
-        if (error) *error = @"não achei host e porta nesta string: use "
-                            @"host:porta:usuario:senha, usuario:senha@host:porta, "
-                            @"host:porta@usuario:senha ou host:porta (a porta só tem números)";
-        return nil;
-    }
+static NSString *SemEsquema(NSString *s) {
+    NSRange sep = [s rangeOfString:@"://"];
+    return sep.location == NSNotFound ? s : [s substringFromIndex:NSMaxRange(sep)];
+}
 
-    int port = [portStr intValue];
-    if (port <= 0 || port > 65535) {
-        if (error) *error = @"porta fora da faixa 1-65535";
-        return nil;
-    }
+static NSString *RecusaDoEsquema(NSString *scheme) {
+    if (!scheme || SchemeSupported(scheme)) return nil;
+    return [NSString stringWithFormat:@"esquema não suportado: %@ (use socks5, socks4, http ou https)", scheme];
+}
 
-    BOOL guessed = NO;
-    if (!scheme) { scheme = SchemeForPort(port); guessed = YES; }
+static BOOL PortaForaDaFaixa(int port) {
+    return port <= 0 || port > 65535;
+}
+
+static id Recusar(NSString **error, NSString *motivo) {
+    if (error) *error = motivo;
+    return nil;
+}
+
++ (instancetype)parse:(NSString *)raw error:(NSString **)error {
+    NSString *s = SemBarrasNoFim(SemAspas(Aparado(raw)));
+    if (s.length == 0) return Recusar(error, @"proxy vazio");
+
+    NSString *scheme = EsquemaDe(s);
+    NSString *recusa = RecusaDoEsquema(scheme);
+    if (recusa) return Recusar(error, recusa);
+
+    NSDictionary<NSString *, NSString *> *partes = PartesDe(SemEsquema(s));
+    if (!partes) return Recusar(error, @"não achei host e porta nesta string: use "
+                                       @"host:porta:usuario:senha, usuario:senha@host:porta, "
+                                       @"host:porta@usuario:senha ou host:porta (a porta só tem números)");
+
+    int port = [partes[@"porta"] intValue];
+    if (PortaForaDaFaixa(port)) return Recusar(error, @"porta fora da faixa 1-65535");
 
     ProxyConfig *c = [ProxyConfig new];
-    c.scheme = scheme;
-    c.host = host;
+    c.scheme = scheme ?: SchemeForPort(port);
+    c.host = partes[@"host"];
     c.port = port;
-    c.user = user;
-    c.pass = pass;
+    c.user = partes[@"usuario"];
+    c.pass = partes[@"senha"];
     c.localPort = 8899;
-    c.schemeGuessed = guessed;
+    c.schemeGuessed = scheme == nil;
     return c;
 }
 
-+ (instancetype)load {
+static NSDictionary *ConfigSalva(void) {
     NSData *d = [NSData dataWithContentsOfFile:kConfigPath];
     if (!d) return nil;
     NSDictionary *j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
-    if (![j isKindOfClass:[NSDictionary class]]) return nil;
+    return [j isKindOfClass:[NSDictionary class]] ? j : nil;
+}
+
+static NSString *EsquemaSalvo(id valor) {
+    NSString *sch = [valor isKindOfClass:[NSString class]] ? valor : nil;
+    return (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
+}
+
+static NSString *TextoSalvo(NSDictionary *j, NSString *chave) {
+    return j[chave] ?: @"";
+}
+
++ (instancetype)load {
+    NSDictionary *j = ConfigSalva();
+    if (!j) return nil;
     ProxyConfig *c = [ProxyConfig new];
-    NSString *sch = [j[@"scheme"] isKindOfClass:[NSString class]] ? j[@"scheme"] : nil;
-    c.scheme = (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
-    c.host = j[@"host"] ?: @"";
+    c.scheme = EsquemaSalvo(j[@"scheme"]);
+    c.host = TextoSalvo(j, @"host");
     c.port = [j[@"port"] intValue];
-    c.user = j[@"user"] ?: @"";
-    c.pass = j[@"pass"] ?: @"";
+    c.user = TextoSalvo(j, @"user");
+    c.pass = TextoSalvo(j, @"pass");
     c.localPort = j[@"localPort"] ? [j[@"localPort"] intValue] : 8899;
     if (c.host.length == 0 || c.port <= 0) return nil;
     return c;
