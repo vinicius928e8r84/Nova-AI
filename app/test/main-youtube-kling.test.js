@@ -551,14 +551,42 @@ test('run-youtube-pipeline devolve a mensagem quando nao consegue preparar o arq
   assert.deepStrictEqual(await comRelogio(() => chamar(semProcesso.main, 'run-youtube-pipeline', eventoDoPipeline().evento, {})), { success: false, error: 'exec negado' });
 });
 
-test('a ordem dos registros com efeito na hora e a de hoje: CAM LIVE, servico do Kling, navegador, CDP e farm', () => {
+test('os registros com efeito na hora andam na ordem de hoje: CAM LIVE, servico do Kling, primeira leitura da CPU, navegador, CDP e farm', () => {
+  const linhaDoTempo = [];
+  const marca = (nome) => linhaDoTempo.push(nome);
+  class KlingMarcado { constructor() { marca('kling'); } }
+  class FarmMarcado { loadProfiles() {} registerIPC() { marca('farm'); } }
+  const modulos = {
+    './services/cam-live-service': { register: () => { marca('cam-live'); } },
+    './services/kling-video-service': KlingMarcado,
+    './services/browser-manager': { registerBrowserHandlers: () => marca('navegador') },
+    './services/cdp-shim': { startCdpShim: () => { marca('cdp'); return Promise.resolve(); } },
+    './services/browserFarmService': FarmMarcado,
+    os: { ...os, cpus: () => { marca('cpu'); return os.cpus(); } },
+  };
+  carregarMain({ modulos });
+  assert.deepStrictEqual(linhaDoTempo.filter((nome, i) => nome !== 'cpu' || linhaDoTempo.indexOf('cpu') === i), ['cam-live', 'kling', 'cpu', 'navegador', 'cdp', 'farm']);
+});
+
+test('save-youtube-settings devolve o erro de sistema quando nao consegue ler o .env que ja existe', async () => {
+  const { main, youtube } = cenario();
+  fs.mkdirSync(youtube('.env'), { recursive: true });
+  const { resultado, chamadas } = await anotandoConsole(() => main.canais.handle.get('save-youtube-settings')({ sender: {} }, { geminiKey: 'k' }));
+  assert.strictEqual(resultado.success, false);
+  assert.match(resultado.error, /^System error: /);
+  assert.strictEqual(chamadas[0][1], 'Failed to save YouTube settings:');
+});
+
+test('save-youtube-settings sem objeto de configuracao rejeita em vez de devolver um erro', async () => {
   const { main } = cenario();
-  const efeitos = main.registro.map((entrada) => entrada.nome).filter((nome) => /cam-live-service\.register$|^new \.\/services\/kling-video-service$|registerBrowserHandlers$|startCdpShim$|registerIPC$/.test(nome));
-  assert.deepStrictEqual(efeitos, [
-    './services/cam-live-service.register',
-    'new ./services/kling-video-service',
-    './services/browser-manager.registerBrowserHandlers',
-    './services/cdp-shim.startCdpShim',
-    'new ./services/browserFarmService.registerIPC',
-  ]);
+  await assert.rejects(() => silenciando(() => main.canais.handle.get('save-youtube-settings')({ sender: {} })), TypeError);
+});
+
+test('run-youtube-pipeline com argumentos nulos devolve o erro da desestruturacao antes de olhar o pipeline.py', async () => {
+  const { main, diario } = cenario();
+  const { resultado, chamadas } = await anotandoConsole(() => main.canais.handle.get('run-youtube-pipeline')({ sender: {} }, null));
+  assert.strictEqual(resultado.success, false);
+  assert.match(resultado.error, /null/);
+  assert.strictEqual(chamadas[0][1], 'Failed to run YouTube pipeline:');
+  assert.deepStrictEqual(diario.exec, []);
 });
