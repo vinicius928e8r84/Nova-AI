@@ -215,8 +215,16 @@ async function roteiroDaJanela(ctx) {
   return passos;
 }
 
+async function exportadoPelaJanela(ctx) {
+  await abrirJanelaDaBancada(ctx);
+  await abrirPeloBotao(ctx);
+  const exportado = await avaliar(ctx.cdp, 'Object.entries(window.camLive).map(([nome, valor]) => [nome, typeof valor])');
+  return [{ passo: 'window.camLive', exportado }];
+}
+
 module.exports = [
   { nome: 'janela: o roteiro pela bancada USB', compactar: true, roteiro: roteiroDaJanela },
+  { nome: 'janela: o que o window.camLive exporta', roteiro: exportadoPelaJanela },
   { nome: 'janela: transmitir e parar pela bancada USB', roteiro: transmitirPelaBancada },
   ...cenasDeDocumento({ registrar, estadoEstavel, estadoDaJanela, esperarEstado }),
 ];

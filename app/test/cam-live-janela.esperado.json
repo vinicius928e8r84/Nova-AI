@@ -1623,6 +1623,49 @@
       "amostra": "="
     }
   ],
+  "janela: o que o window.camLive exporta": [
+    {
+      "passo": "window.camLive",
+      "exportado": [
+        [
+          "open",
+          "function"
+        ],
+        [
+          "close",
+          "function"
+        ],
+        [
+          "toggle",
+          "function"
+        ],
+        [
+          "state",
+          "function"
+        ],
+        [
+          "startStreaming",
+          "function"
+        ],
+        [
+          "stopStreaming",
+          "function"
+        ],
+        [
+          "addFiles",
+          "function"
+        ],
+        [
+          "setFormat",
+          "function"
+        ],
+        [
+          "_enc",
+          "function"
+        ]
+      ]
+    }
+  ],
   "janela: transmitir e parar pela bancada USB": [
     {
       "passo": "transmitiu",
