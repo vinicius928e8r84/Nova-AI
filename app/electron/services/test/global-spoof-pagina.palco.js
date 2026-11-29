@@ -23,7 +23,7 @@ class DataFixa extends DataReal {
   }
 }
 
-const palco = { spawns: [], cliente: null };
+const palco = { spawns: [], cliente: null, clipes: [] };
 
 function processoFalso() {
   const processo = new EventEmitter();
@@ -37,7 +37,7 @@ function clienteCdpFalso() {
   cliente.send = async (metodo, params, sessao) => { cliente.enviados.push({ metodo, params, sessao }); return {}; };
   cliente.close = () => {};
   cliente.Browser = { grantPermissions: async () => {} };
-  cliente.Fetch = { authRequired() {}, requestPaused() {} };
+  cliente.Fetch = { authRequired(tratador) { cliente.autenticar = tratador; }, requestPaused() {} };
   cliente.Target = { setAutoAttach: async () => { cliente.ligado = true; } };
   return cliente;
 }
@@ -89,16 +89,23 @@ async function esperarAte(condicao) {
   if (!condicao()) throw new Error('o CDP falso não foi ligado a tempo');
 }
 
-function farmFalso(userData, { perfis, grava }) {
+function farmFalso(userData, { perfis, grava, geo }) {
   const arquivo = path.join(userData, 'farm_profiles.json');
   const farm = {
     profiles: perfis,
     gravacoes: 0,
+    consultasDoGeo: [],
     _saveProfiles() {
       farm.gravacoes++;
       if (grava) fs.writeFileSync(arquivo, JSON.stringify(farm.profiles, null, 2));
     },
   };
+  if (geo !== undefined) {
+    farm.getOptimalGeoDetails = async (perfil) => {
+      farm.consultasDoGeo.push(perfil.id);
+      return geo;
+    };
+  }
   return farm;
 }
 
@@ -116,7 +123,7 @@ function criarServico(raiz, cenaDoFarm) {
   }
   servico.ffmpegPath = 'ffmpeg-falso';
   servico._findChrome = () => 'chrome-falso';
-  servico._generateY4M = async () => {};
+  servico._generateY4M = async (...argumentos) => { palco.clipes.push(argumentos.slice(1)); };
   return { servico, userData, farm };
 }
 
@@ -125,6 +132,18 @@ async function scriptEnviadoAoCdp() {
   await palco.cliente.ouvintes['Target.attachedToTarget']({ sessionId: 'aba-1', targetInfo: { type: 'page', url: 'about:blank' }, waitingForDebugger: false });
   const envio = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument');
   return envio ? impressao(envio.params.source) : null;
+}
+
+const METODOS_DA_IDENTIDADE = ['Fetch.enable', 'Network.setUserAgentOverride', 'Emulation.setTimezoneOverride', 'Emulation.setGeolocationOverride', 'Emulation.setDeviceMetricsOverride', 'Fetch.continueWithAuth'];
+const LINHA_DA_IDENTIDADE = /^var _(t(?!IP\b)[A-Z]\w*|w|h|cW|cH|m) = /;
+
+async function anotarDaIdentidade(diario, farm) {
+  const fonte = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument').params.source;
+  if (palco.cliente.autenticar) await palco.cliente.autenticar({ requestId: 'pedido-1' }, 'aba-1');
+  diario.identidadeNoScript = fonte.split('\n').filter((linha) => LINHA_DA_IDENTIDADE.test(linha));
+  diario.clipe = palco.clipes;
+  diario.envioDoCdp = JSON.parse(JSON.stringify(palco.cliente.enviados.filter((e) => METODOS_DA_IDENTIDADE.includes(e.metodo))));
+  if (farm && farm.getOptimalGeoDetails) diario.consultasDoGeo = farm.consultasDoGeo;
 }
 
 function lerExtensao(tempDir) {
@@ -173,6 +192,7 @@ async function rodarCena(cena) {
   process.kill = () => true;
   global.Date = DataFixa;
   palco.spawns = [];
+  palco.clipes = [];
   palco.cliente = clienteCdpFalso();
   try {
     const { servico, userData, farm } = criarServico(raiz, cena.farm);
@@ -191,6 +211,7 @@ async function rodarCena(cena) {
       diario.argumentosDoChrome = chrome.args.map((argumento) => marcarCaminhos(argumento, [[raiz, '<raiz>']]));
       diario.extensao = lerExtensao(servico.tempDir);
       diario.scriptDoCdp = cdp;
+      if (cena.registrarIdentidade) await anotarDaIdentidade(diario, farm);
       diario.perfisGravados = fs.existsSync(path.join(userData, 'farm_profiles.json'))
         ? marcarCaminhos(fs.readFileSync(path.join(userData, 'farm_profiles.json'), 'utf8'), [[raiz, '<raiz>']])
         : null;
