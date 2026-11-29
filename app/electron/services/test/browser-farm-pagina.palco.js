@@ -1,0 +1,269 @@
+'use strict';
+const Module = require('module');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { marcarCaminhos } = require('./caminhos-do-palco');
+
+const PASTA_DOS_SERVICOS = path.join(__dirname, '..');
+const SERVICO_OU_MODULO_DO_FARM = /^(browserFarmService|farm-[a-z-]+)\.js$/;
+const resumoDoTexto = texto => `sha256:${crypto.createHash('sha256').update(texto).digest('hex')}:${texto.length}`;
+
+const semente = () => {
+  let estado = 20261129;
+  return () => {
+    estado = (estado * 1664525 + 1013904223) % 4294967296;
+    return estado / 4294967296;
+  };
+};
+
+function substituir(alvo, chave, valor) {
+  const antes = alvo[chave];
+  Object.defineProperty(alvo, chave, { value: valor, configurable: true, writable: true, enumerable: true });
+  return () => Object.defineProperty(alvo, chave, { value: antes, configurable: true, writable: true, enumerable: true });
+}
+
+function tipoDoScript(texto) {
+  if (texto.includes('const isEmail')) return 'detectar-email';
+  if (texto.includes('notNowPatterns')) return 'fechar-avisos';
+  if (texto.includes("Object.defineProperty(navigator, 'webdriver'")) return 'furtivo';
+  if (texto.startsWith('window.scrollBy(')) return 'rolagem';
+  return 'acao';
+}
+
+function rodarScript(ambiente, origem, argumento) {
+  if (typeof argumento === 'function') {
+    ambiente.anotar(origem, '<função>');
+    return undefined;
+  }
+  const tipo = tipoDoScript(argumento);
+  ambiente.anotar(origem, tipo, tipo === 'rolagem' ? argumento : resumoDoTexto(argumento));
+  if (tipo === 'detectar-email') return ambiente.cena.email;
+  if (tipo === 'fechar-avisos') return false;
+  if (tipo !== 'acao') return undefined;
+  if (ambiente.cena.acaoLanca) throw new Error(ambiente.cena.acaoLanca);
+  return Object.hasOwn(ambiente.cena, 'acaoDevolve') ? ambiente.cena.acaoDevolve : { success: true };
+}
+
+function paginaFalsa(ambiente) {
+  return {
+    goto: async (endereco, opcoes) => {
+      ambiente.anotar('pagina.goto', endereco, opcoes);
+      if (ambiente.cena.paginaDemora) throw new Error('Timeout 15000ms exceeded');
+    },
+    evaluate: async argumento => rodarScript(ambiente, 'pagina.evaluate', argumento),
+    bringToFront: async () => { ambiente.anotar('pagina.bringToFront'); },
+  };
+}
+
+function contextoFalso(ambiente) {
+  const ouvintes = {};
+  const pagina = paginaFalsa(ambiente);
+  return {
+    addInitScript: async texto => { ambiente.anotar('contexto.addInitScript', resumoDoTexto(texto)); },
+    pages: () => [pagina],
+    newPage: async () => pagina,
+    on: (evento, funcao) => { ambiente.anotar('contexto.on', evento); ouvintes[evento] = funcao; },
+    close: async () => {
+      ambiente.anotar('contexto.close');
+      if (ouvintes.close) ouvintes.close();
+    },
+  };
+}
+
+function navegadorFalso(ambiente, nome) {
+  return {
+    launchPersistentContext: async (pasta, opcoes) => {
+      ambiente.anotar(`${nome}.launchPersistentContext`, pasta, opcoes);
+      return contextoFalso(ambiente);
+    },
+  };
+}
+
+function sessaoFalsa(ambiente) {
+  return {
+    setUserAgent: agente => { ambiente.anotar('session.setUserAgent', agente); },
+    removeAllListeners: evento => { ambiente.anotar('session.removeAllListeners', evento); },
+    setProxy: async opcoes => { ambiente.anotar('session.setProxy', opcoes); },
+    on: evento => { ambiente.anotar('session.on', evento); },
+  };
+}
+
+function conteudoDaJanelaFalso(ambiente) {
+  const ouvintes = {};
+  const guardar = (evento, funcao) => { (ouvintes[evento] = ouvintes[evento] || []).push(funcao); };
+  return {
+    ouvintes,
+    setUserAgent: agente => { ambiente.anotar('webContents.setUserAgent', agente); },
+    on: (evento, funcao) => { ambiente.anotar('webContents.on', evento); guardar(evento, funcao); },
+    once: (evento, funcao) => { ambiente.anotar('webContents.once', evento); guardar(evento, funcao); },
+    executeJavaScript: async texto => rodarScript(ambiente, 'webContents.executeJavaScript', texto),
+    stop: () => { ambiente.anotar('webContents.stop'); },
+  };
+}
+
+function classeDaJanela(ambiente) {
+  return class JanelaFalsa {
+    constructor(opcoes) {
+      ambiente.anotar('BrowserWindow', { ...opcoes, webPreferences: { ...opcoes.webPreferences, session: '<sessão>' } });
+      this.ouvintes = {};
+      this.destruida = false;
+      this.webContents = conteudoDaJanelaFalso(ambiente);
+      ambiente.janelas.push(this);
+    }
+
+    on(evento, funcao) { this.ouvintes[evento] = funcao; }
+
+    maximize() { ambiente.anotar('janela.maximize'); }
+
+    focus() { ambiente.anotar('janela.focus'); }
+
+    isDestroyed() { return this.destruida; }
+
+    close() {
+      ambiente.anotar('janela.close');
+      this.destruida = true;
+      if (this.ouvintes.closed) this.ouvintes.closed();
+    }
+
+    loadURL(endereco) {
+      ambiente.anotar('janela.loadURL', endereco);
+      if (ambiente.cena.carregamento === 'falha') return Promise.reject(new Error('net::ERR_FAILED'));
+      if (ambiente.cena.carregamento === 'termina') (this.webContents.ouvintes['dom-ready'] || []).forEach(funcao => funcao());
+      return Promise.resolve();
+    }
+  };
+}
+
+function eletronFalso(ambiente) {
+  return {
+    app: {
+      getPath: () => ambiente.pastaDeDados,
+      getAppPath: () => ambiente.pastaDeDados,
+    },
+    BrowserWindow: classeDaJanela(ambiente),
+    session: { fromPartition: (nome, opcoes) => { ambiente.anotar('session.fromPartition', nome, opcoes); return sessaoFalsa(ambiente); } },
+    ipcMain: { handle() {} },
+    net: {},
+    screen: {},
+  };
+}
+
+function interceptarOsRequiresDoFarm(ambiente) {
+  const falsos = {
+    electron: eletronFalso(ambiente),
+    playwright: { chromium: navegadorFalso(ambiente, 'chromium'), firefox: navegadorFalso(ambiente, 'firefox') },
+    systeminformation: {},
+  };
+  const original = Module._load;
+  Module._load = function carregar(pedido, pai, ...resto) {
+    const doFarm = pai && SERVICO_OU_MODULO_DO_FARM.test(path.basename(pai.filename || ''));
+    if (doFarm && Object.hasOwn(falsos, pedido)) return falsos[pedido];
+    return original.call(this, pedido, pai, ...resto);
+  };
+  return () => { Module._load = original; };
+}
+
+function esquecerOsModulosDoFarm() {
+  for (const arquivo of Object.keys(require.cache)) {
+    if (path.dirname(arquivo) === PASTA_DOS_SERVICOS && SERVICO_OU_MODULO_DO_FARM.test(path.basename(arquivo))) delete require.cache[arquivo];
+  }
+}
+
+function anotarConsole(ambiente) {
+  const originais = {};
+  for (const nivel of ['log', 'info', 'warn', 'error']) {
+    originais[nivel] = console[nivel];
+    console[nivel] = (...partes) => ambiente.anotar(`console.${nivel}`, ...partes);
+  }
+  return () => Object.assign(console, originais);
+}
+
+function relogioFalso(ambiente) {
+  const originais = { setTimeout: global.setTimeout, clearTimeout: global.clearTimeout, setInterval: global.setInterval, clearInterval: global.clearInterval };
+  const cancelados = new Set();
+  const intervalos = new Map();
+  let proximo = 0;
+  const desfazer = [
+    substituir(global, 'setTimeout', (funcao, espera) => {
+      const id = ++proximo;
+      ambiente.anotar('setTimeout', espera);
+      setImmediate(() => { if (!cancelados.has(id)) funcao(); });
+      return id;
+    }),
+    substituir(global, 'clearTimeout', id => {
+      if (typeof id !== 'number') return originais.clearTimeout(id);
+      ambiente.anotar('clearTimeout');
+      return cancelados.add(id);
+    }),
+    substituir(global, 'setInterval', (funcao, espera) => {
+      const id = ++proximo;
+      ambiente.anotar('setInterval', espera);
+      intervalos.set(id, funcao);
+      return id;
+    }),
+    substituir(global, 'clearInterval', id => {
+      if (typeof id !== 'number') return originais.clearInterval(id);
+      ambiente.anotar('clearInterval');
+      return intervalos.delete(id);
+    }),
+  ];
+  ambiente.passarOIntervalo = async () => { for (const funcao of [...intervalos.values()]) await funcao(); };
+  return () => desfazer.reverse().forEach(refazer => refazer());
+}
+
+function ajustarOProcesso(ambiente) {
+  const desfazer = [
+    substituir(Math, 'random', () => { ambiente.sorteios += 1; return ambiente.sortear(); }),
+    substituir(crypto, 'randomBytes', tamanho => Buffer.alloc(tamanho, 7)),
+    relogioFalso(ambiente),
+  ];
+  return () => desfazer.reverse().forEach(refazer => refazer());
+}
+
+function criarAmbiente(cena) {
+  const pastaDeDados = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-farm-pagina-'));
+  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], sorteios: 0, sortear: semente() };
+  ambiente.anotar = (...partes) => ambiente.chamadas.push(partes);
+  return ambiente;
+}
+
+function normalizador(pastaDeDados) {
+  const trocas = [[pastaDeDados, '<dados>']];
+  return valor => {
+    const serializado = JSON.stringify(valor === undefined ? null : valor, (_, item) => {
+      if (item === undefined) return '<undefined>';
+      if (item instanceof Error) return { erro: item.name, mensagem: item.message };
+      return typeof item === 'string' ? marcarCaminhos(item, trocas).replace(/\\/g, '/') : item;
+    });
+    return JSON.parse(serializado);
+  };
+}
+
+const situacaoDosPerfis = servico => servico.profiles.map(({ id, status, email }) => ({ id, status, email }));
+
+async function encenar(cena) {
+  const ambiente = criarAmbiente(cena);
+  const desfazer = [interceptarOsRequiresDoFarm(ambiente), ajustarOProcesso(ambiente), anotarConsole(ambiente)];
+  let resultado;
+  let perfis;
+  try {
+    esquecerOsModulosDoFarm();
+    const Servico = require('../browserFarmService');
+    const servico = new Servico(null);
+    servico.profiles = JSON.parse(JSON.stringify(cena.perfis));
+    resultado = await cena.roteiro({ servico, ambiente });
+    perfis = situacaoDosPerfis(servico);
+  } catch (erro) {
+    resultado = erro;
+  } finally {
+    desfazer.reverse().forEach(refazer => refazer());
+  }
+  const normalizar = normalizador(ambiente.pastaDeDados);
+  const registro = { resultado: normalizar(resultado), perfis: normalizar(perfis), sorteios: ambiente.sorteios, chamadas: normalizar(ambiente.chamadas) };
+  fs.rmSync(ambiente.pastaDeDados, { recursive: true, force: true });
+  return registro;
+}
+
+module.exports = { encenar };
