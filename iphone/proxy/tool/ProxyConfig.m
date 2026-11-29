@@ -45,37 +45,37 @@ static NSArray<NSString *> *Match(NSString *pattern, NSString *s) {
 #define PADRAO_HOST @"([A-Za-z0-9._-]{3,})"
 #define PADRAO_USUARIO @"([^:@\\s]+)"
 
-static NSArray<NSString *> *HostPortaUsuarioSenha(NSArray<NSString *> *g) {
-    return @[g[0], g[1], g[2], g[3]];
-}
-
-static NSArray<NSString *> *UsuarioSenhaHostPorta(NSArray<NSString *> *g) {
-    return @[g[2], g[3], g[0], g[1]];
-}
-
-static NSArray<NSString *> *SoHostPorta(NSArray<NSString *> *g) {
-    return @[g[0], g[1], @"", @""];
-}
-
 typedef struct {
     __unsafe_unretained NSString *formato;
     __unsafe_unretained NSString *primeiro;
     __unsafe_unretained NSString *segundo;
-    NSArray<NSString *> *(*partes)(NSArray<NSString *> *);
+    int host;
+    int porta;
+    int usuario;
+    int senha;
 } FormatoDeProxy;
 
 static const FormatoDeProxy kFormatos[] = {
-    { @"%@:(\\d{1,5}):%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, HostPortaUsuarioSenha },
-    { @"%@:(.*)@%@:(\\d{1,5})", PADRAO_USUARIO, PADRAO_HOST, UsuarioSenhaHostPorta },
-    { @"%@:(\\d{1,5})@%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, HostPortaUsuarioSenha },
-    { @"%@:(\\d{1,5})", PADRAO_HOST, PADRAO_USUARIO, SoHostPorta },
+    { @"%@:(\\d{1,5}):%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, 0, 1, 2, 3 },
+    { @"%@:(.*)@%@:(\\d{1,5})", PADRAO_USUARIO, PADRAO_HOST, 2, 3, 0, 1 },
+    { @"%@:(\\d{1,5})@%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, 0, 1, 2, 3 },
+    { @"%@:(\\d{1,5})", PADRAO_HOST, PADRAO_USUARIO, 0, 1, -1, -1 },
 };
+
+static NSMutableArray<NSString *> *PartesDoFormato(FormatoDeProxy formato, NSArray<NSString *> *grupos) {
+    NSMutableArray<NSString *> *partes = [NSMutableArray array];
+    const int ordem[] = { formato.host, formato.porta, formato.usuario, formato.senha };
+    for (size_t i = 0; i < sizeof(ordem) / sizeof(ordem[0]); i++) {
+        [partes addObject:ordem[i] < 0 ? @"" : grupos[ordem[i]]];
+    }
+    return partes;
+}
 
 static NSArray<NSString *> *PartesDe(NSString *s) {
     for (size_t i = 0; i < sizeof(kFormatos) / sizeof(kFormatos[0]); i++) {
         NSString *padrao = [NSString stringWithFormat:kFormatos[i].formato, kFormatos[i].primeiro, kFormatos[i].segundo];
         NSArray<NSString *> *grupos = Match(padrao, s);
-        if (grupos) return kFormatos[i].partes(grupos);
+        if (grupos) return PartesDoFormato(kFormatos[i], grupos);
     }
     return nil;
 }
