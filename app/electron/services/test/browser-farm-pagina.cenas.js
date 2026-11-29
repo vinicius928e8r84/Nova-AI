@@ -49,6 +49,11 @@ const cenasDeAcaoComNomeEstranho = CAMINHOS.flatMap(caminho => ACOES_COM_NOME_ES
   argumentos: { acao },
 })));
 
+const cenasDeAcaoQueNaoETexto = CAMINHOS.map(caminho => cenaDaCorrida(caminho, {
+  nome: 'ação ["like"], que não é texto, não existe',
+  argumentos: { acao: ['like'] },
+}));
+
 const COMENTARIOS = [
   ['sem texto usa o texto padrão', undefined],
   ['com texto vazio usa o texto padrão', ''],
@@ -138,6 +143,7 @@ const cenasDeLogin = [
 const CENAS = [
   ...cenasDeCadaAcao,
   ...cenasDeAcaoComNomeEstranho,
+  ...cenasDeAcaoQueNaoETexto,
   ...cenasDeComentario,
   ...cenasDeResposta,
   ...cenasDeEmail,
