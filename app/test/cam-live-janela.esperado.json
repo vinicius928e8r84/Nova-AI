@@ -2350,6 +2350,68 @@
       "logs": []
     },
     {
+      "passo": "o estudo com formato de vídeo vazio",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "orient": "land",
+          "q": 720,
+          "ratio": "16:9",
+          "fps": 30,
+          "w": 1280,
+          "h": 720
+        },
+        "stream": {
+          "target": "rtmp"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "camera",
+                "name": "Item i1",
+                "frame": {
+                  "x": 5,
+                  "y": 6,
+                  "w": 7,
+                  "h": 8
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
       "passo": "o estudo sem formato de vídeo",
       "P": {
         "video": {

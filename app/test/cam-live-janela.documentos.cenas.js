@@ -56,6 +56,7 @@ const ESTUDOS_DA_JANELA = [
   { nome: 'o estudo de celular com proporção inválida', documento: ESTUDO_DE_CELULAR },
   { nome: 'o estudo que muda de formato e reescala os itens', documento: ESTUDO_QUE_REESCALA },
   { nome: 'o estudo sem cenas', documento: estudo({ w: 1, h: 1 }, {}, []) },
+  { nome: 'o estudo com formato de vídeo vazio', documento: estudo({}, {}, [cena('a', [item('i1', 'camera', { frame: quadro(5, 6, 7, 8) })])]) },
   { nome: 'o estudo sem formato de vídeo', documento: { stream: {}, scenes: [cena('a', [])] } },
   { nome: 'o estudo que quebra ao normalizar', documento: estudo({ w: 1, h: 1 }, {}, [{ id: 'x', items: 5 }]) },
   { nome: 'a resposta do canal falha e o estudo vem do localStorage', documento: ESTUDO_ANTIGO, opcoes: { falha: true } },
