@@ -75,7 +75,7 @@ montar_sysproxy() {
 }
 
 montar_comandos() {
-    clang -fobjc-arc -w -framework Foundation -o "$2" "$1/main.m" "$1/ProxyConfig.m" "$D/comandos_palco.m" "$D/config_palco.m"
+    clang -fobjc-arc -w -framework Foundation -o "$2" "$1/main.m" "$1/ProxyConfig.m" "$D/ambiente_palco.m" "$D/sistema_palco.m" "$D/libc_palco.m" "$D/rede_palco.m" "$D/config_palco.m"
 }
 
 rodar_config() {
