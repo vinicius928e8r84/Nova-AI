@@ -16,6 +16,9 @@ typedef void *ClienteDeWifi;
 typedef char *const *LinhaDoProcesso;
 typedef int *CodigoDeSaida;
 typedef Boolean *EnergiaDoWifi;
+typedef pid_t Processo;
+typedef useconds_t Microssegundos;
+typedef socklen_t TamanhoDeEndereco;
 
 static BOOL daemon_no_ar;
 static Segundos sonos;
@@ -31,7 +34,7 @@ static void abrir_daemon_se_o_comando_pede(LinhaDoProcesso argv) {
     if ([acao isEqualToString:@"bootstrap"] && [modo isEqualToString:@"sobe-no-bootstrap"]) daemon_no_ar = YES;
 }
 
-int posix_spawn(pid_t *pid, Caminho path, const posix_spawn_file_actions_t *acoes,
+int posix_spawn(Processo *pid, Caminho path, const posix_spawn_file_actions_t *acoes,
                 const posix_spawnattr_t *atributos, LinhaDoProcesso argv, LinhaDoProcesso envp) {
     printf("[palco] spawn %s %s %s %s\n", path, argv[1] ?: "-", argv[2] ?: "-", argv[3] ?: "-");
     abrir_daemon_se_o_comando_pede(argv);
@@ -39,12 +42,12 @@ int posix_spawn(pid_t *pid, Caminho path, const posix_spawn_file_actions_t *acoe
     return 0;
 }
 
-pid_t waitpid(pid_t pid, CodigoDeSaida status, OpcoesDeEspera opcoes) {
+Processo waitpid(Processo pid, CodigoDeSaida status, OpcoesDeEspera opcoes) {
     *status = ambiente_e("NOVA_LAUNCHCTL", @"falha") ? (3 << 8) : 0;
     return pid;
 }
 
-int usleep(useconds_t microssegundos) {
+int usleep(Microssegundos microssegundos) {
     return 0;
 }
 
@@ -57,7 +60,7 @@ Segundos sleep(Segundos segundos) {
     return 0;
 }
 
-int connect(Soquete fd, const struct sockaddr *endereco, socklen_t tamanho) {
+int connect(Soquete fd, const struct sockaddr *endereco, TamanhoDeEndereco tamanho) {
     const struct sockaddr_in *ip = (const struct sockaddr_in *)endereco;
     BOOL aberta = daemon_no_ar || ambiente_e("NOVA_DAEMON", @"no-ar");
     printf("[palco] connect %u %s\n", ntohs(ip->sin_port), aberta ? "aberta" : "fechada");
