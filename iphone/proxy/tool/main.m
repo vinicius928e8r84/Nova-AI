@@ -17,7 +17,15 @@ static const char *kJob = "system/com.aquiles.novaproxy";
 static const char *kPlist = "/var/jb/Library/LaunchDaemons/com.aquiles.novaproxy.plist";
 
 
-static int wifi_power(void) {
+typedef int Porta;
+typedef int EstadoDoWifi;
+
+typedef struct {
+    int argc;
+    char **argv;
+} LinhaDeComando;
+
+static EstadoDoWifi wifi_power(void) {
     void *h = dlopen("/System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi", RTLD_LAZY);
     if (!h) return -1;
     typedef void *(*CreateFn)(CFAllocatorRef, void *);
@@ -36,12 +44,12 @@ static int wifi_power(void) {
     return on ? 1 : 0;
 }
 
-static const char *rotulo_do_wifi(int wifi) {
+static const char *rotulo_do_wifi(EstadoDoWifi wifi) {
     if (wifi == 1) return "on";
     return wifi == 0 ? "off" : "unknown";
 }
 
-static int port_open(int port) {
+static int port_open(Porta port) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) return 0;
     struct timeval tv = { .tv_sec = 1, .tv_usec = 0 };
@@ -65,7 +73,7 @@ static int run_cmd(const char *path, char *const argv[]) {
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-static void restart_daemon(int port) {
+static void restart_daemon(Porta port) {
     char *kick[] = { (char *)kLaunchctl, "kickstart", "-k", (char *)kJob, NULL };
     run_cmd(kLaunchctl, kick);
     for (int i = 0; i < 30 && !port_open(port); i++) usleep(100000);
@@ -223,24 +231,24 @@ static void usage(void) {
             "  novaproxy proxyd            (daemon, roda pelo launchd)\n");
 }
 
-static int subcomando_set(int argc, char **argv) {
-    if (argc < 4) { usage(); return 1; }
-    return cmd_set([NSString stringWithUTF8String:argv[3]]);
+static int subcomando_set(LinhaDeComando linha) {
+    if (linha.argc < 4) { usage(); return 1; }
+    return cmd_set([NSString stringWithUTF8String:linha.argv[3]]);
 }
 
-static int subcomando_clear(int argc, char **argv) { return cmd_clear(); }
+static int subcomando_clear(LinhaDeComando linha) { return cmd_clear(); }
 
-static int subcomando_reapply(int argc, char **argv) { return cmd_reapply(); }
+static int subcomando_reapply(LinhaDeComando linha) { return cmd_reapply(); }
 
-static int subcomando_status(int argc, char **argv) { return cmd_status(); }
+static int subcomando_status(LinhaDeComando linha) { return cmd_status(); }
 
-static int subcomando_check(int argc, char **argv) {
-    return cmd_check(argc >= 4 && strcmp(argv[3], "system") == 0);
+static int subcomando_check(LinhaDeComando linha) {
+    return cmd_check(linha.argc >= 4 && strcmp(linha.argv[3], "system") == 0);
 }
 
 typedef struct {
     const char *nome;
-    int (*executar)(int argc, char **argv);
+    int (*executar)(LinhaDeComando linha);
 } SubcomandoDoProxy;
 
 static const SubcomandoDoProxy kSubcomandos[] = {
@@ -251,9 +259,9 @@ static const SubcomandoDoProxy kSubcomandos[] = {
     { "check", subcomando_check },
 };
 
-static int executar_subcomando(int argc, char **argv) {
+static int executar_subcomando(LinhaDeComando linha) {
     for (size_t i = 0; i < sizeof(kSubcomandos) / sizeof(kSubcomandos[0]); i++) {
-        if (strcmp(argv[2], kSubcomandos[i].nome) == 0) return kSubcomandos[i].executar(argc, argv);
+        if (strcmp(linha.argv[2], kSubcomandos[i].nome) == 0) return kSubcomandos[i].executar(linha);
     }
     usage();
     return 1;
@@ -272,7 +280,7 @@ static int cmd_proxyd(void) {
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc >= 2 && strcmp(argv[1], "proxyd") == 0) return cmd_proxyd();
-        if (argc >= 3 && strcmp(argv[1], "proxy") == 0) return executar_subcomando(argc, argv);
+        if (argc >= 3 && strcmp(argv[1], "proxy") == 0) return executar_subcomando((LinhaDeComando){ argc, argv });
         usage();
         return 1;
     }

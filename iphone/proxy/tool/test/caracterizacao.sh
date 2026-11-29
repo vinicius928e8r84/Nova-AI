@@ -141,7 +141,7 @@ caracterizar_config() {
     quebrar_config porta-zero-passa 'port <= 0 || port > 65535' 'port < 0 || port > 65535'
     quebrar_config texto-da-faixa-de-porta 'porta fora da faixa 1-65535' 'porta fora da faixa 1-65536'
     quebrar_config casamento-parcial 'm.range.length != s.length' 'm.range.length > s.length'
-    quebrar_config crase-nao-fecha "@\"\\\"'\`\"" "@\"\\\"'\""
+    quebrar_config crase-nao-fecha "case '\`':" "case '~':"
     quebrar_config barras-no-fim 'while ([s hasSuffix:@"/"])' 'if ([s hasSuffix:@"/"])'
     quebrar_config load-aceita-porta-zero 'c.port <= 0) return nil;' 'c.port < 0) return nil;'
     quebrar_config load-esquema-invalido-vira-socks4 ': @"socks5";' ': @"socks4";'
