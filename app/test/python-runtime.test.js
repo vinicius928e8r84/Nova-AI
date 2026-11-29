@@ -46,9 +46,8 @@ const fs = require('fs');
 const fonte = arquivo => fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8');
 
 test('os tres processos Python rodam com windowsHide', () => {
-  const main = fonte('electron/main.js');
   assert.match(fonte('electron/main.sistema.js'), /spawn\(pythonRuntime\.python\(\), \[scriptPath\], \{ windowsHide: true \}\)/);
-  assert.match(main, /exec\(cmd, \{ cwd: ytDir, windowsHide: true \}\)/);
+  assert.match(fonte('electron/main.youtube.js'), /exec\(comando, \{ cwd: PASTA_DO_YOUTUBE, windowsHide: true \}\)/);
   assert.match(fonte('electron/services/agent-swarm-controller.js'), /pythonArgs, \{ cwd: path\.join\(__dirname, '\.\.', '\.\.'\), windowsHide: true \}/);
 });
 
