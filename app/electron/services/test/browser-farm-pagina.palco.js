@@ -32,6 +32,17 @@ function tipoDoScript(texto) {
   return 'acao';
 }
 
+function responderAAcao(ambiente) {
+  if (ambiente.cena.acaoLanca) throw new Error(ambiente.cena.acaoLanca);
+  return Object.hasOwn(ambiente.cena, 'acaoDevolve') ? ambiente.cena.acaoDevolve : { success: true };
+}
+
+const RESPOSTAS_POR_TIPO = {
+  'detectar-email': ambiente => ambiente.cena.email,
+  'fechar-avisos': () => false,
+  acao: responderAAcao,
+};
+
 function rodarScript(ambiente, origem, argumento) {
   if (typeof argumento === 'function') {
     ambiente.anotar(origem, '<função>');
@@ -39,11 +50,8 @@ function rodarScript(ambiente, origem, argumento) {
   }
   const tipo = tipoDoScript(argumento);
   ambiente.anotar(origem, tipo, tipo === 'rolagem' ? argumento : resumoDoTexto(argumento));
-  if (tipo === 'detectar-email') return ambiente.cena.email;
-  if (tipo === 'fechar-avisos') return false;
-  if (tipo !== 'acao') return undefined;
-  if (ambiente.cena.acaoLanca) throw new Error(ambiente.cena.acaoLanca);
-  return Object.hasOwn(ambiente.cena, 'acaoDevolve') ? ambiente.cena.acaoDevolve : { success: true };
+  const responder = RESPOSTAS_POR_TIPO[tipo];
+  return responder ? responder(ambiente) : undefined;
 }
 
 function paginaFalsa(ambiente) {
