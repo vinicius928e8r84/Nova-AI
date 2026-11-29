@@ -1,5 +1,5 @@
 #include <CoreFoundation/CoreFoundation.h>
-#include <spawn.h>
+#include "spawn_palco.h"
 #include <dlfcn.h>
 #include <errno.h>
 #include <stdio.h>
@@ -40,11 +40,11 @@ static void abrir_daemon_se_o_comando_pede(LinhaDoProcesso argv) {
     if (strcmp(acao, "bootstrap") == 0 && ambiente_e("NOVA_DAEMON", "sobe-no-bootstrap")) daemon_no_ar = 1;
 }
 
-int posix_spawn(Processo *pid, Caminho path, const posix_spawn_file_actions_t *acoes,
-                const posix_spawnattr_t *atributos, LinhaDoProcesso argv, LinhaDoProcesso envp) {
-    printf("[palco] spawn %s %s %s %s\n", path, argv[1] ? argv[1] : "-", argv[2] ? argv[2] : "-", argv[3] ? argv[3] : "-");
+int spawn_do_palco(PedidoDeSpawn pedido) {
+    LinhaDoProcesso argv = pedido.argv;
+    printf("[palco] spawn %s %s %s %s\n", pedido.caminho, argv[1] ? argv[1] : "-", argv[2] ? argv[2] : "-", argv[3] ? argv[3] : "-");
     abrir_daemon_se_o_comando_pede(argv);
-    *pid = 4242;
+    *pedido.pid = 4242;
     return 0;
 }
 
