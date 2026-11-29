@@ -1,0 +1,4186 @@
+{
+  "janela: o roteiro pela bancada USB": [
+    {
+      "passo": "abriu pelo botão",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "G": {
+        "x": 120,
+        "y": 60,
+        "w": 900,
+        "h": 620
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel",
+          "estilo": "left: 120px; top: 60px; width: 900px; height: 620px;",
+          "exibicao": ""
+        },
+        "cabecalho": "<h2><svg 18x18 60e751ba> CAM LIVE</h2><span id=\"badge\" class=\"badge dim\">DESCONECTADO</span><span class=\"sp\"></span>\n        <button class=\"xb\" data-act=\"min\" title=\"Minimizar\"><svg 14x14 33d8805></button><button class=\"xb close\" data-act=\"close\" title=\"Fechar\"><svg 14x14 e5c8f27f></button>",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"on\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\" selected=\"\">16:9 (celular comum)</option><option value=\"19.5:9\">19.5:9 (iPhone/Android atuais)</option><option value=\"4:5\">4:5 (feed)</option><option value=\"1:1\">1:1</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"on\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"on\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">720×1280</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"w4donrk\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"dis\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"dis\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"dis\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"dis\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"dis\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "<span style=\"display:inline-flex;align-items:center;gap:7px\"><i id=\"sdot\" class=\"sdot\" style=\"background: rgb(124, 129, 150);\"></i><b data-st=\"status\">Pronto</b><span data-st=\"time\"></span></span><span class=\"sp\"></span>\n          <span data-st=\"fps\"></span><span data-st=\"kbps\"></span><span data-st=\"dropped\"></span><span data-st=\"cong\"></span><span data-st=\"lagged\"></span><span data-st=\"bitrate\"></span>",
+        "modal": "",
+        "menu": null
+      },
+      "amostra": [
+        "c0c000",
+        "00c000",
+        "c00000",
+        "c0c000",
+        "00c000",
+        "c00000",
+        "3f3f3f",
+        "7f7f7f",
+        "bfbfbf"
+      ]
+    },
+    {
+      "passo": "acrescentou Cor",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "rhunxqx",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"w4donrk\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "3366cc"
+      ]
+    },
+    {
+      "passo": "ocultou o Padrão de teste",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "acrescentou a foto e o tom",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 370,
+                  "w": 720,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "fit",
+                "rot": 0
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "djmzjeu",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic \" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Mudo\"><svg 14x14 b9542ff4></span>\n        <span class=\"oic \" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Ouvir no fone (monitorar)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "00ff01",
+        "0000ff",
+        "ff00fe",
+        "3366cc",
+        "3366cc",
+        "3366cc"
+      ]
+    },
+    {
+      "passo": "mudo e monitor",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 370,
+                  "w": 720,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "fit",
+                "rot": 0
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "arrastou a foto",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 40,
+                  "y": 395,
+                  "w": 720,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 0,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.556,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "ja8svv7",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "3366cc",
+        "3366cc",
+        "3366cc",
+        "00ff01",
+        "fefe00",
+        "ff00fe",
+        "3366cc",
+        "3366cc",
+        "3366cc"
+      ]
+    },
+    {
+      "passo": "aplicou as propriedades",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 120,
+                  "y": 395,
+                  "w": 720,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 15,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.667,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "=",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "ff3b3b",
+        "3366cc",
+        "3366cc",
+        "fe0000",
+        "00ff01",
+        "0000ff",
+        "3366cc",
+        "3366cc",
+        "ff3b3b"
+      ]
+    },
+    {
+      "passo": "Computador",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "land",
+          "fps": 30,
+          "w": 1280,
+          "h": 720
+        },
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": -777.778,
+                  "w": 1280,
+                  "h": 2275.556
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "rel": {
+                  "w": 1,
+                  "h": 3.16,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1280,
+                  "h": 720
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 320,
+                  "y": 0,
+                  "w": 960,
+                  "h": 720
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 15,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.667,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"on\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\" selected=\"\">16:9</option><option value=\"16:10\">16:10</option><option value=\"4:3\">4:3</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"on\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"on\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">1280×720</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>1280×720 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "3366cc",
+        "00ff01",
+        "0000ff",
+        "fe0000",
+        "fefe00",
+        "0000ff",
+        "fe0000",
+        "fefe00",
+        "936bc9"
+      ]
+    },
+    {
+      "passo": "1080p",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "ratio": "16:9",
+          "q": 1080,
+          "orient": "land",
+          "fps": 30,
+          "w": 1920,
+          "h": 1080
+        },
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": -1166.667,
+                  "w": 1920,
+                  "h": 3413.333
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "rel": {
+                  "w": 1,
+                  "h": 3.16,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 480,
+                  "y": 0,
+                  "w": 1440,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 15,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.667,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"on\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\" selected=\"\">16:9</option><option value=\"16:10\">16:10</option><option value=\"4:3\">4:3</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"on\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"on\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">1920×1080</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>1920×1080 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": [
+        "3366cc",
+        "00ff01",
+        "0000ff",
+        "fe0000",
+        "fefe00",
+        "0000ff",
+        "fe0000",
+        "fefe00",
+        "956fcc"
+      ]
+    },
+    {
+      "passo": "abriu as configurações",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": "=",
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": {
+          "type": "settings"
+        },
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "=",
+        "status": "=",
+        "modal": "<div class=\"sheet-back\"><div class=\"sheet\"><h3>Configurações</h3><div class=\"sec\">Destino</div>\n      <div class=\"frow\"><label>Enviar para</label><div><select id=\"f-target\"><option value=\"iphone\" selected=\"\">iPhone por USB — automático</option><option value=\"rtmp\">Servidor RTMP — avançado</option></select></div></div>\n      <p id=\"f-usb-note\" style=\"font-size:12px;line-height:1.6;color:#9db6c6;\">Conecte seu iPhone em PHONE CONTROL. O Nova prepara a conexão pelo cabo; não precisa preencher endereço, porta ou chave. O áudio vem apenas dos arquivos adicionados às cenas. Use até 30 fps.</p>\n      <div id=\"f-rtmp\" style=\"display:none\"><div class=\"sec\">Transmissão RTMP</div>\n      <div class=\"frow\"><label>Predefinição</label><div><select id=\"f-preset\"><option value=\"iphone\" selected=\"\">iPhone por USB — automático</option><option value=\"mediamtx\">MediaMTX local (rtmp://127.0.0.1:1935/obs, chave live)</option><option value=\"nova\">Servidor RTMP do Nova (rtmp://127.0.0.1:11935/live, chave cam)</option><option value=\"custom\">Personalizado</option></select></div></div>\n      <p id=\"f-usb-info\" style=\"font-size:12px;line-height:1.6;\">O Nova prepara o envio de imagem e áudio pelo cabo. Conecte o iPhone em PHONE CONTROL antes de transmitir. Sem OBS, servidor externo ou configuração de rede.</p><div id=\"f-rtmp-settings\" style=\"display:none\"><div class=\"frow\"><label>Servidor (rtmp://host:porta/app)</label><div><input class=\"input\" id=\"f-url\" value=\"rtmp://127.0.0.1:11935/live\"></div></div><div class=\"frow\"><label>Chave da stream</label><div><input class=\"input\" id=\"f-key\" type=\"password\" value=\"cam\"></div></div>\n      <div class=\"frow\"><label>Bitrate dinâmico</label><div><label class=\"chk\"><input type=\"checkbox\" id=\"f-dyn\"> reduz o bitrate em vez de descartar frames</label></div></div>\n      <div class=\"sec\">Saída</div><div class=\"frow\"><label>Bitrate (kbps)</label><div><input class=\"input\" id=\"f-br\" type=\"number\" min=\"200\" max=\"20000\" step=\"100\" value=\"2500\"></div></div><div class=\"frow\"><label>Keyframe a cada (s)</label><div><input class=\"input\" id=\"f-ki\" type=\"number\" min=\"1\" max=\"10\" value=\"2\"></div></div>\n      </div></div><div class=\"sec\">Vídeo</div><div class=\"frow\"><label>Resolução</label><div><span style=\"font-family:'JetBrains Mono',monospace;color:#ffb020\">1920×1080</span> <span style=\"color:#8b90a6;font-size:11px\">(definida pelo formato, na barra acima do preview)</span></div></div>\n      <div class=\"frow\"><label>FPS</label><div><select id=\"f-fps\"><option>24</option><option>25</option><option selected=\"\">30</option><option>48</option><option>50</option><option>60</option></select></div></div>\n      <details><summary style=\"cursor:pointer;margin-top:12px\">Avançado — RTMP</summary><div class=\"sec\">RTMP</div><div class=\"frow\"><label>Limiar de descarte (ms)</label><div><input class=\"input\" id=\"f-dr\" type=\"number\" min=\"100\" max=\"5000\" step=\"100\" value=\"700\"></div></div><div class=\"frow\"><label>Limiar de P-frames (ms)</label><div><input class=\"input\" id=\"f-pd\" type=\"number\" min=\"100\" max=\"5000\" step=\"100\" value=\"900\"></div></div>\n      <div class=\"frow\"><label>Reconexão</label><div><div style=\"display:flex;gap:6px;align-items:center\">a cada <input class=\"input\" id=\"f-rd\" type=\"number\" min=\"1\" max=\"60\" value=\"2\" style=\"width:64px\"> s, até <input class=\"input\" id=\"f-mr\" type=\"number\" min=\"0\" max=\"100\" value=\"25\" style=\"width:70px\"> vezes</div></div></div>\n      </details>\n      <div class=\"sheet-bt\"><button class=\"obtn\" data-m=\"modal-close\">Cancelar</button><button class=\"obtn blue\" data-m=\"modal-ok\">Aplicar</button></div></div></div>",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "fechou as configurações",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": "=",
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": null,
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "=",
+        "status": "=",
+        "modal": "",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "renomeou",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": -1166.667,
+                  "w": 1920,
+                  "h": 3413.333
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "rel": {
+                  "w": 1,
+                  "h": 3.16,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "Foto da cena",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 480,
+                  "y": 0,
+                  "w": 1440,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 15,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.667,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Foto da cena</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>1920×1080 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "bloqueou",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": -1166.667,
+                  "w": 1920,
+                  "h": 3413.333
+                },
+                "visible": false,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "rel": {
+                  "w": 1,
+                  "h": 3.16,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "Foto da cena",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 480,
+                  "y": 0,
+                  "w": 1440,
+                  "h": 1080
+                },
+                "visible": true,
+                "locked": true,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "free",
+                "rot": 15,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.667,
+                  "cy": 0.52
+                }
+              },
+              {
+                "id": "djmzjeu",
+                "kind": "audio",
+                "name": "tone",
+                "path": "tone.wav",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": true,
+                "monitor": true,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": "=",
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"djmzjeu\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"djmzjeu\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"djmzjeu\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 8924e6f8>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">tone</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Áudio</small></div><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic amber\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Desbloquear (permite mover)\"><svg 13x13 85328c07></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Foto da cena</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  hid\" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic off\" data-m=\"eye\" data-id=\"w4donrk\" title=\"Mostrar na saída\"><svg 14x14 40997150></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"arow \" data-id=\"djmzjeu\">\n      <div class=\"ar1\"><span class=\"aname\"><svg 12x12 8924e6f8><span style=\"overflow:hidden;text-overflow:ellipsis\">tone</span></span>\n        <span class=\"oic on\" data-m=\"mute\" data-id=\"djmzjeu\" title=\"Ativar som\"><svg 14x14 20066931></span>\n        <span class=\"oic mon\" data-m=\"monitor\" data-id=\"djmzjeu\" title=\"Parar de ouvir (fone)\"><svg 14x14 7e583065></span></div>\n      <div class=\"ar2\"><div class=\"mt\" data-meter=\"djmzjeu\"><i></i></div><input type=\"range\" min=\"0\" max=\"100\" value=\"100\" data-vol=\"djmzjeu\" title=\"Volume\"><small data-volv=\"djmzjeu\">100%</small></div></div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>1920×1080 @ 30 fps</div></div></div>",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": "="
+    },
+    {
+      "passo": "minimizou",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": "=",
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": "=",
+        "min": true,
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel pill",
+          "estilo": "left: 120px; top: 60px; width: 380px; height: 50px;",
+          "exibicao": ""
+        },
+        "cabecalho": "<b><svg 14x14 60e751ba> CAM LIVE </b><div style=\"display:flex;gap:6px\"><button class=\"xb\" data-act=\"min\" title=\"Restaurar\"><svg 12x12 13c53977></button><button class=\"xb close\" data-act=\"close\" title=\"Fechar\"><svg 14x14 e5c8f27f></button></div>",
+        "formato": null,
+        "docas": null,
+        "status": null,
+        "modal": null,
+        "menu": "="
+      },
+      "amostra": null
+    },
+    {
+      "passo": "fechou a janela",
+      "P": {
+        "video": "=",
+        "stream": "=",
+        "scenes": "=",
+        "active": "="
+      },
+      "R": {
+        "sel": "=",
+        "modal": "=",
+        "streaming": "=",
+        "starting": "=",
+        "stopping": "=",
+        "status": "=",
+        "error": "=",
+        "open": false,
+        "min": "=",
+        "loaded": "=",
+        "srcErr": "=",
+        "missing": "=",
+        "editing": "=",
+        "needGesture": "=",
+        "audioCap": "="
+      },
+      "G": {
+        "x": "=",
+        "y": "=",
+        "w": "=",
+        "h": "="
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel pill",
+          "estilo": "left: 120px; top: 60px; width: 380px; height: 50px; display: none;",
+          "exibicao": "none"
+        },
+        "cabecalho": "=",
+        "formato": "=",
+        "docas": "=",
+        "status": "=",
+        "modal": "=",
+        "menu": "="
+      },
+      "amostra": "="
+    }
+  ],
+  "janela: transmitir e parar pela bancada USB": [
+    {
+      "passo": "transmitiu",
+      "status": "Aguardando fonte",
+      "erro": "",
+      "transmitindo": true,
+      "contagens": {
+        "inicios": 1,
+        "paradas": 0,
+        "ultimoInicio": {
+          "target": "iphone",
+          "fps": 30,
+          "sampleRate": 48000
+        },
+        "quadros": true,
+        "quadrosRuins": 0,
+        "pcm": true,
+        "taxas": [
+          "48000"
+        ]
+      }
+    },
+    {
+      "passo": "parou a transmissão",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "G": {
+        "x": 120,
+        "y": 60,
+        "w": 900,
+        "h": 620
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel",
+          "estilo": "left: 120px; top: 60px; width: 900px; height: 620px;",
+          "exibicao": ""
+        },
+        "cabecalho": "<h2><svg 18x18 60e751ba> CAM LIVE</h2><span id=\"badge\" class=\"badge dim\">DESCONECTADO</span><span class=\"sp\"></span>\n        <button class=\"xb\" data-act=\"min\" title=\"Minimizar\"><svg 14x14 33d8805></button><button class=\"xb close\" data-act=\"close\" title=\"Fechar\"><svg 14x14 e5c8f27f></button>",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"on\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\" selected=\"\">16:9 (celular comum)</option><option value=\"19.5:9\">19.5:9 (iPhone/Android atuais)</option><option value=\"4:5\">4:5 (feed)</option><option value=\"1:1\">1:1</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"on\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"on\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">720×1280</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow  \" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"w4donrk\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"dis\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"dis\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"dis\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"dis\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"dis\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "<span style=\"display:inline-flex;align-items:center;gap:7px\"><i id=\"sdot\" class=\"sdot\" style=\"background: rgb(124, 129, 150);\"></i><b data-st=\"status\">Pronto</b><span data-st=\"time\"></span></span><span class=\"sp\"></span>\n          <span data-st=\"fps\"></span><span data-st=\"kbps\"></span><span data-st=\"dropped\"></span><span data-st=\"cong\"></span><span data-st=\"lagged\"></span><span data-st=\"bitrate\"></span>",
+        "modal": "",
+        "menu": null
+      },
+      "amostra": [
+        "c0c000",
+        "00c000",
+        "c00000",
+        "c0c000",
+        "00c000",
+        "c00000",
+        "3f3f3f",
+        "7f7f7f",
+        "bfbfbf"
+      ],
+      "contagens": {
+        "inicios": 1,
+        "paradas": 1,
+        "ultimoInicio": {
+          "target": "iphone",
+          "fps": 30,
+          "sampleRate": 48000
+        },
+        "quadros": true,
+        "quadrosRuins": 0,
+        "pcm": true,
+        "taxas": [
+          "48000"
+        ]
+      }
+    }
+  ],
+  "janela: cada estudo guardado entra pelo canal ou pelo localStorage": [
+    {
+      "passo": "o estudo antigo, sem formato nem destino",
+      "P": {
+        "video": {
+          "w": 1920,
+          "h": 1080,
+          "fps": 24,
+          "fmt": "pc",
+          "orient": "land",
+          "q": 1080,
+          "ratio": "16:9"
+        },
+        "stream": {
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "bitrate": 4000,
+          "target": "iphone"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "color",
+                "name": "Cor",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080
+                },
+                "color": "#112233",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i2",
+                "kind": "image",
+                "name": "Item i2",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "path": "logo.png",
+                "volume": 1,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "i3",
+                "kind": "test",
+                "name": "Item i3",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "rot": 0,
+                "visible": false,
+                "locked": false,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i4",
+                "kind": "audio",
+                "name": "Item i4",
+                "frame": null,
+                "volume": 0,
+                "loop": false,
+                "muted": true,
+                "monitor": true,
+                "visible": true,
+                "locked": false,
+                "rot": 0
+              },
+              {
+                "id": "i5",
+                "kind": "video",
+                "name": "Item i5",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "locked": true,
+                "volume": 0.37,
+                "visible": true,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "i6",
+                "kind": "test",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "name": "Padrão de teste"
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {
+          "i2": true,
+          "i4": true,
+          "i5": true
+        },
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o estudo antigo com servidor externo",
+      "P": {
+        "video": {
+          "w": 1280,
+          "h": 720,
+          "fmt": "pc",
+          "orient": "land",
+          "q": 720,
+          "ratio": "16:9",
+          "fps": 30
+        },
+        "stream": {
+          "url": "rtmp://example.com/app",
+          "key": "k",
+          "target": "rtmp"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "camera",
+                "name": "Item i1",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o estudo de celular com proporção inválida",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 1080,
+          "orient": "port",
+          "fps": 30,
+          "w": 1080,
+          "h": 1920
+        },
+        "stream": {
+          "target": "rtmp",
+          "url": "rtmp://example.com/live",
+          "key": "k"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "image",
+                "name": "Item i1",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "fit",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i2",
+                "kind": "color",
+                "name": "Item i2",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "stretch",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {
+          "i1": true
+        },
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o estudo que muda de formato e reescala os itens",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "ratio": "4:3",
+          "q": 720,
+          "orient": "land",
+          "fps": 30,
+          "w": 960,
+          "h": 720
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "color",
+                "name": "Item i1",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "stretch",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i2",
+                "kind": "image",
+                "name": "Item i2",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "cover",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i3",
+                "kind": "video",
+                "name": "Item i3",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "fit",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i4",
+                "kind": "image",
+                "name": "Item i4",
+                "frame": {
+                  "x": 378.75,
+                  "y": 180,
+                  "w": 202.5,
+                  "h": 360
+                },
+                "fitMode": "free",
+                "rel": {
+                  "w": 0.5,
+                  "h": 0.5,
+                  "cx": 0.5,
+                  "cy": 0.5
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i5",
+                "kind": "camera",
+                "name": "Item i5",
+                "frame": {
+                  "x": 810,
+                  "y": 570,
+                  "w": 150,
+                  "h": 150
+                },
+                "fitMode": "free",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "rel": {
+                  "w": 0.156,
+                  "h": 0.278,
+                  "cx": 1.068,
+                  "cy": 1.065
+                }
+              },
+              {
+                "id": "i6",
+                "kind": "screen",
+                "name": "Item i6",
+                "frame": {
+                  "x": 0,
+                  "y": 90,
+                  "w": 960,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "i7",
+                "kind": "audio",
+                "name": "Item i7",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i8",
+                "kind": "test",
+                "name": "Sem quadro",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {
+          "i6": "nenhuma tela encontrada"
+        },
+        "missing": {
+          "i2": true,
+          "i3": true,
+          "i4": true,
+          "i7": true
+        },
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": [
+        "fonte 'Item i6'"
+      ]
+    },
+    {
+      "passo": "o estudo sem cenas",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o estudo sem formato de vídeo",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o estudo que quebra ao normalizar",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "rhunxqx",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "ja8svv7",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "rhunxqx"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": [
+        "studio inválido"
+      ]
+    },
+    {
+      "passo": "a resposta do canal falha e o estudo vem do localStorage",
+      "P": {
+        "video": {
+          "w": 1920,
+          "h": 1080,
+          "fps": 24,
+          "fmt": "pc",
+          "orient": "land",
+          "q": 1080,
+          "ratio": "16:9"
+        },
+        "stream": {
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "bitrate": 4000,
+          "target": "iphone"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "color",
+                "name": "Cor",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1920,
+                  "h": 1080
+                },
+                "color": "#112233",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i2",
+                "kind": "image",
+                "name": "Item i2",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "path": "logo.png",
+                "volume": 1,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "i3",
+                "kind": "test",
+                "name": "Item i3",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "rot": 0,
+                "visible": false,
+                "locked": false,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i4",
+                "kind": "audio",
+                "name": "Item i4",
+                "frame": null,
+                "volume": 0,
+                "loop": false,
+                "muted": true,
+                "monitor": true,
+                "visible": true,
+                "locked": false,
+                "rot": 0
+              },
+              {
+                "id": "i5",
+                "kind": "video",
+                "name": "Item i5",
+                "frame": {
+                  "x": 10,
+                  "y": 20,
+                  "w": 640,
+                  "h": 360
+                },
+                "locked": true,
+                "volume": 0.37,
+                "visible": true,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              },
+              {
+                "id": "i6",
+                "kind": "test",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "name": "Padrão de teste"
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {
+          "i2": true,
+          "i4": true,
+          "i5": true
+        },
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "o canal responde vazio",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": []
+    },
+    {
+      "passo": "sem IPC o estudo vem do localStorage",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "ratio": "4:3",
+          "q": 720,
+          "orient": "land",
+          "fps": 30,
+          "w": 960,
+          "h": 720
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam"
+        },
+        "scenes": [
+          {
+            "id": "a",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "i1",
+                "kind": "color",
+                "name": "Item i1",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "stretch",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i2",
+                "kind": "image",
+                "name": "Item i2",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "cover",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i3",
+                "kind": "video",
+                "name": "Item i3",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "fitMode": "fit",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i4",
+                "kind": "image",
+                "name": "Item i4",
+                "frame": {
+                  "x": 378.75,
+                  "y": 180,
+                  "w": 202.5,
+                  "h": 360
+                },
+                "fitMode": "free",
+                "rel": {
+                  "w": 0.5,
+                  "h": 0.5,
+                  "cx": 0.5,
+                  "cy": 0.5
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i5",
+                "kind": "camera",
+                "name": "Item i5",
+                "frame": {
+                  "x": 810,
+                  "y": 570,
+                  "w": 150,
+                  "h": 150
+                },
+                "fitMode": "free",
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "rel": {
+                  "w": 0.156,
+                  "h": 0.278,
+                  "cx": 1.068,
+                  "cy": 1.065
+                }
+              },
+              {
+                "id": "i6",
+                "kind": "screen",
+                "name": "Item i6",
+                "frame": {
+                  "x": 0,
+                  "y": 90,
+                  "w": 960,
+                  "h": 540
+                },
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1,
+                "rel": {
+                  "w": 1,
+                  "h": 1,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "i7",
+                "kind": "audio",
+                "name": "Item i7",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              },
+              {
+                "id": "i8",
+                "kind": "test",
+                "name": "Sem quadro",
+                "frame": null,
+                "visible": true,
+                "locked": false,
+                "rot": 0,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "volume": 1
+              }
+            ]
+          }
+        ],
+        "active": "a"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {
+          "i6": "nenhuma tela encontrada"
+        },
+        "missing": {
+          "i2": true,
+          "i3": true,
+          "i4": true,
+          "i7": true
+        },
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": null
+    },
+    {
+      "passo": "sem IPC e sem estudo guardado",
+      "P": {
+        "video": {
+          "fmt": "phone",
+          "ratio": "16:9",
+          "q": 720,
+          "orient": "port",
+          "fps": 30,
+          "w": 720,
+          "h": 1280
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 720,
+                  "h": 1280
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": null,
+        "modal": null,
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "logs": null
+    }
+  ],
+  "janela: cada proporção das tabelas de formato": [
+    {
+      "passo": "pc 16:9 720 land",
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:9",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 1280,
+        "h": 720
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 128,
+            "y": -864,
+            "w": 8192,
+            "h": 4608
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "pc 16:10 1080 land",
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:10",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1728,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 172.8,
+            "y": -950.4,
+            "w": 11059.2,
+            "h": 6220.8
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "pc 4:3 720 port",
+      "video": {
+        "fmt": "pc",
+        "ratio": "4:3",
+        "q": 720,
+        "orient": "port",
+        "fps": 30,
+        "w": 720,
+        "h": 960
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 72,
+            "y": 624,
+            "w": 4608,
+            "h": 2592
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "pc 9:9 1080 port",
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:9",
+        "q": 1080,
+        "orient": "port",
+        "fps": 30,
+        "w": 1080,
+        "h": 1920
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 108,
+            "y": 1896,
+            "w": 6912,
+            "h": 3888
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "phone 16:9 720 port",
+      "video": {
+        "fmt": "phone",
+        "ratio": "16:9",
+        "q": 720,
+        "orient": "port",
+        "fps": 30,
+        "w": 720,
+        "h": 1280
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 72,
+            "y": 1264,
+            "w": 4608,
+            "h": 2592
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "phone 19.5:9 1080 land",
+      "video": {
+        "fmt": "phone",
+        "ratio": "19.5:9",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 2340,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 1578,
+            "y": -1296,
+            "w": 12288,
+            "h": 6912
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "phone 4:5 720 port",
+      "video": {
+        "fmt": "phone",
+        "ratio": "4:5",
+        "q": 720,
+        "orient": "port",
+        "fps": 30,
+        "w": 720,
+        "h": 900
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 72,
+            "y": 504,
+            "w": 4608,
+            "h": 2592
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "phone 1:1 1080 land",
+      "video": {
+        "fmt": "phone",
+        "ratio": "1:1",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1080,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 108,
+            "y": 216,
+            "w": 6912,
+            "h": 3888
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "phone 16:10 720 land",
+      "video": {
+        "fmt": "phone",
+        "ratio": "16:9",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 1280,
+        "h": 720
+      },
+      "itens": [
+        [
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 720,
+            "h": 1280
+          },
+          null
+        ],
+        [
+          "free",
+          {
+            "x": 128,
+            "y": -864,
+            "w": 8192,
+            "h": 4608
+          },
+          {
+            "w": 6.4,
+            "h": 6.4,
+            "cx": 3.3,
+            "cy": 2
+          }
+        ]
+      ]
+    }
+  ],
+  "janela: as trocas de formato reescalam os itens": [
+    {
+      "passo": "{\"fmt\":\"pc\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:9",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 1280,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -777.778,
+            "w": 1280,
+            "h": 2275.556
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 160,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"ratio\":\"4:3\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "4:3",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 960,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -493.333,
+            "w": 960,
+            "h": 1706.667
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"q\":1080}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "4:3",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1440,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -740,
+            "w": 1440,
+            "h": 2560
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1080
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1080
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"orient\":\"port\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "4:3",
+        "q": 1080,
+        "orient": "port",
+        "fps": 30,
+        "w": 1080,
+        "h": 1440
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -240,
+            "w": 1080,
+            "h": 1920
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1440
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 0,
+            "y": 315,
+            "w": 1080,
+            "h": 810
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fmt\":\"phone\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "phone",
+        "ratio": "16:9",
+        "q": 1080,
+        "orient": "port",
+        "fps": 30,
+        "w": 1080,
+        "h": 1920
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1920
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1920
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 0,
+            "y": 555,
+            "w": 1080,
+            "h": 810
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fmt\":\"phone\",\"orient\":\"land\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "phone",
+        "ratio": "16:9",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1920,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -1166.667,
+            "w": 1920,
+            "h": 3413.333
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 240,
+            "y": 0,
+            "w": 1440,
+            "h": 1080
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"ratio\":\"1:1\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "phone",
+        "ratio": "1:1",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1080,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -420,
+            "w": 1080,
+            "h": 1920
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1080
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 0,
+            "y": 135,
+            "w": 1080,
+            "h": 810
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fmt\":\"pc\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:9",
+        "q": 1080,
+        "orient": "land",
+        "fps": 30,
+        "w": 1920,
+        "h": 1080
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -1166.667,
+            "w": 1920,
+            "h": 3413.333
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 240,
+            "y": 0,
+            "w": 1440,
+            "h": 1080
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fmt\":\"pc\",\"ratio\":\"16:10\",\"q\":720}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:10",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 1152,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -664,
+            "w": 1152,
+            "h": 2048
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1152,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 96,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"ratio\":\"16:10\"}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:10",
+        "q": 720,
+        "orient": "land",
+        "fps": 30,
+        "w": 1152,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -664,
+            "w": 1152,
+            "h": 2048
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1152,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 96,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fps\":60}",
+      "retorno": true,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:10",
+        "q": 720,
+        "orient": "land",
+        "fps": 60,
+        "w": 1152,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -664,
+            "w": 1152,
+            "h": 2048
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1152,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 96,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "{\"fmt\":\"phone\"}",
+      "retorno": false,
+      "video": {
+        "fmt": "pc",
+        "ratio": "16:10",
+        "q": 720,
+        "orient": "land",
+        "fps": 60,
+        "w": 1152,
+        "h": 720
+      },
+      "itens": [
+        [
+          "Padrão de teste",
+          null,
+          {
+            "x": 0,
+            "y": -664,
+            "w": 1152,
+            "h": 2048
+          },
+          {
+            "w": 1,
+            "h": 3.16,
+            "cx": 0.5,
+            "cy": 0.5
+          },
+          null
+        ],
+        [
+          "Cor",
+          "stretch",
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1152,
+            "h": 720
+          },
+          null,
+          0
+        ],
+        [
+          "photo",
+          "fit",
+          {
+            "x": 96,
+            "y": 0,
+            "w": 960,
+            "h": 720
+          },
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "o aviso de que a transmissão trava o formato",
+      "P": {
+        "video": {
+          "fmt": "pc",
+          "ratio": "16:10",
+          "q": 720,
+          "orient": "land",
+          "fps": 60,
+          "w": 1152,
+          "h": 720
+        },
+        "stream": {
+          "target": "iphone",
+          "url": "rtmp://127.0.0.1:11935/live",
+          "key": "cam",
+          "dyn": false,
+          "bitrate": 2500,
+          "keyint": 2,
+          "drop": 700,
+          "pdrop": 900,
+          "retryDelay": 2,
+          "maxRetries": 25
+        },
+        "scenes": [
+          {
+            "id": "j0ls73q",
+            "name": "Cena 1",
+            "items": [
+              {
+                "id": "w4donrk",
+                "kind": "test",
+                "name": "Padrão de teste",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": -664,
+                  "w": 1152,
+                  "h": 2048
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "rel": {
+                  "w": 1,
+                  "h": 3.16,
+                  "cx": 0.5,
+                  "cy": 0.5
+                }
+              },
+              {
+                "id": "rhunxqx",
+                "kind": "color",
+                "name": "Cor",
+                "path": null,
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1152,
+                  "h": 720
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "stretch",
+                "rot": 0
+              },
+              {
+                "id": "ja8svv7",
+                "kind": "image",
+                "name": "photo",
+                "path": "photo.png",
+                "color": "#3366cc",
+                "deviceId": "",
+                "frame": {
+                  "x": 96,
+                  "y": 0,
+                  "w": 960,
+                  "h": 720
+                },
+                "visible": true,
+                "locked": false,
+                "volume": 1,
+                "muted": false,
+                "monitor": false,
+                "loop": true,
+                "fitMode": "fit",
+                "rot": 0
+              }
+            ]
+          }
+        ],
+        "active": "j0ls73q"
+      },
+      "R": {
+        "sel": "ja8svv7",
+        "modal": null,
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "open": true,
+        "min": false,
+        "loaded": true,
+        "srcErr": {},
+        "missing": {},
+        "editing": null,
+        "needGesture": false,
+        "audioCap": false
+      },
+      "G": {
+        "x": 120,
+        "y": 60,
+        "w": 900,
+        "h": 620
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel",
+          "estilo": "left: 120px; top: 60px; width: 900px; height: 620px;",
+          "exibicao": ""
+        },
+        "cabecalho": "<h2><svg 18x18 60e751ba> CAM LIVE</h2><span id=\"badge\" class=\"badge live\">Pronto</span><span class=\"sp\"></span>\n        <button class=\"xb\" data-act=\"min\" title=\"Minimizar\"><svg 14x14 33d8805></button><button class=\"xb close\" data-act=\"close\" title=\"Fechar\"><svg 14x14 e5c8f27f></button>",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"on\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\">16:9</option><option value=\"16:10\" selected=\"\">16:10</option><option value=\"4:3\">4:3</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"on\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"on\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">1152×720</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"ja8svv7\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"ja8svv7\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"ja8svv7\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 c67c0e7b>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">photo</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Foto</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"rhunxqx\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"rhunxqx\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"rhunxqx\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 181bbd48>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Cor</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Cor</small></div><div class=\"orow  \" data-m=\"item\" data-id=\"w4donrk\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"w4donrk\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"w4donrk\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 3ace3381>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Padrão de teste</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Padrão de teste</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>1152×720 @ 30 fps</div></div></div>",
+        "status": "<span style=\"display:inline-flex;align-items:center;gap:7px\"><i id=\"sdot\" class=\"sdot\" style=\"background: rgb(255, 77, 77);\"></i><b data-st=\"status\">Pronto</b><span data-st=\"time\"></span></span><span class=\"sp\"></span>\n          <span data-st=\"fps\"></span><span data-st=\"kbps\"></span><span data-st=\"dropped\"></span><span data-st=\"cong\"></span><span data-st=\"lagged\"></span><span data-st=\"bitrate\"></span>",
+        "modal": "",
+        "menu": null
+      },
+      "amostra": [
+        "00ff01",
+        "03e3fa",
+        "ff00fe",
+        "00ff01",
+        "1f1fdf",
+        "ff00fe",
+        "00ff01",
+        "1f1fdf",
+        "a947d1"
+      ]
+    }
+  ]
+}
