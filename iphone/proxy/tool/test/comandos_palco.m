@@ -20,6 +20,9 @@ typedef int OpcoesDeEspera;
 typedef unsigned int Segundos;
 typedef void *Biblioteca;
 typedef void *ClienteDeWifi;
+typedef char *const *LinhaDoProcesso;
+typedef int *CodigoDeSaida;
+typedef Boolean *EnergiaDoWifi;
 
 static BOOL daemon_no_ar;
 static Segundos sonos;
@@ -59,11 +62,11 @@ NSDictionary *SysProxyCurrent(void) {
     return [NSJSONSerialization JSONObjectWithData:[texto dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
 }
 
-static NSString *acao_do_launchctl(char *const argv[]) {
+static NSString *acao_do_launchctl(LinhaDoProcesso argv) {
     return argv[1] ? [NSString stringWithUTF8String:argv[1]] : @"";
 }
 
-static void abrir_daemon_se_o_comando_pede(char *const argv[]) {
+static void abrir_daemon_se_o_comando_pede(LinhaDoProcesso argv) {
     NSString *acao = acao_do_launchctl(argv);
     NSString *modo = do_ambiente("NOVA_DAEMON");
     if ([acao isEqualToString:@"kickstart"] && [modo isEqualToString:@"sobe"]) daemon_no_ar = YES;
@@ -71,14 +74,14 @@ static void abrir_daemon_se_o_comando_pede(char *const argv[]) {
 }
 
 int posix_spawn(pid_t *pid, Caminho path, const posix_spawn_file_actions_t *acoes,
-                const posix_spawnattr_t *atributos, char *const argv[], char *const envp[]) {
+                const posix_spawnattr_t *atributos, LinhaDoProcesso argv, LinhaDoProcesso envp) {
     printf("[palco] spawn %s %s %s %s\n", path, argv[1] ?: "-", argv[2] ?: "-", argv[3] ?: "-");
     abrir_daemon_se_o_comando_pede(argv);
     *pid = 4242;
     return 0;
 }
 
-pid_t waitpid(pid_t pid, int *status, OpcoesDeEspera opcoes) {
+pid_t waitpid(pid_t pid, CodigoDeSaida status, OpcoesDeEspera opcoes) {
     *status = ambiente_e("NOVA_LAUNCHCTL", @"falha") ? (3 << 8) : 0;
     return pid;
 }
@@ -104,11 +107,11 @@ int connect(Soquete fd, const struct sockaddr *endereco, socklen_t tamanho) {
     return aberta ? 0 : -1;
 }
 
-static ClienteDeWifi fabricar_cliente(CFAllocatorRef alocador, void *argumento) {
+static ClienteDeWifi fabricar_cliente(CFAllocatorRef alocador, ClienteDeWifi molde) {
     return ambiente_e("NOVA_WIFI", @"sem-cliente") ? NULL : (ClienteDeWifi)1;
 }
 
-static int ler_energia(ClienteDeWifi cliente, Boolean *ligado) {
+static int ler_energia(ClienteDeWifi cliente, EnergiaDoWifi ligado) {
     *ligado = ambiente_e("NOVA_WIFI", @"ligado");
     return 0;
 }
