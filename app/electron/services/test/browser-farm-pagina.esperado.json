@@ -1779,6 +1779,852 @@
       ]
     ]
   },
+  "corrida pela Playwright: ação constructor não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: constructor"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela Playwright: ação __proto__ não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: __proto__"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela Playwright: ação null não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: null"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela janela do Electron: ação constructor não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 245, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: constructor"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela janela do Electron: ação __proto__ não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 245, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: __proto__"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela janela do Electron: ação null não existe": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 245, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: null"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ Failed: Unknown action"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
   "corrida pela Playwright: comentário sem texto usa o texto padrão": {
     "resultado": null,
     "perfis": [
@@ -2057,6 +2903,154 @@
         "pagina.evaluate",
         "acao",
         "sha256:76473b5f2f95238382b87298a2e80b02f568280f7191e52083fdc8d6908ee957:1759"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ COMMENT done!"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela Playwright: comentário só com espaços é usado como veio": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: comment"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 💬 Typing comment: \"   ...\""
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:74fb4d5444eefa180a644f7bb3a20a34349c638faca929cd43848fa0dced0cef:1745"
       ],
       [
         "console.log",
@@ -2657,6 +3651,158 @@
         "webContents.executeJavaScript",
         "acao",
         "sha256:76473b5f2f95238382b87298a2e80b02f568280f7191e52083fdc8d6908ee957:1759"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ COMMENT done!"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ]
+    ]
+  },
+  "corrida pela janela do Electron: comentário só com espaços é usado como veio": {
+    "resultado": null,
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 245, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: comment"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 💬 Typing comment: \"   ...\""
+      ],
+      [
+        "webContents.executeJavaScript",
+        "acao",
+        "sha256:74fb4d5444eefa180a644f7bb3a20a34349c638faca929cd43848fa0dced0cef:1745"
       ],
       [
         "console.log",

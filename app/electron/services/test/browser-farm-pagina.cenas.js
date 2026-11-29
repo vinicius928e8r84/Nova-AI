@@ -42,9 +42,17 @@ const cenasDeCadaAcao = CAMINHOS.flatMap(caminho => ACOES.map((acao, i) => cenaD
   argumentos: { acao, endereco: ENDERECOS[i] },
 })));
 
+const ACOES_COM_NOME_ESTRANHO = ['constructor', '__proto__', null];
+
+const cenasDeAcaoComNomeEstranho = CAMINHOS.flatMap(caminho => ACOES_COM_NOME_ESTRANHO.map(acao => cenaDaCorrida(caminho, {
+  nome: `ação ${acao} não existe`,
+  argumentos: { acao },
+})));
+
 const COMENTARIOS = [
   ['sem texto usa o texto padrão', undefined],
   ['com texto vazio usa o texto padrão', ''],
+  ['só com espaços é usado como veio', '   '],
   ['com aspas, barra, emoji e quebra de linha', 'Olá "mundo" 🔥 \\ fim\nlinha 2'],
   ['com texto de mais de trinta caracteres', 'um comentário bem comprido, que passa dos trinta caracteres do aviso'],
 ];
@@ -129,6 +137,7 @@ const cenasDeLogin = [
 
 const CENAS = [
   ...cenasDeCadaAcao,
+  ...cenasDeAcaoComNomeEstranho,
   ...cenasDeComentario,
   ...cenasDeResposta,
   ...cenasDeEmail,
