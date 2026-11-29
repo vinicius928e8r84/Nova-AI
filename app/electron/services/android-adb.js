@@ -32,4 +32,10 @@ function listarAparelhosAdb(adb) {
   });
 }
 
-module.exports = { listarAparelhosAdb };
+function executarComando(comando) {
+  return new Promise((resolve) => {
+    exec(comando, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
+  });
+}
+
+module.exports = { listarAparelhosAdb, executarComando };
