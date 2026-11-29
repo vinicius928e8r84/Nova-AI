@@ -148,12 +148,14 @@ async function assistir(farm, perfilId) {
   return { success: true };
 }
 
+const acaoNaPagina = acao => (typeof acao === 'string' && Object.hasOwn(ACOES_NA_PAGINA, acao) ? ACOES_NA_PAGINA[acao] : null);
+
 async function executarAcao(farm, janela, pedido) {
   const { acao, comentario, perfilId, plataforma } = pedido;
   farm._log(perfilId, `Platform: ${plataforma} | Action: ${acao}`, 'info');
   if (acao === 'watch') return assistir(farm, perfilId);
-  if (!Object.hasOwn(ACOES_NA_PAGINA, acao)) return { success: false, error: 'Unknown action' };
-  const passo = ACOES_NA_PAGINA[acao];
+  const passo = acaoNaPagina(acao);
+  if (!passo) return { success: false, error: 'Unknown action' };
   farm._log(perfilId, passo.aviso(comentario), 'info');
   return rodarNaPagina(janela, passo.script(comentario));
 }
