@@ -42,37 +42,39 @@ static NSArray<NSString *> *Match(NSString *pattern, NSString *s) {
     return g;
 }
 
-#define PADRAO_HOST "([A-Za-z0-9._-]{3,})"
-#define PADRAO_USUARIO "([^:@\\s]+)"
-#define PADRAO_PORTA "(\\d{1,5})"
+#define PADRAO_HOST @"([A-Za-z0-9._-]{3,})"
+#define PADRAO_USUARIO @"([^:@\\s]+)"
 
-static NSDictionary<NSString *, NSString *> *HostPortaUsuarioSenha(NSArray<NSString *> *g) {
-    return @{ @"host": g[0], @"porta": g[1], @"usuario": g[2], @"senha": g[3] };
+static NSArray<NSString *> *HostPortaUsuarioSenha(NSArray<NSString *> *g) {
+    return @[g[0], g[1], g[2], g[3]];
 }
 
-static NSDictionary<NSString *, NSString *> *UsuarioSenhaHostPorta(NSArray<NSString *> *g) {
-    return @{ @"usuario": g[0], @"senha": g[1], @"host": g[2], @"porta": g[3] };
+static NSArray<NSString *> *UsuarioSenhaHostPorta(NSArray<NSString *> *g) {
+    return @[g[2], g[3], g[0], g[1]];
 }
 
-static NSDictionary<NSString *, NSString *> *SoHostPorta(NSArray<NSString *> *g) {
-    return @{ @"host": g[0], @"porta": g[1], @"usuario": @"", @"senha": @"" };
+static NSArray<NSString *> *SoHostPorta(NSArray<NSString *> *g) {
+    return @[g[0], g[1], @"", @""];
 }
 
 typedef struct {
-    __unsafe_unretained NSString *padrao;
-    NSDictionary<NSString *, NSString *> *(*partes)(NSArray<NSString *> *);
+    __unsafe_unretained NSString *formato;
+    __unsafe_unretained NSString *primeiro;
+    __unsafe_unretained NSString *segundo;
+    NSArray<NSString *> *(*partes)(NSArray<NSString *> *);
 } FormatoDeProxy;
 
 static const FormatoDeProxy kFormatos[] = {
-    { @PADRAO_HOST ":" PADRAO_PORTA ":" PADRAO_USUARIO ":(.+)", HostPortaUsuarioSenha },
-    { @PADRAO_USUARIO ":(.*)@" PADRAO_HOST ":" PADRAO_PORTA, UsuarioSenhaHostPorta },
-    { @PADRAO_HOST ":" PADRAO_PORTA "@" PADRAO_USUARIO ":(.+)", HostPortaUsuarioSenha },
-    { @PADRAO_HOST ":" PADRAO_PORTA, SoHostPorta },
+    { @"%@:(\\d{1,5}):%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, HostPortaUsuarioSenha },
+    { @"%@:(.*)@%@:(\\d{1,5})", PADRAO_USUARIO, PADRAO_HOST, UsuarioSenhaHostPorta },
+    { @"%@:(\\d{1,5})@%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, HostPortaUsuarioSenha },
+    { @"%@:(\\d{1,5})", PADRAO_HOST, PADRAO_USUARIO, SoHostPorta },
 };
 
-static NSDictionary<NSString *, NSString *> *PartesDe(NSString *s) {
+static NSArray<NSString *> *PartesDe(NSString *s) {
     for (size_t i = 0; i < sizeof(kFormatos) / sizeof(kFormatos[0]); i++) {
-        NSArray<NSString *> *grupos = Match(kFormatos[i].padrao, s);
+        NSString *padrao = [NSString stringWithFormat:kFormatos[i].formato, kFormatos[i].primeiro, kFormatos[i].segundo];
+        NSArray<NSString *> *grupos = Match(padrao, s);
         if (grupos) return kFormatos[i].partes(grupos);
     }
     return nil;
@@ -82,21 +84,31 @@ static NSString *Aparado(NSString *s) {
     return [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
 }
 
+static BOOL EhAspas(unichar c) {
+    switch (c) {
+        case '"':
+        case '\'':
+        case '`':
+            return YES;
+        default:
+            return NO;
+    }
+}
+
 static BOOL EntreAspas(NSString *s) {
     if (s.length < 2) return NO;
     unichar inicio = [s characterAtIndex:0];
     unichar fim = [s characterAtIndex:s.length - 1];
-    return inicio == fim && [@"\"'`" rangeOfString:[NSString stringWithCharacters:&inicio length:1]].location != NSNotFound;
+    return inicio == fim && EhAspas(inicio);
 }
 
 static NSString *SemAspas(NSString *s) {
-    if (!EntreAspas(s)) return s;
-    return Aparado([s substringWithRange:NSMakeRange(1, s.length - 2)]);
+    return EntreAspas(s) ? Aparado([s substringWithRange:NSMakeRange(1, s.length - 2)]) : Aparado(s);
 }
 
 static NSString *SemBarrasNoFim(NSString *s) {
     while ([s hasSuffix:@"/"]) s = [s substringToIndex:s.length - 1];
-    return s;
+    return [s substringToIndex:s.length];
 }
 
 static NSString *EsquemaDe(NSString *s) {
@@ -106,7 +118,7 @@ static NSString *EsquemaDe(NSString *s) {
 
 static NSString *SemEsquema(NSString *s) {
     NSRange sep = [s rangeOfString:@"://"];
-    return sep.location == NSNotFound ? s : [s substringFromIndex:NSMaxRange(sep)];
+    return [s substringFromIndex:sep.location == NSNotFound ? 0 : NSMaxRange(sep)];
 }
 
 static NSString *RecusaDoEsquema(NSString *scheme) {
@@ -131,51 +143,46 @@ static id Recusar(NSString **error, NSString *motivo) {
     NSString *recusa = RecusaDoEsquema(scheme);
     if (recusa) return Recusar(error, recusa);
 
-    NSDictionary<NSString *, NSString *> *partes = PartesDe(SemEsquema(s));
+    NSArray<NSString *> *partes = PartesDe(SemEsquema(s));
     if (!partes) return Recusar(error, @"não achei host e porta nesta string: use "
                                        @"host:porta:usuario:senha, usuario:senha@host:porta, "
                                        @"host:porta@usuario:senha ou host:porta (a porta só tem números)");
 
-    int port = [partes[@"porta"] intValue];
+    int port = [partes[1] intValue];
     if (PortaForaDaFaixa(port)) return Recusar(error, @"porta fora da faixa 1-65535");
 
     ProxyConfig *c = [ProxyConfig new];
     c.scheme = scheme ?: SchemeForPort(port);
-    c.host = partes[@"host"];
+    c.host = partes[0];
     c.port = port;
-    c.user = partes[@"usuario"];
-    c.pass = partes[@"senha"];
+    c.user = partes[2];
+    c.pass = partes[3];
     c.localPort = 8899;
     c.schemeGuessed = scheme == nil;
     return c;
 }
 
-static NSDictionary *ConfigSalva(void) {
-    NSData *d = [NSData dataWithContentsOfFile:kConfigPath];
-    if (!d) return nil;
-    NSDictionary *j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
-    return [j isKindOfClass:[NSDictionary class]] ? j : nil;
+static void PreencherEndereco(ProxyConfig *c, NSDictionary *j) {
+    NSString *sch = [j[@"scheme"] isKindOfClass:[NSString class]] ? j[@"scheme"] : nil;
+    c.scheme = (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
+    c.host = j[@"host"] ?: @"";
+    c.port = [j[@"port"] intValue];
 }
 
-static NSString *EsquemaSalvo(id valor) {
-    NSString *sch = [valor isKindOfClass:[NSString class]] ? valor : nil;
-    return (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
-}
-
-static NSString *TextoSalvo(NSDictionary *j, NSString *chave) {
-    return j[chave] ?: @"";
+static void PreencherLogin(ProxyConfig *c, NSDictionary *j) {
+    c.user = j[@"user"] ?: @"";
+    c.pass = j[@"pass"] ?: @"";
+    c.localPort = j[@"localPort"] ? [j[@"localPort"] intValue] : 8899;
 }
 
 + (instancetype)load {
-    NSDictionary *j = ConfigSalva();
-    if (!j) return nil;
+    NSData *d = [NSData dataWithContentsOfFile:kConfigPath];
+    if (!d) return nil;
+    NSDictionary *j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
+    if (![j isKindOfClass:[NSDictionary class]]) return nil;
     ProxyConfig *c = [ProxyConfig new];
-    c.scheme = EsquemaSalvo(j[@"scheme"]);
-    c.host = TextoSalvo(j, @"host");
-    c.port = [j[@"port"] intValue];
-    c.user = TextoSalvo(j, @"user");
-    c.pass = TextoSalvo(j, @"pass");
-    c.localPort = j[@"localPort"] ? [j[@"localPort"] intValue] : 8899;
+    PreencherEndereco(c, j);
+    PreencherLogin(c, j);
     if (c.host.length == 0 || c.port <= 0) return nil;
     return c;
 }
