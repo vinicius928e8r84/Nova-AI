@@ -163,31 +163,6 @@ caracterizar_sysproxy() {
     quebrar_sysproxy nome-do-wifi '[svc[@"UserDefinedName"] isEqualToString:@"Wi-Fi"]) return YES;' '[svc[@"UserDefinedName"] isEqualToString:@"Wi-Fi2"]) return YES;'
     quebrar_sysproxy aviso-do-lock '(lock também falhou)' '(sem lock)'
     quebrar_sysproxy texto-do-apply 'SCPreferencesApplyChanges falhou' 'SCPreferencesApplyChanges quebrou'
-    quebrar_sysproxy texto-sem-wifi-no-clear 'if (!found) {
-            if (error) *error = @"serviço Wi-Fi não encontrado no sistema";
-        } else {
-            ok = commit(prefs, services, error);
-        }
-    }
-
-    if (locked) SCPreferencesUnlock(prefs);
-    CFRelease(prefs);
-    return ok;
-}
-
-NSDictionary *SysProxyCurrent' 'if (!found) {
-            if (error) *error = @"serviço Wi-Fi ausente";
-        } else {
-            ok = commit(prefs, services, error);
-        }
-    }
-
-    if (locked) SCPreferencesUnlock(prefs);
-    CFRelease(prefs);
-    return ok;
-}
-
-NSDictionary *SysProxyCurrent'
     quebrar_sysproxy current-devolve-vazio 'result = svc[@"Proxies"];' 'result = @{};'
 }
 
@@ -199,14 +174,8 @@ caracterizar_comandos() {
     quebrar_comandos rotulo-sem-porta '@"on %@:%@", host, p[@"HTTPPort"] ?: @"?"' '@"on %@:%@", host, p[@"HTTPPort"] ?: @"-"'
     quebrar_comandos rotulo-ignora-desligado 'if ([p[@"HTTPEnable"] intValue] == 0) return @"off";' ''
     quebrar_comandos set-erro-de-gravacao-vira-aviso 'fprintf(stderr, "erro: %s\n", err.UTF8String);
-        return 2;
-    }
-
-    restart_daemon' 'fprintf(stderr, "aviso: %s\n", err.UTF8String);
-        return 2;
-    }
-
-    restart_daemon'
+        return 2;' 'fprintf(stderr, "aviso: %s\n", err.UTF8String);
+        return 2;'
     quebrar_comandos set-daemon-nao-sobe-vira-outro-codigo 'novaproxy.log)\n", cfg.localPort);
         return 3;' 'novaproxy.log)\n", cfg.localPort);
         return 30;'

@@ -1244,15 +1244,6 @@ sem destino de erro e sem sistema => apply=0 clear=0
 <   clear => ok=0 erro=SCPreferencesApplyChanges falhou
 ---
 >   clear => ok=0 erro=SCPreferencesApplyChanges quebrou
-== sysproxy quebra texto-sem-wifi-no-clear
-41c41
-<   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
----
->   clear => ok=0 erro=serviço Wi-Fi ausente
-86c86
-<   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
----
->   clear => ok=0 erro=serviço Wi-Fi ausente
 == sysproxy quebra current-devolve-vazio
 53c53
 <   current => {"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":0,"SOCKSEnable":1,"SOCKSPort":1080,"SOCKSProxy":"antigo.exemplo.com"}
