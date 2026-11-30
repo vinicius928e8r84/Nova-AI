@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const { spawn } = require('child_process');
-const { executarComando } = require('./android-adb');
+const { executarComando, comandoDoAdb } = require('./android-adb');
 
 const EVENTO_DE_STATUS = 'physical-mobile:status-updated';
 const AVISO_JA_TRANSMITINDO = 'Já transmitindo';
@@ -15,8 +15,6 @@ const COMANDOS_DOS_APPS = new Map([
   ['stop', (pacote) => `shell su -c "am force-stop ${pacote}"`],
   ['clear', (pacote) => `shell su -c "pm clear ${pacote}"`],
 ]);
-
-const comandoDoAdb = (adb, deviceId, shell) => `"${adb}" -s ${deviceId} ${shell}`;
 
 function argumentosDoScrcpy(deviceId) {
   return [
