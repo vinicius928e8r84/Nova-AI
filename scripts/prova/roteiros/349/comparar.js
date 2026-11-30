@@ -11,7 +11,7 @@ const path = require('path');
 const MODULO_NOVO = path.join('app', 'electron', 'services', 'android-camera.js');
 const PORTA_DA_PONTE_NA_PROVA = '18778';
 const PORTA_DA_TRANSMISSAO = 8899;
-const PORTA_DO_SERVIDOR_ADB = 5037;
+const PORTAS_DO_SERVIDOR_ADB = [process.env.NOVA_PROVA_ADB_PORTA, '15037', '5037'].filter(Boolean);
 const PRAZO_DO_APP_EM_MS = 240000;
 const DESTINOS_DO_VIDEO = ['/sdcard/DCIM/Camera1/virtual.mp4', '/sdcard/nova_fake_cam.mp4', '/sdcard/DCIM/Camera/virtual.mp4', '/sdcard/DCIM/virtual.mp4'];
 const DESTINOS_DA_FOTO = ['/sdcard/DCIM/Camera1/virtual.bmp', '/sdcard/DCIM/Camera1/virtual.jpg', '/sdcard/DCIM/Camera1/virtual.png', '/sdcard/nova_fake_cam.jpg', '/sdcard/DCIM/Camera/virtual.jpg'];
@@ -64,8 +64,18 @@ function portaResponde(porta) {
   });
 }
 
+async function usarOServidorAdb() {
+  for (const porta of PORTAS_DO_SERVIDOR_ADB) {
+    if (await portaResponde(Number(porta))) {
+      process.env.ANDROID_ADB_SERVER_PORT = porta;
+      return;
+    }
+  }
+  throw new Error(`nenhum servidor adb em 127.0.0.1 (portas ${PORTAS_DO_SERVIDOR_ADB.join(', ')}): ligue o aparelho, ou o túnel até ele, antes da prova`);
+}
+
 async function conferirAMaquina() {
-  if (!(await portaResponde(PORTA_DO_SERVIDOR_ADB))) throw new Error('nenhum servidor adb em 127.0.0.1:5037: ligue o aparelho (ou o túnel até ele) antes da prova');
+  await usarOServidorAdb();
   if (await portaResponde(PORTA_DA_TRANSMISSAO)) throw new Error('a porta 8899 já está ocupada nesta máquina');
   if (naPath('frida')) throw new Error('o frida está instalado nesta máquina: a prova espera a falta dele');
 }
