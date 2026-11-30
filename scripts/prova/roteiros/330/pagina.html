@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prova 330</title>
+<body>
+<div id="account">__EMAIL__</div>
+<script>
+(async () => {
+  const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+  const comPrazo = (promessa, ms) => Promise.race([promessa, esperar(ms).then(() => 'prazo')]);
+  const enviar = (quem, dado) => fetch(`/relato?quem=${quem}`, { method: 'POST', body: JSON.stringify(dado) });
+  const visto = {};
+
+  async function lerNavegador() {
+    visto.navegador = {
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      language: navigator.language,
+      languages: navigator.languages,
+      webdriver: String(navigator.webdriver),
+      maxTouchPoints: navigator.maxTouchPoints,
+    };
+    if (navigator.userAgentData) {
+      const alta = await navigator.userAgentData.getHighEntropyValues(['architecture', 'bitness', 'model', 'platformVersion']);
+      visto.uaData = { mobile: navigator.userAgentData.mobile, platform: navigator.userAgentData.platform, architecture: alta.architecture, bitness: alta.bitness, model: alta.model, platformVersion: alta.platformVersion };
+    }
+    visto.tela = { largura: screen.width, altura: screen.height, dpr: devicePixelRatio, toqueGrosso: matchMedia('(pointer: coarse)').matches };
+    const fixo = new Date(Date.UTC(2026, 0, 15, 12, 0, 0));
+    const opcoes = Intl.DateTimeFormat().resolvedOptions();
+    visto.fuso = { intl: opcoes.timeZone, locale: opcoes.locale, deslocamento: fixo.getTimezoneOffset(), texto: fixo.toString() };
+    visto.disfarce = Boolean(window.__nova_stealth_applied);
+  }
+
+  function lerPosicao() {
+    return comPrazo(new Promise((pronto) => navigator.geolocation.getCurrentPosition(
+      (posicao) => pronto({ latitude: posicao.coords.latitude, longitude: posicao.coords.longitude, precisao: posicao.coords.accuracy }),
+      (erro) => pronto({ erro: erro.code }),
+    )), 4000);
+  }
+
+  async function lerCamera() {
+    const fluxo = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    const trilha = fluxo.getVideoTracks()[0];
+    const ajustes = trilha.getSettings();
+    const video = document.createElement('video');
+    video.muted = true;
+    video.srcObject = fluxo;
+    await video.play();
+    await esperar(1500);
+    const tela = document.createElement('canvas');
+    tela.width = 108;
+    tela.height = 192;
+    const contexto = tela.getContext('2d');
+    contexto.drawImage(video, 0, 0, 108, 192);
+    const pontos = contexto.getImageData(0, 0, 108, 192).data;
+    let soma = 0;
+    const cores = new Set();
+    for (let i = 0; i < pontos.length; i += 4) {
+      soma += pontos[i] + pontos[i + 1] + pontos[i + 2];
+      cores.add((pontos[i] >> 5) * 64 + (pontos[i + 1] >> 5) * 8 + (pontos[i + 2] >> 5));
+    }
+    const camera = {
+      rotulo: trilha.label,
+      largura: ajustes.width,
+      altura: ajustes.height,
+      quadros: Math.round(ajustes.frameRate || 0),
+      noElemento: [video.videoWidth, video.videoHeight],
+      brilhoMedio: Math.round(soma / (pontos.length / 4) / 3),
+      coresDistintas: cores.size,
+    };
+    trilha.stop();
+    return camera;
+  }
+
+  async function lerDispositivos() {
+    const lista = await navigator.mediaDevices.enumerateDevices();
+    return lista.map((item) => [item.kind, item.label, item.deviceId, item.groupId].join('|'));
+  }
+
+  function abrirQuadro() {
+    const endereco = new URLSearchParams(location.search).get('quadro');
+    if (!endereco) return Promise.resolve(null);
+    const quadro = document.createElement('iframe');
+    quadro.id = 'quadro';
+    const resposta = new Promise((pronto) => addEventListener('message', (evento) => pronto(evento.data), { once: true }));
+    quadro.src = endereco;
+    document.body.appendChild(quadro);
+    return comPrazo(resposta, 8000);
+  }
+
+  function lerTrabalhador() {
+    const fonte = 'postMessage({ userAgent: navigator.userAgent, platform: navigator.platform, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone, languages: navigator.languages })';
+    const trabalhador = new Worker(URL.createObjectURL(new Blob([fonte], { type: 'text/javascript' })));
+    const resposta = new Promise((pronto) => { trabalhador.onmessage = (evento) => pronto(evento.data); });
+    return comPrazo(resposta, 4000).finally(() => trabalhador.terminate());
+  }
+
+  async function passo(nome, ler) {
+    try {
+      visto[nome] = await ler();
+    } catch (erro) {
+      visto[nome] = { erro: String(erro && erro.name) };
+    }
+  }
+
+  await passo('base', lerNavegador);
+  await passo('posicao', lerPosicao);
+  await passo('camera', lerCamera);
+  await passo('dispositivos', lerDispositivos);
+  await passo('quadro', abrirQuadro);
+  await passo('trabalhador', lerTrabalhador);
+  await enviar('pagina', visto);
+  await esperar(1500);
+  const quadro = document.getElementById('quadro');
+  if (quadro) quadro.remove();
+  await enviar('removido', { quadroRemovido: Boolean(quadro) });
+})();
+</script>
