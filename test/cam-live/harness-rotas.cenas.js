@@ -6,7 +6,7 @@ const { RAIZ } = require('./harness.palco');
 
 const DIST = path.join(RAIZ, 'app/dist');
 const FIXTURES = path.join(__dirname, 'fixtures');
-const MODULOS_DA_JANELA = ['cam-live.js', 'cam-live-audio.js', 'cam-live-dados.js', 'cam-live-modelo.js', 'cam-live-geometria.js'];
+const MODULOS_DA_JANELA = ['cam-live.js', 'cam-live-audio.js', 'cam-live-dados.js', 'cam-live-modelo.js', 'cam-live-geometria.js', 'cam-live-documento.js'];
 const FIXTURES_DA_BANCADA = ['photo.png', 'clip.mp4', 'tone.wav', 'tiny.jpg'];
 const SAIDA_DO_FFPROBE = JSON.stringify({ streams: [{ codec_type: 'video', codec_name: 'h264', width: 1280, height: 720, nb_read_frames: '30' }] });
 
