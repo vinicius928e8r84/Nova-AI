@@ -282,8 +282,16 @@ test('testes: as outras regras continuam julgando o arquivo de teste', () => {
   assert.match(r.saida, /app\/test\/caso\.test\.js/);
 });
 
+test('licença: o texto da LICENSE acima do limite passa', () => {
+  const repo = criar();
+  repo.escrever({ LICENSE: comBytes(LIMITE * 2) });
+  const r = executar(repo);
+  repo.limpar();
+  assert.equal(r.codigo, 0, r.saida);
+});
+
 test('testes: cada glob da lista do limite-de-tamanho traz o motivo', () => {
   const lista = tamanhoDeArquivo.foraDoTeto;
-  assert.deepEqual(lista.map(({ glob }) => glob).sort(), ['*.test.*', 'fixtures/', 'test/', 'teste/', 'testes/', 'tests/']);
+  assert.deepEqual(lista.map(({ glob }) => glob).sort(), ['*.test.*', 'LICENSE', 'fixtures/', 'test/', 'teste/', 'testes/', 'tests/']);
   for (const item of lista) assert.ok(typeof item.motivo === 'string' && item.motivo.length > 10, item.glob);
 });
