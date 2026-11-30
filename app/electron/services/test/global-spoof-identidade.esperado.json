@@ -53,35 +53,31 @@
         ]
       },
       "inject": {
-        "bytes": 22770,
-        "sha256": "825dfe1d06670561b18d4ea91df7c73a229f872162cc60d46b3032e65a863136"
+        "bytes": 20853,
+        "sha256": "ce0866f1c1b7eba8195bc2393e4f71906ea33f0f2235c4a1a58e7566456c7186"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22770,
-      "sha256": "825dfe1d06670561b18d4ea91df7c73a229f872162cc60d46b3032e65a863136"
+      "bytes": 20853,
+      "sha256": "ce0866f1c1b7eba8195bc2393e4f71906ea33f0f2235c4a1a58e7566456c7186"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = 35.68;",
-      "var _tLng = 139.69;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": 35.68,
+      "longitude": 139.69,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -196,35 +192,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "deb195d9dcc9f43f3916e50142bf380596b49d25080c0f43cad94c09e4eddda0"
+        "bytes": 20854,
+        "sha256": "74ad1e7fa34ddce32ab59598d3d5e4950c0c0bc6a7c38522922f6cf2ab75de9b"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "deb195d9dcc9f43f3916e50142bf380596b49d25080c0f43cad94c09e4eddda0"
+      "bytes": 20854,
+      "sha256": "74ad1e7fa34ddce32ab59598d3d5e4950c0c0bc6a7c38522922f6cf2ab75de9b"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -339,35 +331,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "6c8256a58de19a5d346f0293211f30fe7b5d2cbdea9aaaa2d3f55c1fd4ec29c7"
+        "bytes": 20854,
+        "sha256": "b8e65ff564356f9f9b7b12b81ef888de92c75088f70c8fd595b9cc9b9246437d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "6c8256a58de19a5d346f0293211f30fe7b5d2cbdea9aaaa2d3f55c1fd4ec29c7"
+      "bytes": 20854,
+      "sha256": "b8e65ff564356f9f9b7b12b81ef888de92c75088f70c8fd595b9cc9b9246437d"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -482,35 +470,31 @@
         ]
       },
       "inject": {
-        "bytes": 22770,
-        "sha256": "3acfb0f2f63da4df1d7013169406ab2d31640713d1e6a1ac503b378a506396b9"
+        "bytes": 20853,
+        "sha256": "bd44cb69095c845ffb33fd878001cf0387163189a9180c9543a637e0930474ad"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22770,
-      "sha256": "3acfb0f2f63da4df1d7013169406ab2d31640713d1e6a1ac503b378a506396b9"
+      "bytes": 20853,
+      "sha256": "bd44cb69095c845ffb33fd878001cf0387163189a9180c9543a637e0930474ad"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = 35.68;",
-      "var _tLng = 139.69;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": 35.68,
+      "longitude": 139.69,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -625,35 +609,31 @@
         ]
       },
       "inject": {
-        "bytes": 22777,
-        "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+        "bytes": 20860,
+        "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22777,
-      "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+      "bytes": 20860,
+      "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/Sao_Paulo\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/Sao_Paulo",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -768,35 +748,31 @@
         ]
       },
       "inject": {
-        "bytes": 22777,
-        "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+        "bytes": 20860,
+        "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22777,
-      "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+      "bytes": 20860,
+      "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/Sao_Paulo\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/Sao_Paulo",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -908,35 +884,31 @@
         ]
       },
       "inject": {
-        "bytes": 22777,
-        "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+        "bytes": 20860,
+        "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22777,
-      "sha256": "bb0943c671a9fb3a65148cdbc29ce63f6f2d6868cb34047808477fed315c1d8d"
+      "bytes": 20860,
+      "sha256": "7c9a2dcac7b26b8a7c5eb4e8c2157ed6fee860e8240911313023f9aeb9787341"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/Sao_Paulo\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/Sao_Paulo",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1044,35 +1016,31 @@
         ]
       },
       "inject": {
-        "bytes": 22778,
-        "sha256": "c49ac71e455ab9d149edce6e4c685a9da5f7870536b80c83b6c25c7ccc011b17"
+        "bytes": 20818,
+        "sha256": "d655acb4d62d2adfd41b07afbf6505ac6a3fadacae89dee4acbd041c7558cc2d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22778,
-      "sha256": "c49ac71e455ab9d149edce6e4c685a9da5f7870536b80c83b6c25c7ccc011b17"
+      "bytes": 20818,
+      "sha256": "d655acb4d62d2adfd41b07afbf6505ac6a3fadacae89dee4acbd041c7558cc2d"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Paris\";",
-      "var _tOffset = -60;",
-      "var _tLat = undefined;",
-      "var _tLng = undefined;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0100 (Custom Timezone)\";",
-      "var _tLocale = \"fr-FR\";",
-      "var _tLocales = [\"fr-FR\",\"fr\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Paris",
+      "deslocamento": -60,
+      "latitude": "undefined",
+      "longitude": "undefined",
+      "rotuloGmt": "GMT+0100 (Custom Timezone)",
+      "idioma": "fr-FR",
+      "idiomas": [
+        "fr-FR",
+        "fr",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1185,35 +1153,31 @@
         ]
       },
       "inject": {
-        "bytes": 22767,
-        "sha256": "95d3e07471bb3045be5db99440eaa162c83d9cfaf9fc92e7970a156f9e52a345"
+        "bytes": 20850,
+        "sha256": "3123737d8484194f8bdd085bc4ada5fc2336cd52ef858cff2975d4e10c497c8a"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22767,
-      "sha256": "95d3e07471bb3045be5db99440eaa162c83d9cfaf9fc92e7970a156f9e52a345"
+      "bytes": 20850,
+      "sha256": "3123737d8484194f8bdd085bc4ada5fc2336cd52ef858cff2975d4e10c497c8a"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Brasilia Standard Time)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Brasilia Standard Time)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1348,35 +1312,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+        "bytes": 20854,
+        "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+      "bytes": 20854,
+      "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1489,35 +1449,31 @@
         ]
       },
       "inject": {
-        "bytes": 22765,
-        "sha256": "20b0a793513d86ddf257aa7cfb4b3c95af6ec2ea1e90988dce9b7d959582047a"
+        "bytes": 20848,
+        "sha256": "5ed04822ff0a87304fafd8cfd25a11eab8a8d3524603a281eacf1acdd04687a8"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22765,
-      "sha256": "20b0a793513d86ddf257aa7cfb4b3c95af6ec2ea1e90988dce9b7d959582047a"
+      "bytes": 20848,
+      "sha256": "5ed04822ff0a87304fafd8cfd25a11eab8a8d3524603a281eacf1acdd04687a8"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = 0;",
-      "var _tLng = -9.14;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": 0,
+      "longitude": -9.14,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1625,35 +1581,31 @@
         ]
       },
       "inject": {
-        "bytes": 22770,
-        "sha256": "b224e393ad0dfe694c03b7bfa44181a3229b0f9e3fd67e9b8859176672958da5"
+        "bytes": 20853,
+        "sha256": "4aece8800ddc43e3a156d5f8d3891a4b00e30aec7f5b5f81047dd2d95d9a7e7c"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22770,
-      "sha256": "b224e393ad0dfe694c03b7bfa44181a3229b0f9e3fd67e9b8859176672958da5"
+      "bytes": 20853,
+      "sha256": "4aece8800ddc43e3a156d5f8d3891a4b00e30aec7f5b5f81047dd2d95d9a7e7c"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -9.14;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -9.14,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1761,35 +1713,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+        "bytes": 20854,
+        "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+      "bytes": 20854,
+      "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -1897,35 +1845,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+        "bytes": 20854,
+        "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+      "bytes": 20854,
+      "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2033,35 +1977,30 @@
         ]
       },
       "inject": {
-        "bytes": 22772,
-        "sha256": "915174646c1df9f2265b6fcf96844cf45d9141dec709e28a075e57b53977c70b"
+        "bytes": 20855,
+        "sha256": "a5cef89fcf5fb7ef632065a90d3484d37007d3084701fee3aa345328360eeee8"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22772,
-      "sha256": "915174646c1df9f2265b6fcf96844cf45d9141dec709e28a075e57b53977c70b"
+      "bytes": 20855,
+      "sha256": "a5cef89fcf5fb7ef632065a90d3484d37007d3084701fee3aa345328360eeee8"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Pacific/Auckland\";",
-      "var _tOffset = -780;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+1300 (Custom Timezone)\";",
-      "var _tLocale = \"en-NZ\";",
-      "var _tLocales = [\"en-NZ\",\"en\",\"en-US\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Pacific/Auckland",
+      "deslocamento": -780,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+1300 (Custom Timezone)",
+      "idioma": "en-NZ",
+      "idiomas": [
+        "en-NZ",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2170,35 +2109,31 @@
         ]
       },
       "inject": {
-        "bytes": 22790,
-        "sha256": "35fdcc8d8defd762fb29b9161fa0b42258b1c543b0dd45b799446177ed8550fe"
+        "bytes": 20871,
+        "sha256": "5ed00a3af3b0317724513120cdef1327dd0d9558b6800bde1fbca59634757169"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22790,
-      "sha256": "35fdcc8d8defd762fb29b9161fa0b42258b1c543b0dd45b799446177ed8550fe"
+      "bytes": 20871,
+      "sha256": "5ed00a3af3b0317724513120cdef1327dd0d9558b6800bde1fbca59634757169"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/Sao_Paulo\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/Sao_Paulo",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -2306,35 +2241,30 @@
         ]
       },
       "inject": {
-        "bytes": 22788,
-        "sha256": "ea762f12505050334e9e43ac1d27bb3b64ab0f98ab52a355057a45c976023672"
+        "bytes": 20851,
+        "sha256": "f2dc261d05158bbe6010125330a7cb0e6ed906a2533b9a9b9f945ca6b7cc4bd7"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22788,
-      "sha256": "ea762f12505050334e9e43ac1d27bb3b64ab0f98ab52a355057a45c976023672"
+      "bytes": 20851,
+      "sha256": "f2dc261d05158bbe6010125330a7cb0e6ed906a2533b9a9b9f945ca6b7cc4bd7"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2442,35 +2372,31 @@
         ]
       },
       "inject": {
-        "bytes": 22769,
-        "sha256": "e51d45d0fe4202561d498ee6049bacab6f0d7c937fb2d0c21c7ba64af894b46d"
+        "bytes": 20852,
+        "sha256": "0a8e6ed93ac0fec2bba3858f6686ac721a9a4a4f7a36ef1bbeb1ff10fc07864e"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22769,
-      "sha256": "e51d45d0fe4202561d498ee6049bacab6f0d7c937fb2d0c21c7ba64af894b46d"
+      "bytes": 20852,
+      "sha256": "0a8e6ed93ac0fec2bba3858f6686ac721a9a4a4f7a36ef1bbeb1ff10fc07864e"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Marte/Fobos\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Marte/Fobos",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2578,35 +2504,31 @@
         ]
       },
       "inject": {
-        "bytes": 22773,
-        "sha256": "2af1a97d24f641880dc0e4fe911aa95f83083e34b27302db0487e13132dbc459"
+        "bytes": 20856,
+        "sha256": "5ec08306b32f1ec3ee4b447c38df1f40c8f9deab4fca297e65fea6d5cfd86170"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22773,
-      "sha256": "2af1a97d24f641880dc0e4fe911aa95f83083e34b27302db0487e13132dbc459"
+      "bytes": 20856,
+      "sha256": "5ec08306b32f1ec3ee4b447c38df1f40c8f9deab4fca297e65fea6d5cfd86170"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Kolkata\";",
-      "var _tOffset = -330;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0530 (Custom Timezone)\";",
-      "var _tLocale = \"hi-IN\";",
-      "var _tLocales = [\"hi-IN\",\"hi\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Kolkata",
+      "deslocamento": -330,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0530 (Custom Timezone)",
+      "idioma": "hi-IN",
+      "idiomas": [
+        "hi-IN",
+        "hi",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2714,35 +2636,30 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "dd01d24b9c5f9ea23d7d60c66cf80eda7fc8aeab943b9b851f9e535c4533b61e"
+        "bytes": 20854,
+        "sha256": "6a7cf9e21253314c22af352aeb6a809fca1cbe5ace37668ed81d1340031a874a"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "dd01d24b9c5f9ea23d7d60c66cf80eda7fc8aeab943b9b851f9e535c4533b61e"
+      "bytes": 20854,
+      "sha256": "6a7cf9e21253314c22af352aeb6a809fca1cbe5ace37668ed81d1340031a874a"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/St_Johns\";",
-      "var _tOffset = 210;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0330 (Custom Timezone)\";",
-      "var _tLocale = \"en-CA\";",
-      "var _tLocales = [\"en-CA\",\"en\",\"en-US\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/St_Johns",
+      "deslocamento": 210,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0330 (Custom Timezone)",
+      "idioma": "en-CA",
+      "idiomas": [
+        "en-CA",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2850,35 +2767,30 @@
         ]
       },
       "inject": {
-        "bytes": 22772,
-        "sha256": "93a96bbb3d8bdb246d0533160e61fc5ef893a50d70f7a7de7988c23b6c0a6fc1"
+        "bytes": 20855,
+        "sha256": "4e70fa3e95c11527e642b0e68278d2f753b2d96eeacbc783a915d7e417b7ec0e"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22772,
-      "sha256": "93a96bbb3d8bdb246d0533160e61fc5ef893a50d70f7a7de7988c23b6c0a6fc1"
+      "bytes": 20855,
+      "sha256": "4e70fa3e95c11527e642b0e68278d2f753b2d96eeacbc783a915d7e417b7ec0e"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Australia/Sydney\";",
-      "var _tOffset = -660;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+1100 (Custom Timezone)\";",
-      "var _tLocale = \"en-AU\";",
-      "var _tLocales = [\"en-AU\",\"en\",\"en-US\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Australia/Sydney",
+      "deslocamento": -660,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+1100 (Custom Timezone)",
+      "idioma": "en-AU",
+      "idiomas": [
+        "en-AU",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -2987,35 +2899,30 @@
         ]
       },
       "inject": {
-        "bytes": 22801,
-        "sha256": "ea75bdcc3920ff3a40c51d325c276b22e3ba04ed81513e5f2c13e856001549c3"
+        "bytes": 20862,
+        "sha256": "4c031ac4998d5e462127dbd5adff2071fee84fbb4b21859fec88400373a2d33f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22801,
-      "sha256": "ea75bdcc3920ff3a40c51d325c276b22e3ba04ed81513e5f2c13e856001549c3"
+      "bytes": 20862,
+      "sha256": "4c031ac4998d5e462127dbd5adff2071fee84fbb4b21859fec88400373a2d33f"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3124,35 +3031,30 @@
         ]
       },
       "inject": {
-        "bytes": 22801,
-        "sha256": "ea75bdcc3920ff3a40c51d325c276b22e3ba04ed81513e5f2c13e856001549c3"
+        "bytes": 20862,
+        "sha256": "4c031ac4998d5e462127dbd5adff2071fee84fbb4b21859fec88400373a2d33f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22801,
-      "sha256": "ea75bdcc3920ff3a40c51d325c276b22e3ba04ed81513e5f2c13e856001549c3"
+      "bytes": 20862,
+      "sha256": "4c031ac4998d5e462127dbd5adff2071fee84fbb4b21859fec88400373a2d33f"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3261,35 +3163,30 @@
         ]
       },
       "inject": {
-        "bytes": 22789,
-        "sha256": "ab1a097b521b90abdd700b55442d586ff006ec656ac7eb745a47cd06784a17fc"
+        "bytes": 20850,
+        "sha256": "9fd3f5c3864827b4acf524355e5fe6645aa8dd5ed0237dae55bc06a16514d811"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22789,
-      "sha256": "ab1a097b521b90abdd700b55442d586ff006ec656ac7eb745a47cd06784a17fc"
+      "bytes": 20850,
+      "sha256": "9fd3f5c3864827b4acf524355e5fe6645aa8dd5ed0237dae55bc06a16514d811"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 0;",
-      "var _tLng = 0;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 0,
+      "longitude": 0,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3398,35 +3295,31 @@
         ]
       },
       "inject": {
-        "bytes": 22786,
-        "sha256": "ab2701141e3b5b80830b3125287a1d0f9cece3b6128931a8d3ce830e187a9af4"
+        "bytes": 20847,
+        "sha256": "c96d6fc117fbfc6762fb641e1a612ec40d0594669ac88457e293ed92fad0af20"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22786,
-      "sha256": "ab2701141e3b5b80830b3125287a1d0f9cece3b6128931a8d3ce830e187a9af4"
+      "bytes": 20847,
+      "sha256": "c96d6fc117fbfc6762fb641e1a612ec40d0594669ac88457e293ed92fad0af20"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"\";",
-      "var _tOffset = -330;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0530 (India)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "",
+      "deslocamento": -330,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0530 (India)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3542,35 +3435,31 @@
         ]
       },
       "inject": {
-        "bytes": 22799,
-        "sha256": "2e9e8bfe047a33a426a638dcacfe9a0b6c1b02f4ac0b76784d8d39296c2d7cba"
+        "bytes": 20860,
+        "sha256": "04653fd5bcfb1485ac81c00aaf498d92c8debf7c2283babd70cdad1eb877fe97"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22799,
-      "sha256": "2e9e8bfe047a33a426a638dcacfe9a0b6c1b02f4ac0b76784d8d39296c2d7cba"
+      "bytes": 20860,
+      "sha256": "04653fd5bcfb1485ac81c00aaf498d92c8debf7c2283babd70cdad1eb877fe97"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Gulf Standard Time)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Gulf Standard Time)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3686,35 +3575,30 @@
         ]
       },
       "inject": {
-        "bytes": 22773,
-        "sha256": "af7270430565f3ff0c78705913fed9d5dcc65ec5329ad1e053b71a65a15744f6"
+        "bytes": 20854,
+        "sha256": "ca8d8838a470689bd2b99556d637bbd96cc2f1001988d7302ecf64b684efc523"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22773,
-      "sha256": "af7270430565f3ff0c78705913fed9d5dcc65ec5329ad1e053b71a65a15744f6"
+      "bytes": 20854,
+      "sha256": "ca8d8838a470689bd2b99556d637bbd96cc2f1001988d7302ecf64b684efc523"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt\";",
-      "var _tLocales = [\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt",
+      "idiomas": [
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3823,35 +3707,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "d37afebedb5f30fad9f736783be9102349290726fbe9c0ae5055bacb4a585bf4"
+        "bytes": 20865,
+        "sha256": "9b68c7ad14c407ff10dd67d22e0efa2c3397c9b02dc0176a90c311dedf614a02"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "d37afebedb5f30fad9f736783be9102349290726fbe9c0ae5055bacb4a585bf4"
+      "bytes": 20865,
+      "sha256": "9b68c7ad14c407ff10dd67d22e0efa2c3397c9b02dc0176a90c311dedf614a02"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -3960,35 +3840,29 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "f07784a49a28580f488cc55f28ed9f5fe70613f84e6c310737fed4e7889d4190"
+        "bytes": 20852,
+        "sha256": "b064a15d55b7cf180f8e3a44f6ba31ab93d383ed2b29af5e3f1e8c0ad405482a"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "f07784a49a28580f488cc55f28ed9f5fe70613f84e6c310737fed4e7889d4190"
+      "bytes": 20852,
+      "sha256": "b064a15d55b7cf180f8e3a44f6ba31ab93d383ed2b29af5e3f1e8c0ad405482a"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"en-US\";",
-      "var _tLocales = [\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "en-US",
+      "idiomas": [
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4097,35 +3971,29 @@
         ]
       },
       "inject": {
-        "bytes": 22768,
-        "sha256": "a6b4bd97f80c2ea726bd195d5ec21447f7bb8c7030e096338c4ee2808b9affeb"
+        "bytes": 20849,
+        "sha256": "a402d79dd4497585787af968d876e1f0cef777b2a1d0ce9aa8f6d572c6c55eba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22768,
-      "sha256": "a6b4bd97f80c2ea726bd195d5ec21447f7bb8c7030e096338c4ee2808b9affeb"
+      "bytes": 20849,
+      "sha256": "a402d79dd4497585787af968d876e1f0cef777b2a1d0ce9aa8f6d572c6c55eba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"en\";",
-      "var _tLocales = [\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "en",
+      "idiomas": [
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4234,35 +4102,30 @@
         ]
       },
       "inject": {
-        "bytes": 22779,
-        "sha256": "aee946acd871f9186aa012b4d387c7dc073e5ac2cead98ccd7a3c46e04568525"
+        "bytes": 20860,
+        "sha256": "769ab6559ad783aa7ed8c9a0fd1b18d1bba15b764d277b05cb1501b756d6ff92"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22779,
-      "sha256": "aee946acd871f9186aa012b4d387c7dc073e5ac2cead98ccd7a3c46e04568525"
+      "bytes": 20860,
+      "sha256": "769ab6559ad783aa7ed8c9a0fd1b18d1bba15b764d277b05cb1501b756d6ff92"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"en-GB\";",
-      "var _tLocales = [\"en-GB\",\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "en-GB",
+      "idiomas": [
+        "en-GB",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4372,35 +4235,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4534,35 +4393,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4672,35 +4527,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4834,35 +4685,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -4995,35 +4842,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5157,35 +5000,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5319,35 +5158,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5457,35 +5292,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5595,35 +5426,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5733,35 +5560,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -5871,35 +5694,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6032,35 +5851,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6169,35 +5984,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6306,35 +6117,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6442,35 +6249,31 @@
         ]
       },
       "inject": {
-        "bytes": 22780,
-        "sha256": "2689ebafb2a334cbe084a79e41288b173fb780be43330f92e3029053dde9432d"
+        "bytes": 20863,
+        "sha256": "bf092538caa203b9221ae347fe2844fbc2a75f493fd46891bc8c71f1d46a0695"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22780,
-      "sha256": "2689ebafb2a334cbe084a79e41288b173fb780be43330f92e3029053dde9432d"
+      "bytes": 20863,
+      "sha256": "bf092538caa203b9221ae347fe2844fbc2a75f493fd46891bc8c71f1d46a0695"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -6578,35 +6381,31 @@
         ]
       },
       "inject": {
-        "bytes": 22762,
-        "sha256": "d4de43a52198ddf145bdb67e694fa3cb30ada334ab7d297363446b56e2f85b7e"
+        "bytes": 20844,
+        "sha256": "823dde2cd51559534ab05523d91b0b767295f869611e0c2b175745611772c993"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22762,
-      "sha256": "d4de43a52198ddf145bdb67e694fa3cb30ada334ab7d297363446b56e2f85b7e"
+      "bytes": 20844,
+      "sha256": "823dde2cd51559534ab05523d91b0b767295f869611e0c2b175745611772c993"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1440;",
-      "var _h = 900;",
-      "var _cW = 1440;",
-      "var _cH = 900;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1440,
+      "alturaDaCamera": 900
+    },
     "clipe": [
       [
         0,
@@ -6715,35 +6514,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6852,35 +6647,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -6988,35 +6779,31 @@
         ]
       },
       "inject": {
-        "bytes": 22830,
-        "sha256": "949e69077ef085c0df3e6ddf2eead5723bafd70ddb42c1a759399ad0d460cd71"
+        "bytes": 20912,
+        "sha256": "64b1995fff74df3f85cb698b6e584be819f83b362331086f1dee644575d62a73"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22830,
-      "sha256": "949e69077ef085c0df3e6ddf2eead5723bafd70ddb42c1a759399ad0d460cd71"
+      "bytes": 20912,
+      "sha256": "64b1995fff74df3f85cb698b6e584be819f83b362331086f1dee644575d62a73"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1366;",
-      "var _h = 768;",
-      "var _cW = 1366;",
-      "var _cH = 768;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1366,
+      "alturaDaCamera": 768
+    },
     "clipe": [
       [
         0,
@@ -7124,35 +6911,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -7260,35 +7043,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -7396,35 +7175,31 @@
         ]
       },
       "inject": {
-        "bytes": 22778,
-        "sha256": "6b05e8e7a94a1d636caaea7ea4c30333350a59c1fd54eabe388359e21ee96880"
+        "bytes": 20862,
+        "sha256": "831246518f6bb6ce3c09cebe370a3e3cb2e000581bfd056de7a435c5fd9d7d67"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22778,
-      "sha256": "6b05e8e7a94a1d636caaea7ea4c30333350a59c1fd54eabe388359e21ee96880"
+      "bytes": 20862,
+      "sha256": "831246518f6bb6ce3c09cebe370a3e3cb2e000581bfd056de7a435c5fd9d7d67"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1280;",
-      "var _h = 0;",
-      "var _cW = 1280;",
-      "var _cH = 0;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1280,
+      "alturaDaCamera": 0
+    },
     "clipe": [
       [
         0,
@@ -7532,35 +7307,31 @@
         ]
       },
       "inject": {
-        "bytes": 22780,
-        "sha256": "11d09367687e90bfdd6fa2aa4cdabc74c73e5840cc851c899d598aa1e80e2456"
+        "bytes": 20863,
+        "sha256": "586c8cbaf87e0b5ed67c6cc117d534f9cacf941dc7b71e0d8d9d137f0dd201b1"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22780,
-      "sha256": "11d09367687e90bfdd6fa2aa4cdabc74c73e5840cc851c899d598aa1e80e2456"
+      "bytes": 20863,
+      "sha256": "586c8cbaf87e0b5ed67c6cc117d534f9cacf941dc7b71e0d8d9d137f0dd201b1"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 800;",
-      "var _h = 600;",
-      "var _cW = 800;",
-      "var _cH = 600;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 800,
+      "alturaDaCamera": 600
+    },
     "clipe": [
       [
         0,
@@ -7668,35 +7439,31 @@
         ]
       },
       "inject": {
-        "bytes": 22762,
-        "sha256": "d4de43a52198ddf145bdb67e694fa3cb30ada334ab7d297363446b56e2f85b7e"
+        "bytes": 20844,
+        "sha256": "823dde2cd51559534ab05523d91b0b767295f869611e0c2b175745611772c993"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22762,
-      "sha256": "d4de43a52198ddf145bdb67e694fa3cb30ada334ab7d297363446b56e2f85b7e"
+      "bytes": 20844,
+      "sha256": "823dde2cd51559534ab05523d91b0b767295f869611e0c2b175745611772c993"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1440;",
-      "var _h = 900;",
-      "var _cW = 1440;",
-      "var _cH = 900;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1440,
+      "alturaDaCamera": 900
+    },
     "clipe": [
       [
         0,
@@ -7805,35 +7572,31 @@
         ]
       },
       "inject": {
-        "bytes": 22832,
-        "sha256": "a24a7e508449e388eeb2b14a7257061e08bfaf54aa0b2465970a1cbd01f37d05"
+        "bytes": 20913,
+        "sha256": "8ab419d2b9eff7e9609109092c8e6d6ab1417445b1ccaea78966b97d568631ff"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22832,
-      "sha256": "a24a7e508449e388eeb2b14a7257061e08bfaf54aa0b2465970a1cbd01f37d05"
+      "bytes": 20913,
+      "sha256": "8ab419d2b9eff7e9609109092c8e6d6ab1417445b1ccaea78966b97d568631ff"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -7942,35 +7705,31 @@
         ]
       },
       "inject": {
-        "bytes": 22784,
-        "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22784,
-      "sha256": "1f64fd277664804e6614d785a0c0eea58d502c377771eec0d01da8ec49dd6e63"
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -8078,35 +7837,31 @@
         ]
       },
       "inject": {
-        "bytes": 22771,
-        "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+        "bytes": 20854,
+        "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22771,
-      "sha256": "ba830594226cbc9a9684681cf799f6fa5f6707914cd68495350d3d27e0130269"
+      "bytes": 20854,
+      "sha256": "a2a09337495c7ca0b6da0ccafd43c55269848595e703903c32c088a9ec15bb31"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 412;",
-      "var _cH = 915;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 412,
+      "alturaDaCamera": 915
+    },
     "clipe": [
       [
         0,
@@ -8218,35 +7973,31 @@
         ]
       },
       "inject": {
-        "bytes": 22772,
-        "sha256": "a1b7c04dddcd454d1732745ea55aace016190d7e0f9705a99b402e4f48f9278c"
+        "bytes": 20855,
+        "sha256": "1fa890c1dcde7fe0f381d7e03336ccb8f07e921ba2dcd0377af082bd7603023f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22772,
-      "sha256": "a1b7c04dddcd454d1732745ea55aace016190d7e0f9705a99b402e4f48f9278c"
+      "bytes": 20855,
+      "sha256": "1fa890c1dcde7fe0f381d7e03336ccb8f07e921ba2dcd0377af082bd7603023f"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -8372,35 +8123,31 @@
         ]
       },
       "inject": {
-        "bytes": 22760,
-        "sha256": "431880684daddf338cba42c858dd1e4beeff6c981aebfdd82b26ffb708d4e216"
+        "bytes": 20843,
+        "sha256": "3e11a14f06928bf3bc0b28c8f596444b25335f1fa202eb2b47482eb8f03056b8"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22760,
-      "sha256": "431880684daddf338cba42c858dd1e4beeff6c981aebfdd82b26ffb708d4e216"
+      "bytes": 20843,
+      "sha256": "3e11a14f06928bf3bc0b28c8f596444b25335f1fa202eb2b47482eb8f03056b8"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -8526,35 +8273,31 @@
         ]
       },
       "inject": {
-        "bytes": 22772,
-        "sha256": "1c87fb0a78158bdd3967beeaae0e547a73a54c7702b83a92892d1a00b92710f5"
+        "bytes": 20855,
+        "sha256": "1fa890c1dcde7fe0f381d7e03336ccb8f07e921ba2dcd0377af082bd7603023f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22772,
-      "sha256": "1c87fb0a78158bdd3967beeaae0e547a73a54c7702b83a92892d1a00b92710f5"
+      "bytes": 20855,
+      "sha256": "1fa890c1dcde7fe0f381d7e03336ccb8f07e921ba2dcd0377af082bd7603023f"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 360;",
-      "var _h = 800;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -8676,35 +8419,31 @@
         ]
       },
       "inject": {
-        "bytes": 22762,
-        "sha256": "382fc0eb6e63d2b3750699bbcfd94e3ecfb7f20e5054151aef0e6f4c98e3f2fe"
+        "bytes": 20844,
+        "sha256": "07bd708ab8cfb1536f7d4946d0232dd305ba1a3dcd6805d48f2b025e349006b9"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22762,
-      "sha256": "382fc0eb6e63d2b3750699bbcfd94e3ecfb7f20e5054151aef0e6f4c98e3f2fe"
+      "bytes": 20844,
+      "sha256": "07bd708ab8cfb1536f7d4946d0232dd305ba1a3dcd6805d48f2b025e349006b9"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Europe/Lisbon\";",
-      "var _tOffset = 0;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0000 (Custom Timezone)\";",
-      "var _tLocale = \"pt-PT\";",
-      "var _tLocales = [\"pt-PT\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 1280;",
-      "var _h = 720;",
-      "var _cW = 1280;",
-      "var _cH = 720;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1280,
+      "alturaDaCamera": 720
+    },
     "clipe": [
       [
         0,
@@ -8817,35 +8556,31 @@
         ]
       },
       "inject": {
-        "bytes": 22820,
-        "sha256": "bf9e9898599e9c9404708acd3f2f5546711428d9be6b70155acbe0e6ee3d9b96"
+        "bytes": 20855,
+        "sha256": "8d2fee8b992fbc9436ea2dfc68300c0803288453860a47733241253a76be8530"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22820,
-      "sha256": "bf9e9898599e9c9404708acd3f2f5546711428d9be6b70155acbe0e6ee3d9b96"
+      "bytes": 20855,
+      "sha256": "8d2fee8b992fbc9436ea2dfc68300c0803288453860a47733241253a76be8530"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -8973,35 +8708,31 @@
         ]
       },
       "inject": {
-        "bytes": 22824,
-        "sha256": "132aea57e396e7620f325715df82810f00a49b5f712c178684252ae12fded82d"
+        "bytes": 20843,
+        "sha256": "67e1d393ac17d2a3c6a46a6b9baa3f85e68cab7b0982708c12f3a49802bd7848"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22824,
-      "sha256": "132aea57e396e7620f325715df82810f00a49b5f712c178684252ae12fded82d"
+      "bytes": 20843,
+      "sha256": "67e1d393ac17d2a3c6a46a6b9baa3f85e68cab7b0982708c12f3a49802bd7848"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -9149,35 +8880,31 @@
         ]
       },
       "inject": {
-        "bytes": 22832,
-        "sha256": "c546ca5cd28797aded600d8d962c26f73beaeac336e2df299fa44b07049bd38e"
+        "bytes": 20865,
+        "sha256": "3197b05a51de9c8b0205e34f8d3de0797f8018ac3b0dd8f6a20cabb09c6eb7cc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22832,
-      "sha256": "c546ca5cd28797aded600d8d962c26f73beaeac336e2df299fa44b07049bd38e"
+      "bytes": 20865,
+      "sha256": "3197b05a51de9c8b0205e34f8d3de0797f8018ac3b0dd8f6a20cabb09c6eb7cc"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -9289,35 +9016,31 @@
         ]
       },
       "inject": {
-        "bytes": 22772,
-        "sha256": "22bd6b55cc654388571637e54fb3885d79f01510ce0cf17fd6cd3e177102f37e"
+        "bytes": 20855,
+        "sha256": "8d2fee8b992fbc9436ea2dfc68300c0803288453860a47733241253a76be8530"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22772,
-      "sha256": "22bd6b55cc654388571637e54fb3885d79f01510ce0cf17fd6cd3e177102f37e"
+      "bytes": 20855,
+      "sha256": "8d2fee8b992fbc9436ea2dfc68300c0803288453860a47733241253a76be8530"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -9444,35 +9167,30 @@
         ]
       },
       "inject": {
-        "bytes": 22859,
-        "sha256": "1d0ac958d2d5b02a6813bc2d58d38eba0c63b3d8e2b67c1bcd40c70583ab18f5"
+        "bytes": 20874,
+        "sha256": "2f84f061fa49ca03421eadaf6f4d545262e6501214a77aaec214f88e49b1970f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22859,
-      "sha256": "1d0ac958d2d5b02a6813bc2d58d38eba0c63b3d8e2b67c1bcd40c70583ab18f5"
+      "bytes": 20874,
+      "sha256": "2f84f061fa49ca03421eadaf6f4d545262e6501214a77aaec214f88e49b1970f"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -9599,35 +9317,31 @@
         ]
       },
       "inject": {
-        "bytes": 22823,
-        "sha256": "16e45592b1db6aedc00521ed1759c3b84610c598edd685a9c3ccca678d0d1b3a"
+        "bytes": 20842,
+        "sha256": "653a7b7a6730e36e6d0e59e10b7814ecfc0295e631809cb1447b87402c63359a"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22823,
-      "sha256": "16e45592b1db6aedc00521ed1759c3b84610c598edd685a9c3ccca678d0d1b3a"
+      "bytes": 20842,
+      "sha256": "653a7b7a6730e36e6d0e59e10b7814ecfc0295e631809cb1447b87402c63359a"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"America/Sao_Paulo\";",
-      "var _tOffset = 180;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT-0300 (Custom Timezone)\";",
-      "var _tLocale = \"pt-BR\";",
-      "var _tLocales = [\"pt-BR\",\"pt\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "America/Sao_Paulo",
+      "deslocamento": 180,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT-0300 (Custom Timezone)",
+      "idioma": "pt-BR",
+      "idiomas": [
+        "pt-BR",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,
@@ -9750,35 +9464,30 @@
         ]
       },
       "inject": {
-        "bytes": 22826,
-        "sha256": "4d39e0a56a3203be645b329c109db8a07d1e739ec1db990d73cf23951c74e108"
+        "bytes": 20887,
+        "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22826,
-      "sha256": "4d39e0a56a3203be645b329c109db8a07d1e739ec1db990d73cf23951c74e108"
+      "bytes": 20887,
+      "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Dubai\";",
-      "var _tOffset = -240;",
-      "var _tLat = 25.2048;",
-      "var _tLng = 55.2708;",
-      "var _tISP = \"Etisalat\";",
-      "var _tOrg = \"Emirates Telecommunications Group Company PJSC\";",
-      "var _tASN = \"AS8966\";",
-      "var _tCountry = \"United Arab Emirates\";",
-      "var _tCC = \"AE\";",
-      "var _tRegion = \"Dubai\";",
-      "var _tCity = \"Dubai\";",
-      "var _tGMT = \"GMT+0400 (Custom Timezone)\";",
-      "var _tLocale = \"en-AE\";",
-      "var _tLocales = [\"en-AE\",\"en\",\"en-US\"];",
-      "var _w = 1920;",
-      "var _h = 1080;",
-      "var _cW = 1920;",
-      "var _cH = 1080;",
-      "var _m = false;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Dubai",
+      "deslocamento": -240,
+      "latitude": 25.2048,
+      "longitude": 55.2708,
+      "rotuloGmt": "GMT+0400 (Custom Timezone)",
+      "idioma": "en-AE",
+      "idiomas": [
+        "en-AE",
+        "en",
+        "en-US"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
     "clipe": [
       [
         0,
@@ -9892,35 +9601,31 @@
         ]
       },
       "inject": {
-        "bytes": 22887,
-        "sha256": "5b2f485108a9234f9c66607f013702ab59bc61a0ae448e2619d8dda29be52e8f"
+        "bytes": 20906,
+        "sha256": "acf1ae4582c1528980749a62610f6415e2b9f739fafba3252d246872e3f613e2"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22887,
-      "sha256": "5b2f485108a9234f9c66607f013702ab59bc61a0ae448e2619d8dda29be52e8f"
+      "bytes": 20906,
+      "sha256": "acf1ae4582c1528980749a62610f6415e2b9f739fafba3252d246872e3f613e2"
     },
-    "identidadeNoScript": [
-      "var _tTimezone = \"Asia/Tokyo\";",
-      "var _tOffset = -540;",
-      "var _tLat = -23.55;",
-      "var _tLng = -46.63;",
-      "var _tISP = \"Vivo \\\"Fibra\\\"\";",
-      "var _tOrg = \"Telefonica Brasil S.A.\";",
-      "var _tASN = \"AS18881\";",
-      "var _tCountry = \"Brazil\";",
-      "var _tCC = \"BR\";",
-      "var _tRegion = \"Sao Paulo\";",
-      "var _tCity = \"Sao \\\"Paulo\\\"\";",
-      "var _tGMT = \"GMT+0900 (Custom Timezone)\";",
-      "var _tLocale = \"ja-JP\";",
-      "var _tLocales = [\"ja-JP\",\"ja\",\"en-US\",\"en\"];",
-      "var _w = 412;",
-      "var _h = 915;",
-      "var _cW = 1080;",
-      "var _cH = 1920;",
-      "var _m = true;"
-    ],
+    "identidadeNoScript": {
+      "fuso": "Asia/Tokyo",
+      "deslocamento": -540,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0900 (Custom Timezone)",
+      "idioma": "ja-JP",
+      "idiomas": [
+        "ja-JP",
+        "ja",
+        "en-US",
+        "en"
+      ],
+      "celular": true,
+      "larguraDaCamera": 1080,
+      "alturaDaCamera": 1920
+    },
     "clipe": [
       [
         0,

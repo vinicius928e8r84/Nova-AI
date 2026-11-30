@@ -111,6 +111,10 @@ function lerInject(tempDir) {
   return fs.readFileSync(path.join(tempDir, 'anti_detect_ext', 'inject.js'), 'utf8');
 }
 
+function valoresDoInject(tempDir) {
+  return JSON.parse(/^iniciarNaPagina\((.*)\);$/m.exec(lerInject(tempDir))[1]);
+}
+
 const ajustesDaInterface = (extras) => ({ device: { id: 'desktop' }, url: 'about:blank', ...extras });
 
 test('perfil Default com o regional da interface: abre sem erro e o fuso e o idioma chegam ao disfarce', async () => {
@@ -119,9 +123,9 @@ test('perfil Default com o regional da interface: abre sem erro e o fuso e o idi
   const regional = { timezone: 'America/Sao_Paulo', language: 'pt-BR' };
   const resultado = await servico.startHijack(Buffer.alloc(0), ajustesDaInterface({ profile: 'Default', regional }));
   assert.strictEqual(resultado.success, true);
-  const inject = lerInject(tempDir);
-  assert.match(inject, /var _tTimezone = "America\/Sao_Paulo";/);
-  assert.match(inject, /var _tLocale = "pt-BR";/);
+  const valores = valoresDoInject(tempDir);
+  assert.strictEqual(valores.fuso, 'America/Sao_Paulo');
+  assert.strictEqual(valores.idioma, 'pt-BR');
 });
 
 test('perfil Default com o regional optimal que a interface manda: o fuso e o idioma ficam no padrão do disfarce', async () => {
@@ -130,9 +134,9 @@ test('perfil Default com o regional optimal que a interface manda: o fuso e o id
   const regional = { timezone: 'optimal', utcOffset: 4, language: 'optimal' };
   const resultado = await servico.startHijack(Buffer.alloc(0), ajustesDaInterface({ profile: 'Default', regional }));
   assert.strictEqual(resultado.success, true);
-  const inject = lerInject(tempDir);
-  assert.match(inject, /var _tTimezone = "Asia\/Dubai";/);
-  assert.match(inject, /var _tLocale = "en-AE";/);
+  const valores = valoresDoInject(tempDir);
+  assert.strictEqual(valores.fuso, 'Asia/Dubai');
+  assert.strictEqual(valores.idioma, 'en-AE');
 });
 
 test('perfil salvo com fuso e idioma fixos continua mandando mais que o regional da interface', async () => {
@@ -142,9 +146,9 @@ test('perfil salvo com fuso e idioma fixos continua mandando mais que o regional
   const regional = { timezone: 'America/Sao_Paulo', language: 'pt-BR' };
   const resultado = await servico.startHijack(Buffer.alloc(0), ajustesDaInterface({ profile: 'profile_01', regional }));
   assert.strictEqual(resultado.success, true);
-  const inject = lerInject(tempDir);
-  assert.match(inject, /var _tTimezone = "Europe\/Lisbon";/);
-  assert.match(inject, /var _tLocale = "pt-PT";/);
+  const valores = valoresDoInject(tempDir);
+  assert.strictEqual(valores.fuso, 'Europe/Lisbon');
+  assert.strictEqual(valores.idioma, 'pt-PT');
 });
 
 async function esperarAte(condicao, motivo = 'o CDP falso não foi ligado a tempo') {

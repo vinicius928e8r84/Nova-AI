@@ -24,7 +24,7 @@ class DataFixa extends DataReal {
   }
 }
 
-const palco = { spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: false, ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
+const palco = { textoDoScript: null, spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: false, ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
 
 function processoFalso() {
   const processo = new EventEmitter();
@@ -161,16 +161,24 @@ async function scriptEnviadoAoCdp() {
   await esperarAte(() => palco.cliente.ligado);
   await palco.cliente.ouvintes['Target.attachedToTarget']({ sessionId: 'aba-1', targetInfo: { type: 'page', url: 'about:blank' }, waitingForDebugger: false });
   const envio = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument');
+  palco.textoDoScript = envio ? envio.params.source : null;
   return envio ? impressao(envio.params.source) : null;
 }
 
 const METODOS_DA_IDENTIDADE = ['Fetch.enable', 'Network.setUserAgentOverride', 'Emulation.setTimezoneOverride', 'Emulation.setGeolocationOverride', 'Emulation.setDeviceMetricsOverride', 'Fetch.continueWithAuth'];
-const LINHA_DA_IDENTIDADE = /^var _(t(?!IP\b)[A-Z]\w*|w|h|cW|cH|m) = /;
+const CHAMADA_DO_SCRIPT = /^iniciarNaPagina\((.*)\);$/m;
+const CAMPOS_DA_IDENTIDADE = ['fuso', 'deslocamento', 'latitude', 'longitude', 'rotuloGmt', 'idioma', 'idiomas', 'celular'];
+
+function identidadeDoScript(fonte) {
+  const valores = JSON.parse(CHAMADA_DO_SCRIPT.exec(fonte)[1]);
+  const { largura, altura } = valores.trilha;
+  return { ...Object.fromEntries(CAMPOS_DA_IDENTIDADE.map((campo) => [campo, valores[campo] === undefined ? 'undefined' : valores[campo]])), larguraDaCamera: largura, alturaDaCamera: altura };
+}
 
 async function anotarDaIdentidade(diario, farm) {
   const fonte = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument').params.source;
   if (palco.cliente.autenticar) await palco.cliente.autenticar({ requestId: 'pedido-1', authChallenge: { source: 'Proxy' } }, 'aba-1');
-  diario.identidadeNoScript = fonte.split('\n').filter((linha) => LINHA_DA_IDENTIDADE.test(linha));
+  diario.identidadeNoScript = identidadeDoScript(fonte);
   diario.clipe = palco.clipes;
   diario.envioDoCdp = JSON.parse(JSON.stringify(palco.cliente.enviados.filter((e) => METODOS_DA_IDENTIDADE.includes(e.metodo))));
   if (farm && farm.getOptimalGeoDetails) diario.consultasDoGeo = farm.consultasDoGeo;
@@ -325,4 +333,9 @@ async function rodarCena(cena) {
   }
 }
 
-module.exports = { rodarCena };
+async function textoDoScript(cena) {
+  await rodarCena(cena);
+  return palco.textoDoScript;
+}
+
+module.exports = { rodarCena, textoDoScript };
