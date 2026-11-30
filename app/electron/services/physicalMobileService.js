@@ -3,11 +3,11 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const net = require('net');
-const WebSocket = require('ws');
-const axios = require('axios');
 const { caminhoDoAdb, caminhoDoScrcpy } = require('./android-caminhos');
 const { listarAparelhosAdb } = require('./android-adb');
 const { conectarWifi, parearPorCodigo, recusarPareamentoPorFio, parearPorFioParaWifi, varrerEConectar } = require('./android-conexao');
+const { abrirEspelhoDoAndroid, fecharEspelhoDoAndroid, alternarAjusteDoAndroid, controlarAppDoAndroid } = require('./android-controle');
+const { automatizarChromeDoAndroid } = require('./android-navegador');
 const { executarNoIphone, lerFusoDoIphone, argumentosDoScp, copiarComScp, executarIdeviceinstaller } = require('./iphone-comando');
 const { rodarNovaproxy, traduzirErroDoNovaproxy, definirProxyDoIphone, limparProxyDoIphone, lerProxyDoIphone, conferirProxyDoIphone } = require('./iphone-proxy');
 const {
@@ -248,54 +248,12 @@ class PhysicalMobileService {
 
     async startStream(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosStartStream(deviceId);
-        if (this.runningStreams.has(deviceId)) {
-            return { success: true, message: 'Já transmitindo' };
-        }
-
-        if (!fs.existsSync(this.scrcpyPath)) {
-            return { success: false, error: 'Scrcpy stream client not found.' };
-        }
-
-        const args = [
-            '-s', deviceId,
-            '--window-title', `Nova Phone Control - [${deviceId}]`,
-            '--stay-awake',
-            '--no-audio',
-            '--video-codec=h264',
-            '--max-size', '1024',
-            '--video-bit-rate', '4M',
-            '--max-fps', '60',
-            '--tunnel-host=127.0.0.1'
-        ];
-
-        console.log(`[PhysicalMobile] Spawning Scrcpy v4.1 (Stable): ${this.scrcpyPath} with args:`, args);
-        
-        const scrcpyProc = spawn(this.scrcpyPath, args, process.platform === 'darwin' ? { windowsHide: false, env: { ...process.env, ADB: this.adbPath } } : { windowsHide: false });
-        this.runningStreams.set(deviceId, scrcpyProc);
-
-        scrcpyProc.stdout?.on('data', (d) => console.log(`[Scrcpy] ${d}`));
-        scrcpyProc.stderr?.on('data', (d) => console.warn(`[Scrcpy Err] ${d}`));
-
-        scrcpyProc.on('close', (code) => {
-            console.log(`[PhysicalMobile] Scrcpy stream for ${deviceId} closed with code ${code}`);
-            this.runningStreams.delete(deviceId);
-            this.sendToFrontend('physical-mobile:status-updated', { deviceId, streaming: false });
-        });
-
-        this.sendToFrontend('physical-mobile:status-updated', { deviceId, streaming: true });
-        return { success: true };
+        return abrirEspelhoDoAndroid(this, deviceId);
     }
 
     async stopStream(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosStopStream(deviceId);
-        const proc = this.runningStreams.get(deviceId);
-        if (proc) {
-            try {
-                proc.kill();
-            } catch (e) {}
-            this.runningStreams.delete(deviceId);
-        }
-        return { success: true };
+        return fecharEspelhoDoAndroid(this, deviceId);
     }
 
     async iosToggleSetting(deviceId, setting, enable) {
@@ -304,206 +262,17 @@ class PhysicalMobileService {
 
     async toggleSetting(deviceId, setting, enable) {
         if (String(deviceId).startsWith('ios-')) return this.iosToggleSetting(deviceId, setting, enable);
-        return new Promise((resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ success: false, error: 'ADB missing.' });
-                return;
-            }
-
-            const action = enable ? 'enable' : 'disable';
-            let shellCmd = '';
-
-            if (setting === 'wifi') {
-                shellCmd = `shell su -c "svc wifi ${action}"`;
-            } else if (setting === 'bluetooth') {
-                shellCmd = `shell su -c "svc bluetooth ${action}"`;
-            } else {
-                resolve({ success: false, error: 'Unsupported setting.' });
-                return;
-            }
-
-            const cmd = `"${this.adbPath}" -s ${deviceId} ${shellCmd}`;
-            console.log(`[PhysicalMobile] Executing settings toggle: ${cmd}`);
-
-            exec(cmd, (err, stdout, stderr) => {
-                if (err) {
-                    const fallbackCmd = `"${this.adbPath}" -s ${deviceId} shell svc ${setting} ${action}`;
-                    exec(fallbackCmd, (fbErr, fbStdout, fbStderr) => {
-                        if (fbErr) {
-                            console.error(`[PhysicalMobile] Fallback settings command failed:`, fbStderr);
-                            resolve({ success: false, error: fbStderr });
-                        } else {
-                            resolve({ success: true });
-                        }
-                    });
-                } else {
-                    resolve({ success: true });
-                }
-            });
-        });
+        return alternarAjusteDoAndroid(this, deviceId, setting, enable);
     }
 
     async controlApp(deviceId, packageName, action) {
         if (String(deviceId).startsWith('ios-')) return this.iosControlApp(deviceId, packageName, action);
-        return new Promise((resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ success: false, error: 'ADB missing.' });
-                return;
-            }
-
-            let shellCmd = '';
-            if (action === 'start') {
-                shellCmd = `shell monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`;
-            } else if (action === 'stop') {
-                shellCmd = `shell su -c "am force-stop ${packageName}"`;
-            } else if (action === 'clear') {
-                shellCmd = `shell su -c "pm clear ${packageName}"`;
-            }
-
-            const cmd = `"${this.adbPath}" -s ${deviceId} ${shellCmd}`;
-            console.log(`[PhysicalMobile] Executing app control: ${cmd}`);
-
-            exec(cmd, (err, stdout, stderr) => {
-                if (err && action !== 'start') {
-                    const fallbackCmd = `"${this.adbPath}" -s ${deviceId} shell am force-stop ${packageName}`;
-                    exec(fallbackCmd, (fbErr) => {
-                        resolve({ success: !fbErr });
-                    });
-                } else {
-                    resolve({ success: !err });
-                }
-            });
-        });
+        return controlarAppDoAndroid(this, deviceId, packageName, action);
     }
 
     async automateBrowser(deviceId, url, searchText) {
         if (String(deviceId).startsWith('ios-')) return this.iosAutomateBrowser(deviceId, url, searchText);
-        return new Promise(async (resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ success: false, error: 'ADB missing.' });
-                return;
-            }
-
-            console.log(`[PhysicalMobile] Initializing browser automation on device ${deviceId}...`);
-
-            const forwardCmd = `"${this.adbPath}" -s ${deviceId} forward tcp:9222 localabstract:chrome_devtools_remote`;
-            
-            exec(forwardCmd, async (err, stdout, stderr) => {
-                if (err) {
-                    console.error('[PhysicalMobile] Failed to set up port forwarding:', stderr);
-                    resolve({ success: false, error: 'CDP Port forwarding failed.' });
-                    return;
-                }
-
-                const chromeLaunchCmd = `"${this.adbPath}" -s ${deviceId} shell am start -n com.android.chrome/com.google.android.apps.chrome.Main`;
-                exec(chromeLaunchCmd);
-
-                await new Promise(r => setTimeout(r, 4000));
-
-                try {
-                    const response = await axios.get('http://localhost:9222/json');
-                    const tabs = response.data;
-                    
-                    if (!tabs || tabs.length === 0) {
-                        resolve({ success: false, error: 'No active Chrome tabs found. Make sure Chrome is running.' });
-                        return;
-                    }
-
-                    const targetTab = tabs.find(t => t.type === 'page') || tabs[0];
-                    const wsUrl = targetTab.webSocketDebuggerUrl;
-                    
-                    if (!wsUrl) {
-                        resolve({ success: false, error: 'Debugger WebSocket URL not found.' });
-                        return;
-                    }
-
-                    console.log(`[PhysicalMobile] Connecting to Chrome debugger socket: ${wsUrl}`);
-                    const ws = new WebSocket(wsUrl);
-
-                    ws.on('open', () => {
-                        let msgId = 1;
-
-                        const sendCommand = (method, params = {}) => {
-                            return new Promise((cmdResolve) => {
-                                const id = msgId++;
-                                const payload = JSON.stringify({ id, method, params });
-                                
-                                const listener = (data) => {
-                                    const res = JSON.parse(data);
-                                    if (res.id === id) {
-                                        ws.off('message', listener);
-                                        cmdResolve(res.result);
-                                    }
-                                };
-                                
-                                ws.on('message', listener);
-                                ws.send(payload);
-                            });
-                        };
-
-                        (async () => {
-                            try {
-                                console.log(`[PhysicalMobile] Navigating to: ${url}`);
-                                await sendCommand('Page.navigate', { url });
-
-                                await new Promise(r => setTimeout(r, 5000));
-
-                                if (searchText) {
-                                    console.log(`[PhysicalMobile] Injecting search script for term: ${searchText}`);
-                                    
-                                    const jsCode = `
-                                        (function() {
-                                            // Check standard inputs
-                                            const inputs = [
-                                                document.querySelector('input[name="q"]'),
-                                                document.querySelector('input[type="search"]'),
-                                                document.querySelector('input[placeholder*="Search"]'),
-                                                document.querySelector('input[placeholder*="search"]')
-                                            ];
-                                            const searchInput = inputs.find(el => el !== null);
-                                            if (searchInput) {
-                                                searchInput.value = "${searchText}";
-                                                // Try submitting the form
-                                                if (searchInput.form) {
-                                                    searchInput.form.submit();
-                                                    return "Form submitted successfully";
-                                                }
-                                                // Fallback: Dispatch Enter event
-                                                const enterEvent = new KeyboardEvent('keydown', {
-                                                    bubbles: true, cancelable: true, key: 'Enter', code: 'Enter', keyCode: 13
-                                                });
-                                                searchInput.dispatchEvent(enterEvent);
-                                                return "Enter event dispatched";
-                                            }
-                                            return "Search input element not found";
-                                        })()
-                                    `;
-
-                                    const evalRes = await sendCommand('Runtime.evaluate', { expression: jsCode });
-                                    console.log('[PhysicalMobile] Eval result:', evalRes);
-                                }
-
-                                ws.close();
-                                resolve({ success: true });
-                            } catch (e) {
-                                console.error('[PhysicalMobile] Automation loop failed:', e);
-                                ws.close();
-                                resolve({ success: false, error: e.message });
-                            }
-                        })();
-                    });
-
-                    ws.on('error', (wsErr) => {
-                        console.error('[PhysicalMobile] WebSocket debugger error:', wsErr);
-                        resolve({ success: false, error: wsErr.message });
-                    });
-
-                } catch (fetchErr) {
-                    console.error('[PhysicalMobile] Failed to fetch debugger tabs:', fetchErr.message);
-                    resolve({ success: false, error: 'Could not connect to Chrome debugging interface.' });
-                }
-            });
-        });
+        return automatizarChromeDoAndroid(this, deviceId, url, searchText);
     }
 
     getSpooferDatabase() {
