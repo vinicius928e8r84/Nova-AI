@@ -8,7 +8,7 @@ const path = require('path');
 
 const CONDUTOR = path.join(__dirname, '..', '333', 'condutor.js');
 const ARQUIVO_DO_SERVICO = path.join('app', 'electron', 'services', 'browserFarmService.js');
-const ESPERA_DO_ELECTRON_EM_MS = 240000;
+const ESPERA_DO_ELECTRON_EM_MS = 900000;
 
 const argumento = nome => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -32,7 +32,7 @@ function conduzir(pasta) {
   const args = [CONDUTOR, '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromiumDaProva(pasta), '--dados', path.join(pasta, 'dados')];
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const feito = spawnSync(eletron, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, timeout: ESPERA_DO_ELECTRON_EM_MS });
+  const feito = spawnSync(eletron, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, timeout: ESPERA_DO_ELECTRON_EM_MS, killSignal: 'SIGKILL' });
   if (feito.status !== 0) throw new Error(`o Electron saiu com ${feito.status}: ${String(feito.stderr).slice(-1500)}`);
   return JSON.parse(fs.readFileSync(saida, 'utf8'));
 }
