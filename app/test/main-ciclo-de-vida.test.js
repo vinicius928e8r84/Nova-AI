@@ -359,7 +359,7 @@ test('na instancia de teste os dados do usuario vao para uma pasta temporaria pr
   const { main } = carregarCompleto(t, { ambiente: { NOVA_TEST_INSTANCE: '1' } });
   const pasta = path.join(os.tmpdir(), 'nova-test-instance');
   assert.deepStrictEqual(main.chamadasDoApp, [['setPath', 'userData', pasta]]);
-  assert.ok(fs.statSync(pasta).isDirectory());
+  assert.ok(fs.statSync(main.app.getPath('userData')).isDirectory());
 });
 
 function conteudoFalso({ tipo = 'window', resultado = '{"titulo":"Nova AI"}', falha = null } = {}) {
