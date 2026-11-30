@@ -1,0 +1,839 @@
+{
+  "modelos": 53,
+  "porMarca": {
+    "Samsung": {
+      "modelo": "SM-S928B",
+      "tac": "35913410",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-samsung"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=e3q-aa7a"
+        ],
+        [
+          "ro.product.brand=samsung"
+        ]
+      ],
+      "wifi": "samsung_A044"
+    },
+    "Google": {
+      "modelo": "Pixel 9 Pro",
+      "tac": "35396213",
+      "operadora": [
+        "AT&T",
+        "us",
+        "310",
+        "410"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=at&t"
+        ],
+        [
+          "ro.com.google.clientidbase=android-google"
+        ],
+        [
+          "gsm.sim.operator.numeric=310410"
+        ],
+        [
+          "net.hostname=caiman-aa7a"
+        ],
+        [
+          "ro.product.brand=Google"
+        ]
+      ],
+      "wifi": "Google_A044"
+    },
+    "OnePlus": {
+      "modelo": "CPH2581",
+      "tac": "86882805",
+      "operadora": [
+        "Verizon",
+        "us",
+        "311",
+        "480"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=verizon"
+        ],
+        [
+          "ro.com.google.clientidbase=android-oneplus"
+        ],
+        [
+          "gsm.sim.operator.numeric=311480"
+        ],
+        [
+          "net.hostname=op5913l1-aa7a"
+        ],
+        [
+          "ro.product.brand=OnePlus"
+        ]
+      ],
+      "wifi": "OnePlus_A044"
+    },
+    "Xiaomi": {
+      "modelo": "2312DRN4AG",
+      "tac": "86875205",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-xiaomi"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=aurora-aa7a"
+        ],
+        [
+          "ro.product.brand=Xiaomi"
+        ]
+      ],
+      "wifi": "Xiaomi_A044"
+    },
+    "Vivo": {
+      "modelo": "V2309A",
+      "tac": "86878003",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-vivo"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=pd2309-aa7a"
+        ],
+        [
+          "ro.product.brand=vivo"
+        ]
+      ],
+      "wifi": "vivo_A044"
+    },
+    "Realme": {
+      "modelo": "RMX3741",
+      "tac": "86888403",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-realme"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=re879al1-aa7a"
+        ],
+        [
+          "ro.product.brand=realme"
+        ]
+      ],
+      "wifi": "realme_A044"
+    },
+    "Infinix": {
+      "modelo": "X6850",
+      "tac": "35913410",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-infinix"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=infinix-x6850-aa7a"
+        ],
+        [
+          "ro.product.brand=Infinix"
+        ]
+      ],
+      "wifi": "Infinix_A044"
+    },
+    "OPPO": {
+      "modelo": "CPH2579",
+      "tac": "86855703",
+      "operadora": [
+        "Vodafone UK",
+        "gb",
+        "234",
+        "15"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=vodafone_uk"
+        ],
+        [
+          "ro.com.google.clientidbase=android-oppo"
+        ],
+        [
+          "gsm.sim.operator.numeric=23415"
+        ],
+        [
+          "net.hostname=op5958l1-aa7a"
+        ],
+        [
+          "ro.product.brand=OPPO"
+        ]
+      ],
+      "wifi": "OPPO_A044"
+    },
+    "Motorola": {
+      "modelo": "XT2303-2",
+      "tac": "35528012",
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ],
+      "propriedades": [
+        [
+          "ro.carrier=t-mobile_us"
+        ],
+        [
+          "ro.com.google.clientidbase=android-motorola"
+        ],
+        [
+          "gsm.sim.operator.numeric=310260"
+        ],
+        [
+          "net.hostname=eqs-aa7a"
+        ],
+        [
+          "ro.product.brand=motorola"
+        ]
+      ],
+      "wifi": "motorola_A044"
+    }
+  },
+  "resumos": {
+    "Samsung/SM-S928B": "65ca5f8911c1cd6e09342d50285450fe629cfc864e11840ef5bef1fd895c79a9",
+    "Samsung/SM-S926B": "e6db8f701783ff56dfe0531e0f3beea7b37c42817de77b825f3fc38a149420cb",
+    "Samsung/SM-S721B": "6f61ee961d296d7b17f7f49164c041621885df5441ca367e2ec2ba9ebae4b858",
+    "Samsung/SM-A556B": "a7ee43cdd32153325904428d8e24eec375e5a909fdbc29baea6f6f8a4e815625",
+    "Samsung/SM-A356B": "b38f2e0502edb22ec7e77ed26a40edaa0833e5f9ecc80ec82c8bf7e44988eb2d",
+    "Samsung/SM-S911B": "a8ab3029a9f3c30e2bd16d922de5264fd66ac40b68e6c3be38ee7933d6caa97b",
+    "Samsung/SM-S918B": "fe21ef088a06ad57f2caf299a9c0e404a016a5192aa844bf118d611be99d1e5e",
+    "Samsung/SM-A546E": "31e1793cff2281d07867fd369cf8909b7cf1a867de90c636c8ebfad9bc655868",
+    "Samsung/SM-A335F": "fdd8b2b43eed2c95862a060fc7cb818330d513bc53f73d6f8e7a6cadb47f7542",
+    "Samsung/SM-N986B": "601c02762158f4815297968f525a0393714278dad9cbc1a6834835caa7c99d7e",
+    "Samsung/SM-F946B": "27a2d7999b32517a58c854f9387f5ae58a8504cb96582e0e10261451c0d8a147",
+    "Samsung/SM-G991B": "492067fd911f416794981ca23d0f2d18f007ea4ee82aa23631a6654849097ba8",
+    "Samsung/SM-A235F": "cba492ea20c64192cfc08f4bdd127f6016be6af27e3dd723bdd9ad06dc750db6",
+    "Samsung/SM-A135F": "0b2687daad25261f25211fa9ce920ee58e9bad68724abe22e2ec5765593c0fa4",
+    "Google/Pixel 9 Pro": "5363a61bbe8db69803e55644dcdae0c900dc333bb5a00392156be8467810ad0e",
+    "Google/Pixel 9": "a5b2d9c4eba64c1c9fe8d29a1a8d5ffd3d3e6c6a2be3af3c7b9354458fd47903",
+    "Google/Pixel 8 Pro": "72b05f974ab73ab91d4cbc281913c62c22d9165fb78db72d2d1ad6c80c22b3c5",
+    "Google/Pixel 8": "c72349f25d25840af07fe497ea03ddd6d844a54bf59b048e1ec698882a45831b",
+    "Google/Pixel 7a": "963bf7e9d1520c7118476ecdd16c1a6008a7df0d68429a799f51ce43cbe6acc6",
+    "Google/Pixel 7 Pro": "b0e343de3688049a8149e69aa7d95724776aa96bba5a524cb3751ce43225ce03",
+    "Google/Pixel 7": "95940e58ab26c889a1c16aad1a38c1697804b468ae8c401dadd8995aa095c702",
+    "Google/Pixel 6 Pro": "5b112fa9a5e04de61aaf9c85d44efa457d42e4411f6f425ddf5c35400c7e7e14",
+    "Google/Pixel 6a": "185647bf3538d8144d836eee912f5b71982afb47ac85d9d74d0c0b0de05efe57",
+    "Google/Pixel Fold": "1cc373f75606058571601a4411bf4fe340f8c62e6d117934c12a948a8108fb20",
+    "Google/Pixel 8a": "25351d607b5bfad199e65d504f8ac1cdd61916b2ff60b28d3f0c76c92ff05b93",
+    "OnePlus/CPH2581": "06e61a0f73004320e61d170eeb7c4d34ed58b1db18a36b7081705183fd43d26d",
+    "OnePlus/CPH2585": "06a69d4cb59616490f06a1fb71b209f506098a799444bf50c878c67c081ec1e3",
+    "OnePlus/CPH2621": "a8d08443474225de59ff2a89d044a66ee2611e7358dd509569f08c8b78f7b107",
+    "OnePlus/CPH2449": "62f0f0b2cab3918f3db7d639a6e0910bc8ebfbde5b5b18c277a68dc536b373e1",
+    "OnePlus/LE2123": "e5ca5c2111d92c4ed9c75eb71cbe6cff4a03fd852cc3ecafd1f79df20712ffcc",
+    "Xiaomi/2312DRN4AG": "8c38dd65754138cd41e5d6a29ff910ea1b0363e4987a45e435bd0dfc4e187d21",
+    "Xiaomi/23116PN5BC": "8d469713af5283493864709b062088dee23d11c9a9bebd41f62a4de6f9f2d38f",
+    "Xiaomi/23049PCD8G": "fbeac1f7463283d33bbb5bcbbf54a8a7920362d9287ed7145264b9d03355290c",
+    "Xiaomi/2312DRA50G": "c44e32ed1a921fa111f843b68dbfa1190c2e8078847c183825350fa0f9ad4447",
+    "Xiaomi/23113RKC6G": "8eb505642007c800675ad5998f751365041381512f37cf08ae7154c5a054a512",
+    "Xiaomi/22120RN86G": "c064be2dcbd01703a103b75f67cb1a6b0ca0b6136563185cb42b8b4f35ca5f78",
+    "Vivo/V2309A": "93fc51a6452d90657adcc4c5f7c4656617fef82fda7ceffc43901439c52e2284",
+    "Vivo/V2319": "a5178f23da67bed66e7409d139efd0539062064334eb4fa2394743cab7e17012",
+    "Vivo/V2258": "a27c62d44e6ef3bebf286e22d9660043b78af6dfd062ad601ba918710a281c99",
+    "Vivo/V2120": "26e860d407dac8c49541d3a4f83700a20e8f61b6d86929e03d13270b457bfed1",
+    "Realme/RMX3741": "409f9058bd1843d9f3692b06917deb9171973cee02e5734fa03aa22e48753d8d",
+    "Realme/RMX3851": "33a1951f07ab06fab3da03ab50a500f2dae3284cb632e94a96d60223f0858e94",
+    "Realme/RMX3761": "1bb3d09bbb88bd2cdc89f77d68a8a644dd7324e785c055bd9585d4c6b8918386",
+    "Realme/RMX3760": "bc068373b557be0429f3d0731cc20dc0e8298cd7b6aa1a186d3babeedb87592c",
+    "Infinix/X6850": "11ef861d4cd58764834eb415470dfda06a9d6168269abbd88315d627faeb1f6e",
+    "Infinix/X6871": "2960038d2b7486041b4591da0f041b00fa721066a9bfb1193506fd487b5a9a06",
+    "Infinix/X6833B": "5b411e3ac4f03c3172944c25d8f0d20261c3b0abe6985b157e60820ea7db8d1d",
+    "Infinix/X6528": "e8f053279b8e825c43e4abb51cbc193d00db5e382968372f8841c8e4a41f25ef",
+    "OPPO/CPH2579": "3be9bc05592a86e07976263579f8bf4d87efa997011908019755211fd03b1213",
+    "OPPO/CPH2607": "cde7fc48ac22f415c922cef6be4a22a9e367f6bfa05a564556999c26fb99e5dc",
+    "OPPO/CPH2399": "1f37977121f0a57f4b0e14734c2389e7dcc189d39b3e0ef1ecb50b2c6698c6d9",
+    "Motorola/XT2303-2": "0900b59944cb49af9a26b80b46c577ae69c0dc48acf541bf7bc403fc5b1a1e96",
+    "Motorola/XT2341-3": "ff5b542afb2c11347f9a745d4764baa1eb21133b26f31562b9f204f97a70ea9f"
+  },
+  "tabelas": {
+    "Samsung": {
+      "tacs": [
+        "35265210",
+        "35265211",
+        "35386910",
+        "35617210",
+        "35913410"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "Google": {
+      "tacs": [
+        "35396210",
+        "35396211",
+        "35396212",
+        "35396213",
+        "35396214"
+      ],
+      "operadora": [
+        "AT&T",
+        "us",
+        "310",
+        "410"
+      ]
+    },
+    "OnePlus": {
+      "tacs": [
+        "86882803",
+        "86882804",
+        "86882805",
+        "86882806"
+      ],
+      "operadora": [
+        "Verizon",
+        "us",
+        "311",
+        "480"
+      ]
+    },
+    "Xiaomi": {
+      "tacs": [
+        "86875203",
+        "86875204",
+        "86875205",
+        "86875206"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "OPPO": {
+      "tacs": [
+        "86855701",
+        "86855702",
+        "86855703",
+        "86855704"
+      ],
+      "operadora": [
+        "Vodafone UK",
+        "gb",
+        "234",
+        "15"
+      ]
+    },
+    "Vivo": {
+      "tacs": [
+        "86878001",
+        "86878002",
+        "86878003",
+        "86878004"
+      ],
+      "operadora": [
+        "O2 UK",
+        "gb",
+        "234",
+        "10"
+      ]
+    },
+    "Huawei": {
+      "tacs": [
+        "86798010",
+        "86798011",
+        "86798012",
+        "86798013"
+      ],
+      "operadora": [
+        "EE UK",
+        "gb",
+        "234",
+        "30"
+      ]
+    },
+    "Realme": {
+      "tacs": [
+        "86888401",
+        "86888402",
+        "86888403",
+        "86888404"
+      ],
+      "operadora": [
+        "Airtel",
+        "in",
+        "404",
+        "10"
+      ]
+    },
+    "Sony": {
+      "tacs": [
+        "35332110",
+        "35332111",
+        "35332112",
+        "35332113"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "Motorola": {
+      "tacs": [
+        "35528010",
+        "35528011",
+        "35528012",
+        "35528013"
+      ],
+      "operadora": [
+        "Verizon",
+        "us",
+        "311",
+        "480"
+      ]
+    },
+    "Nokia": {
+      "tacs": [
+        "35900610",
+        "35900611",
+        "35900612",
+        "35900613"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "LG": {
+      "tacs": [
+        "35268410",
+        "35268411",
+        "35268412",
+        "35268413"
+      ],
+      "operadora": [
+        "AT&T",
+        "us",
+        "310",
+        "410"
+      ]
+    },
+    "samsung": {
+      "tacs": [
+        "35265210",
+        "35265211",
+        "35386910",
+        "35617210",
+        "35913410"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "oppo": {
+      "tacs": [
+        "86855701",
+        "86855702",
+        "86855703",
+        "86855704"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    },
+    "Fabricante Novo": {
+      "tacs": [
+        "35265210",
+        "35265211",
+        "35386910",
+        "35617210",
+        "35913410"
+      ],
+      "operadora": [
+        "T-Mobile US",
+        "us",
+        "310",
+        "260"
+      ]
+    }
+  },
+  "geradores": [
+    {
+      "nome": "generateIMEI com prefixo de 14",
+      "valor": "352652101234567",
+      "sorteios": 0
+    },
+    {
+      "nome": "generateIMEI com TAC de 8",
+      "valor": "352652106369665",
+      "sorteios": 6
+    },
+    {
+      "nome": "generateIMEI sem prefixo",
+      "valor": "351878737152276",
+      "sorteios": 12
+    },
+    {
+      "nome": "randomHex(5)",
+      "valor": "dd17b",
+      "sorteios": 5
+    },
+    {
+      "nome": "generateMAC",
+      "valor": "02:5d:47:5e:eb:de",
+      "sorteios": 5
+    },
+    {
+      "nome": "generateSerial com prefixo",
+      "valor": "R5CTF3DEV2M4",
+      "sorteios": 1
+    },
+    {
+      "nome": "generateSerial sem prefixo",
+      "valor": "RND1FFJCN7WL",
+      "sorteios": 1
+    },
+    {
+      "nome": "generateAndroidId",
+      "valor": "d22568f7c36dd48d",
+      "sorteios": 16
+    },
+    {
+      "nome": "generateGAID",
+      "valor": "b191b6b4-666f-6042-a044-63c78d9b0878",
+      "sorteios": 32
+    }
+  ],
+  "perfilAleatorio": {
+    "sem preferida": {
+      "gerado": {
+        "brand": "Realme",
+        "model": "RMX3851",
+        "name": "Realme GT 6"
+      },
+      "imei": "868884039661879",
+      "comandos": 119
+    },
+    "Google": {
+      "gerado": {
+        "brand": "Google",
+        "model": "Pixel 6 Pro",
+        "name": "Pixel 6 Pro"
+      },
+      "imei": "353962116966189",
+      "comandos": 119
+    },
+    "marca que não existe": {
+      "gerado": {
+        "brand": "Realme",
+        "model": "RMX3851",
+        "name": "Realme GT 6"
+      },
+      "imei": "868884039661879",
+      "comandos": 119
+    }
+  },
+  "listaDeModelos": {
+    "success": true,
+    "brands": {
+      "Samsung": [
+        {
+          "model": "SM-S928B",
+          "name": "Galaxy S24 Ultra"
+        },
+        {
+          "model": "SM-S926B",
+          "name": "Galaxy S24+"
+        },
+        {
+          "model": "SM-S721B",
+          "name": "Galaxy S24 FE"
+        },
+        {
+          "model": "SM-A556B",
+          "name": "Galaxy A55 5G"
+        },
+        {
+          "model": "SM-A356B",
+          "name": "Galaxy A35 5G"
+        },
+        {
+          "model": "SM-S911B",
+          "name": "Galaxy S23"
+        },
+        {
+          "model": "SM-S918B",
+          "name": "Galaxy S23 Ultra"
+        },
+        {
+          "model": "SM-A546E",
+          "name": "Galaxy A54 5G"
+        },
+        {
+          "model": "SM-A335F",
+          "name": "Galaxy A33 5G"
+        },
+        {
+          "model": "SM-N986B",
+          "name": "Galaxy Note 20 Ultra"
+        },
+        {
+          "model": "SM-F946B",
+          "name": "Galaxy Z Fold5"
+        },
+        {
+          "model": "SM-G991B",
+          "name": "Galaxy S21"
+        },
+        {
+          "model": "SM-A235F",
+          "name": "Galaxy A23"
+        },
+        {
+          "model": "SM-A135F",
+          "name": "Galaxy A13"
+        }
+      ],
+      "Google": [
+        {
+          "model": "Pixel 9 Pro",
+          "name": "Pixel 9 Pro"
+        },
+        {
+          "model": "Pixel 9",
+          "name": "Pixel 9"
+        },
+        {
+          "model": "Pixel 8 Pro",
+          "name": "Pixel 8 Pro"
+        },
+        {
+          "model": "Pixel 8",
+          "name": "Pixel 8"
+        },
+        {
+          "model": "Pixel 7a",
+          "name": "Pixel 7a"
+        },
+        {
+          "model": "Pixel 7 Pro",
+          "name": "Pixel 7 Pro"
+        },
+        {
+          "model": "Pixel 7",
+          "name": "Pixel 7"
+        },
+        {
+          "model": "Pixel 6 Pro",
+          "name": "Pixel 6 Pro"
+        },
+        {
+          "model": "Pixel 6a",
+          "name": "Pixel 6a"
+        },
+        {
+          "model": "Pixel Fold",
+          "name": "Pixel Fold"
+        },
+        {
+          "model": "Pixel 8a",
+          "name": "Pixel 8a"
+        }
+      ],
+      "OnePlus": [
+        {
+          "model": "CPH2581",
+          "name": "OnePlus 12"
+        },
+        {
+          "model": "CPH2585",
+          "name": "OnePlus 12R"
+        },
+        {
+          "model": "CPH2621",
+          "name": "OnePlus Nord 4"
+        },
+        {
+          "model": "CPH2449",
+          "name": "OnePlus 11"
+        },
+        {
+          "model": "LE2123",
+          "name": "OnePlus 9 Pro"
+        }
+      ],
+      "Xiaomi": [
+        {
+          "model": "2312DRN4AG",
+          "name": "Xiaomi 14 Ultra"
+        },
+        {
+          "model": "23116PN5BC",
+          "name": "Xiaomi 14 Pro"
+        },
+        {
+          "model": "23049PCD8G",
+          "name": "Xiaomi 13 Ultra"
+        },
+        {
+          "model": "2312DRA50G",
+          "name": "Redmi Note 13 Pro"
+        },
+        {
+          "model": "23113RKC6G",
+          "name": "Poco F6 Pro"
+        },
+        {
+          "model": "22120RN86G",
+          "name": "Redmi Note 12 Pro+"
+        }
+      ],
+      "Vivo": [
+        {
+          "model": "V2309A",
+          "name": "Vivo X100 Pro"
+        },
+        {
+          "model": "V2319",
+          "name": "Vivo V30 Pro"
+        },
+        {
+          "model": "V2258",
+          "name": "Vivo V30"
+        },
+        {
+          "model": "V2120",
+          "name": "Vivo Y20"
+        }
+      ],
+      "Realme": [
+        {
+          "model": "RMX3741",
+          "name": "Realme GT5"
+        },
+        {
+          "model": "RMX3851",
+          "name": "Realme GT 6"
+        },
+        {
+          "model": "RMX3761",
+          "name": "Realme 12 Pro+"
+        },
+        {
+          "model": "RMX3760",
+          "name": "Realme C53"
+        }
+      ],
+      "Infinix": [
+        {
+          "model": "X6850",
+          "name": "Infinix Zero 30 5G"
+        },
+        {
+          "model": "X6871",
+          "name": "Infinix GT 20 Pro"
+        },
+        {
+          "model": "X6833B",
+          "name": "Infinix Note 30"
+        },
+        {
+          "model": "X6528",
+          "name": "Infinix Hot 40"
+        }
+      ],
+      "OPPO": [
+        {
+          "model": "CPH2579",
+          "name": "OPPO Find X7 Ultra"
+        },
+        {
+          "model": "CPH2607",
+          "name": "OPPO Reno 11 Pro"
+        },
+        {
+          "model": "CPH2399",
+          "name": "OPPO Reno8"
+        }
+      ],
+      "Motorola": [
+        {
+          "model": "XT2303-2",
+          "name": "Motorola Edge 40 Pro"
+        },
+        {
+          "model": "XT2341-3",
+          "name": "Motorola Razr 40 Ultra"
+        }
+      ]
+    }
+  }
+}
