@@ -29,8 +29,8 @@ static BOOL amostraComConfiguracaoDeFoto(CMSampleBufferRef amostra) {
     return amostra && CMGetAttachment(amostra, CFSTR("BWStillImageCaptureSettings"), NULL);
 }
 
-static id configuracaoDeFotoDaAmostra(CMSampleBufferRef amostra) {
-    return (__bridge id)CMGetAttachment(amostra, CFSTR("BWStillImageCaptureSettings"), NULL);
+static CFTypeRef configuracaoDeFotoDaAmostra(CMSampleBufferRef amostra) {
+    return CMGetAttachment(amostra, CFSTR("BWStillImageCaptureSettings"), NULL);
 }
 
 static NSString *nomeDaClasseOuNulo(id objeto) {
@@ -179,7 +179,7 @@ static void gravarQuadroDaMaquinaDeTempoRemapeado(id no, CMSampleBufferRef amost
         @"backOutput":@(saidaTraseira != nil),
         @"bridgeOutput":@(saidaDaPonte != nil),
         @"hasImage":@(CMSampleBufferGetImageBuffer(amostra) != NULL),
-        @"settingsID":numericGetter(configuracaoDeFotoDaAmostra(amostra), "settingsID")
+        @"settingsID":numericGetter((__bridge id)configuracaoDeFotoDaAmostra(amostra), "settingsID")
     };
     [g_lock unlock];
 }
@@ -236,7 +236,7 @@ static BOOL pedidoDeFotoEmAndamento(void) {
     return emAndamento;
 }
 
-static BOOL amostraComCaraDeFoto(CMSampleBufferRef amostra) {
+static BOOL amostraParecidaComFoto(CMSampleBufferRef amostra) {
     if (amostraComConfiguracaoDeFoto(amostra)) return YES;
     return larguraDaAmostra(amostra) >= 3000;
 }
@@ -262,7 +262,7 @@ static NSDictionary *entradaDaRotaDaFoto(id saida, id dono, CMSampleBufferRef am
 
 static void registrarRotaDaFoto(id saida, id dono, CMSampleBufferRef amostra) {
     if (!dono || !amostra) return;
-    if (!amostraComCaraDeFoto(amostra)) return;
+    if (!amostraParecidaComFoto(amostra)) return;
     if (!pedidoDeFotoEmAndamento()) return;
     NSDictionary *entrada = entradaDaRotaDaFoto(saida, dono, amostra);
     [g_lock lock];
@@ -284,7 +284,7 @@ static NSDictionary *quadroEmitidoPelaMaquinaDeTempo(id destino, id conexao, Est
         @"suspendedBeforeEmit":@(estado.suspensa),
         @"eventsOnlyBeforeEmit":@(estado.soDeEventos),
         @"hasImage":@(CMSampleBufferGetImageBuffer(amostra) != NULL),
-        @"settingsID":numericGetter(configuracaoDeFotoDaAmostra(amostra), "settingsID")
+        @"settingsID":numericGetter((__bridge id)configuracaoDeFotoDaAmostra(amostra), "settingsID")
     };
 }
 
@@ -369,7 +369,9 @@ static id saidaUnica(NSArray *conectadas) {
 }
 
 static NSString *descricaoDoFormatoAoVivo(id objeto) {
-    return [getObject(objeto, "liveFormat") description] ?: @"<nil>";
+    NSString *descricao = [getObject(objeto, "liveFormat") description];
+    if (!descricao) return @"<nil>";
+    return descricao;
 }
 
 static NSString *dimensaoDaImagem(CVImageBufferRef imagem) {
