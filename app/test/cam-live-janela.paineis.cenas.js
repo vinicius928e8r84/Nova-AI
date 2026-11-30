@@ -578,4 +578,4 @@ function cenasDosPaineis(deps) {
   ].map(([nome, funcao]) => ({ nome, compactar: true, roteiro: rotear(funcao) }));
 }
 
-module.exports = { cenasDosPaineis };
+module.exports = { cenasDosPaineis, item, estudo, quadro };

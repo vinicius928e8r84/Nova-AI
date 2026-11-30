@@ -72,3 +72,23 @@ O Nova-AI não guarda `.codescene/` nem `@codescene` (regra L14). A exceção ab
 Risco: o painel não aceita endereço `file://`, então o projeto aponta `nova-ai-regras` para um endereço que não existe, e um `insteadOf` no `.gitconfig` do usuário do painel troca esse endereço pelo caminho local. Esse `.gitconfig` fica em `/codescene`, um volume anônimo do contêiner: se o contêiner for recriado (não só reiniciado), o `insteadOf` some e a análise completa falha até alguém o pôr de volta. O repositório de regras em si fica em `/opencleancode/regras-codescene/`, no volume nomeado, e sobrevive.
 
 Como desfazer, pela interface ou pela API REST do painel (versão 7.5.20): esvaziar o campo "Repository with global code health rules" (`PUT /api/v2/projects/2` com `global-code-health-custom-rules` vazio), tirar o repositório `nova-ai-regras` do projeto (`DELETE /api/v2/projects/2/repository/remove`) e rodar uma análise nova. Mudar ou acrescentar regra é decisão do dono e entra nesta tabela na mesma hora.
+
+## Exceções por PR
+
+Isto não é exclusão do painel: o arquivo continua analisado. É a exceção de um check de PR, dada pelo dono e valendo só para a PR dita.
+
+### PR #313 (lote 27, #235): os nove `.m` novos da ponte da câmera
+
+O `Tweak.x` tinha a extensão `.x`, que o painel não analisa, então nunca teve nota. Ao virar nove `.m` por uma divisão mecânica, o código ruim de sempre apareceu como arquivo novo e reprovou o gate "New code is healthy" (nove arquivos abaixo de 10) e o de regras críticas (67 achados). Exceção do dono (28/11): CodeScene vermelho aceito só nesta PR; os achados ficam visíveis e são corrigidos nos lotes 28 a 36. Nenhuma supressão foi feita. Motivo: corte mecânico do `Tweak.x` (#235), código movido sem mudança, refatorado nos lotes 28 a 36 (#236 a #244). Esses lotes continuam cobrados normalmente: os `.m` já existirão e o gate compara com a nota anterior.
+
+| Arquivo | Achados | Funções |
+| --- | ---: | --- |
+| `iphone/camera/Audio.m` | 6 | `bridgeMovieSinkRender`, `fetchAudio`, `sampleWithAudioPacket` |
+| `iphone/camera/CicloDoGrafo.m` | 8 | `bridgeGraphCommit`, `bridgeGraphStart`, `bridgeGraphStop`, `resumeContextConnections`, `suppressedPhysicalStart` |
+| `iphone/camera/Controle.m` | 9 | `httpGetOverUnix`, `isCameraSocketPath`, `isHexTokenPath`, `readControl` |
+| `iphone/camera/Estado.m` | 1 | `saveStatus` |
+| `iphone/camera/Foto.m` | 12 | `bridgeDevicePrepare`, `bridgeGNRRender`, `bridgeOutputEmit`, `bridgeStreamPrepareStill` |
+| `iphone/camera/Ganchos.m` | 3 | `installHooks` |
+| `iphone/camera/Grafo.m` | 8 | `createVideoSourceWithFormat`, `redirectedConnect` |
+| `iphone/camera/Quadros.m` | 15 | `VCPDrawFrame`, `copySample`, `imageFromJPEG`, `produce`, `startProducer` |
+| `iphone/camera/Saidas.m` | 5 | `bridgeCompressorRender`, `bridgeQueueSinkRender` |

@@ -37,7 +37,7 @@
       "job": "mac",
       "com": "bash",
       "executar": ["iphone/**/test/rodar.sh"],
-      "arquivos": ["iphone/proxy/tool/test/*", "iphone/idioma/test/*.sh", "iphone/modelo/test/*.sh", "iphone/modelo/test/*.m"]
+      "arquivos": ["iphone/proxy/tool/test/*", "iphone/idioma/test/*.sh", "iphone/modelo/test/*.sh", "iphone/modelo/test/*.m", "iphone/camera/test/*.sh", "iphone/camera/test/*.m", "iphone/camera/test/*.h", "iphone/camera/test/falso/*"]
     },
     {
       "nome": "ferramentas",
