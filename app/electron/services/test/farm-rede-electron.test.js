@@ -81,43 +81,62 @@ function entregarOGeo(requisicao) {
   dados.end();
 }
 
-const PRAZOS = [
-  { nome: 'sem resposta em 5 s aborta a requisição e avisa o tempo esgotado', roteiro: undefined, esperado: { ok: false, error: 'Connection timeout' }, abortada: true, ciclos: 1 },
-  { nome: 'resposta dentro do prazo não deixa o aviso de tempo esgotado para depois', roteiro: responder(204), esperado: { ok: true }, abortada: false, ciclos: 2 },
+const loginsPedidos = () => ({ proxy: [], outro: [] });
+const loginDoProxy = { proxy: [['usuario', 'senha']], outro: [] };
+
+const CASOS = [
+  {
+    nome: 'Testar proxy: sem resposta em 5 s aborta a requisição e avisa o tempo esgotado',
+    consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
+    prazo: true,
+    confere: (resultado, rede) => {
+      assert.deepStrictEqual(resultado, { ok: false, error: 'Connection timeout' });
+      assert.strictEqual(rede.fabrica.requisicoes[0].abortada, true);
+    },
+  },
+  {
+    nome: 'Testar proxy: resposta dentro do prazo não aborta e proxy sem usuário não responde ao login',
+    roteiro: responder(204),
+    consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
+    prazo: true,
+    confere: (resultado, rede) => {
+      assert.deepStrictEqual(resultado, { ok: true });
+      assert.strictEqual(rede.fabrica.requisicoes[0].abortada, false);
+      assert.strictEqual(rede.fabrica.requisicoes[0].listenerCount('login'), 0);
+    },
+  },
+  {
+    nome: 'Testar proxy: o usuário e a senha saem pelo login da requisição, só quando o pedido vem do proxy',
+    comLogin: true,
+    roteiro: responder(204),
+    consultar: (rede) => rede.verificarProxy(PROXY_COM_SENHA),
+    confere: (resultado) => assert.deepStrictEqual(resultado, { ok: true }),
+  },
+  {
+    nome: 'geolocalização: o usuário e a senha do proxy chegam ao proxy pelo login da requisição',
+    comLogin: true,
+    roteiro: entregarOGeo,
+    consultar: (rede) => rede.consultarGeoOtimo(PROXY_COM_SENHA),
+    confere: (resultado) => assert.strictEqual(resultado.country, 'BR'),
+  },
 ];
 
-for (const { nome, roteiro, esperado, abortada, ciclos } of PRAZOS) {
-  test(`Testar proxy: ${nome}`, async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { verificarProxy, fabrica } = prepararARede(roteiro);
-    const andamento = verificarProxy(PROXY_SEM_SENHA);
-    for (let ciclo = 0; ciclo < ciclos; ciclo++) await proximoCiclo();
-    t.mock.timers.tick(5000);
-    assert.deepStrictEqual(await andamento, esperado);
-    assert.strictEqual(fabrica.requisicoes[0].abortada, abortada);
-  });
-}
-
-test('Testar proxy: a requisição do Electron não tem setTimeout e proxy sem usuário não responde ao login', async () => {
-  const { verificarProxy, fabrica } = prepararARede(responder(204));
-  assert.deepStrictEqual(await verificarProxy(PROXY_SEM_SENHA), { ok: true });
-  assert.strictEqual(fabrica.requisicoes[0].listenerCount('login'), 0);
-});
-
-const CONSULTAS_COM_SENHA = [
-  { nome: 'Testar proxy', responder: responder(204), consultar: (rede) => rede.verificarProxy(PROXY_COM_SENHA), confere: (resultado) => assert.deepStrictEqual(resultado, { ok: true }) },
-  { nome: 'geolocalização', responder: entregarOGeo, consultar: (rede) => rede.consultarGeoOtimo(PROXY_COM_SENHA), confere: (resultado) => assert.strictEqual(resultado.country, 'BR') },
-];
-
-for (const { nome, responder: entregar, consultar, confere } of CONSULTAS_COM_SENHA) {
-  test(`${nome}: o usuário e a senha saem pelo login da requisição, só quando o pedido vem do proxy`, async () => {
-    const respostas = { proxy: [], outro: [] };
+for (const caso of CASOS) {
+  test(caso.nome, async (t) => {
+    const respostas = loginsPedidos();
+    if (caso.prazo) t.mock.timers.enable({ apis: ['setTimeout'] });
     const rede = prepararARede((requisicao) => {
-      pedirOLoginDoProxy(requisicao, respostas);
-      entregar(requisicao);
+      if (caso.comLogin) pedirOLoginDoProxy(requisicao, respostas);
+      if (caso.roteiro) caso.roteiro(requisicao);
     });
-    confere(await consultar(rede));
-    assert.deepStrictEqual(respostas, { proxy: [['usuario', 'senha']], outro: [] });
+    const andamento = caso.consultar(rede);
+    if (caso.prazo) {
+      await proximoCiclo();
+      await proximoCiclo();
+      t.mock.timers.tick(5000);
+    }
+    caso.confere(await andamento, rede);
+    if (caso.comLogin) assert.deepStrictEqual(respostas, loginDoProxy);
     assert.strictEqual(rede.sessao.listenerCount('login'), 0);
   });
 }
