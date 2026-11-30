@@ -23,7 +23,7 @@ static NSData *respostaHttp(int status, NSData *corpo) {
     return resposta;
 }
 
-static NSString *lerPedido(int cliente) {
+static NSString *lerPedidoDoAudio(int cliente) {
     NSMutableData *bruto = [NSMutableData data];
     NSData *fim = [@"\r\n\r\n" dataUsingEncoding:NSUTF8StringEncoding];
     uint8_t parte[1024];
@@ -37,7 +37,7 @@ static NSString *lerPedido(int cliente) {
 }
 
 static void atenderCliente(int cliente) {
-    NSString *pedido = lerPedido(cliente);
+    NSString *pedido = lerPedidoDoAudio(cliente);
     if (pedido.length) @synchronized(pedidosDoServidor) { [pedidosDoServidor addObject:pedido]; }
     dispatch_semaphore_t portao = portaoDoServidor;
     if (portao) dispatch_semaphore_wait(portao, DISPATCH_TIME_FOREVER);
