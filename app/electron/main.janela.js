@@ -240,13 +240,17 @@ function aoFalharOServidorDeProducao(err) {
   estado.janela.loadFile(path.join(__dirname, '../dist/index.html'));
 }
 
+function abrirAPaginaDoServidor(porta) {
+  estado.janela.loadURL(`http://localhost:${porta}/index.html`);
+}
+
 function carregarAPagina() {
   if (emDesenvolvimento()) {
     estado.janela.loadURL(ENDERECO_DO_VITE);
     return;
   }
   iniciarServidorDeProducao()
-    .then((porta) => estado.janela.loadURL(`http://localhost:${porta}/index.html`))
+    .then(abrirAPaginaDoServidor)
     .catch(aoFalharOServidorDeProducao);
 }
 
