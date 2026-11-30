@@ -17,28 +17,34 @@ function estadoDaTransmissao() {
   return true;
 }
 
-function pontesDaTransmissao() {
-  const { diario, respostas, pendentes, original } = window.__tx;
-  const CANAIS_DO_ESTUDIO = ['camlive:studio-load', 'camlive:studio-save'];
-
+function resumoDasPontes() {
   const resumir = (valor) => {
     if (valor instanceof Uint8Array) return { bytes: valor.length, inicio: Array.from(valor.slice(0, 4)) };
     if (Array.isArray(valor)) return valor.map(resumir);
     if (valor && typeof valor === 'object') return Object.fromEntries(Object.entries(valor).map(([chave, item]) => [chave, resumir(item)]));
     return valor;
   };
+  window.__tx.resumir = resumir;
+  return true;
+}
 
-  const resposta = (canal) => {
+function respostasDasPontes() {
+  const { respostas, pendentes } = window.__tx;
+  window.__tx.resposta = (canal) => {
     const lista = respostas[canal] || [{ ok: true }];
     return lista.length > 1 ? lista.shift() : lista[0];
   };
-
-  const entregar = (canal, valor) => {
+  window.__tx.entregar = (canal, valor) => {
     if (valor && valor.lanca) return Promise.reject(new Error(valor.lanca));
     if (valor === 'pendente') return new Promise((resolver) => { (pendentes[canal] = pendentes[canal] || []).push(resolver); });
     return Promise.resolve(valor);
   };
+  return true;
+}
 
+function pontesDaTransmissao() {
+  const { diario, original, resumir, resposta, entregar } = window.__tx;
+  const CANAIS_DO_ESTUDIO = ['camlive:studio-load', 'camlive:studio-save'];
   window.__tx.invocar = (canal, argumento) => {
     if (CANAIS_DO_ESTUDIO.includes(canal)) return original.invoke(canal, argumento);
     diario.push(['invoke', canal, resumir(argumento)]);
@@ -263,7 +269,7 @@ function leituraDaTransmissao() {
   return true;
 }
 
-const instaladores = [estadoDaTransmissao, pontesDaTransmissao, codificadoresFalsos, relogioDaTransmissao, comandosDaTransmissao, leituraDaTransmissao];
+const instaladores = [estadoDaTransmissao, resumoDasPontes, respostasDasPontes, pontesDaTransmissao, codificadoresFalsos, relogioDaTransmissao, comandosDaTransmissao, leituraDaTransmissao];
 
 const codigoDaTransmissao = () => instaladores.map((instalador) => `(${instalador.toString()})()`).join(';\n');
 
