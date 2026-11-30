@@ -128,7 +128,7 @@ function valoresDoDisfarce(contexto) {
 }
 
 function montarScriptDaPagina(valores) {
-  const funcoes = FUNCOES_DA_PAGINA.map(String).join('\n');
+  const funcoes = FUNCOES_DA_PAGINA.map((funcao) => String(funcao).replace(/\r\n/g, '\n')).join('\n');
   return `(function () {\n${funcoes}\niniciarNaPagina(${JSON.stringify(valores)});\n})();\n`;
 }
 
