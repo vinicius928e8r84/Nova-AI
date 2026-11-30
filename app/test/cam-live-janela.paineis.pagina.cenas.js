@@ -69,8 +69,8 @@ function auxiliaresDosPaineis() {
       rotulos: Object.fromEntries(nos.map((no) => [no.dataset.st, no.textContent])), bolinha: bolinha && bolinha.style.background, selo: selo && `${selo.className}|${selo.textContent}`,
     };
   };
-  const falsificar = ({ semTelas = false, telasFalham = false, semDispositivos = false, dispositivosFalham = false } = {}) => {
-    navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('recusado'));
+  const falsificar = ({ semTelas = false, telasFalham = false, semDispositivos = false, dispositivosFalham = false, aceitarCapturas = false } = {}) => {
+    if (!aceitarCapturas) navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('recusado'));
     navigator.mediaDevices.enumerateDevices = () => (dispositivosFalham ? Promise.reject(new Error('sem lista')) : Promise.resolve(semDispositivos ? [] : DISPOSITIVOS));
     const original = window.electronAPI.invoke;
     const telas = () => {

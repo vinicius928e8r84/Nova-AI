@@ -31568,5 +31568,175 @@
       },
       "campos": {}
     }
+  ],
+  "painéis: trocar o dispositivo da câmera solta a captura antiga": [
+    {
+      "passo": "a câmera aberta",
+      "capturas": [
+        {
+          "restricoes": {
+            "video": {
+              "width": {
+                "ideal": 1280
+              },
+              "height": {
+                "ideal": 720
+              },
+              "frameRate": {
+                "ideal": 30
+              },
+              "deviceId": {
+                "exact": "camera-a"
+              }
+            },
+            "audio": false
+          },
+          "trilhas": [
+            "live"
+          ]
+        }
+      ]
+    },
+    {
+      "passo": "trocou de dispositivo: a captura antiga para e a nova começa",
+      "estado": {
+        "P": {
+          "video": {
+            "fmt": "phone",
+            "ratio": "16:9",
+            "q": 720,
+            "orient": "port",
+            "fps": 30,
+            "w": 720,
+            "h": 1280
+          },
+          "stream": {
+            "target": "iphone",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dyn": false,
+            "bitrate": 2500,
+            "keyint": 2,
+            "drop": 700,
+            "pdrop": 900,
+            "retryDelay": 2,
+            "maxRetries": 25
+          },
+          "scenes": [
+            {
+              "id": "cena",
+              "name": "Cena 1",
+              "items": [
+                {
+                  "id": "camera",
+                  "kind": "camera",
+                  "name": "Câmera",
+                  "path": null,
+                  "color": "#3366cc",
+                  "deviceId": "camera-b",
+                  "frame": {
+                    "x": 10,
+                    "y": 20,
+                    "w": 300,
+                    "h": 200
+                  },
+                  "visible": true,
+                  "locked": false,
+                  "volume": 1,
+                  "muted": false,
+                  "monitor": false,
+                  "loop": true,
+                  "rot": 0
+                }
+              ]
+            }
+          ],
+          "active": "cena"
+        },
+        "R": {
+          "sel": "camera",
+          "modal": null,
+          "streaming": false,
+          "starting": false,
+          "stopping": false,
+          "status": "Pronto",
+          "error": "",
+          "open": true,
+          "min": false,
+          "loaded": true,
+          "srcErr": {},
+          "missing": {},
+          "editing": null,
+          "needGesture": false,
+          "audioCap": false
+        },
+        "G": {
+          "x": 120,
+          "y": 60,
+          "w": 900,
+          "h": 620
+        }
+      },
+      "janela": {
+        "painel": {
+          "classe": "panel",
+          "estilo": "left: 120px; top: 60px; width: 900px; height: 620px;",
+          "exibicao": ""
+        },
+        "cabecalho": "<h2><svg 18x18 60e751ba> CAM LIVE</h2><span id=\"badge\" class=\"badge dim\">DESCONECTADO</span><span class=\"sp\"></span>\n        <button class=\"xb\" data-act=\"min\" title=\"Minimizar\"><svg 14x14 33d8805></button><button class=\"xb close\" data-act=\"close\" title=\"Fechar\"><svg 14x14 e5c8f27f></button>",
+        "formato": "<span class=\"seg\"><b data-m=\"fmt\" data-v=\"pc\" class=\"\"><svg 13x13 86db73eb>Computador</b><b data-m=\"fmt\" data-v=\"phone\" class=\"on\">Celular</b></span>\n      <select id=\"f-ratio\" title=\"Proporção\"><option value=\"16:9\" selected=\"\">16:9 (celular comum)</option><option value=\"19.5:9\">19.5:9 (iPhone/Android atuais)</option><option value=\"4:5\">4:5 (feed)</option><option value=\"1:1\">1:1</option></select>\n      <span class=\"seg\"><b data-m=\"q\" data-v=\"720\" class=\"on\">HD 720p</b><b data-m=\"q\" data-v=\"1080\" class=\"\">Full HD 1080p</b></span>\n      <span class=\"seg\"><b data-m=\"orient\" data-v=\"land\" class=\"\"><svg 14x14 49598a38>Deitado</b><b data-m=\"orient\" data-v=\"port\" class=\"on\"><svg 14x14 e78da678>Em pé</b></span>\n      <span class=\"sp\"></span><span class=\"fres\" title=\"Resolução da transmissão\">720×1280</span>",
+        "docas": "<div class=\"dock\"><div class=\"dhead\"><svg 14x14 69ab7787>Cenas</div><div class=\"dbody\"><div class=\"orow osel \" data-m=\"item\" data-id=\"camera\">\n      <span class=\"oic \" data-m=\"eye\" data-id=\"camera\" title=\"Ocultar na saída\"><svg 14x14 e0b91374></span>\n      <span class=\"oic off\" data-m=\"lock\" data-id=\"camera\" title=\"Bloquear posição\"><svg 13x13 5b2e4286></span>\n      <svg 14x14 d4f4b684>\n      <span class=\"nm\" data-m=\"name\" title=\"Duplo clique para renomear\">Câmera</span>\n      <small style=\"opacity:.55;font-size:11px;white-space:nowrap\">Câmera</small></div></div><div class=\"dtools\"><b data-m=\"add\" title=\"Adicionar foto, vídeo, áudio, captura...\"><svg 14x14 45e5864d></b><b data-m=\"src-del\" class=\"\" title=\"Remover\"><svg 14x14 33d8805></b><b data-m=\"src-up\" class=\"\" title=\"Subir\"><svg 14x14 ec1fdebe></b><b data-m=\"src-down\" class=\"\" title=\"Descer\"><svg 14x14 59a989c></b><b data-m=\"src-rename\" class=\"\" title=\"Renomear\"><svg 13x13 7bd34b02></b><b data-m=\"src-props\" class=\"\" style=\"margin-left:auto\"><svg 13x13 97849008> Propriedades</b></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 b9542ff4>Áudio</div><div class=\"dbody\"><div class=\"aempty\">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</div></div><div class=\"aout\"><b>Saída</b><div class=\"mt\" data-meter=\"master\"><i></i></div><small data-mdb=\"\"></small></div></div>\n      <div class=\"dock\"><div class=\"dhead\"><svg 14x14 44d717cd>Controles</div><div class=\"dbody\" style=\"padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden\">\n        <button class=\"obtn big blue\" data-m=\"stream\"><svg 14x14 44d717cd> Transmitir para o iPhone</button>\n        <button class=\"obtn big\" data-m=\"settings\"><svg 14x14 3818b53d> Configurações</button>\n        <div style=\"margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all\">Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>720×1280 @ 30 fps</div></div></div>",
+        "status": "<span style=\"display:inline-flex;align-items:center;gap:7px\"><i id=\"sdot\" class=\"sdot\" style=\"background: rgb(124, 129, 150);\"></i><b data-st=\"status\">Pronto</b><span data-st=\"time\"></span></span><span class=\"sp\"></span>\n          <span data-st=\"fps\"></span><span data-st=\"kbps\"></span><span data-st=\"dropped\"></span><span data-st=\"cong\"></span><span data-st=\"lagged\"></span><span data-st=\"bitrate\"></span>",
+        "modal": "",
+        "menu": null
+      },
+      "campos": {},
+      "capturas": [
+        {
+          "restricoes": {
+            "video": {
+              "width": {
+                "ideal": 1280
+              },
+              "height": {
+                "ideal": 720
+              },
+              "frameRate": {
+                "ideal": 30
+              },
+              "deviceId": {
+                "exact": "camera-a"
+              }
+            },
+            "audio": false
+          },
+          "trilhas": [
+            "ended"
+          ]
+        },
+        {
+          "restricoes": {
+            "video": {
+              "width": {
+                "ideal": 1280
+              },
+              "height": {
+                "ideal": 720
+              },
+              "frameRate": {
+                "ideal": 30
+              },
+              "deviceId": {
+                "exact": "camera-b"
+              }
+            },
+            "audio": false
+          },
+          "trilhas": [
+            "live"
+          ]
+        }
+      ]
+    }
   ]
 }

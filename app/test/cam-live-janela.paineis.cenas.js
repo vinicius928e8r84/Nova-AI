@@ -1,7 +1,8 @@
 'use strict';
 
-const { avaliar } = require('./cam-live-janela.palco');
+const { aguardar, avaliar } = require('./cam-live-janela.palco');
 const { auxiliaresDosPaineis } = require('./cam-live-janela.paineis.pagina.cenas');
+const { auxiliaresDasFontes } = require('./cam-live-janela.fontes.pagina.cenas');
 
 const VIDEO = { fmt: 'phone', ratio: '16:9', q: 720, orient: 'port', fps: 30, w: 720, h: 1280 };
 const STREAM = { target: 'iphone', url: 'rtmp://127.0.0.1:11935/live', key: 'cam', dyn: false, bitrate: 2500, keyint: 2, drop: 700, pdrop: 900, retryDelay: 2, maxRetries: 25 };
@@ -242,6 +243,32 @@ async function repintarSemOItem(ctx, deps) {
   const passo = await ler(ctx, deps, 'o item sumiu e a janela repinta: o modal fica vazio');
   await teclar(ctx, deps, '#cv', 'Escape');
   return [passo, await ler(ctx, deps, 'Escape fecha o modal vazio')];
+}
+
+const fontes = (ctx, expressao) => avaliar(ctx.cdp, `window.__fontes.${expressao}`);
+const capturasPedidas = async (ctx) => (await fontes(ctx, 'lerCapturas()')).length;
+
+async function abrirComCapturaViva(ctx, deps, documento) {
+  await deps.abrirJanelaDaBancada(ctx);
+  await avaliar(ctx.cdp, `(${auxiliaresDasFontes.toString()})()`);
+  await avaliar(ctx.cdp, `(${auxiliaresDosPaineis.toString()})()`);
+  await paineis(ctx, 'falsificar', { aceitarCapturas: true });
+  await fontes(ctx, `controlarCaptura(${argumentos('falso')})`);
+  await deps.chamar(ctx, `trocarEstudo(${argumentos(documento, false)})`);
+  await avaliar(ctx.cdp, 'window.camLive.open()');
+  await deps.esperarEstado(ctx, ({ R }) => R.open && R.loaded, 'a janela não abriu');
+  await aguardar(async () => (await capturasPedidas(ctx)) >= 1, 'a câmera não foi pedida');
+}
+
+async function trocarODispositivoDaCameraNoAr(ctx, deps) {
+  await abrirComCapturaViva(ctx, deps, estudo([item('camera', 'camera', 'Câmera', { deviceId: 'camera-a' })]));
+  const passos = [{ passo: 'a câmera aberta', capturas: await fontes(ctx, 'lerCapturas()') }];
+  await abrirAsPropriedades(ctx, deps, 'camera');
+  await digitar(ctx, deps, '#f-dev', 'camera-b');
+  await aplicarOModal(ctx, deps);
+  await aguardar(async () => (await capturasPedidas(ctx)) >= 2, 'a câmera nova não foi pedida');
+  passos.push({ ...(await ler(ctx, deps, 'trocou de dispositivo: a captura antiga para e a nova começa')), capturas: await fontes(ctx, 'lerCapturas()') });
+  return passos;
 }
 
 async function aplicarAsPropriedades(ctx, deps) {
@@ -547,6 +574,7 @@ function cenasDosPaineis(deps) {
     ['painéis: o menu do mais', menuDoMais],
     ['painéis: o menu de cada item', menusDeCadaItem],
     ['painéis: escolher no menu do item', escolherNoMenuDoItem],
+    ['painéis: trocar o dispositivo da câmera solta a captura antiga', trocarODispositivoDaCameraNoAr],
   ].map(([nome, funcao]) => ({ nome, compactar: true, roteiro: rotear(funcao) }));
 }
 
