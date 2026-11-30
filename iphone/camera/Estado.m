@@ -2,8 +2,7 @@
 
 static NSString *const kStatus = @"/var/tmp/obs-graph-bridge-status.json";
 
-void saveStatus(void) {
-    [g_lock lock];
+static NSArray *estadoDasSessoes(void) {
     NSMutableArray *sessions = [NSMutableArray array];
     for (OBSBridgeContext *ctx in g_contexts.allValues) {
         if (sessions.count >= 4) break;
@@ -12,30 +11,63 @@ void saveStatus(void) {
                               @"master":@(ctx.masterSource), @"targetFPS":@(ctx.frameRate),
                               @"recordInputKnown":@(ctx.recordInput != nil)}];
     }
-    NSDictionary *status = @{
+    return sessions;
+}
+
+static NSDictionary *estadoDaIdentidade(void) {
+    return @{
         @"version":@"0.1-40", @"pid":@([NSProcessInfo processInfo].processIdentifier),
+        @"timestamp":@([[NSDate date] timeIntervalSince1970]),
         @"observedAppIDs":g_observedAppIDs.allObjects,
         @"allowedAppIDs":g_allowedAppIDs.allObjects,
+        @"graphClasses":g_graphClasses.allObjects
+    };
+}
+
+static NSDictionary *estadoDoAudio(void) {
+    return @{
         @"audioInjection":@(g_audioInjection), @"audioQueued":@(g_audioPackets.count),
         @"audioSequence":@(g_audioSequence), @"audioReplaced":@(g_audioReplaced),
-        @"audioDropped":@(g_audioDropped), @"audioFetchFailures":@(g_audioFetchFailures),
+        @"audioDropped":@(g_audioDropped), @"audioFetchFailures":@(g_audioFetchFailures)
+    };
+}
+
+static NSDictionary *estadoDaGravacao(void) {
+    return @{
         @"directRecording":@(g_directRecording), @"recordConnections":@(g_recordConnections),
         @"videoInjection":@(g_videoInjection), @"compressorImageSamples":@(g_compressorImageSamples),
         @"compressorControlSamples":@(g_compressorControlSamples),
+        @"emittedRecord":@(g_emittedRecord),
+        @"minimumBufferBudgets":@(g_minimumBufferBudgets)
+    };
+}
+
+static NSDictionary *estadoDoPreparoDaFoto(void) {
+    return @{
         @"photoPrepareBypass":@(g_photoPrepareBypass), @"photoPrepareBypasses":@(g_photoPrepareBypasses),
         @"photoPrepareHookReady":@(g_originalDevicePrepare != NULL),
         @"photoStillHookReady":@(g_originalStreamPrepareStill != NULL),
         @"photoStillRequests":@(g_photoStillRequests),
+        @"lastPhotoStreamSettings":g_lastPhotoStreamSettings ?: @{}
+    };
+}
+
+static NSDictionary *estadoDaMaquinaDoTempoDaFoto(void) {
+    return @{
         @"photoPortRemapHookReady":@(g_originalTimeMachineRender != NULL),
         @"photoPortRemaps":@(g_photoPortRemaps),
-        @"lastPhotoStreamSettings":g_lastPhotoStreamSettings ?: @{},
         @"lastTimeMachineFrame":g_lastTimeMachineFrame ?: @{},
         @"photoTimeMachineHandleHookReady":@(g_originalTimeMachineHandle != NULL),
         @"photoTimeMachineHandles":@(g_photoTimeMachineHandles),
         @"photoTimeMachineOutputEmits":@(g_photoTimeMachineOutputEmits),
         @"photoTimeMachineCompleteChecks":@(g_photoTimeMachineCompleteChecks),
         @"photoTimeMachineCompleteTrue":@(g_photoTimeMachineCompleteTrue),
-        @"photoTimeMachineConnectionsResumed":@(g_photoTimeMachineConnectionsResumed),
+        @"photoTimeMachineConnectionsResumed":@(g_photoTimeMachineConnectionsResumed)
+    };
+}
+
+static NSDictionary *estadoDoCoordenadorDaFoto(void) {
+    return @{
         @"photoCoordinatorRenderHookReady":@(g_originalCoordinatorRender != NULL),
         @"photoCoordinatorRenders":@(g_photoCoordinatorRenders),
         @"photoSyntheticWillCaptures":@(g_photoSyntheticWillCaptures),
@@ -45,28 +77,60 @@ void saveStatus(void) {
         @"photoRoute":g_photoRoute ?: @[],
         @"photoGNRHookReady":@(g_originalGNRRender != NULL),
         @"photoGNRBypasses":@(g_photoGNRBypasses),
-        @"lastGNRFrame":g_lastGNRFrame ?: @{},
-        @"emittedRecord":@(g_emittedRecord),
-        @"minimumBufferBudgets":@(g_minimumBufferBudgets),
+        @"lastGNRFrame":g_lastGNRFrame ?: @{}
+    };
+}
+
+static NSDictionary *estadoDaConcessao(void) {
+    return @{
         @"continuous":@(g_continuous), @"targetFPS":@(g_frameRate),
         @"previewOnly":@(g_previewOnly),
-        @"timestamp":@([[NSDate date] timeIntervalSince1970]),
         @"hooksReady":@(g_hooksReady), @"enabled":@(leaseValid()), @"faulted":@(g_faulted),
-        @"expiresAt":@(g_expires), @"sessions":sessions,
+        @"expiresAt":@(g_expires)
+    };
+}
+
+static NSDictionary *estadoDoGrafo(void) {
+    return @{
         @"redirected":@(g_redirected), @"suppressedStarts":@(g_suppressedStarts),
         @"emittedVideo":@(g_emittedVideo), @"emittedStill":@(g_emittedStill),
         @"fetchFailures":@(g_fetchFailures), @"graphStarts":@(g_graphStarts),
         @"graphStartFailures":@(g_graphStartFailures), @"graphStops":@(g_graphStops),
         @"contextLimitHits":@(g_contextLimitHits), @"contextCount":@(g_contexts.count),
-        @"graphClasses":g_graphClasses.allObjects, @"startHookDispatchMisses":@(g_startHookDispatchMisses),
+        @"startHookDispatchMisses":@(g_startHookDispatchMisses),
         @"graphCommits":@(g_graphCommits), @"graphCommitFailures":@(g_graphCommitFailures),
         @"connectionsResumed":@(g_connectionsResumed),
-        @"remoteQueueRenders":@(g_remoteQueueRenders), @"remoteQueuePortRemaps":@(g_remoteQueuePortRemaps),
-        @"remoteQueueRenderFailures":@(g_remoteQueueRenderFailures),
-        @"remoteQueuePortType":g_remoteQueuePortType ?: @"",
         @"graphStopsSkipped":@(g_graphStopsSkipped),
         @"lastCommitError":g_lastCommitError ?: @""
     };
+}
+
+static NSDictionary *estadoDaFilaRemota(void) {
+    return @{
+        @"remoteQueueRenders":@(g_remoteQueueRenders), @"remoteQueuePortRemaps":@(g_remoteQueuePortRemaps),
+        @"remoteQueueRenderFailures":@(g_remoteQueueRenderFailures),
+        @"remoteQueuePortType":g_remoteQueuePortType ?: @""
+    };
+}
+
+static NSDictionary *(*const partesDoEstado[])(void) = {
+    estadoDaIdentidade, estadoDoAudio, estadoDaGravacao, estadoDoPreparoDaFoto, estadoDaMaquinaDoTempoDaFoto,
+    estadoDoCoordenadorDaFoto, estadoDaConcessao, estadoDoGrafo, estadoDaFilaRemota
+};
+
+static NSDictionary *estadoCompleto(void) {
+    NSMutableDictionary *status = [NSMutableDictionary new];
+    for (size_t i = 0; i < sizeof(partesDoEstado) / sizeof(partesDoEstado[0]); i++) {
+        NSDictionary *parte = partesDoEstado[i]();
+        for (NSString *chave in parte) status[chave] = parte[chave];
+    }
+    status[@"sessions"] = estadoDasSessoes();
+    return status;
+}
+
+void saveStatus(void) {
+    [g_lock lock];
+    NSDictionary *status = estadoCompleto();
     [g_lock unlock];
     NSData *json = [NSJSONSerialization dataWithJSONObject:status options:NSJSONWritingPrettyPrinted error:nil];
     [json writeToFile:kStatus options:NSDataWritingAtomic error:nil];
