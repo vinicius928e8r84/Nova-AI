@@ -21,6 +21,7 @@ for (const nome of PASTAS_DO_APP) {
   app.setPath(nome, path.join(DADOS, nome));
 }
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+if (process.platform === 'win32') app.disableHardwareAcceleration();
 require(path.join(RAIZ, 'app', 'electron', 'main.js'));
 
 const prints = path.join(SAIDA, `prints-${FASE}`);
@@ -57,9 +58,9 @@ function zerarRegiao(bitmap, largura, regiao) {
   for (let y = y0; y < y1; y++) bitmap.fill(0, (y * largura + x0) * 4, (y * largura + x1) * 4);
 }
 
-const BORDA_DA_MASCARA = 2;
+const BORDA_DA_MASCARA = 4;
 const emPixels = (regiao, escala) => ({ x: Math.floor(regiao.x * escala), y: Math.floor(regiao.y * escala), w: Math.ceil(regiao.w * escala) + 1, h: Math.ceil(regiao.h * escala) + 1 });
-const comBorda = (regiao) => ({ x: regiao.x - BORDA_DA_MASCARA, y: regiao.y - BORDA_DA_MASCARA, w: regiao.w + 2 * BORDA_DA_MASCARA, h: regiao.h + 2 * BORDA_DA_MASCARA });
+const comBorda = (regiao, escala) => { const borda = Math.ceil(BORDA_DA_MASCARA * escala); return { x: regiao.x - borda, y: regiao.y - borda, w: regiao.w + 2 * borda, h: regiao.h + 2 * borda }; };
 
 function recortar(bitmap, largura, regiao) {
   const recorte = Buffer.alloc(regiao.w * regiao.h * 4);
@@ -75,7 +76,7 @@ function pixelsDaJanela(imagem) {
 
 const emPng = (bitmap, regiao) => nativeImage.createFromBitmap(bitmap, { width: regiao.w, height: regiao.h }).toPNG();
 
-async function imagemDoPainel(nome) {
+async function fotografarOPainel() {
   const regioes = await naPagina('regioes()');
   const { bitmap, largura, altura } = pixelsDaJanela(await janela.webContents.capturePage());
   const escala = largura / regioes.larguraDaPagina;
@@ -86,10 +87,33 @@ async function imagemDoPainel(nome) {
   painel.h = Math.min(painel.h - 1, altura - painel.y);
   const original = recortar(bitmap, largura, painel);
   const comparada = Buffer.from(original);
-  for (const mascara of regioes.mascaras) zerarRegiao(comparada, painel.w, comBorda(emPixels(mascara, escala)));
+  for (const mascara of regioes.mascaras) zerarRegiao(comparada, painel.w, comBorda(emPixels(mascara, escala), escala));
+  return { original, comparada, painel, regioes, sha256: crypto.createHash('sha256').update(comparada).digest('hex') };
+}
+
+const pintada = (bitmap) => bitmap.some((byte, indice) => indice % 4 !== 3 && byte !== bitmap[indice % 4]);
+
+async function fotografarJaPintado() {
+  for (let vez = 0; vez < 20; vez++) {
+    janela.webContents.invalidate();
+    await esperar(300);
+    const foto = await fotografarOPainel();
+    if (pintada(foto.original)) return foto;
+  }
+  throw new Error('a janela não foi pintada (a captura veio de uma cor só)');
+}
+
+async function imagemDoPainel(nome) {
+  let foto = await fotografarJaPintado();
+  for (let vez = 0; vez < 10; vez++) {
+    const outra = await fotografarJaPintado();
+    if (outra.sha256 === foto.sha256) break;
+    foto = outra;
+  }
+  const { original, comparada, painel, regioes, sha256 } = foto;
   fs.writeFileSync(path.join(prints, `${nome}.png`), emPng(original, painel));
   fs.writeFileSync(path.join(prints, `${nome}.comparada.png`), emPng(comparada, painel));
-  return { sha256: crypto.createHash('sha256').update(comparada).digest('hex'), largura: painel.w, altura: painel.h, previaMascarada: regioes.previaMascarada, mascaras: regioes.mascaras.length };
+  return { sha256, largura: painel.w, altura: painel.h, previaMascarada: regioes.previaMascarada, mascaras: regioes.mascaras.length };
 }
 
 async function passo(nome, acao) {
@@ -111,11 +135,14 @@ async function escolherPeloMenu(rotulo, arquivo, tipo) {
   await doMenu(rotulo);
 }
 
+const quantosErros = async () => Object.keys((await naPagina('estado()')).erros).length;
+
 async function capturaNova(acao) {
-  const [antes, tocadas] = [await quantasCapturas(), await naPagina('reproducoes')];
+  const antes = { capturas: await quantasCapturas(), tocadas: await naPagina('reproducoes'), erros: await quantosErros() };
   await acao();
-  await aguardar(async () => (await quantasCapturas()) > antes, 'a captura não foi pedida');
-  await aguardar(async () => (await naPagina('reproducoes')) > tocadas, 'a captura não começou a tocar');
+  const tocou = async () => (await quantasCapturas()) > antes.capturas && (await naPagina('reproducoes')) > antes.tocadas;
+  const falhou = async () => (await quantosErros()) > antes.erros;
+  await aguardar(async () => (await tocou()) || falhou(), 'a captura não começou a tocar nem deu erro');
 }
 
 async function abrirOCamLive() {

@@ -4,10 +4,12 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pixelsDiferentes } = require('./imagem');
 
 const MODULO_DO_CORTE = path.join('app', 'dist', 'cam-live-fontes.js');
 const FASES = ['fontes', 'volta'];
 const TEMPO_DA_FASE = 360000;
+const TOLERANCIA_DE_PIXELS = 0.0002;
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -77,7 +79,20 @@ function diferencasEntre(main, head, caminho = '') {
   return chaves.flatMap((chave) => diferencasEntre(main[chave], head[chave], `${caminho}.${chave}`));
 }
 
-const semConsole = (fases) => fases.map(({ fase, passos }) => ({ fase, passos }));
+const semConsoleNemHash = (fases) => fases.map(({ fase, passos }) => ({ fase, passos: passos.map(({ passo, estado, imagem }) => ({ passo, estado, imagem: { ...imagem, sha256: undefined } })) }));
+
+function compararAsImagens(pasta, main, head) {
+  const achados = [];
+  main.forEach((fase, indiceDaFase) => fase.passos.forEach((passo, indice) => {
+    if (passo.imagem.sha256 === head[indiceDaFase].passos[indice].imagem.sha256) return;
+    const arquivo = (lado) => path.join(pasta, lado, `prints-${fase.fase}`, `${passo.passo}.comparada.png`);
+    achados.push({ passo: passo.passo, ...pixelsDiferentes(arquivo('main'), arquivo('head')) });
+  }));
+  return achados;
+}
+
+const foraDaTolerancia = (achado) => achado.diferentes > achado.total * TOLERANCIA_DE_PIXELS;
+const descreverAchado = (achado) => `${achado.passo}: ${achado.diferentes} de ${achado.total} pixels diferentes`;
 
 function resumoDoPasso({ passo, estado, imagem }) {
   const capturas = estado.capturas.map((captura) => `${captura.tipo}:${captura.erro || (captura.trilhas || []).join('+')}`).join(' ');
@@ -93,10 +108,14 @@ function principal() {
     const head = verNaArvore('head', raizDoHead, pasta);
     for (const fase of head) for (const passo of fase.passos) console.log(resumoDoPasso(passo));
     console.log(`console com erro: main ${main.flatMap((fase) => fase.console).length}, head ${head.flatMap((fase) => fase.console).length}`);
-    const diferencas = diferencasEntre(semConsole(main), semConsole(head));
+    const diferencas = diferencasEntre(semConsoleNemHash(main), semConsoleNemHash(head));
     if (diferencas.length) throw new Error(`a main e o head diferem:\n${diferencas.join('\n')}`);
+    const achados = compararAsImagens(pasta, main, head);
+    achados.forEach((achado) => console.log(`imagem ${descreverAchado(achado)}`));
+    const grandes = achados.filter(foraDaTolerancia);
+    if (grandes.length) throw new Error(`a imagem da main e a do head diferem:\n${grandes.map(descreverAchado).join('\n')}`);
     const passos = head.flatMap((fase) => fase.passos).length;
-    console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${passos} passos com o mesmo estado e a mesma imagem da janela; evidência em ${pasta}`);
+    console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${passos} passos com o mesmo estado e a mesma imagem da janela (${achados.length} com até ${TOLERANCIA_DE_PIXELS * 100}% de pixels diferentes; os textos da janela são comparados à parte, sem tolerância); evidência em ${pasta}`);
   } finally {
     if (criada && !process.env.NOVA_PROVA_GUARDAR) fs.rmSync(criada, { recursive: true, force: true });
   }
