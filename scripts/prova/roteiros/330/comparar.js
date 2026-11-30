@@ -10,6 +10,7 @@ const ARQUIVO_DO_SERVICO = path.join('app', 'electron', 'services', 'global-spoo
 const CARGA_DO_MODULO_NOVO = "require('./global-spoof-cdp')";
 const MEMORIA_LIVRE_MINIMA = 1024 * 1024 * 1024;
 const MARCA_DO_CHROME_DO_SPOOF = 'nova_webcam_hijack';
+const TEMPO_DO_AQUECIMENTO = 30000;
 
 const argumento = nome => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -67,7 +68,8 @@ function chromiumDaProva(pasta) {
 
 function aquecerOChromium(chromium, pasta) {
   const semCaixaDeAreia = process.platform === 'linux' ? ['--no-sandbox'] : [];
-  rodar(chromium, ['--headless=new', ...semCaixaDeAreia, '--no-first-run', `--user-data-dir=${path.join(pasta, 'aquecimento')}`, '--dump-dom', 'about:blank'], { timeout: 180000 });
+  const aquecido = spawnSync(chromium, ['--headless=new', ...semCaixaDeAreia, '--no-first-run', '--disable-background-networking', `--user-data-dir=${path.join(pasta, 'aquecimento')}`, '--dump-dom', 'about:blank'], { stdio: 'ignore', timeout: TEMPO_DO_AQUECIMENTO, windowsHide: true });
+  if (aquecido.error && aquecido.error.code !== 'ETIMEDOUT') throw new Error(`o Chromium não abriu: ${aquecido.error.message}`);
 }
 
 function ffmpegDaProva() {
