@@ -10,8 +10,12 @@
   const ESPERA_DO_DESTAQUE_MS = 160;
   const AVISO_DO_ITEM_BLOQUEADO = 'Item bloqueado: desbloqueie para girar.';
   const MODOS_DE_ENQUADRAMENTO = [['fit', 'Ajustar'], ['cover', 'Preencher tela'], ['stretch', 'Esticar']];
-  const TROCAS_DE_FORMATO = new Map([['fmt', (valor) => ({ fmt: valor })], ['q', (valor) => ({ q: +valor })], ['orient', (valor) => ({ orient: valor })]]);
+  const ENTRADAS_DE_ESTADO_DO_ITEM = [
+    { campo: 'locked', ligado: ['unlock', 'Desbloquear posição'], desligado: ['lock', 'Bloquear posição'], alternar: 'toggleLock' },
+    { campo: 'visible', ligado: ['eyeOff', 'Ocultar na saída'], desligado: ['eye', 'Mostrar na saída'], alternar: 'toggleVisible' },
+  ];
 
+  const mesmoValor = (valor) => valor;
   const proximoQuadrante = (graus) => ((Math.round(graus / PASSO_DO_QUADRANTE) * PASSO_DO_QUADRANTE + PASSO_DO_QUADRANTE + MEIA_VOLTA) % VOLTA_INTEIRA) - MEIA_VOLTA;
   const temAtributo = (alvo, nome) => (alvo && alvo.hasAttribute ? alvo.hasAttribute(nome) : false);
   const eCampoDeTexto = (alvo) => alvo.tagName === 'INPUT' && alvo.type !== 'checkbox';
@@ -77,6 +81,8 @@
       if (item) fazer(item);
     };
 
+    const alternarNoItem = (metodo) => sobreOItem((item) => contexto[metodo](item));
+
     const alternarOSom = (campo) => sobreOItem((item) => {
       item[campo] = !item[campo];
       contexto.applyAudio(item);
@@ -91,21 +97,21 @@
       contexto.paintDocks();
     }
 
-    const sobreASelecao = (fazer) => () => fazer(R.sel);
-    const seHouverSelecao = (fazer) => () => R.sel && fazer(R.sel);
+    const comASelecao = (metodo, ...fixos) => () => contexto[metodo](R.sel, ...fixos);
+    const seHouverSelecao = (metodo) => () => R.sel && contexto[metodo](R.sel);
 
     return [
       ['item', escolherALinha], ['name', escolherALinha],
-      ['eye', sobreOItem((item) => contexto.toggleVisible(item))], ['lock', sobreOItem((item) => contexto.toggleLock(item))],
+      ['eye', alternarNoItem('toggleVisible')], ['lock', alternarNoItem('toggleLock')],
       ['mute', alternarOSom('muted')], ['monitor', alternarOSom('monitor')],
-      ['src-del', seHouverSelecao((id) => contexto.removeItem(id))], ['src-up', sobreASelecao((id) => contexto.moveItem(id, true))], ['src-down', sobreASelecao((id) => contexto.moveItem(id, false))],
-      ['src-rename', seHouverSelecao((id) => contexto.startEdit(id))], ['src-props', sobreASelecao((id) => contexto.openProps(id))],
+      ['src-del', seHouverSelecao('removeItem')], ['src-up', comASelecao('moveItem', true)], ['src-down', comASelecao('moveItem', false)],
+      ['src-rename', seHouverSelecao('startEdit')], ['src-props', comASelecao('openProps')],
     ];
   }
 
   function criarAcoesDoPainel(contexto) {
     const { R } = contexto;
-    const trocarOFormato = (modo) => (elemento) => contexto.setFormat(TROCAS_DE_FORMATO.get(modo)(elemento.dataset.v));
+    const trocarOFormato = (campo, converter = mesmoValor) => (elemento) => contexto.setFormat({ [campo]: converter(elemento.dataset.v) });
 
     function abrirOMenuDoMais(elemento) {
       const caixa = elemento.getBoundingClientRect();
@@ -118,7 +124,7 @@
     }
 
     return new Map([
-      ['fmt', trocarOFormato('fmt')], ['q', trocarOFormato('q')], ['orient', trocarOFormato('orient')],
+      ['fmt', trocarOFormato('fmt')], ['q', trocarOFormato('q', Number)], ['orient', trocarOFormato('orient')],
       ['add', abrirOMenuDoMais], ['stream', alternarATransmissao],
       ...criarAcoesDasLinhas(contexto), ...criarAcoesDoModal(contexto),
     ]);
@@ -146,18 +152,17 @@
       { icon: 'rotate', label: 'Girar 90°', fn: () => girarOItem(item) }, { icon: 'rotate', label: 'Zerar rotação', fn: () => trocarARotacao(item, 0) },
     ];
 
-    const entradaAlternavel = (ativo, [iconeAtivo, rotuloAtivo], [iconeInativo, rotuloInativo], fn) => (
-      { icon: ativo ? iconeAtivo : iconeInativo, label: ativo ? rotuloAtivo : rotuloInativo, fn }
-    );
-    const entradaDoBloqueio = (item) => entradaAlternavel(item.locked, ['unlock', 'Desbloquear posição'], ['lock', 'Bloquear posição'], () => contexto.toggleLock(item));
-    const entradaDaVisibilidade = (item) => entradaAlternavel(item.visible, ['eyeOff', 'Ocultar na saída'], ['eye', 'Mostrar na saída'], () => contexto.toggleVisible(item));
+    function entradaDeEstado(item, { campo, ligado, desligado, alternar }) {
+      const [icon, label] = item[campo] ? ligado : desligado;
+      return { icon, label, fn: () => contexto[alternar](item) };
+    }
 
     function entradasDoMenuDoItem(item) {
       const comQuadro = !KINDS[item.kind].noFrame;
       return [
         { icon: 'edit', label: 'Renomear', fn: () => contexto.startEdit(item.id) }, { icon: 'sliders', label: 'Propriedades…', fn: () => contexto.openProps(item.id) },
         ...(comQuadro ? entradasDeQuadro(item) : []),
-        '-', entradaDoBloqueio(item), entradaDaVisibilidade(item),
+        '-', ...ENTRADAS_DE_ESTADO_DO_ITEM.map((entrada) => entradaDeEstado(item, entrada)),
         '-', { icon: 'trash', label: 'Remover', danger: true, fn: () => contexto.removeItem(item.id) },
       ];
     }
