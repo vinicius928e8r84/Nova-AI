@@ -3,7 +3,7 @@
 const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { acharOAndroid, conferir, doApp, esperar, executar, filhosDoProcesso, gerarVideo, montarOServico, naoDeu, prepararOAmbiente, terminar } = require('./comum');
+const { acharOAndroid, achado, conferir, doApp, esperar, executar, filhosDoProcesso, gerarVideo, montarOServico, naoDeu, prepararOAmbiente, terminar } = require('./comum');
 
 const REGRA_DO_REVERSE = 'tcp:1935 tcp:11935';
 const ENDERECO_DO_SERVIDOR = 'rtmp://127.0.0.1:11935/live/nova';
@@ -49,6 +49,12 @@ async function rodada(contexto, numero) {
   conferir(`rodada ${numero}: desligar não deixa ffmpeg aberto`, sobras.length === 0, `${sobras.length} sobra(s), parou em ${Date.now() - antes} ms`);
 }
 
+function removerARegra(celular, aparelho, haviaRegra) {
+  if (haviaRegra) return;
+  if (regrasDoReverse(celular, aparelho.id).includes(REGRA_DO_REVERSE)) achado('o adb reverse feito pelo app continua ativo depois de desligar a transmissão', `${REGRA_DO_REVERSE} (o roteiro removeu)`);
+  executar(celular.adbPath, ['-s', aparelho.id, 'reverse', '--remove', 'tcp:1935']);
+}
+
 async function provarORtmp() {
   prepararOAmbiente('rtmp');
   const celular = montarOServico();
@@ -62,7 +68,7 @@ async function provarORtmp() {
     for (let numero = 1; numero <= RODADAS; numero++) await rodada({ celular, aparelho, video }, numero);
   } finally {
     rtmp().stopRtmpServer();
-    if (!haviaRegra) executar(celular.adbPath, ['-s', aparelho.id, 'reverse', '--remove', 'tcp:1935']);
+    removerARegra(celular, aparelho, haviaRegra);
   }
 }
 

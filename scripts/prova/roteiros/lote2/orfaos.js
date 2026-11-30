@@ -35,6 +35,15 @@ function conferirACamera(resultado) {
   naoDeu('câmera com o ajuste de privacidade negado: o app abre ms-settings:privacy-webcam', 'mudar o ajuste de privacidade da câmera do PC pede o ok do dono');
 }
 
+function limparOReverse(resultado) {
+  const { adb, id, haviaRegra } = resultado.rtmp;
+  if (!id || haviaRegra) return;
+  const restou = executar(adb, ['-s', id, 'reverse', '--list']).saida.includes('tcp:1935 tcp:11935');
+  if (!restou) return;
+  achado('o adb reverse feito pelo app continua ativo no aparelho depois de fechar o Nova', 'tcp:1935 tcp:11935 (o roteiro removeu)');
+  executar(adb, ['-s', id, 'reverse', '--remove', 'tcp:1935']);
+}
+
 function descrever(pid, processo) {
   return `${processo.nome}:${pid} (pai ${processo.pai}) ${processo.comando}`;
 }
@@ -69,6 +78,7 @@ async function provarOsOrfaos() {
   console.log(`iPhone: ${JSON.stringify(resultado.iphone)}; Android: ${JSON.stringify(resultado.android)}; câmera: ${JSON.stringify(resultado.camera)}; pedidos ao sistema: ${JSON.stringify(resultado.pedidosAoSistema)}`);
   conferirAsChamadas(resultado);
   conferirACamera(resultado);
+  limparOReverse(resultado);
   conferirAsSobras(antes, resultado);
 }
 

@@ -80,6 +80,7 @@ function abaDoEndereco(porta, trecho) {
 function tocarNoBotaoQueLibera(adb) {
   adb('shell', 'uiautomator', 'dump', '/sdcard/nova_ui.xml');
   const achado = adb('shell', 'cat', '/sdcard/nova_ui.xml').saida.match(BOTAO_QUE_LIBERA);
+  adb('shell', 'rm', '-f', '/sdcard/nova_ui.xml');
   if (!achado) return false;
   const [esquerda, topo, direita, base] = achado.slice(2).map(Number);
   return adb('shell', 'input', 'tap', String(Math.round((esquerda + direita) / 2)), String(Math.round((topo + base) / 2))).codigo === 0;

@@ -1,6 +1,6 @@
 'use strict';
 
-const { spawn } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { app, ipcMain, shell } = require('electron');
@@ -11,6 +11,7 @@ const VIDEO = process.env.NOVA_LOTE2_VIDEO;
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
 const PRAZO_TOTAL_EM_MS = 170000;
 const PRAZO_DA_JANELA_EM_MS = 90000;
+const REGRA_DO_REVERSE = 'tcp:1935 tcp:11935';
 
 const tratadores = new Map();
 const pedidosAoSistema = [];
@@ -101,7 +102,13 @@ async function usarOAndroid(daJanela) {
   return { id: android ? android.id : null, espelho };
 }
 
-async function usarORtmp(daJanela) {
+function regrasDoReverse(adb, id) {
+  return execFileSync(adb, ['-s', id, 'reverse', '--list'], { encoding: 'utf8', windowsHide: true });
+}
+
+async function usarORtmp(daJanela, android) {
+  const adb = app.physicalMobileService.adbPath;
+  const haviaRegra = Boolean(android.id) && regrasDoReverse(adb, android.id).includes(REGRA_DO_REVERSE);
   const servidor = doApp('rtmp-server');
   servidor.startRtmpServer();
   const inicio = await chamar('rtmp:start-broadcast', daJanela);
@@ -110,7 +117,7 @@ async function usarORtmp(daJanela) {
     servidor.receiveVideoChunk(bytes.subarray(posicao, posicao + 16384));
     await esperar(60);
   }
-  return { inicio };
+  return { inicio, adb, id: android.id, haviaRegra };
 }
 
 async function medir(fase, tarefa) {
@@ -148,8 +155,8 @@ async function conduzir() {
   const resultado = {
     iphone: await medir('iphone', () => usarOIphone(daJanela)),
     android: await medir('android', () => usarOAndroid(daJanela)),
-    rtmp: await medir('rtmp', () => usarORtmp(daJanela)),
   };
+  resultado.rtmp = await medir('rtmp', () => usarORtmp(daJanela, resultado.android));
   resultado.camera = await chamar('enable-physical-cameras', daJanela);
   resultado.pedidosAoSistema = pedidosAoSistema;
   resultado.pidDoNova = process.pid;
