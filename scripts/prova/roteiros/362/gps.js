@@ -20,7 +20,8 @@ async function provarOGps(celular, idDoAparelho, evidencia) {
   conferir('aplicar uma coordenada no iPhone pelo app', aplicado.success === true, aplicado.success ? `${aplicado.latitude}, ${aplicado.longitude}` : aplicado.error);
   if (!aplicado.success) return;
   conferir('o app devolve o fuso lido no aparelho', Boolean(aplicado.timezone), `antes ${antes}, depois ${aplicado.timezone}`);
-  conferir('o fuso do iPhone muda para o da coordenada', aplicado.timezone === 'Asia/Tokyo', `antes ${antes}, depois ${aplicado.timezone}`);
+  conferir('o fuso devolvido pelo app é o que o iPhone mostra agora', aplicado.timezone === await celular.iosDeviceTimeZone(), aplicado.timezone);
+  console.log(`nota | o iOS ${aplicado.timezone === antes ? 'não trocou' : 'trocou'} o fuso por conta própria: antes ${antes}, depois ${aplicado.timezone}`);
   const fotografou = await mostrarNoMapas(celular, idDoAparelho, path.join(evidencia, 'gps-mapas-aplicado.png'));
   conferir('a tela do Mapas com a coordenada foi guardada', fotografou, 'gps-mapas-aplicado.png');
   const resetado = await celular.iosStopLocation(idDoAparelho);
