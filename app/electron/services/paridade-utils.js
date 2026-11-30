@@ -23,7 +23,7 @@ function instalacaoPorSistema(platform) {
     return 'INSTALL (macOS, runs in background because execute_shell kills after 15 s): .dmg = { hdiutil attach -nobrowse -readonly -mountpoint "TMP" "ARQ" && ditto "TMP/X.app" "/Applications/X.app"; hdiutil detach "TMP"; } >/dev/null 2>&1 & (check with ls /Applications afterwards) | .pkg = osascript -e \'do shell script "installer -pkg " & quoted form of "ARQ" & " -target /" with administrator privileges\' >/dev/null 2>&1 & (asks the Mac password once; ARQ without single quotes; check with pkgutil --pkgs afterwards).' + AVISO_DE_PARENTESES;
   }
   if (platform === 'win32') {
-    return 'INSTALL (Windows, keeps running in background after execute_shell\'s 15 s limit): .exe = "ARQ" /S; .msi = msiexec /i "ARQ" /qn /norestart (asks UAC when needed; check the installed program afterwards).' + AVISO_DE_PARENTESES;
+    return 'INSTALL (Windows, keeps running in background after execute_shell\'s 15 s limit): .exe = "ARQ" /S; .msi = msiexec /i "ARQ" /qb! /norestart (shows a small progress window and the UAC prompt; never /qn, which cannot ask UAC and fails with error 1603; check the installed program afterwards).' + AVISO_DE_PARENTESES;
   }
   return '';
 }
