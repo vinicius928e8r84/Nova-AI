@@ -11,5 +11,5 @@ O código do agente filho (`child-worker-*.js`) é a fonte de como as chamadas s
 ## O que custa
 
 - A lista de modelos do Groq muda sem aviso (já saíram modelos do ar) e precisa de revisão periódica.
-- O limite do plano gratuito do Gemini é de 10 requisições por minuto. O intervalo de 6 s entre passos do ciclo ReAct (`STEP_DELAY_MS`) vem dessa conta: 60 s divididos por 10.
-- Os IDs estáveis da API `v1` do Gemini funcionam com todo tipo de chave, inclusive as restritas a um projeto GCP; os aliases da `v1beta` não têm essa garantia. O agente usa só a `v1beta`. Esta é uma observação herdada do registro anterior, que dizia o contrário do código e não foi provada de novo: se uma chave restrita a projeto falhar em todos os modelos, a `v1` é o primeiro suspeito.
+- O limite do plano gratuito do Gemini é de 10 requisições por minuto, um passo a cada 6 s. O agente só desce a esse ritmo depois de bater no limite: até lá corre mais rápido e aceita o risco de receber um 429.
+- Ficar só nos aliases da `v1beta` tem um custo possível, herdado do registro anterior e não provado de novo: os IDs estáveis da API `v1` funcionam com todo tipo de chave, inclusive as restritas a um projeto GCP, e a `v1beta` não tem essa garantia. Se uma chave restrita a projeto falhar em todos os modelos, a `v1` é o primeiro suspeito.
