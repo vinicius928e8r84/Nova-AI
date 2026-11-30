@@ -197,13 +197,17 @@ static void noteRedirectedGraph(id graph) {
     [g_lock unlock];
 }
 
+static BOOL withinRange(int32_t value, int32_t low, int32_t high) {
+    return value >= low && value <= high;
+}
+
 static CMVideoDimensions liveVideoDimensions(id output) {
     CMVideoDimensions fallback = {1584, 1188};
     id format = getObject(output, "liveFormat") ?: getObject(output, "format");
     if (!format || CMFormatDescriptionGetMediaType((__bridge CMFormatDescriptionRef)format) != kCMMediaType_Video)
         return fallback;
     CMVideoDimensions dims = CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
-    BOOL inRange = dims.width >= 320 && dims.width <= 4096 && dims.height >= 240 && dims.height <= 4096;
+    BOOL inRange = withinRange(dims.width, 320, 4096) && withinRange(dims.height, 240, 4096);
     return inRange ? dims : fallback;
 }
 
