@@ -9,7 +9,7 @@
   const audio = () => window.CamLiveAudio || null;
 
   const { CSS, IC, KINDS, PRESETS, RATIOS } = window.CamLiveDados;
-  const { calcDims, defaultDoc, idbDel, idbGet, idbKeys, idbPut, mkItem } = window.CamLiveModelo;
+  const { defaultDoc, idbDel, idbPut, mkItem } = window.CamLiveModelo;
   const { HANDLES, ROT_ARC, ROT_HEAD, ROT_OFF, centerOf, cursorFor, hitHandle, insideItem, rad, toLocal, toWorld } = window.CamLiveGeometria;
   const ic = (n, s = 14) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,86 +38,15 @@
     }, 400);
   }
 
-  function normalizeDoc(doc) {
-    const items = []; doc.scenes.forEach((s) => (s.items || []).forEach((i) => items.push(i)));
-    const sid = doc.scenes[0].id;
-    doc.scenes = [{ id: sid, name: 'Cena 1', items }]; doc.active = sid;
-    items.forEach((i) => {
-      if (!KINDS[i.kind]) i.kind = 'test';
-      if (i.visible === undefined) i.visible = true;
-      i.locked = !!i.locked; i.rot = typeof i.rot === 'number' ? i.rot : 0; i.muted = !!i.muted; i.monitor = !!i.monitor; i.loop = i.loop !== false;
-      i.volume = typeof i.volume === 'number' ? Math.max(0, Math.min(1, i.volume)) : 1;
-      if (i.kind === 'audio') i.frame = null;
-      if (!i.name) i.name = KINDS[i.kind].label;
-    });
-    if (!doc.stream.target) {
-      const local = ['rtmp://127.0.0.1:1935/obs', 'rtmp://127.0.0.1:11935/live'].includes(doc.stream.url);
-      doc.stream.target = local ? 'iphone' : 'rtmp';
-    }
-    const v = doc.video, oldW = v.w, oldH = v.h;
-    if (!v.fmt || !RATIOS[v.fmt]) { v.fmt = 'pc'; v.orient = 'land'; v.q = oldH >= 1000 || oldW >= 1900 ? 1080 : 720; v.ratio = '16:9'; }
-    if (!RATIOS[v.fmt].some((r) => r[0] === v.ratio)) v.ratio = RATIOS[v.fmt][0][0];
-    v.q = v.q === 1080 ? 1080 : 720; v.orient = v.orient === 'port' ? 'port' : 'land'; v.fps = v.fps || 30;
-    const [nw, nh] = calcDims(v); v.w = nw; v.h = nh;
-    if (oldW && oldH && (oldW !== nw || oldH !== nh)) rescaleItems(items, oldW, oldH, nw, nh);
-    return doc;
-  }
-  async function load() {
-    let doc = null;
-    try { if (hasIpc) doc = await bridge.invoke('camlive:studio-load'); } catch (_) {}
-    if (!doc) { try { doc = JSON.parse(localStorage.getItem('nova-camlive-studio')); } catch (_) {} }
-    try { if (doc && doc.scenes && doc.scenes.length && doc.video && doc.stream) P = normalizeDoc(doc); } catch (e) { P = defaultDoc(); ipcLog('studio inválido: ' + e.message); }
-    R.loaded = true;
-    await restoreFiles();
-  }
-  async function restoreFiles() {
-    const items = scene().items;
-    await Promise.all(items.filter((i) => KINDS[i.kind].file).map(async (it) => {
-      const blob = await idbGet(it.id);
-      if (blob) { delete R.missing[it.id]; mountFile(it, blob, false); } else R.missing[it.id] = true;
-    }));
-    try { const keys = await idbKeys(); (keys || []).forEach((k) => { if (!items.some((i) => i.id === k)) idbDel(k); }); } catch (_) {}
-  }
-
   const rt = new Map();
-  const shouldPlay = () => R.open || R.streaming;
-  const nativeOf = (it) => {
-    const r = rt.get(it.id);
-    if (it.kind === 'image' && r && r.img && r.img.naturalWidth) return [r.img.naturalWidth, r.img.naturalHeight];
-    if ((it.kind === 'video' || it.kind === 'camera' || it.kind === 'screen') && r && r.video && r.video.videoWidth) return [r.video.videoWidth, r.video.videoHeight];
-    if (it.kind === 'color') return [P.video.w, P.video.h];
-    return KINDS[it.kind].nat || [P.video.w, P.video.h];
+  const contexto = {
+    bridge, hasIpc, ipcLog, R, G, rt, scene, mountFile,
+    get P() { return P; },
+    set P(doc) { P = doc; },
   };
-  function fitItem(it, mode) {
-    if (KINDS[it.kind].noFrame) return;
-    const W = P.video.w, H = P.video.h;
-    it.fitMode = mode; delete it.rel; it.rot = 0;
-    if (mode === 'stretch') { it.frame = { x: 0, y: 0, w: W, h: H }; return; }
-    const [nw, nh] = nativeOf(it), s = (mode === 'cover' ? Math.max : Math.min)(W / nw, H / nh), w = nw * s, h = nh * s;
-    it.frame = { x: (W - w) / 2, y: (H - h) / 2, w, h };
-  }
-  const containSize = (it, W, H) => { const [nw, nh] = nativeOf(it), s = Math.min(W / nw, H / nh); return [nw * s, nh * s]; };
-  function captureRel(it, W, H) {
-    if (!it.frame || KINDS[it.kind].noFrame) return;
-    W = W || P.video.w; H = H || P.video.h;
-    const [cw, ch] = containSize(it, W, H), f = it.frame;
-    it.rel = { w: f.w / cw, h: f.h / ch, cx: (f.x + f.w / 2) / W, cy: (f.y + f.h / 2) / H };
-  }
-  function applyRel(it, W, H) {
-    const [cw, ch] = containSize(it, W, H), r = it.rel, w = cw * r.w, h = ch * r.h;
-    let x = r.cx * W - w / 2, y = r.cy * H - h / 2;
-    if (w <= W) x = Math.max(0, Math.min(x, W - w)); if (h <= H) y = Math.max(0, Math.min(y, H - h));
-    it.frame = { x, y, w, h };
-  }
-  function rescaleItems(items, oW, oH, nW, nH) {
-    items.forEach((it) => {
-      if (!it.frame || KINDS[it.kind].noFrame) return;
-      const mode = it.fitMode;
-      if (mode === 'fit' || mode === 'cover' || mode === 'stretch') { fitItem(it, mode); return; }
-      if (!it.rel) captureRel(it, oW, oH);
-      applyRel(it, nW, nH);
-    });
-  }
+  Object.assign(contexto, window.CamLiveDocumento(contexto));
+  const { load, fitItem, captureRel, trocarFormato } = contexto;
+  const shouldPlay = () => R.open || R.streaming;
   function applyAudio(it) {
     const a = audio(); if (!a || !KINDS[it.kind].av) return;
     try { a.setParams(it.id, { volume: it.volume, muted: it.muted, visible: it.visible, monitor: it.monitor }); } catch (_) {}
@@ -239,12 +168,7 @@
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
-    const v = P.video, oW = v.w, oH = v.h, prev = v.fmt;
-    Object.assign(v, patch);
-    if (patch.fmt && patch.fmt !== prev && !patch.orient) v.orient = v.fmt === 'phone' ? 'port' : 'land';
-    if (!RATIOS[v.fmt].some((r) => r[0] === v.ratio)) v.ratio = RATIOS[v.fmt][0][0];
-    const [w, h] = calcDims(v); v.w = w; v.h = h;
-    if (w !== oW || h !== oH) rescaleItems(scene().items, oW, oH, w, h);
+    trocarFormato(patch);
     save(); paintFormat(); paintDocks(); if (R.modal) paintModal();
     return true;
   }

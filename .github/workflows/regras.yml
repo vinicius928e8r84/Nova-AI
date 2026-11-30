@@ -69,6 +69,7 @@ jobs:
           PR_TITULO: ${{ github.event.pull_request.title }}
           PR_ROTULOS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
 
   auditoria:
     name: Auditoria de dependências
