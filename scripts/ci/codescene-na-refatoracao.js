@@ -2,7 +2,8 @@
 
 const { execFileSync } = require('child_process');
 
-const CHECK_DO_SERVIDOR = 'CodeScene Code Health Review (main)';
+const checkDoServidor = (base = 'main') => `CodeScene Code Health Review (${base})`;
+const CHECK_DO_SERVIDOR = checkDoServidor();
 const PRIMEIRA_PR_COBRADA = 38;
 const ROTULO_DE_REFATORACAO = 'refatoracao';
 const TITULO_DE_REFATORACAO = /refatora/i;
@@ -14,7 +15,7 @@ const AJUDA = `uso: PR_NUMERO=… PR_TITULO=… PR_ROTULOS='["…"]' PR_HEAD=<sh
 
 Passo "CodeScene na refatoração" do job "Regras de revisão". A PR de número ${PRIMEIRA_PR_COBRADA} ou maior, ou com "refatora" no
 título, ou com o rótulo ${ROTULO_DE_REFATORACAO}, só passa com o CodeScene em success no head. Cada check do CodeScene que existir no head
-conta (o do servidor antigo, "${CHECK_DO_SERVIDOR}", e o da nuvem); vale a rodada mais nova de cada um.
+conta (o do servidor antigo, "${CHECK_DO_SERVIDOR}" ou o da base da PR em PR_BASE, e o da nuvem); vale a rodada mais nova de cada um.
 O do servidor antigo é obrigatório: se não terminar em PM_PRAZO_CODESCENE_S segundos (padrão ${PRAZO_PADRAO_S}), falha dizendo isso.
 O da nuvem só reprova se aparecer reprovado: se não apareceu depois da espera, a PR não fica travada por ele.`;
 
@@ -31,14 +32,14 @@ function ultimaRodadaPorCheck(checkRuns) {
   return [...ultimas.values()];
 }
 
-function situacaoDoCheck(checkRuns) {
+function situacaoDoCheck(checkRuns, nomeDoServidor = CHECK_DO_SERVIDOR) {
   const ultimas = ultimaRodadaPorCheck(checkRuns);
-  const servidor = ultimas.some(check => check.name === CHECK_DO_SERVIDOR);
+  const servidor = ultimas.some(check => check.name === nomeDoServidor);
   const reprovada = ultimas.find(check => check.status === 'completed' && check.conclusion !== 'success');
   if (reprovada) return { estado: 'reprovou', conclusao: reprovada.conclusion, nome: reprovada.name };
   const pendente = ultimas.find(check => check.status !== 'completed');
   if (pendente) return { estado: 'rodando', nome: pendente.name };
-  return servidor ? { estado: 'passou' } : { estado: 'ausente', nome: CHECK_DO_SERVIDOR };
+  return servidor ? { estado: 'passou' } : { estado: 'ausente', nome: nomeDoServidor };
 }
 
 const SEM_RESPOSTA = { ausente: 'ainda não reportou', rodando: 'ainda não terminou' };
@@ -65,7 +66,7 @@ async function conferir(pr, portas, prazoS = PRAZO_PADRAO_S) {
   if (!cobra) return { ok: true, mensagem: `${motivo}; o check do CodeScene não é exigido aqui` };
   const limite = portas.agora() + prazoS * 1000;
   for (;;) {
-    const situacao = situacaoDoCheck(await portas.lerChecks(pr.head));
+    const situacao = situacaoDoCheck(await portas.lerChecks(pr.head), checkDoServidor(pr.base));
     if (!(situacao.estado in SEM_RESPOSTA)) return veredito(situacao, pr);
     if (portas.agora() >= limite) return semResposta(situacao, pr, prazoS);
     portas.avisar(`CodeScene ${SEM_RESPOSTA[situacao.estado]}; confiro de novo em ${INTERVALO_S} s`);
@@ -88,7 +89,7 @@ function problemaDoAmbiente(env) {
 function prDoAmbiente(env) {
   const problema = problemaDoAmbiente(env);
   if (problema) throw new Error(problema);
-  return { numero: Number(env.PR_NUMERO), titulo: env.PR_TITULO || '', rotulos: JSON.parse(env.PR_ROTULOS || '[]'), head: env.PR_HEAD };
+  return { numero: Number(env.PR_NUMERO), titulo: env.PR_TITULO || '', rotulos: JSON.parse(env.PR_ROTULOS || '[]'), head: env.PR_HEAD, base: env.PR_BASE || 'main' };
 }
 
 async function principal(argv, env) {
@@ -108,7 +109,7 @@ async function principal(argv, env) {
   return ok ? 0 : 1;
 }
 
-module.exports = { CHECK_DO_SERVIDOR, PRIMEIRA_PR_COBRADA, cobranca, situacaoDoCheck, conferir };
+module.exports = { CHECK_DO_SERVIDOR, checkDoServidor, PRIMEIRA_PR_COBRADA, cobranca, situacaoDoCheck, conferir };
 
 if (require.main === module) {
   principal(process.argv.slice(2), process.env).then(codigo => process.exit(codigo), erro => {
