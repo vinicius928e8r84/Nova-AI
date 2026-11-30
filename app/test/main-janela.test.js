@@ -98,6 +98,22 @@ test('se o servidor local falha por outro motivo, a janela abre o dist/index.htm
   assert.deepStrictEqual(estado.erros, [['Failed to start production server:', erro]]);
 });
 
+test('se a pagina do servidor local nao carrega, a janela fica nela e nao troca para o dist/index.html', async (t) => {
+  const { main, estado } = carregarCompleto(t);
+  const janela = main.janelaPrincipal;
+  const carregamentoQueFalha = Promise.reject(new Error('ERR_ABORTED (-3) loading http://localhost:45678/index.html'));
+  carregamentoQueFalha.catch(() => {});
+  janela.loadURL = (endereco) => {
+    janela.chamadas.push(['loadURL', endereco]);
+    return carregamentoQueFalha;
+  };
+  estado.servidores[0].escutas[0][2]();
+  await esperarFila();
+  assert.deepStrictEqual(chamadasDaJanela(janela, 'loadURL'), [['loadURL', 'http://localhost:45678/index.html']]);
+  assert.deepStrictEqual(chamadasDaJanela(janela, 'loadFile'), []);
+  assert.deepStrictEqual(estado.erros, []);
+});
+
 test('a bandeja tem as acoes da janela e o Console do iPhone quando as ferramentas do iOS existem', (t) => {
   const { main, estado } = carregarCompleto(t);
   const janela = main.janelaPrincipal;
