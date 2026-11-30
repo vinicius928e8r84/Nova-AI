@@ -28,18 +28,29 @@ function dominioValido(domain) {
     return domain === 'global' || BUNDLE_RE.test(String(domain || ''));
 }
 
+function separarCampo(linha) {
+    const i = linha.indexOf('=');
+    if (i <= 0) return null;
+    return { chave: linha.slice(0, i).trim(), valor: linha.slice(i + 1).trim() };
+}
+
+function guardarAviso(saida, valor) {
+    if (valor) saida.warnings.push(valor);
+}
+
+function guardarCampo(saida, { chave, valor }) {
+    if (chave === 'warn') guardarAviso(saida, valor);
+    else if (chave === 'error') saida.error = valor;
+    else saida[chave] = valor;
+}
+
 function lerSaida(texto) {
-    const out = { warnings: [] };
+    const saida = { warnings: [] };
     for (const linha of String(texto || '').split(/\r?\n/)) {
-        const i = linha.indexOf('=');
-        if (i <= 0) continue;
-        const k = linha.slice(0, i).trim();
-        const v = linha.slice(i + 1).trim();
-        if (k === 'warn') { if (v) out.warnings.push(v); continue; }
-        if (k === 'error') { out.error = v; continue; }
-        out[k] = v;
+        const campo = separarCampo(linha);
+        if (campo) guardarCampo(saida, campo);
     }
-    return out;
+    return saida;
 }
 
 function comando(sub, args) {
