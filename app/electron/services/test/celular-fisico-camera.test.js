@@ -98,7 +98,7 @@ test('installCamSpoofer: o APK empacotado ganha do que está na pasta resources 
   registro.limpar();
   fs.rmSync(empacotado.apk);
   await comPastaDeTrabalho(local.raiz, () => comRecursosEm(empacotado.raiz, () => servico.installCamSpoofer('R5')));
-  assert.deepStrictEqual(registro.comandos, [`ADB -s R5 install -r -g "${path.join(local.pasta, NOME_DO_APK)}"`]);
+  assert.deepStrictEqual(registro.comandos, [`ADB -s R5 install -r -g "${path.join(fs.realpathSync(local.pasta), NOME_DO_APK)}"`]);
 });
 
 test('installCamSpoofer: sem APK em lugar nenhum diz onde procurou por último e não roda o adb', async () => {
