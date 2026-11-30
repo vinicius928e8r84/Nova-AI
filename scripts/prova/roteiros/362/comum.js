@@ -1,6 +1,6 @@
 'use strict';
 
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -63,6 +63,29 @@ async function acharOIphone(celular) {
   return aparelhos[0] || null;
 }
 
+const OPCOES_DO_SSH_DO_IPHONE = ['-p', '2222', '-i', path.join(CASA, '.ssh', 'id_ed25519'), '-o', 'IdentitiesOnly=yes', '-o', `UserKnownHostsFile=${path.join(CASA, '.ssh', 'known_hosts_iphone')}`, '-o', 'BatchMode=yes'];
+
+function noIphone(comando, { comSudo = false } = {}) {
+  const remoto = comSudo ? `sudo -S -p "" ${comando}` : comando;
+  const entrada = comSudo ? fs.readFileSync(path.join(CASA, '.config', 'iphone-sudo')) : undefined;
+  const feito = spawnSync('ssh', [...OPCOES_DO_SSH_DO_IPHONE, 'mobile@127.0.0.1', remoto], { input: entrada, encoding: 'utf8', timeout: 60000 });
+  return { ok: feito.status === 0, saida: String(feito.stdout).trim() };
+}
+
+const restaurarOFuso = fuso => noIphone(`ln -sfn /var/db/timezone/zoneinfo/${fuso} /var/db/timezone/localtime`, { comSudo: true }).ok;
+
+async function semOProxyDoIphone(corpo) {
+  const antes = noIphone('novaproxy proxy status').saida;
+  const estavaLigado = antes.startsWith('on ');
+  if (estavaLigado) noIphone('novaproxy proxy clear', { comSudo: true });
+  try {
+    await corpo();
+  } finally {
+    if (estavaLigado) noIphone('novaproxy proxy reapply', { comSudo: true });
+    conferir('o proxy do iPhone volta ao estado de antes', noIphone('novaproxy proxy status').saida === antes, estavaLigado ? 'ligado como antes' : 'desligado como antes');
+  }
+}
+
 function terminar(corpo) {
   corpo().then(() => process.exit(conferencias.length && conferencias.every(Boolean) ? 0 : 1), erro => {
     console.error(`FALHOU | a prova parou | ${erro.message}`);
@@ -70,4 +93,4 @@ function terminar(corpo) {
   });
 }
 
-module.exports = { CASA, HOMEBREW, LADO, RAIZ, acharOIphone, conferir, criarPasta, doApp, esperar, fotografarATela, montarOServico, pastaDaEvidencia, prepararOAmbiente, terminar };
+module.exports = { CASA, HOMEBREW, LADO, RAIZ, acharOIphone, conferir, criarPasta, doApp, esperar, fotografarATela, montarOServico, noIphone, pastaDaEvidencia, prepararOAmbiente, restaurarOFuso, semOProxyDoIphone, terminar };

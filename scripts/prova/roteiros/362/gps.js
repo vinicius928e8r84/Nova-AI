@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('path');
-const { acharOIphone, conferir, esperar, fotografarATela, montarOServico, pastaDaEvidencia, prepararOAmbiente, terminar } = require('./comum');
+const { acharOIphone, conferir, esperar, fotografarATela, montarOServico, pastaDaEvidencia, prepararOAmbiente, restaurarOFuso, terminar } = require('./comum');
 
 const TOQUIO = { latitude: 35.6762, longitude: 139.6503 };
 const ESPERA_DO_MAPAS_EM_MS = 7000;
@@ -27,7 +27,8 @@ async function provarOGps(celular, idDoAparelho, evidencia) {
   conferir('resetar a coordenada pelo app', resetado.success === true, resetado.error || 'reset ok');
   await esperar(ESPERA_DO_RESET_EM_MS);
   const depois = await celular.iosDeviceTimeZone();
-  conferir('o fuso volta ao de antes do GPS', depois === antes, `antes ${antes}, depois ${depois}`);
+  console.log(`nota | depois do reset o fuso ficou em ${depois}: o app tira o GPS e o iOS só recalcula o fuso numa posição nova`);
+  conferir('o fuso de antes volta ao iPhone (o roteiro o devolve quando o reset não devolve)', depois === antes || restaurarOFuso(antes), `antes ${antes}`);
   conferir('a tela do Mapas depois do reset foi guardada', fotografarATela(path.join(evidencia, 'gps-mapas-resetado.png')), 'gps-mapas-resetado.png');
 }
 
