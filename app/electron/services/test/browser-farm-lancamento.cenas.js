@@ -66,7 +66,7 @@ const esperarOLancamentoParado = async ambiente => {
   for (let volta = 0; volta < VOLTAS_ATE_O_LANCAMENTO_PARAR && !ambiente.liberarOLancamento; volta++) await esperarOutraVolta();
 };
 
-const dois = (primeiro, segundo) => async contexto => {
+const doisPedidosComOPrimeiroParado = (primeiro, segundo) => async contexto => {
   const emAndamento = primeiro(contexto);
   await esperarOLancamentoParado(contexto.ambiente);
   const repetido = await segundo(contexto);
@@ -129,12 +129,12 @@ const cenasDeEntrada = [
   cena('perfil que não existe', { acao: emSequencia(abrir('profile_99')) }),
   cena('dois pedidos, o segundo enquanto o primeiro espera o navegador abrir: o segundo é ignorado', {
     segurarOLancamento: 1,
-    acao: dois(abrir(), abrir()),
+    acao: doisPedidosComOPrimeiroParado(abrir(), abrir()),
   }),
   cena('dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa abrir: o segundo é ignorado', {
     segurarOLancamento: 2,
     falhasDeLancamento: ['primeira falhou'],
-    acao: dois(abrir(), abrir()),
+    acao: doisPedidosComOPrimeiroParado(abrir(), abrir()),
   }),
   cena('dois pedidos seguidos: o segundo traz o navegador aberto para a frente', { acao: emSequencia(abrir(), abrir()) }),
   cenaNaJanela('dois pedidos seguidos na janela: o segundo dá o foco', { acao: emSequencia(abrir(), abrir()) }),

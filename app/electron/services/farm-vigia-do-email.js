@@ -18,11 +18,14 @@ function gravarEmailDetectado(farm, perfil, valor, mensagem) {
 }
 
 async function lerDoContexto(farm, perfil, contexto, vigia) {
-  if (contexto.pages().length === 0) return clearInterval(vigia);
+  if (contexto.pages().length === 0) {
+    clearInterval(vigia);
+    return;
+  }
   const pagina = contexto.pages()[0];
-  if (!pagina) return undefined;
+  if (!pagina) return;
   const detectado = await pagina.evaluate(SCRIPT_DETECTAR_EMAIL);
-  return gravarEmailDetectado(farm, perfil, detectado, MENSAGEM_DO_EMAIL_NO_NAVEGADOR);
+  gravarEmailDetectado(farm, perfil, detectado, MENSAGEM_DO_EMAIL_NO_NAVEGADOR);
 }
 
 function vigiarOContexto(farm, perfil, contexto) {
@@ -45,8 +48,11 @@ async function lerDaJanela(farm, perfil, janela) {
 
 function vigiarAJanela(farm, perfil, janela) {
   const vigia = setInterval(async () => {
-    if (janela.isDestroyed()) return clearInterval(vigia);
-    return lerDaJanela(farm, perfil, janela);
+    if (janela.isDestroyed()) {
+      clearInterval(vigia);
+      return;
+    }
+    await lerDaJanela(farm, perfil, janela);
   }, INTERVALO_DA_VIGIA_EM_MS);
   return vigia;
 }
