@@ -41,8 +41,10 @@ function vncReachable() {
   return portOpen(portaDaTela);
 }
 
+const telaJaTemIproxy = () => Boolean(iproxyChild || abrindoOIproxy);
+
 async function spawnIproxy() {
-  if (!server || iproxyChild || abrindoOIproxy) return;
+  if (!server || telaJaTemIproxy()) return;
   abrindoOIproxy = true;
   try {
     const porta = await require('./ios-porta-livre').portaLivre();
