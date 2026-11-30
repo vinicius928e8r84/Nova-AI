@@ -4,7 +4,7 @@ const Module = require('module');
 const { EventEmitter } = require('events');
 
 const CAMINHO_DA_REDE = require.resolve('../farm-rede');
-const CORPO_DO_GEO = JSON.stringify({ status: 'success', timezone: 'America/Sao_Paulo', lat: -23.5, lon: -46.6, countryCode: 'BR' });
+const CORPO_DO_GEO = '{"status":"success","timezone":"America/Sao_Paulo","lat":-23.5,"lon":-46.6,"countryCode":"BR"}';
 
 class RequisicaoComoNoElectron extends EventEmitter {
   constructor(roteiro) {
@@ -41,13 +41,15 @@ function prepararARede(roteiro = () => {}) {
   return { requisicoes, sessao, ...carregarARede(eletron) };
 }
 
-const responder = (statusCode) => (requisicao) => requisicao.emit('response', { statusCode, on: () => {} });
+const respostaComStatus = (statusCode) => Object.assign(new EventEmitter(), { statusCode });
+
+const responder = (statusCode) => (requisicao) => requisicao.emit('response', respostaComStatus(statusCode));
 
 function entregarOGeo(requisicao) {
-  const dados = {};
-  requisicao.emit('response', { statusCode: 200, on: (evento, funcao) => { dados[evento] = funcao; } });
-  dados.data(Buffer.from(CORPO_DO_GEO));
-  dados.end();
+  const resposta = respostaComStatus(200);
+  requisicao.emit('response', resposta);
+  resposta.emit('data', Buffer.from(CORPO_DO_GEO));
+  resposta.emit('end');
 }
 
 module.exports = { prepararARede, responder, entregarOGeo };
