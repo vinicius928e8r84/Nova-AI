@@ -8,10 +8,8 @@ const crypto = require('crypto');
 const os    = require('os');
 const { findBundledChromiumExecutable, primeiroCaminhoExistente } = require('./platform-utils');
 const { prepararPagina, abrirUrlPedida, conectarAoChrome, gerarAmbiente, recursosDesligadosDoChrome, encerrarChrome } = require('./global-spoof-abertura');
-const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis, textoDoProxy } = require('./global-spoof-perfil');
-function valorFixo(valor, atual) {
-  return valor && valor !== 'optimal' ? valor : atual;
-}
+const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
+const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
 
 class GlobalSpoofService {
     constructor(mainWindow, app, browserFarmService) {
@@ -76,27 +74,6 @@ class GlobalSpoofService {
             console.error('[GlobalSpoof] Failed to run Chrome cleanup:', cleanupErr.message);
         }
 
-        function getTimezoneOffset(timeZone) {
-            try {
-                const date = new Date();
-                const loc = date.toLocaleString('en-US', { timeZone, hour12: false });
-                const utc = date.toLocaleString('en-US', { timeZone: 'UTC', hour12: false });
-                const diffMs = new Date(loc).getTime() - new Date(utc).getTime();
-                return -Math.round(diffMs / 60000);
-            } catch (e) {
-                return 0;
-            }
-        }
-
-        function getGMTLabel(offsetMin) {
-            const offsetReal = -offsetMin;
-            const absMin = Math.abs(offsetReal);
-            const hrs = Math.floor(absMin / 60);
-            const mins = absMin % 60;
-            const sign = offsetReal >= 0 ? '+' : '-';
-            return 'GMT' + sign + String(hrs).padStart(2, '0') + String(mins).padStart(2, '0');
-        }
-
         const device    = settings.device || { id: 'desktop', ua: '', res: '1920,1080', dpr: 1 };
         const targetUrl = (settings.url || '').trim();
         let profileName = settings.profile || 'Default';
@@ -117,37 +94,8 @@ class GlobalSpoofService {
             };
         }
 
-        let proxyServer = '';
-        let proxyUser = '';
-        let proxyPass = '';
-        const rawProxy = activeProfile ? activeProfile.proxy : textoDoProxy(settings.proxy);
-        if (rawProxy && rawProxy.trim()) {
-            const cleaned = rawProxy.trim();
-            if (cleaned.includes('@')) {
-                const [creds, server] = cleaned.split('@');
-                proxyServer = server;
-                if (creds.includes(':')) {
-                    [proxyUser, proxyPass] = creds.split(':');
-                } else {
-                    proxyUser = creds;
-                }
-            } else {
-                const parts = cleaned.split(':');
-                if (parts.length === 4) {
-                    proxyServer = `${parts[0]}:${parts[1]}`;
-                    proxyUser = parts[2];
-                    proxyPass = parts[3];
-                } else if (parts.length === 2) {
-                    proxyServer = cleaned;
-                } else {
-                    proxyServer = cleaned;
-                }
-            }
-        }
-
-        const isMobile = activeProfile 
-            ? (activeProfile.platform === 'android' || activeProfile.platform === 'ios')
-            : (device.id && device.id !== 'desktop');
+        const { servidor: proxyServer, usuario: proxyUser, senha: proxyPass } = lerProxy(activeProfile.proxy);
+        const isMobile = ehCelular(activeProfile);
 
         const profileRoot = path.join(this.app.getPath('userData'), 'farm_profiles');
         const profileDir  = path.join(profileRoot, profileName);
@@ -158,49 +106,10 @@ class GlobalSpoofService {
         this.currentRegional = settings.regional || {};
 
         const regional    = settings.regional || {};
-        let tTimezone   = valorFixo(regional.timezone, 'Asia/Dubai');
-        let tLat        = (regional.lat        !== undefined) ? regional.lat : 25.2048;
-        let tLng        = (regional.lng        !== undefined) ? regional.lng : 55.2708;
-        let tLocale     = valorFixo(regional.language, 'en-AE');
-
-        if (activeProfile) {
-            if (activeProfile.timezone === 'optimal' || activeProfile.locale === 'optimal' || activeProfile.locationMode === 'optimal') {
-                if (this.browserFarmService && typeof this.browserFarmService.getOptimalGeoDetails === 'function') {
-                    console.log('[GlobalSpoof] Fetching optimal geo details via proxy/IP...');
-                    const geo = await this.browserFarmService.getOptimalGeoDetails(activeProfile);
-                    if (geo) {
-                        console.log('[GlobalSpoof] Retrieved optimal geo details:', geo);
-                        if (activeProfile.timezone === 'optimal') {
-                            tTimezone = geo.timezone;
-                        }
-                        if (activeProfile.locationMode === 'optimal') {
-                            tLat = geo.lat;
-                            tLng = geo.lng;
-                        }
-                        if (activeProfile.locale === 'optimal') {
-                            tLocale = geo.locale;
-                        }
-                    }
-                }
-            }
-
-            tTimezone = valorFixo(activeProfile.timezone, tTimezone);
-            if (activeProfile.locationMode === 'custom') {
-                if (activeProfile.latitude !== undefined && activeProfile.latitude !== null) {
-                    tLat = activeProfile.latitude;
-                }
-                if (activeProfile.longitude !== undefined && activeProfile.longitude !== null) {
-                    tLng = activeProfile.longitude;
-                }
-            }
-            tLocale = valorFixo(activeProfile.locale, tLocale);
-        }
-
-        let tOffset     = -Math.round(((regional.utcOffset  !== undefined) ? regional.utcOffset : 4) * 60);
-        if (tTimezone) {
-            tOffset = getTimezoneOffset(tTimezone);
-        }
-
+        const {
+            fuso: tTimezone, latitude: tLat, longitude: tLng, idioma: tLocale, deslocamento: tOffset,
+            rotuloGmt: tGMT, idiomas: tLocales, acceptLanguage: tAcceptLang,
+        } = await resolverIdentidade(regional, activeProfile, this.browserFarmService);
         const tIP         = regional.ip          || '94.200.120.45';
         const tISP        = regional.isp         || 'Etisalat';
         const tOrg        = regional.org         || 'Emirates Telecommunications Group Company PJSC';
@@ -210,63 +119,9 @@ class GlobalSpoofService {
         const tRegion     = regional.region      || 'Dubai';
         const tCity       = regional.city        || 'Dubai';
 
-        let tGMT        = regional.gmtLabel    || 'GMT+0400 (Gulf Standard Time)';
-        if (tTimezone) {
-            tGMT = `${getGMTLabel(tOffset)} (Custom Timezone)`;
-        }
-
-        let tLocales    = [tLocale];
-        if (tLocale.includes('-')) {
-            tLocales.push(tLocale.split('-')[0]);
-        }
-        if (!tLocales.includes('en-US')) tLocales.push('en-US');
-        if (!tLocales.includes('en')) tLocales.push('en');
-        const tAcceptLang = tLocales.join(',') + ';q=0.9,en;q=0.8';
-
-        let winW = 1920;
-        let winH = 1080;
-        
-        if (activeProfile) {
-            if (activeProfile.platform === 'android' || activeProfile.platform === 'ios') {
-                winW = 412;
-                winH = 915;
-            } else if (activeProfile.platform === 'mac') {
-                winW = 1440;
-                winH = 900;
-            } else {
-                winW = 1920;
-                winH = 1080;
-            }
-
-            if (activeProfile.screenResolution && activeProfile.screenResolution.includes('x') && activeProfile.screenResolution !== 'Based on User-Agent') {
-                const [w, h] = activeProfile.screenResolution.split('x').map(Number);
-                if (!isNaN(w) && !isNaN(h)) {
-                    winW = w;
-                    winH = h;
-                }
-            }
-        } else {
-            const fallbackPlatform = (device.id && device.id !== 'desktop') ? 'android' : 'windows';
-            if (fallbackPlatform === 'android') {
-                winW = 412;
-                winH = 915;
-            } else {
-                winW = 1920;
-                winH = 1080;
-            }
-        }
-
-        let camW = winW;
-        let camH = winH;
-        if (activeProfile) {
-            if (activeProfile.platform === 'android' || activeProfile.platform === 'ios') {
-                camW = 1080;
-                camH = 1920;
-            }
-        } else if (isMobile) {
-            camW = 720;
-            camH = 1280;
-        }
+        const janela = tamanhoDaJanela(activeProfile);
+        const { largura: winW, altura: winH } = janela;
+        const { largura: camW, altura: camH } = tamanhoDaCamera(activeProfile, janela);
 
         if (!buffer) {
             return { success: false, error: 'No media buffer received from canvas.' };
