@@ -11719,5 +11719,892 @@
       "mixer": "=",
       "logs": "="
     }
+  ],
+  "desenho: o Padrão de teste, a barra que anda e a hora": [
+    {
+      "passo": "celular em pé",
+      "video": [
+        720,
+        1280
+      ],
+      "barraEm": 344.25,
+      "amostras": {
+        "barra 1": "c0c0c0",
+        "barra 2": "c0c000",
+        "barra 3": "00c0c0",
+        "barra 4": "00c000",
+        "barra 5": "c000c0",
+        "barra 6": "c00000",
+        "barra 7": "0000c0",
+        "degradê 0.1": "1a1a1a",
+        "degradê 0.5": "808080",
+        "degradê 0.9": "e6e6e6",
+        "rodapé": "111111",
+        "barra que anda": "ffffff",
+        "antes da barra que anda": "111111"
+      },
+      "textos": [
+        {
+          "texto": "12:34:56",
+          "x": 11.25,
+          "y": 28.13,
+          "fonte": "15.75px system-ui",
+          "alinhamento": "start"
+        }
+      ]
+    },
+    {
+      "passo": "um segundo depois: a barra andou",
+      "video": [
+        720,
+        1280
+      ],
+      "barraEm": 411.75,
+      "amostras": {
+        "barra 1": "c0c0c0",
+        "barra 2": "c0c000",
+        "barra 3": "00c0c0",
+        "barra 4": "00c000",
+        "barra 5": "c000c0",
+        "barra 6": "c00000",
+        "barra 7": "0000c0",
+        "degradê 0.1": "1a1a1a",
+        "degradê 0.5": "808080",
+        "degradê 0.9": "e6e6e6",
+        "rodapé": "111111",
+        "barra que anda": "ffffff",
+        "antes da barra que anda": "111111"
+      },
+      "textos": [
+        {
+          "texto": "12:34:56",
+          "x": 11.25,
+          "y": 28.13,
+          "fonte": "15.75px system-ui",
+          "alinhamento": "start"
+        }
+      ]
+    },
+    {
+      "passo": "computador em 1080p",
+      "video": [
+        1920,
+        1080
+      ],
+      "barraEm": 1116,
+      "amostras": {
+        "barra 1": "c0c0c0",
+        "barra 2": "c0c000",
+        "barra 3": "00c0c0",
+        "barra 4": "00c000",
+        "barra 5": "c000c0",
+        "barra 6": "c00000",
+        "barra 7": "0000c0",
+        "degradê 0.1": "191919",
+        "degradê 0.5": "7f7f7f",
+        "degradê 0.9": "e5e5e5",
+        "rodapé": "111111",
+        "barra que anda": "ffffff",
+        "antes da barra que anda": "111111"
+      },
+      "textos": [
+        {
+          "texto": "12:34:56",
+          "x": 30,
+          "y": 75,
+          "fonte": "42px system-ui",
+          "alinhamento": "start"
+        }
+      ]
+    },
+    {
+      "passo": "computador em pé",
+      "video": [
+        1080,
+        1920
+      ],
+      "barraEm": 637.87,
+      "amostras": {
+        "barra 1": "c0c0c0",
+        "barra 2": "c0c000",
+        "barra 3": "00c0c0",
+        "barra 4": "00c000",
+        "barra 5": "c000c0",
+        "barra 6": "c00000",
+        "barra 7": "0000c0",
+        "degradê 0.1": "1a1a1a",
+        "degradê 0.5": "808080",
+        "degradê 0.9": "e6e6e6",
+        "rodapé": "111111",
+        "barra que anda": "ffffff",
+        "antes da barra que anda": "111111"
+      },
+      "textos": [
+        {
+          "texto": "12:34:56",
+          "x": 16.88,
+          "y": 42.19,
+          "fonte": "23.625px system-ui",
+          "alinhamento": "start"
+        }
+      ]
+    }
+  ],
+  "desenho: a cor girada e recortada no quadro": [
+    {
+      "passo": "a cor girada 30 graus",
+      "amostras": {
+        "centro": "2266cc",
+        "dentro -1,-1": "2266cc",
+        "dentro 1,-1": "2266cc",
+        "dentro 1,1": "2266cc",
+        "dentro -1,1": "2266cc",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "000000",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    },
+    {
+      "passo": "a cor sem girar",
+      "amostras": {
+        "centro": "2266cc",
+        "dentro -1,-1": "2266cc",
+        "dentro 1,-1": "2266cc",
+        "dentro 1,1": "2266cc",
+        "dentro -1,1": "2266cc",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "2266cc",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    },
+    {
+      "passo": "a cor girada -75 graus",
+      "amostras": {
+        "centro": "2266cc",
+        "dentro -1,-1": "2266cc",
+        "dentro 1,-1": "2266cc",
+        "dentro 1,1": "2266cc",
+        "dentro -1,1": "2266cc",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "000000",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    },
+    {
+      "passo": "a cor girada 135 graus",
+      "amostras": {
+        "centro": "2266cc",
+        "dentro -1,-1": "2266cc",
+        "dentro 1,-1": "2266cc",
+        "dentro 1,1": "2266cc",
+        "dentro -1,1": "2266cc",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "000000",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    }
+  ],
+  "desenho: a foto e o vídeo esticados no quadro": [
+    {
+      "passo": "a foto esticada no quadro",
+      "amostras": {
+        "canto de dentro": "3f0700",
+        "um quarto": "00ff01",
+        "centro": "0000ff",
+        "três quartos": "4b959e",
+        "fora, à esquerda": "000000",
+        "fora, à direita": "000000"
+      }
+    },
+    {
+      "passo": "o vídeo esticado no quadro",
+      "amostras": {
+        "canto de dentro": "aa3366",
+        "um quarto": "aa3366",
+        "centro": "aa3366",
+        "três quartos": "aa3366",
+        "fora, à esquerda": "000000",
+        "fora, à direita": "000000"
+      }
+    },
+    {
+      "passo": "o vídeo girado 25 graus",
+      "amostras": {
+        "centro": "aa3366",
+        "dentro -1,-1": "aa3366",
+        "dentro 1,-1": "aa3366",
+        "dentro 1,1": "aa3366",
+        "dentro -1,1": "aa3366",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "000000",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    }
+  ],
+  "desenho: o aviso no lugar da fonte": [
+    {
+      "passo": "a câmera espera a permissão",
+      "regioes": {
+        "Câmera": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        }
+      },
+      "textos": [
+        {
+          "texto": "Abrindo fonte…",
+          "x": 360,
+          "y": 150,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        }
+      ]
+    },
+    {
+      "passo": "a segunda câmera foi recusada",
+      "regioes": {
+        "Câmera": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        },
+        "Câmera 2": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        }
+      },
+      "textos": [
+        {
+          "texto": "Abrindo fonte…",
+          "x": 360,
+          "y": 150,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: recusado",
+          "x": 360,
+          "y": 470,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        }
+      ]
+    },
+    {
+      "passo": "a tela sem fontes",
+      "regioes": {
+        "Câmera": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        },
+        "Câmera 2": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        },
+        "Captura de Tela": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        }
+      },
+      "textos": [
+        {
+          "texto": "Abrindo fonte…",
+          "x": 360,
+          "y": 150,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: recusado",
+          "x": 360,
+          "y": 470,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: nenhuma tela encontrada",
+          "x": 360,
+          "y": 790,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        }
+      ]
+    },
+    {
+      "passo": "o arquivo que não abre mostra o nome",
+      "regioes": {
+        "sem-imagem": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        }
+      },
+      "textos": [
+        {
+          "texto": "Abrindo fonte…",
+          "x": 360,
+          "y": 150,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: recusado",
+          "x": 360,
+          "y": 470,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: nenhuma tela encontrada",
+          "x": 360,
+          "y": 790,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "sem-imagem",
+          "x": 360,
+          "y": 1110,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        }
+      ]
+    },
+    {
+      "passo": "o arquivo ausente mostra o aviso",
+      "regioes": {
+        "sem-imagem": {
+          "canto de dentro": "1b1d27",
+          "um quarto": "1b1d27",
+          "centro": "1b1d27",
+          "três quartos": "1b1d27",
+          "fora, à esquerda": "000000",
+          "fora, à direita": "000000"
+        }
+      },
+      "textos": [
+        {
+          "texto": "Abrindo fonte…",
+          "x": 360,
+          "y": 150,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: recusado",
+          "x": 360,
+          "y": 470,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Sem sinal: nenhuma tela encontrada",
+          "x": 360,
+          "y": 790,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        },
+        {
+          "texto": "Arquivo ausente: sem-imagem.png (reabra em Propriedades)",
+          "x": 360,
+          "y": 1110,
+          "fonte": "12.5px system-ui, sans-serif",
+          "alinhamento": "center"
+        }
+      ]
+    }
+  ],
+  "desenho: a captura preenche o quadro e é recortada": [
+    {
+      "passo": "a captura larga num quadro alto, recortada",
+      "amostras": {
+        "canto de dentro": "336699",
+        "um quarto": "336699",
+        "centro": "336699",
+        "três quartos": "336699",
+        "fora, à esquerda": "000000",
+        "fora, à direita": "000000"
+      }
+    },
+    {
+      "passo": "a mesma captura girada 40 graus",
+      "amostras": {
+        "centro": "336699",
+        "dentro -1,-1": "336699",
+        "dentro 1,-1": "336699",
+        "dentro 1,1": "336699",
+        "dentro -1,1": "336699",
+        "fora -1,-1": "000000",
+        "fora 1,-1": "000000",
+        "fora 1,1": "000000",
+        "fora -1,1": "000000",
+        "canto de antes -1,-1": "000000",
+        "canto de antes 1,-1": "000000",
+        "canto de antes 1,1": "000000",
+        "canto de antes -1,1": "000000"
+      }
+    },
+    {
+      "passo": "a captura num quadro baixo e largo",
+      "amostras": {
+        "canto de dentro": "336699",
+        "um quarto": "336699",
+        "centro": "336699",
+        "três quartos": "336699",
+        "fora, à esquerda": "000000",
+        "fora, à direita": "000000"
+      }
+    }
+  ],
+  "desenho: as alças e a moldura da seleção": [
+    {
+      "passo": "selecionada e livre, girada 30 graus",
+      "amostras": {
+        "alça nw": "ff3b3b",
+        "nw por fora": "000000",
+        "nw por dentro": "ff3b3b",
+        "alça ne": "ff3b3b",
+        "ne por fora": "000000",
+        "ne por dentro": "ff3b3b",
+        "alça se": "ff3b3b",
+        "se por fora": "000000",
+        "se por dentro": "ff3b3b",
+        "alça sw": "ff3b3b",
+        "sw por fora": "000000",
+        "sw por dentro": "ff3b3b",
+        "alça n": "ff3b3b",
+        "n por fora": "ff3b3b",
+        "n por dentro": "ff3b3b",
+        "alça e": "ff3b3b",
+        "e por fora": "000000",
+        "e por dentro": "ff3b3b",
+        "alça s": "ff3b3b",
+        "s por fora": "000000",
+        "s por dentro": "ff3b3b",
+        "alça w": "ff3b3b",
+        "w por fora": "000000",
+        "w por dentro": "ff3b3b",
+        "moldura em cima": "ff3b3b",
+        "moldura em baixo": "ff3b3b",
+        "alça de girar": "ff3b3b",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "ff3b3b",
+        "haste de girar": "ff3b3b"
+      }
+    },
+    {
+      "passo": "bloqueada: só a moldura, em âmbar",
+      "amostras": {
+        "alça nw": "ffb020",
+        "nw por fora": "000000",
+        "nw por dentro": "2266cc",
+        "alça ne": "ffb020",
+        "ne por fora": "000000",
+        "ne por dentro": "2266cc",
+        "alça se": "ffb020",
+        "se por fora": "000000",
+        "se por dentro": "2266cc",
+        "alça sw": "ffb020",
+        "sw por fora": "000000",
+        "sw por dentro": "2266cc",
+        "alça n": "ffb020",
+        "n por fora": "000000",
+        "n por dentro": "2266cc",
+        "alça e": "ffb020",
+        "e por fora": "000000",
+        "e por dentro": "2266cc",
+        "alça s": "ffb020",
+        "s por fora": "000000",
+        "s por dentro": "2266cc",
+        "alça w": "ffb020",
+        "w por fora": "000000",
+        "w por dentro": "2266cc",
+        "moldura em cima": "ffb020",
+        "moldura em baixo": "ffb020",
+        "alça de girar": "000000",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "000000",
+        "haste de girar": "000000"
+      }
+    },
+    {
+      "passo": "livre de novo, sem girar",
+      "amostras": {
+        "alça nw": "ff3b3b",
+        "nw por fora": "000000",
+        "nw por dentro": "ff3b3b",
+        "alça ne": "ff3b3b",
+        "ne por fora": "000000",
+        "ne por dentro": "ff3b3b",
+        "alça se": "ff3b3b",
+        "se por fora": "000000",
+        "se por dentro": "ff3b3b",
+        "alça sw": "ff3b3b",
+        "sw por fora": "000000",
+        "sw por dentro": "ff3b3b",
+        "alça n": "ff3b3b",
+        "n por fora": "ff3b3b",
+        "n por dentro": "ff3b3b",
+        "alça e": "ff3b3b",
+        "e por fora": "000000",
+        "e por dentro": "ff3b3b",
+        "alça s": "ff3b3b",
+        "s por fora": "000000",
+        "s por dentro": "ff3b3b",
+        "alça w": "ff3b3b",
+        "w por fora": "000000",
+        "w por dentro": "ff3b3b",
+        "moldura em cima": "ff3b3b",
+        "moldura em baixo": "ff3b3b",
+        "alça de girar": "ff3b3b",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "ff3b3b",
+        "haste de girar": "ff3b3b"
+      }
+    },
+    {
+      "passo": "girada 90 graus",
+      "amostras": {
+        "alça nw": "ff3b3b",
+        "nw por fora": "000000",
+        "nw por dentro": "ff3b3b",
+        "alça ne": "ff3b3b",
+        "ne por fora": "000000",
+        "ne por dentro": "ff3b3b",
+        "alça se": "ff3b3b",
+        "se por fora": "000000",
+        "se por dentro": "ff3b3b",
+        "alça sw": "ff3b3b",
+        "sw por fora": "000000",
+        "sw por dentro": "ff3b3b",
+        "alça n": "ff3b3b",
+        "n por fora": "ff3b3b",
+        "n por dentro": "ff3b3b",
+        "alça e": "ff3b3b",
+        "e por fora": "000000",
+        "e por dentro": "ff3b3b",
+        "alça s": "ff3b3b",
+        "s por fora": "000000",
+        "s por dentro": "ff3b3b",
+        "alça w": "ff3b3b",
+        "w por fora": "000000",
+        "w por dentro": "ff3b3b",
+        "moldura em cima": "ff3b3b",
+        "moldura em baixo": "ff3b3b",
+        "alça de girar": "ff3b3b",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "ff3b3b",
+        "haste de girar": "ff3b3b"
+      }
+    },
+    {
+      "passo": "oculta: nem o item nem a moldura",
+      "amostras": {
+        "alça nw": "000000",
+        "nw por fora": "000000",
+        "nw por dentro": "000000",
+        "alça ne": "000000",
+        "ne por fora": "000000",
+        "ne por dentro": "000000",
+        "alça se": "000000",
+        "se por fora": "000000",
+        "se por dentro": "000000",
+        "alça sw": "000000",
+        "sw por fora": "000000",
+        "sw por dentro": "000000",
+        "alça n": "000000",
+        "n por fora": "000000",
+        "n por dentro": "000000",
+        "alça e": "000000",
+        "e por fora": "000000",
+        "e por dentro": "000000",
+        "alça s": "000000",
+        "s por fora": "000000",
+        "s por dentro": "000000",
+        "alça w": "000000",
+        "w por fora": "000000",
+        "w por dentro": "000000",
+        "moldura em cima": "000000",
+        "moldura em baixo": "000000",
+        "alça de girar": "000000",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "000000",
+        "haste de girar": "000000"
+      }
+    },
+    {
+      "passo": "visível e sem seleção",
+      "amostras": {
+        "alça nw": "000000",
+        "nw por fora": "000000",
+        "nw por dentro": "2266cc",
+        "alça ne": "000000",
+        "ne por fora": "000000",
+        "ne por dentro": "2266cc",
+        "alça se": "000000",
+        "se por fora": "000000",
+        "se por dentro": "2266cc",
+        "alça sw": "2266cc",
+        "sw por fora": "000000",
+        "sw por dentro": "2266cc",
+        "alça n": "000000",
+        "n por fora": "000000",
+        "n por dentro": "2266cc",
+        "alça e": "000000",
+        "e por fora": "000000",
+        "e por dentro": "2266cc",
+        "alça s": "2266cc",
+        "s por fora": "000000",
+        "s por dentro": "2266cc",
+        "alça w": "2266cc",
+        "w por fora": "000000",
+        "w por dentro": "2266cc",
+        "moldura em cima": "000000",
+        "moldura em baixo": "2266cc",
+        "alça de girar": "000000",
+        "alça de girar por fora": "000000",
+        "alça de girar à esquerda": "000000",
+        "haste de girar": "000000"
+      }
+    }
+  ],
+  "desenho: o ritmo do laço e os quadros atrasados": [
+    {
+      "passo": "aberta, 30 quadros por segundo",
+      "quadros": {
+        "saida": 30,
+        "previa": 30
+      },
+      "atraso": 0
+    },
+    {
+      "passo": "a 60 quadros por segundo",
+      "quadros": {
+        "saida": 58,
+        "previa": 58
+      },
+      "atraso": 0
+    },
+    {
+      "passo": "transmitindo para o iPhone: no máximo 30",
+      "quadros": {
+        "saida": 31,
+        "previa": 31
+      },
+      "atraso": 0
+    },
+    {
+      "passo": "minimizada: desenha a saída e não a prévia",
+      "quadros": {
+        "saida": 59,
+        "previa": 0
+      },
+      "atraso": 0
+    },
+    {
+      "passo": "restaurada: a prévia volta",
+      "quadros": {
+        "saida": 60,
+        "previa": 60
+      },
+      "atraso": 0
+    },
+    {
+      "passo": "o relógio saltou 500 ms: os quadros atrasados são contados",
+      "quadros": {
+        "saida": 7,
+        "previa": 7
+      },
+      "atraso": 29
+    },
+    {
+      "passo": "fechada: o laço para",
+      "quadros": {
+        "saida": 0,
+        "previa": 0
+      },
+      "atraso": 29
+    },
+    {
+      "passo": "aberta, fechada e aberta antes do quadro: um laço só",
+      "quadros": {
+        "saida": 61,
+        "previa": 61
+      },
+      "atraso": 29
+    }
+  ],
+  "desenho: os medidores de áudio": [
+    {
+      "passo": "sem áudio: os medidores no zero",
+      "medidores": {
+        "mestre": 100,
+        "decibeis": "-∞ dB",
+        "canais": []
+      }
+    },
+    {
+      "passo": "o tom tocando",
+      "medidores": {
+        "mestre": 35,
+        "decibeis": "-21 dB",
+        "canais": [
+          35
+        ]
+      }
+    },
+    {
+      "passo": "o tom mudo",
+      "medidores": {
+        "mestre": 100,
+        "decibeis": "-∞ dB",
+        "canais": [
+          100
+        ]
+      }
+    }
+  ],
+  "desenho: a prévia cabe na caixa da janela": [
+    {
+      "passo": "celular em pé",
+      "previa": {
+        "canvas": [
+          720,
+          1280
+        ],
+        "proporcao": 0.56,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true
+      }
+    },
+    {
+      "passo": "computador 720p",
+      "previa": {
+        "canvas": [
+          1280,
+          720
+        ],
+        "proporcao": 1.78,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true
+      }
+    },
+    {
+      "passo": "computador 1080p",
+      "previa": {
+        "canvas": [
+          1920,
+          1080
+        ],
+        "proporcao": 1.78,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true
+      }
+    },
+    {
+      "passo": "computador em pé",
+      "previa": {
+        "canvas": [
+          1080,
+          1920
+        ],
+        "proporcao": 0.56,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true
+      }
+    },
+    {
+      "passo": "a janela ficou maior",
+      "previa": {
+        "canvas": [
+          1080,
+          1920
+        ],
+        "proporcao": 0.56,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true,
+        "maiorQueAntes": true,
+        "menorQueAntes": false
+      }
+    },
+    {
+      "passo": "a janela ficou menor",
+      "previa": {
+        "canvas": [
+          1080,
+          1920
+        ],
+        "proporcao": 0.56,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true,
+        "maiorQueAntes": false,
+        "menorQueAntes": true
+      }
+    },
+    {
+      "passo": "minimizou e restaurou",
+      "previa": {
+        "canvas": [
+          1080,
+          1920
+        ],
+        "proporcao": 0.56,
+        "cabeNaCaixa": true,
+        "encostaNaCaixa": true,
+        "maiorQueAntes": false,
+        "menorQueAntes": false
+      }
+    }
   ]
 }
