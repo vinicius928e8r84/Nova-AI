@@ -1,5 +1,6 @@
 'use strict';
 const { inspect } = require('util');
+const { tratadoresDeLogin } = require('./browser-farm-pagina.palco');
 
 const PERFIL = { id: 'profile_01', name: 'Profile 01', platform: 'windows', browser: 'chrome', ua: 'UA-DE-TESTE', screenResolution: '800x600', windowMode: 'custom' };
 const PERFIL_NA_JANELA = { ...PERFIL, browser: 'aloha' };
@@ -36,18 +37,6 @@ const PROXIES = [
 ];
 
 const SEM_PROXY = [undefined, null, '', '   ', '\t\n'];
-
-const chamarOTratador = (tratador, authInfo) => {
-  const registro = { impedidos: 0, respostas: [] };
-  const evento = { preventDefault: () => { registro.impedidos += 1; } };
-  tratador(evento, { host: 'proxy.test' }, authInfo, (...argumentos) => registro.respostas.push(argumentos));
-  return registro;
-};
-
-const tratadoresDeLogin = ambiente => Object.fromEntries(Object.entries(ambiente.sessoes).map(([nome, sessao]) => [nome, (sessao.ouvintes.login || []).map(tratador => ({
-  comoProxy: chamarOTratador(tratador, { isProxy: true }),
-  semSerProxy: chamarOTratador(tratador, { isProxy: false }),
-}))]));
 
 const verificandoOProxy = id => async ({ servico, ambiente }) => {
   const resultado = await servico.checkProxy(id);

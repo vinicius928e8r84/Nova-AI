@@ -279,6 +279,7 @@ function perfilAdicionado(numero, nome, navegador, indiceDoUserAgent) {
 module.exports = {
   completarEspecificacoes,
   tamanhoDaJanela,
+  ehCelular,
   idiomaDoPais,
   proximoNumeroDePerfil,
   idDoPerfil,
