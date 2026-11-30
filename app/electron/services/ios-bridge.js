@@ -9,7 +9,7 @@ const iphoneSsh = require('./iphone-ssh');
 const { WebSocketServer } = require('ws');
 
 const PORT = parseInt(process.env.NOVA_IOS_PORT || '8778', 10);
-const VNC_PORT = 5900;
+const VNC_NO_IPHONE = 5900;
 const SSH_ARGS = ['-p', '2222', ...iphoneSsh.sshOptions(),
   '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new',
   'mobile@127.0.0.1'];
@@ -19,6 +19,8 @@ const TMP_DIR = path.join(os.tmpdir(), 'nova-ios-bridge');
 let server = null;
 let wss = null;
 let iproxyChild = null;
+let portaDaTela = null;
+let abrindoOIproxy = false;
 let vncWsCount = 0;
 
 function run(cmd, args, timeoutMs) {
@@ -35,19 +37,25 @@ function ssh(command) {
 }
 
 function vncReachable() {
-  return new Promise((resolve) => {
-    const s = net.connect({ host: '127.0.0.1', port: VNC_PORT, timeout: 1500 });
-    s.once('connect', () => { s.destroy(); resolve(true); });
-    s.once('error', () => { s.destroy(); resolve(false); });
-    s.once('timeout', () => { s.destroy(); resolve(false); });
-  });
+  if (!iproxyChild || !portaDaTela) return Promise.resolve(false);
+  return portOpen(portaDaTela);
 }
 
-function spawnIproxy() {
-  if (!server || iproxyChild) return;
-  iproxyChild = spawn(require('./ios-tools').tool('iproxy'), ['5900', '5900'], { stdio: 'ignore', windowsHide: true });
-  iproxyChild.once('error', () => { iproxyChild = null; });
-  iproxyChild.once('exit', () => { iproxyChild = null; });
+async function spawnIproxy() {
+  if (!server || iproxyChild || abrindoOIproxy) return;
+  abrindoOIproxy = true;
+  try {
+    const porta = await require('./ios-porta-livre').portaLivre();
+    if (!server || iproxyChild) return;
+    portaDaTela = porta;
+    iproxyChild = spawn(require('./ios-tools').tool('iproxy'), [String(porta), String(VNC_NO_IPHONE)], { stdio: 'ignore', windowsHide: true });
+    iproxyChild.once('error', () => { iproxyChild = null; });
+    iproxyChild.once('exit', () => { iproxyChild = null; });
+  } catch (e) {
+    return;
+  } finally {
+    abrindoOIproxy = false;
+  }
 }
 
 function portOpen(port) {
@@ -126,8 +134,9 @@ function launchApp(bundleId) {
 
 function attachVncBridge(wssInstance) {
   wssInstance.on('connection', (ws) => {
+    if (!portaDaTela) return ws.close();
     vncWsCount++;
-    const tcp = net.connect({ host: '127.0.0.1', port: VNC_PORT });
+    const tcp = net.connect({ host: '127.0.0.1', port: portaDaTela });
     tcp.on('data', (buf) => { try { if (ws.readyState === 1) ws.send(buf, { binary: true }); } catch (e) {} });
     ws.on('message', (buf) => { try { tcp.write(Buffer.from(buf)); } catch (e) {} });
     const cleanup = () => { try { tcp.destroy(); } catch (e) {} vncWsCount--; };
@@ -325,6 +334,7 @@ function stop() {
   }
   activeServer?.close();
   iproxyChild?.kill();
+  portaDaTela = null;
   sshProxyChild?.kill();
 }
 

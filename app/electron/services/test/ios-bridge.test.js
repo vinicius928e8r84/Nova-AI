@@ -48,7 +48,7 @@ function soqueteFalso(opcoes) {
     process.nextTick(() => soquete.emit('close'));
   };
   palco.tcp.push(soquete);
-  if (opcoes.port === 5900 && opcoes.timeout === undefined) return soquete;
+  if (opcoes.timeout === undefined) return soquete;
   process.nextTick(() => soquete.emit(palco.portasAbertas.has(opcoes.port) ? 'connect' : 'error', new Error('recusada')));
   return soquete;
 }
@@ -89,6 +89,14 @@ function portaLivre() {
 async function esperar(vezes = 6) {
   for (let i = 0; i < vezes; i++) await new Promise((resolver) => setImmediate(resolver));
 }
+
+async function esperarOIproxyDaTela(quantos = 1) {
+  const limite = Date.now() + 2000;
+  while (palco.processos.length < quantos && Date.now() < limite) await new Promise((resolver) => setTimeout(resolver, 5));
+  return Number(palco.processos[quantos - 1].argumentos[0]);
+}
+
+const TCP_DA_PONTE = (portaDaTela) => (soquete) => soquete.opcoes.port === portaDaTela && soquete.opcoes.timeout === undefined;
 
 async function abrirPonte(t, { relogio = false } = {}) {
   Object.assign(palco, { execucoes: [], processos: [], resposta: () => ({}), portasAbertas: new Set(), ferramentas: true, sem_openssh: null, tcp: [], logs: [] });
@@ -139,25 +147,44 @@ test('start sobe uma vez so, na porta do ambiente, e a segunda chamada diz que j
   assert.deepStrictEqual(palco.logs, [`[iOSBridge] iPhone Console em http://127.0.0.1:${porta} (USB only)`]);
 });
 
-test('ao subir, abre o iproxy da tela (5900) so quando o VNC nao responde', async (t) => {
+test('ao subir, abre o iproxy da tela numa porta livre, apontando para o 5900 do iPhone', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
   ponte.start();
+  const portaDaTela = await esperarOIproxyDaTela();
   await pedir(porta, '/');
-  await esperar();
-  assert.deepStrictEqual(palco.processos.map((p) => [p.comando, p.argumentos, p.opcoes]), [['FERRAMENTA-iproxy', ['5900', '5900'], { stdio: 'ignore', windowsHide: true }]]);
-  assert.deepStrictEqual(palco.tcp[0].opcoes, { host: '127.0.0.1', port: 5900, timeout: 1500 });
-  assert.strictEqual(palco.tcp[0].destruido, true);
+  assert.deepStrictEqual(palco.processos.map((p) => [p.comando, p.argumentos, p.opcoes]), [['FERRAMENTA-iproxy', [String(portaDaTela), '5900'], { stdio: 'ignore', windowsHide: true }]]);
+  assert.notStrictEqual(portaDaTela, 5900);
+  assert.ok(portaDaTela > 0 && portaDaTela < 65536);
   ponte.stop();
   assert.deepStrictEqual(palco.processos.map((p) => p.mortes), [1]);
 });
 
-test('ao subir com o VNC respondendo, nao abre o iproxy', async (t) => {
+test('com a 5900 do Mac (Compartilhamento de Tela) respondendo, a tela abre o iproxy dela do mesmo jeito e nao fala com a 5900', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
   palco.portasAbertas.add(5900);
   ponte.start();
+  const portaDaTela = await esperarOIproxyDaTela();
   await pedir(porta, '/');
   await esperar();
-  assert.deepStrictEqual(palco.processos, []);
+  assert.notStrictEqual(portaDaTela, 5900);
+  assert.strictEqual(palco.processos.length, 1);
+  assert.deepStrictEqual(palco.tcp.filter((s) => s.opcoes.port === 5900), []);
+});
+
+test('o tunel da tela so conta de pe com o iproxy dele rodando: se ele sai, o proximo ciclo abre outro numa porta livre', async (t) => {
+  const { ponte } = await abrirPonte(t, { relogio: true });
+  const iproxysDaTela = () => palco.processos.filter((p) => p.argumentos[1] === '5900');
+  ponte.start();
+  await esperarOIproxyDaTela();
+  t.mock.timers.tick(15000);
+  await esperar();
+  assert.strictEqual(iproxysDaTela().length, 1);
+  iproxysDaTela()[0].emit('exit');
+  t.mock.timers.tick(15000);
+  const limite = Date.now() + 2000;
+  while (iproxysDaTela().length < 2 && Date.now() < limite) await new Promise((resolver) => setTimeout(resolver, 5));
+  assert.strictEqual(iproxysDaTela().length, 2);
+  assert.notStrictEqual(iproxysDaTela()[1].argumentos[0], '5900');
 });
 
 test('a cada 15 s confere o VNC e o SSH do USB e abre um iproxy para cada porta que nao responde, sem repetir', async (t) => {
@@ -316,14 +343,15 @@ function conectarAoVnc(porta) {
   });
 }
 
-test('a ponte do VNC liga o websocket em /vnc ao TCP 5900: bytes de ida e volta, e fecha os dois lados', async (t) => {
+test('a ponte do VNC liga o websocket em /vnc ao TCP da porta do iproxy da tela: bytes de ida e volta, e fecha os dois lados', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
-  palco.portasAbertas.add(5900);
   ponte.start();
+  const portaDaTela = await esperarOIproxyDaTela();
+  palco.portasAbertas.add(portaDaTela);
   const cliente = await conectarAoVnc(porta);
   await esperar();
-  const tcp = palco.tcp.find((s) => s.opcoes.port === 5900 && s.opcoes.timeout === undefined);
-  assert.deepStrictEqual(tcp.opcoes, { host: '127.0.0.1', port: 5900 });
+  const tcp = palco.tcp.find(TCP_DA_PONTE(portaDaTela));
+  assert.deepStrictEqual(tcp.opcoes, { host: '127.0.0.1', port: portaDaTela });
   tcp.emit('data', Buffer.from([1, 2, 3]));
   cliente.send(Buffer.from([9, 8]));
   await esperar(10);
@@ -338,17 +366,18 @@ test('a ponte do VNC liga o websocket em /vnc ao TCP 5900: bytes de ida e volta,
 
 test('quando o TCP do VNC fecha, o websocket e fechado; quando da erro, o TCP e destruido', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
-  palco.portasAbertas.add(5900);
   ponte.start();
+  const portaDaTela = await esperarOIproxyDaTela();
+  palco.portasAbertas.add(portaDaTela);
   const primeiro = await conectarAoVnc(porta);
   await esperar();
-  const tcpPrimeiro = palco.tcp.find((s) => s.opcoes.port === 5900 && s.opcoes.timeout === undefined);
+  const tcpPrimeiro = palco.tcp.find(TCP_DA_PONTE(portaDaTela));
   const fechou = new Promise((resolver) => primeiro.once('close', resolver));
   tcpPrimeiro.emit('close');
   await fechou;
   const segundo = await conectarAoVnc(porta);
   await esperar();
-  const tcpSegundo = palco.tcp.filter((s) => s.opcoes.port === 5900 && s.opcoes.timeout === undefined).pop();
+  const tcpSegundo = palco.tcp.filter(TCP_DA_PONTE(portaDaTela)).pop();
   assert.notStrictEqual(tcpSegundo, tcpPrimeiro);
   tcpSegundo.emit('error', new Error('caiu'));
   assert.strictEqual(tcpSegundo.destruido, true);
@@ -357,8 +386,9 @@ test('quando o TCP do VNC fecha, o websocket e fechado; quando da erro, o TCP e 
 
 test('stop derruba os clientes do VNC, fecha o servidor, mata os iproxy e pode ser chamado de novo', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
-  palco.portasAbertas.add(5900);
   ponte.start();
+  const portaDaTela = await esperarOIproxyDaTela();
+  palco.portasAbertas.add(portaDaTela);
   const cliente = await conectarAoVnc(porta);
   const fechou = new Promise((resolver) => cliente.once('close', resolver));
   ponte.stop();
