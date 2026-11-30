@@ -1,6 +1,7 @@
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const { CamLiveService } = require('../../app/electron/services/cam-live-service.js');
+const { limitarBanda } = require('./link-lento');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'camlive-'));
 const W = 640, H = 360, FPS = 30, SECS = 4, PORT = 19350;
@@ -24,13 +25,14 @@ const avcC = Buffer.concat([Buffer.from([1, sps[1], sps[2], sps[3], 0xff, 0xe1, 
 const toAvcc = (n) => { const b = Buffer.alloc(4 + n.length); b.writeUInt32BE(n.length); n.copy(b, 4); return b; };
 
 const dyn = process.argv.includes('dyn'); const thr = parseInt((process.argv.find(a => a.startsWith('thr=')) || 'thr=0').slice(4), 10);
+limitarBanda(thr);
 const listener = spawn('ffmpeg', ['-y', '-v', 'warning', '-listen', '1', '-i', `rtmp://127.0.0.1:${PORT}/live/test`, '-c', 'copy', '-f', 'flv', out], { stdio: ['ignore', 'inherit', 'inherit'] });
 const events = [];
 const svc = new CamLiveService({ send: (ch, p) => { events.push([ch, p]); if (ch === 'camlive:status') console.log('status:', p.status, p.error || ''); }, studioFile: path.join(dir, 's.json'), logFile: path.join(dir, 'log.txt') });
 process.env.CAMLIVE_DEBUG = '1';
 
 setTimeout(async () => {
-  await svc.start({ url: `rtmp://127.0.0.1:${PORT}/live`, key: 'test', dropMs: 700, pframeDropMs: 900, dyn, bitrate: 600, throttleKbps: thr, width: W, height: H, fps: FPS, retryDelaySec: 1, maxRetries: 3 });
+  await svc.start({ url: `rtmp://127.0.0.1:${PORT}/live`, key: 'test', dropMs: 700, pframeDropMs: 900, dyn, bitrate: 600, width: W, height: H, fps: FPS, retryDelaySec: 1, maxRetries: 3 });
   svc.setAvcC(avcC);
   await new Promise(r => setTimeout(r, 700));
   const t0 = Date.now();
