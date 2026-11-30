@@ -58,7 +58,13 @@ const emSequencia = (...passos) => async contexto => {
   return resultados.filter(resultado => resultado !== undefined);
 };
 
-const emParalelo = (...passos) => contexto => Promise.all(passos.map(passo => passo(contexto)));
+const esperarOutraVolta = () => new Promise(resolver => setImmediate(resolver));
+
+const dois = (primeiro, segundo) => async contexto => {
+  const emAndamento = primeiro(contexto);
+  await esperarOutraVolta();
+  return Promise.all([emAndamento, segundo(contexto)]);
+};
 
 const passarOIntervalo = preparando(({ ambiente }) => ambiente.passarOIntervalo());
 const fecharOContexto = preparando(({ servico }) => servico.playwrightContexts.get('profile_01').close());
@@ -113,9 +119,16 @@ const cenaNaJanela = (nome, extras = {}) => cena(nome, { perfis: [PERFIL_NA_JANE
 
 const cenasDeEntrada = [
   cena('perfil que não existe', { acao: emSequencia(abrir('profile_99')) }),
-  cena('dois pedidos juntos: o segundo é ignorado', { acao: emParalelo(abrir(), abrir()) }),
+  cena('dois pedidos, o segundo enquanto o primeiro busca o fuso: o segundo é ignorado', {
+    perfis: [{ ...PERFIL, proxy: 'usuario:senha@proxy.test:80', timezone: 'optimal' }],
+    conexao: [respostaDoGeo()],
+    acao: dois(abrir(), abrir()),
+  }),
+  cena('dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa: o segundo é ignorado', {
+    falhasDeLancamento: ['primeira falhou'],
+    acao: dois(abrir(), abrir()),
+  }),
   cena('dois pedidos seguidos: o segundo traz o navegador aberto para a frente', { acao: emSequencia(abrir(), abrir()) }),
-  cenaNaJanela('dois pedidos juntos na janela: o segundo é ignorado', { acao: emParalelo(abrir(), abrir()) }),
   cenaNaJanela('dois pedidos seguidos na janela: o segundo dá o foco', { acao: emSequencia(abrir(), abrir()) }),
   cena('contexto já aberto traz a primeira página para a frente', { acao: emSequencia(contextoJaAberto(true), abrir()) }),
   cena('contexto já aberto sem páginas: segue e abre outro', { acao: emSequencia(contextoJaAberto(false), abrir()) }),
