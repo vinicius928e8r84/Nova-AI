@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Prova do disfarce</title></head>
+<body>
+<div id="caixa" style="position:absolute;left:10px;top:20px;width:100px;height:50px">caixa</div>
+<canvas id="tela" width="200" height="60"></canvas>
+<script>
+(async function () {
+  const resumo = async texto => {
+    const bytes = new TextEncoder().encode(String(texto));
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const tentar = async (funcao) => {
+    try { return await funcao(); } catch (erro) { return `erro: ${erro && erro.name}: ${erro && erro.message}`; }
+  };
+  const visto = {};
+  visto.platform = navigator.platform;
+  visto.userAgent = navigator.userAgent;
+  visto.webdriver = String(navigator.webdriver);
+  visto.plugins = await tentar(() => JSON.stringify(Array.from(navigator.plugins, p => (typeof p === 'object' ? p.name : p))));
+  visto.languages = JSON.stringify(navigator.languages);
+  visto.language = navigator.language;
+  visto.hardwareConcurrency = navigator.hardwareConcurrency;
+  visto.deviceMemory = String(navigator.deviceMemory);
+  visto.doNotTrack = String(navigator.doNotTrack);
+  visto.gpu = typeof navigator.gpu;
+  visto.chrome = JSON.stringify(window.chrome);
+  visto.fusoHorario = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  visto.webgl = await tentar(() => {
+    const contexto = document.createElement('canvas').getContext('webgl');
+    if (!contexto) return 'sem webgl';
+    const pixels = new Uint8Array(16);
+    contexto.clearColor(0.2, 0.4, 0.6, 1);
+    contexto.clear(contexto.COLOR_BUFFER_BIT);
+    contexto.readPixels(0, 0, 2, 2, contexto.RGBA, contexto.UNSIGNED_BYTE, pixels);
+    return { fornecedor: contexto.getParameter(37445), renderizador: contexto.getParameter(37446), pixels: Array.from(pixels).join(',') };
+  });
+  visto.canvas = await tentar(async () => {
+    const tela = document.getElementById('tela');
+    const contexto = tela.getContext('2d');
+    contexto.fillStyle = '#f60';
+    contexto.fillRect(5, 5, 150, 40);
+    contexto.fillStyle = '#069';
+    contexto.font = '16px Arial';
+    contexto.fillText('Nova prova 328', 10, 30);
+    const imagem = contexto.getImageData(0, 0, 8, 1);
+    return { dataUrl: await resumo(tela.toDataURL()), imagem: Array.from(imagem.data).join(',') };
+  });
+  visto.audio = await tentar(() => {
+    const buffer = new AudioBuffer({ length: 8, sampleRate: 44100 });
+    return Array.from(buffer.getChannelData(0)).join(',');
+  });
+  visto.dispositivos = await tentar(async () => JSON.stringify(await navigator.mediaDevices.enumerateDevices()));
+  visto.retangulo = await tentar(() => {
+    const r = document.getElementById('caixa').getBoundingClientRect();
+    return [r.x, r.y, r.width, r.height].join(',');
+  });
+  visto.vozes = await tentar(() => (window.speechSynthesis ? speechSynthesis.getVoices().length : 'sem speechSynthesis'));
+  visto.fetchLocal = await tentar(async () => { await fetch('http://127.0.0.1:9/'); return 'respondeu'; });
+  visto.webSocketLocal = await tentar(() => { const ws = new WebSocket('ws://localhost:9/'); ws.close(); return 'abriu'; });
+  window.provaDoDisfarce = visto;
+})();
+</script>
+</body>
+</html>
