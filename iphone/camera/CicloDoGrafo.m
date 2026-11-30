@@ -21,138 +21,199 @@ void (*g_originalDeferredPrepare)(id, SEL, id);
 BOOL (*g_originalGraphStop)(id, SEL, void *);
 BOOL (*g_originalGraphCommit)(id, SEL, long long, id *);
 
+static NSValue *chaveDe(id objeto) {
+    return [NSValue valueWithPointer:(__bridge const void *)objeto];
+}
+
+static BOOL grafoRedirecionado(id graph) {
+    return [g_redirectedGraphs containsObject:chaveDe(graph)];
+}
+
+static BOOL noMapeado(id node, id graph) {
+    return g_contexts[chaveDe(node)] != nil || grafoRedirecionado(graph);
+}
+
 id physicalClockOverride(id node, SEL selector) {
     [g_lock lock];
-    BOOL mapped = g_contexts[[NSValue valueWithPointer:(__bridge const void *)node]] != nil;
+    BOOL mapped = g_contexts[chaveDe(node)] != nil;
     [g_lock unlock];
     if (mapped) return (__bridge id)CMClockGetHostTimeClock();
     return g_originalPhysicalClock ? g_originalPhysicalClock(node, selector) : nil;
 }
 
+static void retomarConexao(id connection) {
+    if (!connection) return;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(connection, sel_registerName("resumeForEventsOnly:"), NO);
+    g_connectionsResumed++;
+}
+
+static id conexaoDaSaida(id source, const char *getter, NSString *port) {
+    id output = port
+        ? ((id (*)(id, SEL, id))objc_msgSend)(source, sel_registerName(getter), port)
+        : getObject(source, getter);
+    return getObject(output, "connection");
+}
+
+static void retomarConexoesDasFontes(OBSBridgeContext *ctx) {
+    id sources[4] = {ctx.videoSource, ctx.stillSource, ctx.metadataSource, ctx.recordSource};
+    const char *getters[4] = {"outputForPortType:", "outputForPortType:", "output", "outputForPortType:"};
+    NSString *ports[4] = {@"OBSBridgeVideo", @"OBSBridgeStill", nil, @"OBSBridgeRecord"};
+    for (int i = 0; i < 4; i++) {
+        if (sources[i]) retomarConexao(conexaoDaSaida(sources[i], getters[i], ports[i]));
+    }
+}
+
+static void retomarConexoesDeGravacao(OBSBridgeContext *ctx) {
+    for (id recordInput in ctx.recordInputs) retomarConexao(getObject(recordInput, "connection"));
+}
+
 static void resumeContextConnections(OBSBridgeContext *ctx) {
     Class connectionClass = objc_getClass("BWNodeConnection");
-    if (connectionClass && hasABI(connectionClass, "resumeForEventsOnly:", "v20@0:8B16")) {
-        id outputs[4] = {ctx.videoSource, ctx.stillSource, ctx.metadataSource, ctx.recordSource};
-        const char *getters[4] = {"outputForPortType:", "outputForPortType:", "output", "outputForPortType:"};
-        NSString *ports[4] = {@"OBSBridgeVideo", @"OBSBridgeStill", nil, @"OBSBridgeRecord"};
-        for (int i = 0; i < 4; i++) {
-            if (!outputs[i]) continue;
-            id output = ports[i]
-                ? ((id (*)(id, SEL, id))objc_msgSend)(outputs[i], sel_registerName(getters[i]), ports[i])
-                : getObject(outputs[i], getters[i]);
-            id connection = getObject(output, "connection");
-            if (!connection) continue;
-            ((void (*)(id, SEL, BOOL))objc_msgSend)(connection, sel_registerName("resumeForEventsOnly:"), NO);
-            g_connectionsResumed++;
-        }
-        for (id recordInput in ctx.recordInputs) {
-            id connection = getObject(recordInput, "connection");
-            if (connection) {
-                ((void (*)(id, SEL, BOOL))objc_msgSend)(connection, sel_registerName("resumeForEventsOnly:"), NO);
-                g_connectionsResumed++;
-            }
-        }
-    }
+    if (!connectionClass || !hasABI(connectionClass, "resumeForEventsOnly:", "v20@0:8B16")) return;
+    retomarConexoesDasFontes(ctx);
+    retomarConexoesDeGravacao(ctx);
+}
+
+static BOOL prontoParaIniciar(OBSBridgeContext *ctx, id graph) {
+    if (!leaseValid() || !ctx.videoConnected) return NO;
+    BOOL cameraGraph = [getObject(graph, "applicationID") isEqual:kCameraApp];
+    return !cameraGraph || (ctx.stillConnected && ctx.metadataConnected);
 }
 
 BOOL suppressedPhysicalStart(id node, SEL selector, void *error) {
     [g_lock lock];
-    OBSBridgeContext *ctx = g_contexts[[NSValue valueWithPointer:(__bridge const void *)node]];
+    OBSBridgeContext *ctx = g_contexts[chaveDe(node)];
     id graph = getObject(node, "graph");
-    BOOL mapped = ctx != nil || [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
-    BOOL cameraGraph = [getObject(graph, "applicationID") isEqual:kCameraApp];
-    BOOL ready = mapped && leaseValid() && ctx.videoConnected &&
-        (!cameraGraph || (ctx.stillConnected && ctx.metadataConnected));
+    BOOL mapped = ctx != nil || grafoRedirecionado(graph);
+    BOOL ready = mapped && prontoParaIniciar(ctx, graph);
     if (mapped) g_suppressedStarts++;
     [g_lock unlock];
-    if (!mapped) return g_originalPhysicalStart ? g_originalPhysicalStart(node, selector, error) : NO;
-    return ready;
+    if (mapped) return ready;
+    return g_originalPhysicalStart ? g_originalPhysicalStart(node, selector, error) : NO;
 }
 
 BOOL suppressedPhysicalStop(id node, SEL selector, void *error) {
     [g_lock lock];
-    id graph = getObject(node, "graph");
-    BOOL mapped = g_contexts[[NSValue valueWithPointer:(__bridge const void *)node]] != nil ||
-        [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    BOOL mapped = noMapeado(node, getObject(node, "graph"));
     [g_lock unlock];
-    return mapped ? YES : (g_originalPhysicalStop ? g_originalPhysicalStop(node, selector, error) : NO);
+    if (mapped) return YES;
+    return g_originalPhysicalStop ? g_originalPhysicalStop(node, selector, error) : NO;
 }
 
 int32_t suppressedPhysicalPools(id node, SEL selector, id source) {
     [g_lock lock];
-    BOOL mapped = g_contexts[[NSValue valueWithPointer:(__bridge const void *)node]] != nil;
+    BOOL mapped = g_contexts[chaveDe(node)] != nil;
     BOOL active = leaseValid();
     [g_lock unlock];
     if (mapped && active) return 0;
     return g_originalPhysicalPools ? g_originalPhysicalPools(node, selector, source) : -12780;
 }
 
-BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
-    if (!g_originalGraphStart) return NO;
+static NSArray<OBSBridgeContext *> *contextosDoGrafo(id graph) {
     [g_lock lock];
-    BOOL mapped = [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    NSArray<OBSBridgeContext *> *all = [g_contexts.allValues copy];
+    [g_lock unlock];
+    NSMutableArray<OBSBridgeContext *> *fromGraph = [NSMutableArray array];
+    for (OBSBridgeContext *ctx in all) {
+        if (ctx.graph == graph) [fromGraph addObject:ctx];
+    }
+    return fromGraph;
+}
+
+static BOOL contarInicioDoGrafo(id graph) {
+    [g_lock lock];
+    BOOL mapped = grafoRedirecionado(graph);
     if (mapped) g_graphStarts++;
     [g_lock unlock];
-    if (mapped) {
-        [g_lock lock]; NSArray *beforeStart = [g_contexts.allValues copy]; [g_lock unlock];
-        for (OBSBridgeContext *ctx in beforeStart)
-            if (ctx.graph == graph) resumeContextConnections(ctx);
-    }
+    return mapped;
+}
+
+static void contarFalhaDeInicio(void) {
+    [g_lock lock];
+    g_graphStartFailures++;
+    [g_lock unlock];
+}
+
+static void iniciarNosAdiados(id graph) {
+    if (g_originalDeferredStart)
+        g_originalDeferredStart(graph, sel_registerName("startDeferredSourceNodesIfNeeded"));
+    if (g_originalDeferredPrepare)
+        g_originalDeferredPrepare(graph, sel_registerName(
+            "startDeferredNodePrepareIfNeededWithCompletionHandler:"), nil);
+}
+
+static void ligarProdutoresDoGrafo(id graph) {
+    for (OBSBridgeContext *ctx in contextosDoGrafo(graph)) startProducer(ctx);
+}
+
+static void retomarConexoesDoGrafo(id graph) {
+    for (OBSBridgeContext *ctx in contextosDoGrafo(graph)) resumeContextConnections(ctx);
+}
+
+BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
+    if (!g_originalGraphStart) return NO;
+    BOOL mapped = contarInicioDoGrafo(graph);
+    if (mapped) retomarConexoesDoGrafo(graph);
     BOOL started = g_originalGraphStart(graph, selector, error);
-    if (mapped && !started) {
-        [g_lock lock]; g_graphStartFailures++; [g_lock unlock];
+    if (!started) {
+        if (mapped) contarFalhaDeInicio();
+        return NO;
     }
-    if (started) {
-        if (mapped) {
-            if (g_originalDeferredStart)
-                g_originalDeferredStart(graph, sel_registerName("startDeferredSourceNodesIfNeeded"));
-            if (g_originalDeferredPrepare)
-                g_originalDeferredPrepare(graph, sel_registerName(
-                    "startDeferredNodePrepareIfNeededWithCompletionHandler:"), nil);
-        }
-        [g_lock lock]; NSArray *contexts = [g_contexts.allValues copy]; [g_lock unlock];
-        for (OBSBridgeContext *ctx in contexts) if (ctx.graph == graph) startProducer(ctx);
-    }
+    if (mapped) iniciarNosAdiados(graph);
+    ligarProdutoresDoGrafo(graph);
     return started;
+}
+
+static void registrarExcecaoDoCommit(NSException *exception, id *error) {
+    NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
+    [g_lock lock];
+    g_faulted = YES;
+    g_lastCommitError = reason;
+    [g_lock unlock];
+    if (error) *error = [NSError errorWithDomain:@"com.aquiles.obsgraphbridge" code:1
+        userInfo:@{NSLocalizedDescriptionKey:reason}];
+}
+
+static BOOL commitDoOriginal(id graph, SEL selector, long long configurationID, id *error, BOOL mapped) {
+    @try {
+        return g_originalGraphCommit(graph, selector, configurationID, error);
+    } @catch (NSException *exception) {
+        if (!mapped) @throw;
+        registrarExcecaoDoCommit(exception, error);
+        return NO;
+    }
+}
+
+static NSString *descricaoDaFalhaDoCommit(id *error) {
+    if (error && *error) return [*error description];
+    return g_lastCommitError.length ? g_lastCommitError : @"commit returned NO without error";
+}
+
+static void contarCommit(BOOL committed, id *error) {
+    [g_lock lock];
+    g_graphCommits++;
+    if (!committed) {
+        g_graphCommitFailures++;
+        NSString *description = descricaoDaFalhaDoCommit(error);
+        g_lastCommitError = [[description substringToIndex:MIN(description.length, 600)] copy];
+    }
+    [g_lock unlock];
 }
 
 BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *error) {
     if (!g_originalGraphCommit) return NO;
     [g_lock lock];
-    BOOL mapped = [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    BOOL mapped = grafoRedirecionado(graph);
     [g_lock unlock];
-    BOOL committed = NO;
-    @try {
-        committed = g_originalGraphCommit(graph, selector, configurationID, error);
-    } @catch (NSException *exception) {
-        if (!mapped) @throw;
-        NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
-        [g_lock lock];
-        g_faulted = YES;
-        g_lastCommitError = reason;
-        [g_lock unlock];
-        if (error) *error = [NSError errorWithDomain:@"com.aquiles.obsgraphbridge" code:1
-            userInfo:@{NSLocalizedDescriptionKey:reason}];
-    }
-    if (mapped) {
-        [g_lock lock];
-        g_graphCommits++;
-        if (!committed) {
-            g_graphCommitFailures++;
-            NSString *description = error && *error ? [*error description] :
-                (g_lastCommitError.length ? g_lastCommitError : @"commit returned NO without error");
-            g_lastCommitError = [[description substringToIndex:MIN(description.length, 600)] copy];
-        }
-        [g_lock unlock];
-    }
+    BOOL committed = commitDoOriginal(graph, selector, configurationID, error, mapped);
+    if (mapped) contarCommit(committed, error);
     return committed;
 }
 
 void bridgeInitialSemaphore(id node, SEL selector, int32_t capacity) {
     id graph = getObject(node, "graph");
     [g_lock lock];
-    BOOL mapped = [g_redirectedGraphs containsObject:
-        [NSValue valueWithPointer:(__bridge const void *)graph]];
+    BOOL mapped = grafoRedirecionado(graph);
     if (mapped && capacity == 0) { capacity = 1; g_minimumBufferBudgets++; }
     [g_lock unlock];
     g_originalInitialSemaphore(node, selector, capacity);
@@ -166,31 +227,45 @@ void bridgeDeferredPrepareHook(id graph, SEL selector, id handler) {
     g_originalDeferredPrepare(graph, selector, handler);
 }
 
-BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
-    [g_lock lock];
-    BOOL mapped = [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
-    if (mapped) g_graphStops++;
-    BOOL cameraGraph = mapped && [getObject(graph, "applicationID") isEqual:kCameraApp];
-    NSMutableArray *keys = [NSMutableArray array];
+static void pararContexto(OBSBridgeContext *ctx) {
+    ctx.running = NO;
+    if (ctx.timer) { dispatch_source_cancel(ctx.timer); ctx.timer = nil; }
+    [ctx.networkSession invalidateAndCancel];
+}
+
+static NSArray<NSValue *> *pararContextosDoGrafo(id graph) {
+    NSMutableArray<NSValue *> *keys = [NSMutableArray array];
     for (NSValue *key in g_contexts) {
         OBSBridgeContext *ctx = g_contexts[key];
-        if (ctx.graph == graph) {
-            ctx.running = NO;
-            if (ctx.timer) { dispatch_source_cancel(ctx.timer); ctx.timer = nil; }
-            [ctx.networkSession invalidateAndCancel];
-            [keys addObject:key];
-        }
+        if (ctx.graph != graph) continue;
+        pararContexto(ctx);
+        [keys addObject:key];
     }
-    [g_lock unlock];
-    BOOL stopped = YES;
-    if (!mapped || cameraGraph) {
-        stopped = g_originalGraphStop ? g_originalGraphStop(graph, selector, error) : NO;
-    } else {
-        __atomic_add_fetch(&g_graphStopsSkipped, 1, __ATOMIC_RELAXED);
-    }
+    return keys;
+}
+
+static BOOL pararGrafoOuPular(id graph, SEL selector, void *error, BOOL mapped, BOOL cameraGraph) {
+    if (!mapped || cameraGraph)
+        return g_originalGraphStop ? g_originalGraphStop(graph, selector, error) : NO;
+    __atomic_add_fetch(&g_graphStopsSkipped, 1, __ATOMIC_RELAXED);
+    return YES;
+}
+
+static void esquecerGrafo(id graph, NSArray<NSValue *> *keys) {
     [g_lock lock];
-    for (NSValue *key in keys) [g_contexts removeObjectForKey:key];
-    [g_redirectedGraphs removeObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    [g_contexts removeObjectsForKeys:keys];
+    [g_redirectedGraphs removeObject:chaveDe(graph)];
     [g_lock unlock];
+}
+
+BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
+    [g_lock lock];
+    BOOL mapped = grafoRedirecionado(graph);
+    if (mapped) g_graphStops++;
+    BOOL cameraGraph = mapped && [getObject(graph, "applicationID") isEqual:kCameraApp];
+    NSArray<NSValue *> *keys = pararContextosDoGrafo(graph);
+    [g_lock unlock];
+    BOOL stopped = pararGrafoOuPular(graph, selector, error, mapped, cameraGraph);
+    esquecerGrafo(graph, keys);
     return stopped;
 }
