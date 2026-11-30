@@ -499,6 +499,17 @@ test('studio:boot-engine segue esperando enquanto a porta nao responde 200, e av
   assert.deepStrictEqual(main.janelaPrincipal.enviados, [['studio:engine-status', { status: 'TIMEOUT' }]]);
 });
 
+test('studio:boot-engine avisa LIVE e depois TIMEOUT quando a 121a conferencia e a que responde 200, e limpa o intervalo duas vezes', async () => {
+  const { main } = cenarioDoEstudio([...Array(120).fill(new Error('recusou')), { status: 200 }]);
+  const pasta = pastaDoStable(main, ['webui-user.bat']);
+  await comTemporizadores(async ({ intervalos, limpos }) => {
+    await comPlataforma('win32', () => main.invocar('studio:boot-engine', pasta));
+    for (let conferencia = 1; conferencia <= 121; conferencia++) await intervalos[0].acao();
+    assert.deepStrictEqual(limpos, [1, 1]);
+  });
+  assert.deepStrictEqual(main.janelaPrincipal.enviados, [['studio:engine-status', { status: 'LIVE' }], ['studio:engine-status', { status: 'TIMEOUT' }]]);
+});
+
 test('studio:boot-engine devolve o erro quando o processo nao sobe, e uma segunda subida cria outro processo', async () => {
   const falha = cenarioDoEstudio();
   const pasta = pastaDoStable(falha.main, ['webui-user.bat']);
