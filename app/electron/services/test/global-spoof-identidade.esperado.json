@@ -6062,6 +6062,590 @@
       }
     }
   },
+  "proxy http com esquema, usuário e senha": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "argumentosDoChrome": [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+      "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+      "--window-size=1920,1080",
+      "--window-position=100,100",
+      "--disable-notifications",
+      "--hide-scrollbars",
+      "--lang=en-US",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-blink-features=AutomationControlled",
+      "--force-webrtc-ip-handling-policy=default_public_interface_only",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-background-mode",
+      "--disable-background-networking",
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--proxy-server=203.0.113.1:8080",
+      "--start-maximized",
+      "about:blank",
+      "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+      "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--remote-debugging-port=9414"
+    ],
+    "extensao": {
+      "manifest": {
+        "manifest_version": 3,
+        "name": "Nova Stealth Injector",
+        "version": "4.0",
+        "content_scripts": [
+          {
+            "matches": [
+              "<all_urls>"
+            ],
+            "js": [
+              "inject.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN",
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true
+          }
+        ]
+      },
+      "inject": {
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+      }
+    },
+    "scriptDoCdp": {
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+    },
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
+    "clipe": [
+      [
+        0,
+        "1920,1080"
+      ]
+    ],
+    "envioDoCdp": [
+      {
+        "metodo": "Fetch.enable",
+        "params": {
+          "patterns": [
+            {
+              "requestStage": "Request"
+            }
+          ],
+          "handleAuthRequests": true
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Network.setUserAgentOverride",
+        "params": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "acceptLanguage": "pt-PT,pt,en-US,en;q=0.9,en;q=0.8",
+          "platform": "Win32",
+          "userAgentMetadata": {
+            "architecture": "x86",
+            "bitness": "64",
+            "mobile": false,
+            "model": "",
+            "platform": "Win32",
+            "platformVersion": "10.0.0"
+          }
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setTimezoneOverride",
+        "params": {
+          "timezoneId": "Europe/Lisbon"
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setGeolocationOverride",
+        "params": {
+          "latitude": -23.55,
+          "longitude": -46.63,
+          "accuracy": 15
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Fetch.continueWithAuth",
+        "params": {
+          "requestId": "pedido-1",
+          "authChallengeResponse": {
+            "response": "ProvideCredentials",
+            "username": "ana",
+            "password": "segredo"
+          }
+        },
+        "sessao": "aba-1"
+      }
+    ],
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"platform\": \"windows\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"proxy\": \"http://ana:segredo@203.0.113.1:8080\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    }
+  },
+  "proxy socks5 sem senha vai direto ao Chrome": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "argumentosDoChrome": [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+      "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+      "--window-size=1920,1080",
+      "--window-position=100,100",
+      "--disable-notifications",
+      "--hide-scrollbars",
+      "--lang=en-US",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-blink-features=AutomationControlled",
+      "--force-webrtc-ip-handling-policy=default_public_interface_only",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-background-mode",
+      "--disable-background-networking",
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--proxy-server=socks5://203.0.113.1:1080",
+      "--start-maximized",
+      "about:blank",
+      "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+      "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--remote-debugging-port=9414"
+    ],
+    "extensao": {
+      "manifest": {
+        "manifest_version": 3,
+        "name": "Nova Stealth Injector",
+        "version": "4.0",
+        "content_scripts": [
+          {
+            "matches": [
+              "<all_urls>"
+            ],
+            "js": [
+              "inject.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN",
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true
+          }
+        ]
+      },
+      "inject": {
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+      }
+    },
+    "scriptDoCdp": {
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+    },
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
+    "clipe": [
+      [
+        0,
+        "1920,1080"
+      ]
+    ],
+    "envioDoCdp": [
+      {
+        "metodo": "Network.setUserAgentOverride",
+        "params": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "acceptLanguage": "pt-PT,pt,en-US,en;q=0.9,en;q=0.8",
+          "platform": "Win32",
+          "userAgentMetadata": {
+            "architecture": "x86",
+            "bitness": "64",
+            "mobile": false,
+            "model": "",
+            "platform": "Win32",
+            "platformVersion": "10.0.0"
+          }
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setTimezoneOverride",
+        "params": {
+          "timezoneId": "Europe/Lisbon"
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setGeolocationOverride",
+        "params": {
+          "latitude": -23.55,
+          "longitude": -46.63,
+          "accuracy": 15
+        },
+        "sessao": "aba-1"
+      }
+    ],
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"platform\": \"windows\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"proxy\": \"socks5://203.0.113.1:1080\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    }
+  },
+  "proxy socks5h sem senha vira socks5 no Chrome": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "argumentosDoChrome": [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+      "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+      "--window-size=1920,1080",
+      "--window-position=100,100",
+      "--disable-notifications",
+      "--hide-scrollbars",
+      "--lang=en-US",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-blink-features=AutomationControlled",
+      "--force-webrtc-ip-handling-policy=default_public_interface_only",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-background-mode",
+      "--disable-background-networking",
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--proxy-server=socks5://203.0.113.1:1080",
+      "--start-maximized",
+      "about:blank",
+      "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+      "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--remote-debugging-port=9414"
+    ],
+    "extensao": {
+      "manifest": {
+        "manifest_version": 3,
+        "name": "Nova Stealth Injector",
+        "version": "4.0",
+        "content_scripts": [
+          {
+            "matches": [
+              "<all_urls>"
+            ],
+            "js": [
+              "inject.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN",
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true
+          }
+        ]
+      },
+      "inject": {
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+      }
+    },
+    "scriptDoCdp": {
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+    },
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
+    "clipe": [
+      [
+        0,
+        "1920,1080"
+      ]
+    ],
+    "envioDoCdp": [
+      {
+        "metodo": "Network.setUserAgentOverride",
+        "params": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "acceptLanguage": "pt-PT,pt,en-US,en;q=0.9,en;q=0.8",
+          "platform": "Win32",
+          "userAgentMetadata": {
+            "architecture": "x86",
+            "bitness": "64",
+            "mobile": false,
+            "model": "",
+            "platform": "Win32",
+            "platformVersion": "10.0.0"
+          }
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setTimezoneOverride",
+        "params": {
+          "timezoneId": "Europe/Lisbon"
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setGeolocationOverride",
+        "params": {
+          "latitude": -23.55,
+          "longitude": -46.63,
+          "accuracy": 15
+        },
+        "sessao": "aba-1"
+      }
+    ],
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"platform\": \"windows\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"proxy\": \"socks5h://203.0.113.1:1080\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    }
+  },
+  "proxy https com usuário e senha": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "argumentosDoChrome": [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+      "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+      "--window-size=1920,1080",
+      "--window-position=100,100",
+      "--disable-notifications",
+      "--hide-scrollbars",
+      "--lang=en-US",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-blink-features=AutomationControlled",
+      "--force-webrtc-ip-handling-policy=default_public_interface_only",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-background-mode",
+      "--disable-background-networking",
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--proxy-server=https://203.0.113.1:8443",
+      "--start-maximized",
+      "about:blank",
+      "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+      "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--remote-debugging-port=9414"
+    ],
+    "extensao": {
+      "manifest": {
+        "manifest_version": 3,
+        "name": "Nova Stealth Injector",
+        "version": "4.0",
+        "content_scripts": [
+          {
+            "matches": [
+              "<all_urls>"
+            ],
+            "js": [
+              "inject.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN",
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true
+          }
+        ]
+      },
+      "inject": {
+        "bytes": 20865,
+        "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+      }
+    },
+    "scriptDoCdp": {
+      "bytes": 20865,
+      "sha256": "8efae4e3be261ec1308e3c76c762ab01560e4435d87f9ec6b96019d806d23dba"
+    },
+    "identidadeNoScript": {
+      "fuso": "Europe/Lisbon",
+      "deslocamento": 0,
+      "latitude": -23.55,
+      "longitude": -46.63,
+      "rotuloGmt": "GMT+0000 (Custom Timezone)",
+      "idioma": "pt-PT",
+      "idiomas": [
+        "pt-PT",
+        "pt",
+        "en-US",
+        "en"
+      ],
+      "celular": false,
+      "larguraDaCamera": 1920,
+      "alturaDaCamera": 1080
+    },
+    "clipe": [
+      [
+        0,
+        "1920,1080"
+      ]
+    ],
+    "envioDoCdp": [
+      {
+        "metodo": "Fetch.enable",
+        "params": {
+          "patterns": [
+            {
+              "requestStage": "Request"
+            }
+          ],
+          "handleAuthRequests": true
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Network.setUserAgentOverride",
+        "params": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "acceptLanguage": "pt-PT,pt,en-US,en;q=0.9,en;q=0.8",
+          "platform": "Win32",
+          "userAgentMetadata": {
+            "architecture": "x86",
+            "bitness": "64",
+            "mobile": false,
+            "model": "",
+            "platform": "Win32",
+            "platformVersion": "10.0.0"
+          }
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setTimezoneOverride",
+        "params": {
+          "timezoneId": "Europe/Lisbon"
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Emulation.setGeolocationOverride",
+        "params": {
+          "latitude": -23.55,
+          "longitude": -46.63,
+          "accuracy": 15
+        },
+        "sessao": "aba-1"
+      },
+      {
+        "metodo": "Fetch.continueWithAuth",
+        "params": {
+          "requestId": "pedido-1",
+          "authChallengeResponse": {
+            "response": "ProvideCredentials",
+            "username": "ana",
+            "password": "segredo"
+          }
+        },
+        "sessao": "aba-1"
+      }
+    ],
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"platform\": \"windows\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"proxy\": \"https://ana:segredo@203.0.113.1:8443\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    }
+  },
   "sem proxy no perfil": {
     "retorno": {
       "success": true,
