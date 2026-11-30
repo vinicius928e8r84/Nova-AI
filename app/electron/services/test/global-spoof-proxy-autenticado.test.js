@@ -26,6 +26,8 @@ const USUARIO_DE_TESTE = 'usuario-de-teste';
 const SENHA_DE_TESTE = 'senha-de-teste';
 const CABECALHO_ESPERADO = 'Basic dXN1YXJpby1kZS10ZXN0ZTpzZW5oYS1kZS10ZXN0ZQ==';
 const PAGINA_DO_SITE = 'http://pagina-de-teste.test/';
+const PAGINA_QUE_PEDE_SENHA = 'http://pagina-de-teste.test/restrita';
+const ESPERA_DEPOIS_DO_401 = 3000;
 const TITULO_DA_PAGINA = 'carregou-pelo-proxy';
 const PRIMEIRA_PORTA_DESTE_TESTE = 9722;
 
@@ -64,9 +66,13 @@ function criarServico(portaDoProxy) {
 
 function responderComoProxy(requisicao, resposta) {
   const cabecalho = requisicao.headers['proxy-authorization'];
-  pedidosAoProxy.push({ url: requisicao.url, cabecalho });
+  pedidosAoProxy.push({ url: requisicao.url, cabecalho, cabecalhoAoSite: requisicao.headers.authorization });
   if (cabecalho !== CABECALHO_ESPERADO) {
     resposta.writeHead(407, { 'Proxy-Authenticate': 'Basic realm="teste"', 'Content-Length': 0 });
+    return resposta.end();
+  }
+  if (requisicao.url === PAGINA_QUE_PEDE_SENHA) {
+    resposta.writeHead(401, { 'WWW-Authenticate': 'Basic realm="site"', 'Content-Length': 0 });
     return resposta.end();
   }
   resposta.setHeader('content-type', 'text/html');
@@ -98,6 +104,15 @@ async function esperarAte(condicao, tentativas, motivo) {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   assert.fail(await motivo());
+}
+
+async function abrirNaAba(porta, aba, url) {
+  const cliente = await CDP({ port: porta, target: aba.id });
+  try {
+    await cliente.Page.navigate({ url });
+  } finally {
+    await cliente.close();
+  }
 }
 
 const abasAbertas = async (porta) => (await CDP.List({ port: porta })).filter((alvo) => alvo.type === 'page');
@@ -140,7 +155,7 @@ after(async () => {
   await esperarAte(() => apagar(raiz), 100, () => `não deu para apagar ${raiz}`);
 });
 
-test('no Windows, com o Chrome instalado: o CAM spoof com proxy que exige usuário e senha carrega a página e o proxy recebe o cabeçalho Basic do perfil', async (t) => {
+test('no Windows, com o Chrome instalado: o CAM spoof com proxy que exige usuário e senha carrega a página, o proxy recebe o cabeçalho Basic do perfil e o site que pede senha não o recebe', async (t) => {
   if (process.platform !== 'win32') return t.skip('só roda no Windows: nos outros sistemas o Chrome do spoof é achado e encerrado de outro jeito');
   isolarOAmbiente();
   const portaDoProxy = await abrirProxyQueExigeSenha();
@@ -155,4 +170,10 @@ test('no Windows, com o Chrome instalado: o CAM spoof com proxy que exige usuár
   const aba = await esperarAte(async () => (await abasAbertas(porta).catch(() => [])).find((candidata) => candidata.title === TITULO_DA_PAGINA), 100, async () => `a página não carregou pelo proxy: abas ${JSON.stringify((await abasAbertas(porta)).map((candidata) => [candidata.url, candidata.title]))}, pedidos ao proxy ${JSON.stringify(pedidosAoProxy)}`);
   assert.strictEqual(aba.url, PAGINA_DO_SITE);
   assert.ok(pedidosAoProxy.some((pedido) => pedido.url === PAGINA_DO_SITE && pedido.cabecalho === CABECALHO_ESPERADO), `o proxy não viu o cabeçalho: ${JSON.stringify(pedidosAoProxy)}`);
+
+  await abrirNaAba(porta, aba, PAGINA_QUE_PEDE_SENHA);
+  await esperarAte(() => pedidosAoProxy.some((pedido) => pedido.url === PAGINA_QUE_PEDE_SENHA && pedido.cabecalho === CABECALHO_ESPERADO), 50, () => `o pedido ao site que pede senha não passou pelo proxy: ${JSON.stringify(pedidosAoProxy)}`);
+  await new Promise((resolve) => setTimeout(resolve, ESPERA_DEPOIS_DO_401));
+  const aoSite = pedidosAoProxy.filter((pedido) => pedido.url === PAGINA_QUE_PEDE_SENHA).map((pedido) => pedido.cabecalhoAoSite);
+  assert.deepStrictEqual(aoSite.filter(Boolean), [], `o site que pede senha recebeu credencial: ${JSON.stringify(pedidosAoProxy)}`);
 });
