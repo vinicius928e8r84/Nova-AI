@@ -78,8 +78,6 @@ mestre `18999→8900`; o túnel do CAM LIVE não consegue abrir a mesma porta
 
 Correção (`cam-live-iphone.js` + `ios-camera.js`):
 
-- Ao iniciar, o CAM LIVE chama `iosCamera().liberarPortaCamera()` (cancela o
-  encaminhamento do sequestro) antes de abrir o próprio túnel.
 - A guarda "Outra transmissão está ativa" só bloqueia quando o controle
   carrega o marcador de **outra sessão CAM LIVE**. Controle do sequestro
   (marcador `novaSequestroSession` ou sem marcador, caso do `phone.sh` do
@@ -88,7 +86,7 @@ Correção (`cam-live-iphone.js` + `ios-camera.js`):
   LIVE gera pausa ("Transmissão no ar — câmera com o sequestro"), nunca
   morte da sessão.
 - Testado com ponte simulada: sequestro contínuo sem marcador → transmissão
-  inicia e libera a porta; sessão CAM LIVE estranha → continua bloqueando.
+  inicia; sessão CAM LIVE estranha → continua bloqueando.
 
 ## Ajuste 03/11 (noite 3): transmissão também injeta em qualquer app
 

@@ -591,7 +591,7 @@ test('stop depois de uma transmissão: fecha clientes, servidor, decoder, túnel
   assert.deepStrictEqual(diario.map(([tipo, valor]) => [tipo, valor]), [['ssh', "rm -f '/var/tmp/.nbi-X.sock'"], ['controle', { mode: 'observe' }]]);
 });
 
-test('transmissaoLocalAtiva, camLive, suspenderHeartbeatLocal e liberarPortaCamera', async () => {
+test('transmissaoLocalAtiva, camLive, e suspenderHeartbeatLocal', async () => {
   const { IosCamera } = prepararAmbiente();
   const instancia = new IosCamera({});
   assert.strictEqual(instancia.transmissaoLocalAtiva(), false);
@@ -607,7 +607,6 @@ test('transmissaoLocalAtiva, camLive, suspenderHeartbeatLocal e liberarPortaCame
   instancia.heartbeat = setInterval(() => {}, 100000);
   instancia.suspenderHeartbeatLocal();
   assert.strictEqual(instancia.heartbeat, null);
-  assert.strictEqual(await instancia.liberarPortaCamera(), undefined);
 });
 
 test('startCamSpoof: com vídeo inicia a transmissão local, sem vídeo liga a injeção; stopCamSpoof desliga', async () => {
