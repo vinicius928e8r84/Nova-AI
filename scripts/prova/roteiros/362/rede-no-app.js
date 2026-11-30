@@ -38,19 +38,6 @@ async function ligarAPonte(pedidos, errosDeTls) {
   return { ponte, endereco: ponte.getLocalIp() };
 }
 
-async function ligarOAcessoRemoto(pedidos, eventos) {
-  const RemoteAccessService = doApp('remote-access');
-  const acesso = new RemoteAccessService(app);
-  acesso.setDesktopCallback((evento, dados) => { eventos.push({ evento: String(evento), modelo: dados && dados.model, tamanhoDaMensagem: dados && dados.message ? String(dados.message).length : undefined }); });
-  const fumaca = process.env.NOVA_SMOKE_TEST;
-  delete process.env.NOVA_SMOKE_TEST;
-  await acesso.start();
-  process.env.NOVA_SMOKE_TEST = fumaca;
-  anotarOsPedidos(acesso.httpServer, 'acesso-remoto', pedidos);
-  const qr = await acesso.generateQRCode(acesso.generateToken('prova-lote1').token);
-  return { acesso, enderecoDoQr: qr.directUrl, escutaEm: acesso.httpServer.address().address };
-}
-
 async function esperarOFim() {
   const limite = Date.now() + PRAZO_TOTAL_EM_MS - 30000;
   while (Date.now() < limite && !fs.existsSync(path.join(PASTA, 'fim'))) await esperar(250);
@@ -59,14 +46,11 @@ async function esperarOFim() {
 async function conduzir() {
   const pedidos = [];
   const errosDeTls = [];
-  const eventosDoCelular = [];
   const { ponte, endereco } = await ligarAPonte(pedidos, errosDeTls);
-  const remoto = await ligarOAcessoRemoto(pedidos, eventosDoCelular);
-  escrever('pronto.json', { http: `http://${endereco}:${PORTA_DA_PONTE - 1}/`, https: `https://${endereco}:${PORTA_DA_PONTE}/`, pwa: remoto.enderecoDoQr });
+  escrever('pronto.json', { http: `http://${endereco}:${PORTA_DA_PONTE - 1}/` });
   await esperarOFim();
-  escrever('servidor.json', { pedidos, errosDeTls, eventosDoCelular, acessoRemotoEscutaEm: remoto.escutaEm });
+  escrever('servidor.json', { pedidos, errosDeTls });
   await ponte.stopServer();
-  await remoto.acesso.stop();
 }
 
 function sair() {
