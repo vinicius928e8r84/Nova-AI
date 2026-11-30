@@ -107,7 +107,8 @@ async function conferirOServidor(janela) {
 
 async function registrarAAbertura() {
   const janela = await esperarQue('a janela do Nova carregar a página', janelaCarregada);
-  const aoCarregar = { ...estadoDaJanela(janela), titulo: janela.getTitle(), endereco: janela.webContents.getURL() };
+  const { janelas, visivel, minimizada } = estadoDaJanela(janela);
+  const aoCarregar = { janelas, visivel, minimizada, titulo: janela.getTitle(), endereco: janela.webContents.getURL() };
   await esperar(DEPOIS_DO_PRIMEIRO_PLANO_EM_MS);
   return { janela, abertura: { aoCarregar, depoisDoPrimeiroPlano: estadoDaJanela(janela), servidor: await conferirOServidor(janela) } };
 }
