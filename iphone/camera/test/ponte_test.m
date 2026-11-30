@@ -65,16 +65,25 @@ static void concessao(void) {
     g_faulted = NO; g_enabled = NO; g_continuous = NO; g_expires = 0;
 }
 
+#include "cenas_do_controle.h"
+
 #include "contratos.h"
+#include "contrato_do_grafo.h"
+#include "audio.h"
+#include "estado_valores.h"
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         caminhoDoToken();
         caminhoDoSocket();
         concessao();
+        cenasDoControle();
         contratoDoControle();
         contratoDoEstado(argc == 2 ? @(argv[1]) : nil);
+        contratoDosValoresDoEstado(argc == 2 ? @(argv[1]) : nil);
         contratoDosGanchos();
+        contratoDoGrafo();
+        contratoDoAudio();
     }
     printf(falhas ? "PONTE: %d FALHAS\n" : "PONTE: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
