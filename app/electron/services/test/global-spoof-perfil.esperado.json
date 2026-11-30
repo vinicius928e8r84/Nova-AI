@@ -55,13 +55,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -139,13 +139,13 @@
         ]
       },
       "inject": {
-        "bytes": 22913,
-        "sha256": "1f9c1a29bca4269f5594b47f193420f0fa32da0e7db6bd33b881d9a58d4f3131"
+        "bytes": 21288,
+        "sha256": "1fbf4b8437d79b554eee8791f0cf30d004f26d5e5da16560acccc64b57da6c3e"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22913,
-      "sha256": "1f9c1a29bca4269f5594b47f193420f0fa32da0e7db6bd33b881d9a58d4f3131"
+      "bytes": 21288,
+      "sha256": "1fbf4b8437d79b554eee8791f0cf30d004f26d5e5da16560acccc64b57da6c3e"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"firefox\",\n    \"ua\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\",\n    \"proxy\": \"ana:segredo@203.0.113.5:8080\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"android\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -223,13 +223,13 @@
         ]
       },
       "inject": {
-        "bytes": 22888,
-        "sha256": "6287d35d1b68d1831224ff0e04387b8c4476e36e83eedf4ca59fa5dfd7ccc629"
+        "bytes": 21279,
+        "sha256": "5fd170e804acc368845eb4cd19d7b3df8d89f4112088eff2892f820546b6cc4f"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22888,
-      "sha256": "6287d35d1b68d1831224ff0e04387b8c4476e36e83eedf4ca59fa5dfd7ccc629"
+      "bytes": 21279,
+      "sha256": "5fd170e804acc368845eb4cd19d7b3df8d89f4112088eff2892f820546b6cc4f"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Linux; Android 14; Pixel 8)\",\n    \"proxy\": \"203.0.113.6:3128\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"android\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": null,\n    \"longitude\": null,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -303,13 +303,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_03\",\n    \"name\": \"a\"\n  },\n  {\n    \"id\": \"sem-padrao\",\n    \"name\": \"b\"\n  },\n  {\n    \"name\": \"sem id\"\n  },\n  {\n    \"id\": \"profile_07\",\n    \"name\": \"c\"\n  },\n  {\n    \"id\": \"profile_08\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -379,13 +379,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"abc\",\n    \"name\": \"a\"\n  },\n  {\n    \"name\": \"sem id\"\n  },\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -455,13 +455,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -531,13 +531,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -607,13 +607,13 @@
         ]
       },
       "inject": {
-        "bytes": 22977,
-        "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+        "bytes": 21295,
+        "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22977,
-      "sha256": "5940006f73ade4e0e8f572137b44c61c9b4788d106fcaa4f74e44ff2c6776972"
+      "bytes": 21295,
+      "sha256": "7011ab997ec623e376a1d8a33eafab0094c758e6af0dd7205767b2559302a70d"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_02\",\n    \"name\": \"do farm\"\n  },\n  {\n    \"id\": \"profile_03\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\",\n    \"proxy\": \"\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"windows\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"AMD Radeon(TM) RX 6700 XT\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
@@ -733,13 +733,13 @@
         ]
       },
       "inject": {
-        "bytes": 22807,
-        "sha256": "17280b98b38340d314113ba0aa19e8d317dc99493e3c4ae879dc9c3de406947f"
+        "bytes": 21244,
+        "sha256": "07e11e13a161b68f51c1b83933e655d916846b27df84a632db0377eea6c4a10c"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22807,
-      "sha256": "17280b98b38340d314113ba0aa19e8d317dc99493e3c4ae879dc9c3de406947f"
+      "bytes": 21244,
+      "sha256": "07e11e13a161b68f51c1b83933e655d916846b27df84a632db0377eea6c4a10c"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -854,13 +854,13 @@
         ]
       },
       "inject": {
-        "bytes": 22840,
-        "sha256": "57f848d174d8cb37c6d7dacf91587f9f7670fbb18b7d40a2e0f9ace5cef37f03"
+        "bytes": 21230,
+        "sha256": "81da8d6abd1774b3a0f643696ede37b012e3a233d9a257dea72296993c87a997"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22840,
-      "sha256": "57f848d174d8cb37c6d7dacf91587f9f7670fbb18b7d40a2e0f9ace5cef37f03"
+      "bytes": 21230,
+      "sha256": "81da8d6abd1774b3a0f643696ede37b012e3a233d9a257dea72296993c87a997"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"ua\": \"Mozilla/5.0 (X11; Linux x86_64) do perfil\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
     "estadoFinal": {
@@ -933,13 +933,13 @@
         ]
       },
       "inject": {
-        "bytes": 22632,
-        "sha256": "582244dc454dec4678cb9db9b48e117e05f1e7a3722b866e6b56cd6db3e9bf4c"
+        "bytes": 21019,
+        "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22632,
-      "sha256": "582244dc454dec4678cb9db9b48e117e05f1e7a3722b866e6b56cd6db3e9bf4c"
+      "bytes": 21019,
+      "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1012,13 +1012,13 @@
         ]
       },
       "inject": {
-        "bytes": 22645,
-        "sha256": "0ed3cf01f86bd7e352220693b740bbee1652e30257eb40cdbd88e497080db9e9"
+        "bytes": 21019,
+        "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22645,
-      "sha256": "0ed3cf01f86bd7e352220693b740bbee1652e30257eb40cdbd88e497080db9e9"
+      "bytes": 21019,
+      "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1095,13 +1095,13 @@
         ]
       },
       "inject": {
-        "bytes": 22846,
-        "sha256": "881dcecb1a658303df723e75c673fd1cdba0b1fe178d0195b9f92a55a3af6706"
+        "bytes": 21237,
+        "sha256": "0d606f23d996dda391553e6327ef4a72e2ac255954262fee5b7cc31dc1bf6433"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22846,
-      "sha256": "881dcecb1a658303df723e75c673fd1cdba0b1fe178d0195b9f92a55a3af6706"
+      "bytes": 21237,
+      "sha256": "0d606f23d996dda391553e6327ef4a72e2ac255954262fee5b7cc31dc1bf6433"
     },
     "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Completo\",\n    \"ua\": \"Mozilla/5.0 (Windows NT 10.0) do completo\",\n    \"platform\": \"windows\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"platformStr\": \"Win32\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"16\",\n    \"webglVendor\": \"Google Inc. (AMD)\",\n    \"webglRenderer\": \"AMD Radeon RX 6600\",\n    \"deviceName\": \"LAPTOP-FIXO\",\n    \"macAddress\": \"00-1B-21-AA-BB-CC\",\n    \"screenResolution\": \"1366x768\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 7,\n    \"webglNoiseSeed\": 9,\n    \"audioNoiseSeed\": 0.5,\n    \"virtualCamId\": \"cam_id_x\",\n    \"virtualMicId\": \"mic_id_x\",\n    \"virtualSpeakerId\": \"spk_id_x\",\n    \"virtualCamLabel\": \"Cam Um\",\n    \"virtualMicLabel\": \"Mic Dois\",\n    \"virtualSpeakerLabel\": \"Spk Tres\"\n  },\n  {\n    \"id\": \"profile_02\",\n    \"name\": \"Segundo\",\n    \"platform\": \"android\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
     "estadoFinal": {
@@ -1170,13 +1170,13 @@
         ]
       },
       "inject": {
-        "bytes": 22630,
-        "sha256": "4a98ebc756a3a8edc8025d6b31e06c9f3a97718cee99a7a1a7047888484edb12"
+        "bytes": 21019,
+        "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22630,
-      "sha256": "4a98ebc756a3a8edc8025d6b31e06c9f3a97718cee99a7a1a7047888484edb12"
+      "bytes": 21019,
+      "sha256": "74f8294e449f3bad8050963dd8c5e618948a791edbf4375e2673ebef5eb477b3"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"},{\"id\":\"profile_02\",\"name\":\"Segundo\"}]",
     "estadoFinal": {
@@ -1245,13 +1245,13 @@
         ]
       },
       "inject": {
-        "bytes": 22835,
-        "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+        "bytes": 21272,
+        "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22835,
-      "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+      "bytes": 21272,
+      "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1327,13 +1327,13 @@
         ]
       },
       "inject": {
-        "bytes": 22843,
-        "sha256": "22ac96372dea4a0c2f845f5aa949e5774d167a84786a94f5572394ce2b8bd1d6"
+        "bytes": 21218,
+        "sha256": "a580314f73bdff34ac3c68d7a45f197a1104e4f08598b99414445ec695300c89"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22843,
-      "sha256": "22ac96372dea4a0c2f845f5aa949e5774d167a84786a94f5572394ce2b8bd1d6"
+      "bytes": 21218,
+      "sha256": "a580314f73bdff34ac3c68d7a45f197a1104e4f08598b99414445ec695300c89"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1410,13 +1410,13 @@
         ]
       },
       "inject": {
-        "bytes": 22868,
-        "sha256": "0c5fe028d6622aa8674b4e023af1d6563f6b90db239c917362116328f012b4a5"
+        "bytes": 21259,
+        "sha256": "a0f3c9e3231dbc48787ae60b6a64fb27049523a155d32e9df6ccc168d94426a3"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22868,
-      "sha256": "0c5fe028d6622aa8674b4e023af1d6563f6b90db239c917362116328f012b4a5"
+      "bytes": 21259,
+      "sha256": "a0f3c9e3231dbc48787ae60b6a64fb27049523a155d32e9df6ccc168d94426a3"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1489,13 +1489,13 @@
         ]
       },
       "inject": {
-        "bytes": 22835,
-        "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+        "bytes": 21272,
+        "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22835,
-      "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+      "bytes": 21272,
+      "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
     },
     "perfisGravados": "{quebrado",
     "estadoFinal": {
@@ -1565,13 +1565,13 @@
         ]
       },
       "inject": {
-        "bytes": 22860,
-        "sha256": "3281db8a1b8a9ace042d8de79a8e9979d2c92113e55ca876f55387230a6127ef"
+        "bytes": 21272,
+        "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22860,
-      "sha256": "3281db8a1b8a9ace042d8de79a8e9979d2c92113e55ca876f55387230a6127ef"
+      "bytes": 21272,
+      "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1644,13 +1644,13 @@
         ]
       },
       "inject": {
-        "bytes": 22835,
-        "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+        "bytes": 21272,
+        "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22835,
-      "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+      "bytes": 21272,
+      "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1722,13 +1722,13 @@
         ]
       },
       "inject": {
-        "bytes": 22860,
-        "sha256": "4d21aeafe153c40eb6a078dbdc33893d1f5af39db421c093bd190f601d6fd54c"
+        "bytes": 21263,
+        "sha256": "6a77c63e2dcce98f066375bca17aca2bb9f17ba0b55f056299975e66d253da45"
       }
     },
     "scriptDoCdp": {
-      "bytes": 22860,
-      "sha256": "4d21aeafe153c40eb6a078dbdc33893d1f5af39db421c093bd190f601d6fd54c"
+      "bytes": 21263,
+      "sha256": "6a77c63e2dcce98f066375bca17aca2bb9f17ba0b55f056299975e66d253da45"
     },
     "perfisGravados": null,
     "estadoFinal": {

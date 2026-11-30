@@ -124,8 +124,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -558,8 +558,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22804,
-              "sha256": "e079f062c392b342f172ced1dffbcf9521455953714af491a3cac602c9af6463"
+              "bytes": 21241,
+              "sha256": "6af591a2bc10d26c81d0d6e1fc3d2eec410e84b081408d5b57740ee52f8e1091"
             }
           },
           "sessao": "aba-1"
@@ -723,8 +723,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22804,
-              "sha256": "e079f062c392b342f172ced1dffbcf9521455953714af491a3cac602c9af6463"
+              "bytes": 21241,
+              "sha256": "6af591a2bc10d26c81d0d6e1fc3d2eec410e84b081408d5b57740ee52f8e1091"
             }
           },
           "sessao": "aba-1"
@@ -888,8 +888,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -1234,8 +1234,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -1394,8 +1394,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -1559,8 +1559,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -1712,8 +1712,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -1865,8 +1865,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-2"
@@ -2059,8 +2059,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -2126,8 +2126,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "quadro-1"
@@ -2186,8 +2186,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-2"
@@ -2339,8 +2339,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "quadro-1"
@@ -2492,8 +2492,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "quadro-1"
@@ -2847,8 +2847,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22840,
-              "sha256": "53a641930a47192ddd457fcd0058b47a24d7542c3158e572a4d270947d9a9322"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "aba-1"
@@ -2936,8 +2936,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22840,
-              "sha256": "53a641930a47192ddd457fcd0058b47a24d7542c3158e572a4d270947d9a9322"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "quadro-1"
@@ -3094,8 +3094,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22792,
-              "sha256": "e864aded1ed2b67970a1748c437fa7835afc82dbb7c52b35514f30d8b41dab09"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "aba-1"
@@ -3281,8 +3281,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22844,
-              "sha256": "fcac14a9213ac2d888798f678cc64fe58ea73f1fe47c050acdd254d4e65bb6ed"
+              "bytes": 21219,
+              "sha256": "037dd9eb2d0b3bafe45d8b30733a65c0e81e5b846621869398046e8cbdc08350"
             }
           },
           "sessao": "aba-1"
@@ -3468,8 +3468,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22844,
-              "sha256": "fcac14a9213ac2d888798f678cc64fe58ea73f1fe47c050acdd254d4e65bb6ed"
+              "bytes": 21219,
+              "sha256": "037dd9eb2d0b3bafe45d8b30733a65c0e81e5b846621869398046e8cbdc08350"
             }
           },
           "sessao": "aba-1"
@@ -3660,8 +3660,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22840,
-              "sha256": "53a641930a47192ddd457fcd0058b47a24d7542c3158e572a4d270947d9a9322"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "aba-1"
@@ -3844,8 +3844,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22840,
-              "sha256": "53a641930a47192ddd457fcd0058b47a24d7542c3158e572a4d270947d9a9322"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "aba-1"
@@ -4036,8 +4036,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22848,
-              "sha256": "2fcc2617f3b53398895386ba358506d30fd1df4d841b4f2557acf105dba8fd13"
+              "bytes": 21231,
+              "sha256": "bb838a67873fa37d233b2835b3646667b45e40f36730d7c02ebd91959c54b013"
             }
           },
           "sessao": "aba-1"
@@ -5091,8 +5091,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -5244,8 +5244,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -5407,8 +5407,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -5570,8 +5570,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"
@@ -5844,8 +5844,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22804,
-              "sha256": "e079f062c392b342f172ced1dffbcf9521455953714af491a3cac602c9af6463"
+              "bytes": 21241,
+              "sha256": "6af591a2bc10d26c81d0d6e1fc3d2eec410e84b081408d5b57740ee52f8e1091"
             }
           },
           "sessao": "aba-1"
@@ -6031,8 +6031,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22804,
-              "sha256": "e079f062c392b342f172ced1dffbcf9521455953714af491a3cac602c9af6463"
+              "bytes": 21241,
+              "sha256": "6af591a2bc10d26c81d0d6e1fc3d2eec410e84b081408d5b57740ee52f8e1091"
             }
           },
           "sessao": "quadro-1"
@@ -6211,8 +6211,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22804,
-              "sha256": "e079f062c392b342f172ced1dffbcf9521455953714af491a3cac602c9af6463"
+              "bytes": 21241,
+              "sha256": "6af591a2bc10d26c81d0d6e1fc3d2eec410e84b081408d5b57740ee52f8e1091"
             }
           },
           "sessao": "aba-1"
@@ -9967,8 +9967,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 22835,
-              "sha256": "c8f893ffec260c32a4409e7a3cc6e715f557ffb756fb4f118ce54730469d6944"
+              "bytes": 21272,
+              "sha256": "ceda57dbe29b9382ed777430b7b2e5b612be7a0503c4cdbc0c38ff65ec048b75"
             }
           },
           "sessao": "aba-1"

@@ -2,7 +2,7 @@
   "computador com os ruídos ligados e a proteção de portas padrão": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -1082,103 +1082,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -1207,7 +1159,7 @@
   "iPhone com o perfil temporário": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -2287,103 +2239,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -2412,7 +2316,7 @@
   "Android com o perfil temporário": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -3492,103 +3396,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -3617,7 +3473,7 @@
   "perfil com tudo desligado, valores próprios e aspas": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -4679,103 +4535,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"cam_id_x\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -4804,7 +4612,7 @@
   "rastreio desligado pelo perfil, ruídos e proteção ligados": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -5907,103 +5715,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"cam_id_x\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -6032,7 +5792,7 @@
   "rastreio permitido pelo perfil": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -7122,103 +6882,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"cam_id_x\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -7247,7 +6959,7 @@
   "perfil com campos vazios": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -8327,103 +8039,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
@@ -8452,7 +8116,7 @@
   "perfil iOS com valores próprios": {
     "consoleDoInjetor": [
       [
-        "log",
+        "info",
         "[Nova] CDP Stealth Injector Initializing (MAIN World)..."
       ]
     ],
@@ -9514,103 +9178,55 @@
     "rastroNaJanela": [
       "__nova_native_cam_id",
       "__nova_stealth_applied",
-      "__nova_toString_hooked",
-      "_audioNoise",
-      "_audioNoiseSeed",
-      "_cH",
-      "_cW",
-      "_canvasNoise",
-      "_canvasNoiseSeed",
-      "_clientRectsNoise",
-      "_cpuCores",
-      "_d",
-      "_devId",
-      "_doNotTrack",
-      "_gpuRenderer",
-      "_gpuVendor",
-      "_grpId",
-      "_h",
-      "_isIOS",
-      "_lbl",
-      "_m",
-      "_platformStr",
-      "_portScanProtection",
-      "_ramSize",
-      "_speechVoicesNoise",
-      "_tASN",
-      "_tCC",
-      "_tCity",
-      "_tCountry",
-      "_tGMT",
-      "_tIP",
-      "_tISP",
-      "_tLat",
-      "_tLng",
-      "_tLocale",
-      "_tLocales",
-      "_tOffset",
-      "_tOrg",
-      "_tRegion",
-      "_tTimezone",
-      "_virtualCamId",
-      "_virtualCamLabel",
-      "_virtualMicId",
-      "_virtualMicLabel",
-      "_virtualSpeakerId",
-      "_virtualSpeakerLabel",
-      "_w",
-      "_webglImageNoise",
-      "_webglNoise",
-      "_webglNoiseSeed",
-      "applyStealth"
+      "__nova_toString_hooked"
     ],
     "console": [
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"cam_id_x\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"ideal\":\"nativo-cam\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"cam_id_x\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":\"nativo-cam\"}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"outro-id\"}}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{}}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":true,\"audio\":true}"
       ],
       [
-        "log",
+        "info",
         "[Nova] getUserMedia intercepted: {\"video\":{\"deviceId\":{\"exact\":\"nativo-cam\"}},\"audio\":true}"
       ]
     ],
