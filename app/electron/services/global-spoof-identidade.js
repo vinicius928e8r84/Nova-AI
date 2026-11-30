@@ -160,4 +160,4 @@ function tamanhoDaCamera(perfil, janela) {
   return ehCelular(perfil) ? CAMERA_DE_CELULAR : janela;
 }
 
-module.exports = { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera };
+module.exports = { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera, RESOLUCAO_AUTOMATICA };

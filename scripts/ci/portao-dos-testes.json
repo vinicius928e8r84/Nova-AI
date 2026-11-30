@@ -42,7 +42,7 @@
     {
       "nome": "ferramentas",
       "job": "testes",
-      "arquivos": ["scripts/painel/test/*.test.js", ".claude/skills/**/*.test.js"]
+      "arquivos": ["scripts/painel/test/*.test.js", "scripts/prova/test/*.test.js", ".claude/skills/**/*.test.js"]
     },
     {
       "nome": "regras",
@@ -99,6 +99,10 @@
     {
       "arquivos": ["scripts/regras/test/auxiliar.js"],
       "motivo": "auxiliar dos testes das regras: não roda sozinho, os .test.js do grupo regras o carregam"
+    },
+    {
+      "arquivos": ["scripts/prova/test/auxiliar.js"],
+      "motivo": "auxiliar dos testes do lote de provas: máquina, gh e aparelho de mentira, não roda sozinho"
     }
   ]
 }
