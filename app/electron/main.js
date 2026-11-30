@@ -13,7 +13,7 @@ const cameraAcesso = require('./services/camera-acesso');
 const screenshot = require('screenshot-desktop');
 const {
   getFolderConfigPath, getVaultPath,
-  getSecretKeyPath, getChildAgentModelPath, getChildAgentKeyPath,
+  getSecretKeyPath,
   getWhatsAppSettingsPath, ensureNovaDirectories,
 } = require('./main.caminhos');
 const { registrarSistema, iniciarPalavraDeAtivacao, encerrarPalavraDeAtivacao } = require('./main.sistema');
