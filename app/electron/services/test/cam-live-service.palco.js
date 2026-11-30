@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { mock } = require('node:test');
 const { CamLiveService } = require('../cam-live-service');
+const { limitarBanda } = require('../../../../test/cam-live/link-lento');
 
 const setTimeoutReal = global.setTimeout;
 const esperarReal = (ms) => new Promise((resolve) => setTimeoutReal(resolve, ms));
@@ -358,6 +359,7 @@ async function rodarCena(cena) {
   const servidor = await criarServidor(cena.servidor);
   const eventos = [];
   instalarRelogio();
+  const restaurarBanda = limitarBanda(cena.bandaEmKbps);
   const servico = new CamLiveService({ send: (canal, carga) => eventos.push([canal, carga]), studioFile: path.join(raiz, 'studio.json'), logFile: path.join(raiz, 'camlive.log') });
   const ambiente = criarAmbiente({ cena, servico, servidor, eventos });
   try {
@@ -365,6 +367,7 @@ async function rodarCena(cena) {
     await ambiente.asentar();
     return diarioDaCena({ servidor, eventos, retornos, raiz });
   } finally {
+    restaurarBanda();
     desinstalarRelogio();
     await servidor.encerrar();
     fs.rmSync(raiz, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
