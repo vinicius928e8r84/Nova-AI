@@ -1,10 +1,10 @@
 'use strict';
 
 const { novoLancamento, prepararAPasta, geografiaDoPerfil, lancarONavegador, injetarOsScriptsDeInicio, tentarTresVezes } = require('./farm-lancador');
-const { PAUSA_DEPOIS_DA_ACAO_EM_MS, superficieDoNavegador, limparOsAvisos, esperarComoGente, executarAAcao } = require('./farm-espera-humana');
+const { PAUSA_DEPOIS_DA_ACAO_EM_MS, superficieDoNavegador, limparOsAvisos, esperarComoGente, executarAAcao } = require('./farm-passos-na-pagina');
+const { INTERROMPIDA, interrompida } = require('./farm-interrupcao');
 
 const ESPERA_DA_PAGINA_EM_MS = 15000;
-const INTERROMPIDA = Symbol('interrompida');
 
 const MENSAGENS_DA_CORRIDA = {
   recomeco: {
@@ -14,8 +14,6 @@ const MENSAGENS_DA_CORRIDA = {
   buscaGeo: 'Fetching optimal geo-sync...',
   iniciando: nome => `Launching ${nome} via launchPersistentContext...`,
 };
-
-const interrompida = passagem => passagem.farm.corridaInterrompida(passagem.runId);
 
 async function tentarAbrir(passagem, lancamento, tentativa) {
   if (interrompida(passagem)) return INTERROMPIDA;

@@ -1,11 +1,8 @@
 'use strict';
 
 const { sessaoDoPerfil, criarAJanela, reinjetarOScriptFurtivo, carregarComLimite } = require('./farm-janela');
-const { PAUSA_DEPOIS_DA_ACAO_EM_MS, superficieDaJanela, limparOsAvisos, esperarComoGente, executarAAcao } = require('./farm-espera-humana');
-
-const INTERROMPIDA = Symbol('interrompida');
-
-const interrompida = passagem => passagem.farm.corridaInterrompida(passagem.runId);
+const { PAUSA_DEPOIS_DA_ACAO_EM_MS, superficieDaJanela, limparOsAvisos, esperarComoGente, executarAAcao } = require('./farm-passos-na-pagina');
+const { INTERROMPIDA, interrompida } = require('./farm-interrupcao');
 
 function fecharPelaInterrupcao(janela) {
   janela.close();
