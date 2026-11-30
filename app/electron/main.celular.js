@@ -153,8 +153,8 @@ function comandoDoBroadcastComSu(id, porta) {
 function dispararOBroadcast(resolver, id, porta) {
   const { exec } = require('child_process');
   exec(comandoDoBroadcast(id, porta), opcoesDoAdb(), (erro) => {
-    if (!erro) return resolver(hookAtivado());
-    exec(comandoDoBroadcastComSu(id, porta), opcoesDoAdb(), () => resolver(hookAtivado()));
+    if (erro) exec(comandoDoBroadcastComSu(id, porta), opcoesDoAdb(), () => resolver(hookAtivado()));
+    else resolver(hookAtivado());
   });
 }
 

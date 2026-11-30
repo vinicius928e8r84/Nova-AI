@@ -65,7 +65,7 @@ Cópia aplicada em `interface/dist/index-Dun7lr2S.patched.js`.
 
 ## Alterações feitas no app instalado
 
-`electron/main.js` (em `registerHandlers()`):
+`electron/main.celular.js` (os tratadores dos canais `physical-mobile:*`, registrados por `registrarCelular()`; antes do corte M9 ficavam em `registerHandlers()` do `electron/main.js`):
 
 ```js
 // iPhone: nenhuma janela externa. O modal de senha é desenhado dentro do Nova.
@@ -92,8 +92,8 @@ ipcMain.handle('physical-mobile:ios-console-url', async () => { /* inicia ios-br
 ipcMain.handle('physical-mobile:ios-console', async (event, id) => app.physicalMobileService.iosStartStream(id));
 ```
 
-Também foram adicionados o helper `novaIosConsolePortOpen(port)` acima de
-`registerHandlers()` e, no `iphone-prepare`, o aviso `physical-mobile:status-updated`
+Também foram adicionados o helper `portaDoControleDoIphoneAberta(porta)` (antes `novaIosConsolePortOpen(port)`, acima de
+`registerHandlers()` no `main.js`) e, no `iphone-prepare`, o aviso `physical-mobile:status-updated`
 com `{ deviceId, streaming: true }` depois do sucesso.
 
 `electron/services/physicalMobileService.js`:
