@@ -79,6 +79,16 @@ test('lerSaida ignora linhas sem nome, tira espaços, guarda o último valor e a
   assert.deepStrictEqual(idioma.lerSaida(undefined), { warnings: [] });
 });
 
+test('lerSaida: o valor leva os = que vêm depois, warn e error aceitam espaços, e nomes como constructor e __proto__ não mexem no objeto', () => {
+  assert.deepStrictEqual(idioma.lerSaida('a=b=c\n warn = z \n error = e \nwarn=\nerror=\n'), { warnings: ['z'], error: '', a: 'b=c' });
+  const comNomeDeObjeto = idioma.lerSaida('constructor=x\n__proto__=y\ntoString=z');
+  assert.deepStrictEqual(Object.keys(comNomeDeObjeto), ['warnings', 'constructor', 'toString']);
+  assert.deepStrictEqual([comNomeDeObjeto.constructor, comNomeDeObjeto.toString, Object.getPrototypeOf(comNomeDeObjeto) === Object.prototype], ['x', 'z', true]);
+  assert.deepStrictEqual(idioma.lerSaida('warnings=texto'), { warnings: 'texto' });
+  assert.deepStrictEqual(idioma.lerSaida(''), { warnings: [] });
+  assert.deepStrictEqual(idioma.lerSaida('\r\n\r\n'), { warnings: [] });
+});
+
 test('rodar (pelo getLanguage): sem o script cai no atalho e usa a resposta dele', async () => {
   const { reais, h } = palco({ respostas: [
     { code: 127, stdout: '', stderr: 'bash: /var/jb/usr/libexec/nova-locale.sh: No such file or directory' },
