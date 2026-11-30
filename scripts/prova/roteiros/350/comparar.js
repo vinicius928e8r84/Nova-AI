@@ -139,14 +139,22 @@ function abrirOApp(nome, raiz, { pasta, porta }) {
     [`localhost:${porta + 1}`, 'localhost:<porta seguinte>'],
     ...comoOSistemaVe(PACOTE_DO_ELETRON, '<eletron>'), ...comoOSistemaVe(dados, '<dados>'), ...comoOSistemaVe(raiz, '<raiz>'),
   ];
-  return trocarOsCaminhos({ primeira, reabertura }, trocas);
+  return trocarOsCaminhos({ primeira: semOQueMudaComOTempo(primeira), reabertura: semOQueMudaComOTempo(reabertura) }, trocas);
+}
+
+const semNumeros = texto => texto.replace(/\d+([.,:]\d+)*/g, '#');
+
+function semOQueMudaComOTempo(fase) {
+  const fumaca = { ...fase.fumaca, text: semNumeros(fase.fumaca.text) };
+  const registro = fase.registro.map(linha => (linha.startsWith('[SMOKE-PASS]') ? semNumeros(linha) : linha));
+  return { ...fase, fumaca, registro };
 }
 
 const ehObjeto = valor => valor !== null && typeof valor === 'object';
 
 function diferencasEntre(main, head, caminho = '') {
   if (JSON.stringify(main) === JSON.stringify(head)) return [];
-  if (!ehObjeto(main) || !ehObjeto(head)) return [`${caminho}: main ${JSON.stringify(main)}, head ${JSON.stringify(head)}`];
+  if (!ehObjeto(main) || !ehObjeto(head)) return [`${caminho}: main ${JSON.stringify(main).slice(0, 240)}, head ${JSON.stringify(head).slice(0, 240)}`];
   const chaves = [...new Set([...Object.keys(main), ...Object.keys(head)])];
   return chaves.flatMap(chave => diferencasEntre(main[chave], head[chave], `${caminho}.${chave}`));
 }
