@@ -89,12 +89,47 @@ function navegadorFalso(ambiente, nome) {
   };
 }
 
-function sessaoFalsa(ambiente) {
+function sessaoFalsa(ambiente, nome) {
+  const ouvintes = {};
   return {
+    nome,
+    ouvintes,
     setUserAgent: agente => { ambiente.anotar('session.setUserAgent', agente); },
-    removeAllListeners: evento => { ambiente.anotar('session.removeAllListeners', evento); },
-    setProxy: async opcoes => { ambiente.anotar('session.setProxy', opcoes); },
-    on: evento => { ambiente.anotar('session.on', evento); },
+    removeAllListeners: evento => { ambiente.anotar('session.removeAllListeners', evento); ouvintes[evento] = []; },
+    setProxy: async opcoes => {
+      ambiente.anotar('session.setProxy', opcoes);
+      if (ambiente.cena.setProxyFalha) throw new Error(ambiente.cena.setProxyFalha);
+    },
+    on: (evento, funcao) => { ambiente.anotar('session.on', evento); (ouvintes[evento] = ouvintes[evento] || []).push(funcao); },
+  };
+}
+
+function aplicarUmPasso(ouvintes, passo) {
+  if (passo.erro !== undefined) return ouvintes.error(new Error(passo.erro));
+  if (passo.tempoEsgotado) return ouvintes.tempoEsgotado();
+  const dados = {};
+  ouvintes.response({ statusCode: passo.resposta.status, on: (evento, funcao) => { dados[evento] = funcao; } });
+  for (const pedaco of passo.resposta.corpo || []) dados.data(Buffer.from(pedaco));
+  return dados.end && dados.end();
+}
+
+function requisicaoFalsa(ambiente, opcoes) {
+  ambiente.anotar('net.request', { ...opcoes, session: opcoes.session.nome });
+  if (ambiente.cena.conexao === 'lanca') throw new Error('url inválida');
+  const ouvintes = {};
+  const passos = [...(ambiente.cena.conexao || [])];
+  const andar = () => {
+    if (!passos.length) return;
+    setImmediate(() => {
+      [].concat(passos.shift()).forEach(passo => aplicarUmPasso(ouvintes, passo));
+      andar();
+    });
+  };
+  return {
+    on: (evento, funcao) => { ouvintes[evento] = funcao; },
+    setTimeout: (espera, funcao) => { ambiente.anotar('requisicao.setTimeout', espera); ouvintes.tempoEsgotado = funcao; },
+    abort: () => { ambiente.anotar('requisicao.abort'); },
+    end: () => { ambiente.anotar('requisicao.end'); andar(); },
   };
 }
 
@@ -151,9 +186,15 @@ function eletronFalso(ambiente) {
       getAppPath: () => ambiente.pastaDeDados,
     },
     BrowserWindow: classeDaJanela(ambiente),
-    session: { fromPartition: (nome, opcoes) => { ambiente.anotar('session.fromPartition', nome, opcoes); return sessaoFalsa(ambiente); } },
+    session: {
+      fromPartition: (nome, opcoes) => {
+        ambiente.anotar('session.fromPartition', nome, opcoes);
+        ambiente.sessoes[nome] = ambiente.sessoes[nome] || sessaoFalsa(ambiente, nome);
+        return ambiente.sessoes[nome];
+      },
+    },
     ipcMain: { handle() {} },
-    net: {},
+    net: { request: opcoes => requisicaoFalsa(ambiente, opcoes) },
     screen: {},
   };
 }
@@ -232,7 +273,7 @@ function ajustarOProcesso(ambiente) {
 
 function criarAmbiente(cena) {
   const pastaDeDados = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-farm-pagina-'));
-  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], sorteios: 0, sortear: semente() };
+  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], sessoes: {}, sorteios: 0, sortear: semente() };
   ambiente.anotar = (...partes) => ambiente.chamadas.push(partes);
   return ambiente;
 }
