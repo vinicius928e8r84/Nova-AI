@@ -3,7 +3,7 @@
 const { item, estudo, quadro } = require('./cam-live-janela.paineis.cenas');
 const {
   interacao, paineis, abrir, passar, apertar, arrastarAte, soltar, clicarNaPrevia, ler, esperarOSalvamento,
-} = require('./cam-live-janela.interacao.apoio');
+} = require('./cam-live-janela.interacao.palco');
 
 const ITENS_SOBREPOSTOS = [
   item('baixo', 'color', 'Baixo', { frame: quadro(100, 100, 300, 300) }),

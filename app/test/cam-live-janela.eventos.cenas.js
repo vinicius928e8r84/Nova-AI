@@ -4,7 +4,7 @@ const { aguardar, avaliar, pausa } = require('./cam-live-janela.palco');
 const { item, estudo, quadro } = require('./cam-live-janela.paineis.cenas');
 const {
   interacao, paineis, fontes, abrir, ler, esperarOSalvamento,
-} = require('./cam-live-janela.interacao.apoio');
+} = require('./cam-live-janela.interacao.palco');
 
 const FOTO = ['/fixtures/photo.png', 'photo.png', 'image/png'];
 const TOM = ['/fixtures/tone.wav', 'tone.wav', 'audio/wav'];

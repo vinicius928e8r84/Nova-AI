@@ -494,8 +494,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1517,
-        "sha256": "6368b2c3a4f94aa664e90f494a7c9c4b18fc7e043868067b89fc3421deae790e"
+        "bytes": 1605,
+        "sha256": "33c4598b8e985505ac132ba78ac717adfbad89c89412719813550ea5bfc8178b"
       }
     ],
     [
@@ -503,8 +503,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1517,
-        "sha256": "6368b2c3a4f94aa664e90f494a7c9c4b18fc7e043868067b89fc3421deae790e"
+        "bytes": 1605,
+        "sha256": "33c4598b8e985505ac132ba78ac717adfbad89c89412719813550ea5bfc8178b"
       }
     ]
   ],
@@ -634,6 +634,22 @@
         "status": 200,
         "tipo": "application/javascript",
         "corpo": "igual a app/dist/cam-live-transmissao.js"
+      }
+    ],
+    [
+      "GET /cam-live-arraste.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-arraste.js"
+      }
+    ],
+    [
+      "GET /cam-live-eventos.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-eventos.js"
       }
     ],
     [
