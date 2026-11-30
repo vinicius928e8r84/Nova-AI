@@ -37,8 +37,13 @@ function responderAAcao(ambiente) {
   return Object.hasOwn(ambiente.cena, 'acaoDevolve') ? ambiente.cena.acaoDevolve : { success: true };
 }
 
+function responderALeituraDoEmail(ambiente) {
+  if (ambiente.cena.emailLanca) throw new Error(ambiente.cena.emailLanca);
+  return ambiente.cena.email;
+}
+
 const RESPOSTAS_POR_TIPO = {
-  'detectar-email': ambiente => ambiente.cena.email,
+  'detectar-email': responderALeituraDoEmail,
   'fechar-avisos': () => false,
   acao: responderAAcao,
 };
@@ -65,13 +70,24 @@ function paginaFalsa(ambiente) {
   };
 }
 
+async function abrirOutraPagina(ambiente, pagina) {
+  ambiente.anotar('contexto.newPage');
+  if (ambiente.cena.novaPaginaFalha) throw new Error(ambiente.cena.novaPaginaFalha);
+  return pagina;
+}
+
 function contextoFalso(ambiente) {
   const ouvintes = {};
   const pagina = paginaFalsa(ambiente);
+  const paginas = ambiente.cena.semPaginas ? [] : [pagina];
+  ambiente.contextos.push({ paginas });
   return {
-    addInitScript: async texto => { ambiente.anotar('contexto.addInitScript', resumoDoTexto(texto)); },
-    pages: () => [pagina],
-    newPage: async () => pagina,
+    addInitScript: async texto => {
+      ambiente.anotar('contexto.addInitScript', resumoDoTexto(texto));
+      if (ambiente.cena.initScriptFalha) throw new Error(ambiente.cena.initScriptFalha);
+    },
+    pages: () => paginas,
+    newPage: () => abrirOutraPagina(ambiente, pagina),
     on: (evento, funcao) => { ambiente.anotar('contexto.on', evento); ouvintes[evento] = funcao; },
     close: async () => {
       ambiente.anotar('contexto.close');
@@ -80,21 +96,75 @@ function contextoFalso(ambiente) {
   };
 }
 
+function listarAPasta(pasta) {
+  return fs.existsSync(pasta) ? fs.readdirSync(pasta).sort() : null;
+}
+
+function falhaDoLancamento(ambiente) {
+  const falhas = ambiente.cena.falhasDeLancamento || [];
+  ambiente.lancamentos += 1;
+  return falhas[ambiente.lancamentos - 1];
+}
+
+async function esperarSeOLancamentoForSegurado(ambiente) {
+  if (ambiente.lancamentos !== ambiente.cena.segurarOLancamento) return;
+  await new Promise(liberar => { ambiente.liberarOLancamento = liberar; });
+}
+
 function navegadorFalso(ambiente, nome) {
   return {
     launchPersistentContext: async (pasta, opcoes) => {
       ambiente.anotar(`${nome}.launchPersistentContext`, pasta, opcoes);
+      if (ambiente.cena.pastaNoLancamento) ambiente.anotar('pasta do perfil no lançamento', listarAPasta(pasta));
+      const falha = falhaDoLancamento(ambiente);
+      await esperarSeOLancamentoForSegurado(ambiente);
+      if (falha) throw new Error(falha);
       return contextoFalso(ambiente);
     },
   };
 }
 
-function sessaoFalsa(ambiente) {
+function sessaoFalsa(ambiente, nome) {
+  const ouvintes = {};
   return {
+    nome,
+    ouvintes,
     setUserAgent: agente => { ambiente.anotar('session.setUserAgent', agente); },
-    removeAllListeners: evento => { ambiente.anotar('session.removeAllListeners', evento); },
-    setProxy: async opcoes => { ambiente.anotar('session.setProxy', opcoes); },
-    on: evento => { ambiente.anotar('session.on', evento); },
+    removeAllListeners: evento => { ambiente.anotar('session.removeAllListeners', evento); ouvintes[evento] = []; },
+    setProxy: async opcoes => {
+      ambiente.anotar('session.setProxy', opcoes);
+      if (ambiente.cena.setProxyFalha) throw new Error(ambiente.cena.setProxyFalha);
+    },
+    on: (evento, funcao) => { ambiente.anotar('session.on', evento); (ouvintes[evento] = ouvintes[evento] || []).push(funcao); },
+  };
+}
+
+function aplicarUmPasso(ouvintes, passo) {
+  if (passo.erro !== undefined) return ouvintes.error(new Error(passo.erro));
+  if (passo.tempoEsgotado) return ouvintes.tempoEsgotado();
+  const dados = {};
+  ouvintes.response({ statusCode: passo.resposta.status, on: (evento, funcao) => { dados[evento] = funcao; } });
+  for (const pedaco of passo.resposta.corpo || []) dados.data(Buffer.from(pedaco));
+  return dados.end && dados.end();
+}
+
+function requisicaoFalsa(ambiente, opcoes) {
+  ambiente.anotar('net.request', { ...opcoes, session: opcoes.session.nome });
+  if (ambiente.cena.conexao === 'lanca') throw new Error('url inválida');
+  const ouvintes = {};
+  const passos = [...(ambiente.cena.conexao || [])];
+  const andar = () => {
+    if (!passos.length) return;
+    setImmediate(() => {
+      [].concat(passos.shift()).forEach(passo => aplicarUmPasso(ouvintes, passo));
+      andar();
+    });
+  };
+  return {
+    on: (evento, funcao) => { ouvintes[evento] = funcao; },
+    setTimeout: (espera, funcao) => { ambiente.anotar('requisicao.setTimeout', espera); ouvintes.tempoEsgotado = funcao; },
+    abort: () => { ambiente.anotar('requisicao.abort'); },
+    end: () => { ambiente.anotar('requisicao.end'); andar(); },
   };
 }
 
@@ -114,6 +184,7 @@ function conteudoDaJanelaFalso(ambiente) {
 function classeDaJanela(ambiente) {
   return class JanelaFalsa {
     constructor(opcoes) {
+      if (ambiente.cena.janelaFalha) throw new Error(ambiente.cena.janelaFalha);
       ambiente.anotar('BrowserWindow', { ...opcoes, webPreferences: { ...opcoes.webPreferences, session: '<sessão>' } });
       this.ouvintes = {};
       this.destruida = false;
@@ -144,6 +215,17 @@ function classeDaJanela(ambiente) {
   };
 }
 
+function telaFalsa(ambiente) {
+  if (!Object.hasOwn(ambiente.cena, 'tela')) return {};
+  return {
+    getPrimaryDisplay: () => {
+      ambiente.anotar('screen.getPrimaryDisplay');
+      if (ambiente.cena.tela === 'erro') throw new Error('sem tela');
+      return ambiente.cena.tela;
+    },
+  };
+}
+
 function eletronFalso(ambiente) {
   return {
     app: {
@@ -151,10 +233,16 @@ function eletronFalso(ambiente) {
       getAppPath: () => ambiente.pastaDeDados,
     },
     BrowserWindow: classeDaJanela(ambiente),
-    session: { fromPartition: (nome, opcoes) => { ambiente.anotar('session.fromPartition', nome, opcoes); return sessaoFalsa(ambiente); } },
-    ipcMain: { handle() {} },
-    net: {},
-    screen: {},
+    session: {
+      fromPartition: (nome, opcoes) => {
+        ambiente.anotar('session.fromPartition', nome, opcoes);
+        ambiente.sessoes[nome] = ambiente.sessoes[nome] || sessaoFalsa(ambiente, nome);
+        return ambiente.sessoes[nome];
+      },
+    },
+    ipcMain: { handle: (canal, funcao) => { ambiente.canais[canal] = funcao; } },
+    net: { request: opcoes => requisicaoFalsa(ambiente, opcoes) },
+    screen: telaFalsa(ambiente),
   };
 }
 
@@ -232,7 +320,7 @@ function ajustarOProcesso(ambiente) {
 
 function criarAmbiente(cena) {
   const pastaDeDados = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-farm-pagina-'));
-  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], sorteios: 0, sortear: semente() };
+  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], contextos: [], canais: {}, lancamentos: 0, sessoes: {}, sorteios: 0, sortear: semente() };
   ambiente.anotar = (...partes) => ambiente.chamadas.push(partes);
   return ambiente;
 }
@@ -248,6 +336,18 @@ function normalizador(pastaDeDados) {
     return JSON.parse(serializado);
   };
 }
+
+const chamarOTratador = (tratador, authInfo) => {
+  const registro = { impedidos: 0, respostas: [] };
+  const evento = { preventDefault: () => { registro.impedidos += 1; } };
+  tratador(evento, { host: 'proxy.test' }, authInfo, (...argumentos) => registro.respostas.push(argumentos));
+  return registro;
+};
+
+const tratadoresDeLogin = ambiente => Object.fromEntries(Object.entries(ambiente.sessoes).map(([nome, sessao]) => [nome, (sessao.ouvintes.login || []).map(tratador => ({
+  comoProxy: chamarOTratador(tratador, { isProxy: true }),
+  semSerProxy: chamarOTratador(tratador, { isProxy: false }),
+}))]));
 
 const situacaoDosPerfis = servico => servico.profiles.map(({ id, status, email }) => ({ id, status, email }));
 
@@ -274,4 +374,4 @@ async function encenar(cena) {
   return registro;
 }
 
-module.exports = { encenar };
+module.exports = { encenar, tratadoresDeLogin };

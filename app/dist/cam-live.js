@@ -9,8 +9,8 @@
   const audio = () => window.CamLiveAudio || null;
 
   const { CSS, IC, KINDS, PRESETS, RATIOS } = window.CamLiveDados;
-  const { defaultDoc, idbDel, idbPut, mkItem } = window.CamLiveModelo;
-  const { HANDLES, ROT_ARC, ROT_HEAD, ROT_OFF, centerOf, cursorFor, hitHandle, insideItem, rad, toLocal, toWorld } = window.CamLiveGeometria;
+  const { defaultDoc, idbPut } = window.CamLiveModelo;
+  const { centerOf, cursorFor, hitHandle, insideItem, toLocal, toWorld } = window.CamLiveGeometria;
   const ic = (n, s = 14) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -38,133 +38,25 @@
     }, 400);
   }
 
+  let host = null, shadow = null, panel = null;
+  const q = (s) => shadow && shadow.querySelector(s);
+
+  let enc = null, t0 = 0;
   const rt = new Map();
   const contexto = {
-    bridge, hasIpc, ipcLog, R, G, rt, scene, mountFile,
+    bridge, hasIpc, ipcLog, R, G, rt, scene, findItem, save, paint, paintDocks, toast, updateStatsDom, q,
     get P() { return P; },
     set P(doc) { P = doc; },
+    get shadow() { return shadow; },
+    get enc() { return enc; },
+    get t0() { return t0; },
   };
   Object.assign(contexto, window.CamLiveDocumento(contexto));
+  Object.assign(contexto, window.CamLiveFontes(contexto));
+  Object.assign(contexto, window.CamLiveDesenho(contexto));
   const { load, fitItem, captureRel, trocarFormato } = contexto;
-  const shouldPlay = () => R.open || R.streaming;
-  function applyAudio(it) {
-    const a = audio(); if (!a || !KINDS[it.kind].av) return;
-    try { a.setParams(it.id, { volume: it.volume, muted: it.muted, visible: it.visible, monitor: it.monitor }); } catch (_) {}
-  }
-  function playMedia(r) {
-    const el = r && r.media; if (!el) return;
-    const p = el.play(); if (p && p.catch) p.catch(() => { R.needGesture = true; });
-  }
-  function playAll() { R.needGesture = false; rt.forEach((r) => { if (r.media) playMedia(r); }); }
-  function pauseAll() { rt.forEach((r) => { if (r.media) try { r.media.pause(); } catch (_) {} }); }
-  function unmount(id) {
-    const r = rt.get(id); if (!r) return;
-    try { const a = audio(); if (a && r.media) a.detach(id); } catch (_) {}
-    if (r.stream) r.stream.getTracks().forEach((t) => t.stop());
-    if (r.media) { try { r.media.pause(); r.media.removeAttribute('src'); r.media.load(); } catch (_) {} }
-    if (r.video && r.video !== r.media) { try { r.video.pause(); r.video.srcObject = null; } catch (_) {} }
-    if (r.url) { try { URL.revokeObjectURL(r.url); } catch (_) {} }
-    rt.delete(id);
-  }
-  function mountFile(it, blob, fit) {
-    unmount(it.id);
-    const url = URL.createObjectURL(blob);
-    if (it.kind === 'image') {
-      const img = new Image(); img.onload = () => { if (fit) fitItem(it, 'fit'); paintDocks(); }; img.src = url; rt.set(it.id, { img, url });
-    } else {
-      const el = document.createElement(it.kind === 'audio' ? 'audio' : 'video');
-      el.loop = it.loop !== false; el.preload = 'auto'; if (it.kind === 'video') el.playsInline = true;
-      const r = { media: el, video: it.kind === 'video' ? el : null, url }; rt.set(it.id, r);
-      el.onloadedmetadata = () => { if (fit && it.kind === 'video') fitItem(it, 'fit'); paintDocks(); };
-      el.src = url;
-      const a = audio(); if (a) { try { a.attach(it.id, el); } catch (e) { ipcLog('audio.attach: ' + e.message); } applyAudio(it); }
-      if (shouldPlay()) playMedia(r);
-    }
-  }
-  async function startCapture(it) {
-    if (rt.has(it.id)) return;
-    const slot = { video: document.createElement('video'), stream: null, starting: true };
-    slot.video.muted = true; slot.video.playsInline = true;
-    rt.set(it.id, slot);
-    try {
-      let stream;
-      if (it.kind === 'camera') {
-        const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: P.video.fps } };
-        if (it.deviceId) v.deviceId = { exact: it.deviceId };
-        stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
-      } else {
-        let sid = it.deviceId;
-        if (!sid && hasIpc) { const src = await bridge.invoke('screen-recorder:get-sources'); const scr = (src || []).find((s) => /^screen:/.test(s.id)) || (src || [])[0]; sid = scr && scr.id; }
-        if (!sid) throw new Error('nenhuma tela encontrada');
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: sid, maxFrameRate: P.video.fps } } });
-      }
-      if (rt.get(it.id) !== slot) { stream.getTracks().forEach((t) => t.stop()); return; }
-      slot.stream = stream; slot.video.srcObject = stream; await slot.video.play();
-      delete R.srcErr[it.id];
-      if (!it.frame) fitItem(it, 'fit');
-      paintDocks();
-    } catch (e) {
-      R.srcErr[it.id] = (e && e.message) || String(e);
-      ipcLog(`fonte '${it.name}': ${R.srcErr[it.id]}`);
-      rt.delete(it.id);
-      toast(`Não foi possível abrir "${it.name}": ${R.srcErr[it.id]}`);
-    }
-    slot.starting = false;
-  }
-  function reconcile() {
-    const need = new Set();
-    scene().items.forEach((it) => { if (it.visible && (it.kind === 'screen' || it.kind === 'camera')) need.add(it.id); });
-    for (const [id] of [...rt]) { const it = findItem(id); if (!it) { unmount(id); continue; } if ((it.kind === 'screen' || it.kind === 'camera') && !need.has(id)) unmount(id); }
-    scene().items.forEach((it) => { if (need.has(it.id) && !rt.has(it.id) && !R.srcErr[it.id] && (R.open || R.streaming)) startCapture(it); });
-  }
-
-  const uniqueName = (base) => { const names = new Set(scene().items.map((i) => i.name)); if (!names.has(base)) return base; let n = 2; while (names.has(base + ' ' + n)) n++; return base + ' ' + n; };
-  const baseName = (f) => f.name.replace(/\.[^.]+$/, '') || f.name;
-  function kindOfFile(f, hint) {
-    const t = (f.type || '').toLowerCase(), n = (f.name || '').toLowerCase();
-    if (t.startsWith('image/')) return 'image';
-    if (t.startsWith('video/')) return 'video';
-    if (t.startsWith('audio/')) return 'audio';
-    if (/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/.test(n)) return 'image';
-    if (/\.(mp4|m4v|mov|webm|mkv|ogv)$/.test(n)) return 'video';
-    if (/\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)$/.test(n)) return 'audio';
-    return hint || null;
-  }
-  function addFile(kind, file) {
-    const it = mkItem(kind, uniqueName(baseName(file)), KINDS[kind].noFrame ? null : { x: 0, y: 0, w: P.video.w, h: P.video.h }, { path: file.name });
-    scene().items.push(it); delete R.missing[it.id];
-    idbPut(it.id, file);
-    mountFile(it, file, true);
-    R.sel = it.id; save(); reconcile(); paint(); ensureLoop();
-    return it;
-  }
-  function addFiles(files, hint) {
-    const out = []; let skipped = 0;
-    [...files].forEach((f) => { const k = kindOfFile(f, hint); if (k) out.push(addFile(k, f)); else skipped++; });
-    if (skipped) toast(skipped + ' arquivo(s) ignorado(s): use foto, vídeo ou áudio.');
-    try { const a = audio(); a && a.resume(); } catch (_) {}
-    return out;
-  }
-  function addSource(kind) {
-    const it = mkItem(kind, uniqueName(KINDS[kind].label), null);
-    fitItem(it, kind === 'color' ? 'stretch' : 'fit');
-    scene().items.push(it); R.sel = it.id; save(); reconcile(); paint(); ensureLoop();
-  }
-  function moveItem(id, up) { const a = scene().items, i = a.findIndex((x) => x.id === id), j = up ? i + 1 : i - 1; if (i < 0 || j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(); paint(); }
-  function removeItem(id) {
-    const sc = scene(); sc.items = sc.items.filter((x) => x.id !== id);
-    unmount(id); delete R.srcErr[id]; delete R.missing[id]; idbDel(id);
-    if (R.sel === id) R.sel = null; if (R.editing === id) R.editing = null;
-    save(); paint();
-  }
-  let pickInput = null;
-  function pickFiles(kind, multiple, cb) {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = KINDS[kind].accept; inp.multiple = !!multiple; pickInput = inp;
-    inp.onchange = () => { if (inp.files && inp.files.length) cb([...inp.files]); pickInput = null; };
-    inp.click();
-  }
-  function toggleVisible(it) { it.visible = !it.visible; applyAudio(it); save(); reconcile(); paintDocks(); }
-  function toggleLock(it) { it.locked = !it.locked; save(); paintDocks(); }
+  const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, addSource, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
+  const { renderFrame, ensureLoop, cacheMeters, limparMedidores, reiniciarRitmo, trocarPrevia } = contexto;
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
@@ -172,102 +64,6 @@
     save(); paintFormat(); paintDocks(); if (R.modal) paintModal();
     return true;
   }
-
-  const OUT = document.createElement('canvas');
-  let loopTimer = 0, nextAt = 0, frameIdx = 0, t0 = 0, previewCanvas = null;
-  function cover(g, v, x, y, w, h) { const vw = v.videoWidth || v.naturalWidth, vh = v.videoHeight || v.naturalHeight; if (!vw) return false; const s = Math.max(w / vw, h / vh); g.drawImage(v, x + (w - vw * s) / 2, y + (h - vh * s) / 2, vw * s, vh * s); return true; }
-  function placeholder(g, it, x, y, w, h, text) {
-    g.fillStyle = '#1b1d27'; g.fillRect(x, y, w, h); g.fillStyle = '#8b90a6'; g.textAlign = 'center';
-    g.font = `${Math.max(12, Math.min(w, h) / 24)}px system-ui,sans-serif`; g.fillText(text, x + w / 2, y + h / 2); g.textAlign = 'start';
-  }
-  function drawItem(g, it, t) {
-    const { x, y, w, h } = it.frame; g.save();
-    if (it.rot) { g.translate(x + w / 2, y + h / 2); g.rotate((it.rot * Math.PI) / 180); g.translate(-(x + w / 2), -(y + h / 2)); }
-    g.beginPath(); g.rect(x, y, w, h); g.clip();
-    const r = rt.get(it.id), u = w / 1280;
-    if (it.kind === 'color') { g.fillStyle = it.color; g.fillRect(x, y, w, h); }
-    else if (it.kind === 'test') {
-      const c = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'], bw = w / 7;
-      c.forEach((k, i) => { g.fillStyle = k; g.fillRect(x + i * bw, y, bw + 1, h * 0.68); });
-      const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(x, y + h * 0.68, w, h * 0.17);
-      g.fillStyle = '#111'; g.fillRect(x, y + h * 0.85, w, h * 0.15); g.fillStyle = '#fff'; g.fillRect(x + ((t * 120 * u) % Math.max(1, w - 40 * u)), y + h * 0.88, 40 * u, h * 0.09);
-      g.fillStyle = '#fff'; g.font = `${28 * u}px system-ui`; g.fillText(new Date().toLocaleTimeString(), x + 20 * u, y + 50 * u);
-    } else if (it.kind === 'screen' || it.kind === 'camera') {
-      if (!(r && r.video && r.video.readyState >= 2 && cover(g, r.video, x, y, w, h))) placeholder(g, it, x, y, w, h, R.srcErr[it.id] ? `Sem sinal: ${R.srcErr[it.id]}` : 'Abrindo fonte…');
-    } else {
-      if (r && r.img && r.img.naturalWidth) g.drawImage(r.img, x, y, w, h);
-      else if (r && r.video && r.video.videoWidth) g.drawImage(r.video, x, y, w, h);
-      else placeholder(g, it, x, y, w, h, R.missing[it.id] ? `Arquivo ausente: ${it.path || it.name} (reabra em Propriedades)` : it.name);
-    }
-    g.restore();
-  }
-  function renderFrame() {
-    if (OUT.width !== P.video.w || OUT.height !== P.video.h) { OUT.width = P.video.w; OUT.height = P.video.h; }
-    const g = OUT.getContext('2d'), t = performance.now() / 1000;
-    g.fillStyle = '#000'; g.fillRect(0, 0, OUT.width, OUT.height);
-    scene().items.forEach((it) => { if (it.visible && it.frame) drawItem(g, it, t); });
-  }
-  let fitBox = '';
-  function fitPreview(c) {
-    const box = c.parentElement, bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-    const key = bw + 'x' + bh + '/' + c.width + 'x' + c.height; if (key === fitBox && c.style.width) return; fitBox = key;
-    const s = Math.min(bw / c.width, bh / c.height);
-    c.style.width = Math.max(1, Math.floor(c.width * s)) + 'px'; c.style.height = Math.max(1, Math.floor(c.height * s)) + 'px';
-  }
-  function drawPreview() {
-    const c = previewCanvas; if (!c || !c.isConnected) return;
-    if (c.width !== OUT.width || c.height !== OUT.height) { c.width = OUT.width; c.height = OUT.height; }
-    fitPreview(c);
-    const g = c.getContext('2d'); g.drawImage(OUT, 0, 0);
-    const it = R.sel && findItem(R.sel);
-    if (it && it.frame && it.visible) {
-      const k = c.width / Math.max(1, c.getBoundingClientRect().width), f = it.frame, col = it.locked ? '#ffb020' : '#ff3b3b';
-      g.save(); g.translate(f.x + f.w / 2, f.y + f.h / 2); g.rotate(rad(it));
-      g.strokeStyle = col; g.lineWidth = 2 * k; g.strokeRect(-f.w / 2, -f.h / 2, f.w, f.h);
-      if (!it.locked) {
-        g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * k;
-        HANDLES.forEach((h) => { const hx = (h.sx * f.w) / 2, hy = (h.sy * f.h) / 2; g.fillRect(hx - 5 * k, hy - 5 * k, 10 * k, 10 * k); g.strokeRect(hx - 5 * k, hy - 5 * k, 10 * k, 10 * k); });
-        const ry = -f.h / 2 - ROT_OFF * k;
-        g.strokeStyle = col; g.lineWidth = 1.5 * k; g.beginPath(); g.moveTo(0, -f.h / 2); g.lineTo(0, ry + 11 * k); g.stroke();
-        g.fillStyle = col; g.beginPath(); g.arc(0, ry, 11 * k, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
-        g.save(); g.translate(0, ry); g.scale((14 * k) / 24, (14 * k) / 24); g.translate(-12, -12); g.stroke(ROT_ARC); g.stroke(ROT_HEAD); g.restore();
-      }
-      g.restore();
-    }
-  }
-  let mt = { master: null, db: null, ch: {} };
-  function cacheMeters() {
-    mt = { master: null, db: null, ch: {} }; if (!shadow) return;
-    mt.master = q('[data-meter="master"]'); mt.db = q('[data-mdb]');
-    shadow.querySelectorAll('[data-meter]').forEach((e) => { if (e.dataset.meter !== 'master') mt.ch[e.dataset.meter] = e; });
-  }
-  function setMeter(el, db) {
-    if (!el) return; const d = typeof db === 'number' && isFinite(db) ? db : -100, p = Math.max(0, Math.min(1, (d + 60) / 60));
-    const w = (100 - p * 100).toFixed(1) + '%'; if (el._w !== w) { el.firstElementChild.style.width = w; el._w = w; }
-  }
-  function updateMeters() {
-    const a = audio(); if (!a || !R.open || R.min || !mt.master) return;
-    let L; try { L = a.levels(); } catch (_) { return; } if (!L) return;
-    setMeter(mt.master, L.master);
-    if (mt.db) { const t = L.master > -99 ? Math.round(L.master) + ' dB' : '-∞ dB'; if (mt.db.textContent !== t) mt.db.textContent = t; }
-    const ch = L.channels || {}; for (const id in mt.ch) setMeter(mt.ch[id], ch[id]);
-  }
-  function loop() {
-    loopTimer = 0;
-    if (!R.open && !R.streaming) return;
-    const interval = 1000 / (P.stream.target === 'iphone' && R.streaming ? Math.min(30, P.video.fps) : P.video.fps), now = performance.now();
-    if (!nextAt) nextAt = now;
-    if (now > nextAt + interval) { R.lagged += Math.floor((now - nextAt) / interval); nextAt = now; }
-    nextAt += interval;
-    renderFrame();
-    if (R.open && !R.min) { drawPreview(); updateMeters(); }
-    if (R.streaming && enc) enc.push(OUT, Math.round((now - t0) * 1000));
-    frameIdx++;
-    updateStatsDom(now);
-    loopTimer = setTimeout(loop, Math.max(0, nextAt - performance.now()));
-  }
-  function ensureLoop() { if (!loopTimer && (R.open || R.streaming)) { nextAt = 0; loopTimer = setTimeout(loop, 0); } }
 
   const LEVELS = [[0x1f, 3600, 108000], [0x20, 5120, 216000], [0x28, 8192, 245760], [0x2a, 8704, 522240], [0x32, 22080, 589824], [0x33, 36864, 983040], [0x34, 36864, 2073600]];
   const levelFor = (w, h, fps) => { const mbs = Math.ceil(w / 16) * Math.ceil(h / 16); return (LEVELS.find((l) => mbs <= l[1] && mbs * fps <= l[2]) || LEVELS[LEVELS.length - 1])[0]; };
@@ -361,7 +157,7 @@
       const A = audio(); if (!A) throw new Error('O mixer de áudio do CAM LIVE não foi carregado.');
       resetPcm(); R.streaming = true; R.status = 'Aguardando fonte'; R.stats = { fps: 0, kbps: 0, dropped: 0, cong: 0, lagged: 0, bitrate: 0 }; R.lagged = 0; R.lastFrames = 0; R.liveSince = 0;
       enc = new JpegEncoder(error => { R.error = error.message; stopStreaming(); });
-      t0 = performance.now(); nextAt = 0; playAll(); renderFrame();
+      t0 = performance.now(); reiniciarRitmo(); playAll(); renderFrame();
       const capture = await A.startCapture({ rawPcm: true, t0Ms: t0, onPcm: queuePcm, onError: message => { R.error = message; stopStreaming(); } });
       if (!capture || !capture.ok) throw new Error(capture && capture.error || 'Não foi possível preparar o áudio.');
       R.audioCap = true; ensureLoop(); save();
@@ -371,8 +167,6 @@
       await finishLocal();
     } finally { R.starting = false; paint(); updateButton(); }
   }
-
-  let enc = null;
 
   const u8 = (d) => (d instanceof Uint8Array ? d : new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d));
   async function startStreaming() {
@@ -389,7 +183,7 @@
       (p) => bridge.send('camlive:packet', p), (d) => bridge.send('camlive:avcc', d),
       (e) => { ipcLog('encoder: ' + e.message); R.error = 'Erro no encoder: ' + e.message; stopStreaming(); });
     try { await enc.start(); } catch (e) { enc = null; R.error = e.message; R.status = 'Erro no encoder'; paint(); toast(e.message); updateButton(); return; }
-    R.streaming = true; R.status = 'Conectando…'; t0 = performance.now(); R.liveSince = 0; nextAt = 0;
+    R.streaming = true; R.status = 'Conectando…'; t0 = performance.now(); R.liveSince = 0; reiniciarRitmo();
     playAll(); paintFormat();
     if (audioOk) {
       try {
@@ -433,9 +227,6 @@
     bridge.on('camlive:set-bitrate', (b) => { if (enc) enc.updateBitrate(b.kbps); });
     bridge.on('camlive:keyframe', () => { if (enc) enc.requestKey(); });
   }
-
-  let host = null, shadow = null, panel = null;
-  const q = (s) => shadow && shadow.querySelector(s);
 
   function ensureHost() {
     if (host) return;
@@ -676,12 +467,11 @@
   function renderPanel() {
     if (!panel) return;
     panel.className = 'panel' + (R.min ? ' pill' : '');
-    mt = { master: null, db: null, ch: {} };
+    limparMedidores();
     if (R.min) {
       panel.innerHTML = `<div class="pillbar"><b>${ic('video', 14)} CAM LIVE ${R.streaming ? '<span style="color:#ff6b6b;font-size:10px">● AO VIVO</span>' : ''}</b><div style="display:flex;gap:6px"><button class="xb" data-act="min" title="Restaurar">${ic('square', 12)}</button><button class="xb close" data-act="close" title="Fechar">${ic('x', 14)}</button></div></div>`;
-      previewCanvas = null;
+      trocarPrevia(null);
     } else {
-      fitBox = '';
       panel.innerHTML = `<div class="phead"><h2>${ic('video', 18)} CAM LIVE</h2><span id="badge" class="badge dim">DESCONECTADO</span><span class="sp"></span>
         <button class="xb" data-act="min" title="Minimizar">${ic('minus', 14)}</button><button class="xb close" data-act="close" title="Fechar">${ic('x', 14)}</button></div>
         <div id="fbar" class="fbar"></div>
@@ -690,7 +480,7 @@
           <span data-st="fps">0 fps</span><span data-st="kbps">0 kb/s</span><span data-st="dropped">Quadros perdidos: 0</span><span data-st="cong">Congestão: 0%</span><span data-st="lagged">Atrasados: 0</span><span data-st="bitrate">Bitrate: 0 kbps</span></div>
         <div id="modal"></div><div class="dropov">Solte fotos, vídeos ou áudios para adicionar</div>
         ${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<div class="rz" data-rz="${d}"></div>`).join('')}`;
-      previewCanvas = q('#cv'); bindCanvas(previewCanvas); paint();
+      const canvas = q('#cv'); trocarPrevia(canvas); bindCanvas(canvas); paint();
     }
     applyGeom(); bindWindow();
   }

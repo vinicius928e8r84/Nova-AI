@@ -143,4 +143,4 @@ function listarPerfis(app) {
   }
 }
 
-module.exports = { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis, textoDoProxy };
+module.exports = { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis, textoDoProxy, lerPerfisDoArquivo };

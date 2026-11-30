@@ -494,8 +494,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1247,
-        "sha256": "7a93cbab867e38e585cadbaa43b92f520562ccd992525e1f760a42e6057f7cc4"
+        "bytes": 1334,
+        "sha256": "26511eeb53f29e75bd8516d915590561435ea9ad311a7230e52a5bb72f752bb3"
       }
     ],
     [
@@ -503,8 +503,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1247,
-        "sha256": "7a93cbab867e38e585cadbaa43b92f520562ccd992525e1f760a42e6057f7cc4"
+        "bytes": 1334,
+        "sha256": "26511eeb53f29e75bd8516d915590561435ea9ad311a7230e52a5bb72f752bb3"
       }
     ]
   ],
@@ -586,6 +586,22 @@
         "status": 200,
         "tipo": "application/javascript",
         "corpo": "igual a app/dist/cam-live-documento.js"
+      }
+    ],
+    [
+      "GET /cam-live-fontes.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-fontes.js"
+      }
+    ],
+    [
+      "GET /cam-live-desenho.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-desenho.js"
       }
     ],
     [

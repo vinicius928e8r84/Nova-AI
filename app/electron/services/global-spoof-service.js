@@ -6,7 +6,8 @@ const path  = require('path');
 const fs    = require('fs');
 const crypto = require('crypto');
 const os    = require('os');
-const { prepararPagina, abrirUrlPedida, conectarAoChrome, encerrarChrome } = require('./global-spoof-abertura');
+const { encerrarChrome } = require('./global-spoof-abertura');
+const { ligarCdp, pararVigiaDeEmail, fecharCdp } = require('./global-spoof-cdp');
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
 const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
@@ -85,7 +86,7 @@ class GlobalSpoofService {
             };
         }
 
-        const { servidor: proxyServer, usuario: proxyUser, senha: proxyPass } = lerProxy(activeProfile.proxy);
+        const proxy = lerProxy(activeProfile.proxy);
         const isMobile = ehCelular(activeProfile);
 
         const profileDir = prepararPastaDoPerfil(this.app, profileName);
@@ -94,10 +95,11 @@ class GlobalSpoofService {
         this.currentRegional = settings.regional || {};
 
         const regional    = settings.regional || {};
+        const identidade = await resolverIdentidade(regional, activeProfile, this.browserFarmService);
         const {
             fuso: tTimezone, latitude: tLat, longitude: tLng, idioma: tLocale, deslocamento: tOffset,
-            rotuloGmt: tGMT, idiomas: tLocales, acceptLanguage: tAcceptLang,
-        } = await resolverIdentidade(regional, activeProfile, this.browserFarmService);
+            rotuloGmt: tGMT, idiomas: tLocales,
+        } = identidade;
         const tIP         = regional.ip          || '94.200.120.45';
         const tISP        = regional.isp         || 'Etisalat';
         const tOrg        = regional.org         || 'Emirates Telecommunications Group Company PJSC';
@@ -118,7 +120,7 @@ class GlobalSpoofService {
         const argumentosDoAudio = await iniciarAudioFalso(this, settings.audioPath);
         const chromeArgs = [
             ...argumentosBasicosDoChrome(this.y4mPath, profileDir, janela),
-            ...argumentosDoPerfil(activeProfile, device.ua, proxyServer),
+            ...argumentosDoPerfil(activeProfile, device.ua, proxy.servidor),
             'about:blank',
             ...argumentosDoAudio,
         ];
@@ -734,231 +736,14 @@ applyStealth(window);
 
         abrirChrome(this, chromePath, chromeArgs);
 
-        (async () => {
-            try {
-                console.log(`[GlobalSpoof] Connecting to Chrome CDP on port ${debugPort}...`);
-                const client = await conectarAoChrome(debugPort);
-                this.cdpClient = client;
-
-                if (profileName && profileName.startsWith('profile_')) {
-                    const checkEmailInterval = setInterval(async () => {
-                        if (!this.isHijacking || !client) {
-                            clearInterval(checkEmailInterval);
-                            return;
-                        }
-                        try {
-                            const response = await client.Runtime.evaluate({
-                                expression: `(function() {
-  try {
-    const isEmail = (str) => {
-      if (!str) return false;
-      return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/.test(str.trim());
-    };
-    let signOutBtn = document.querySelector('a[href*="SignOutOptions"]');
-    if (signOutBtn) {
-      let label = signOutBtn.getAttribute('aria-label') || '';
-      let match = label.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) return match[0];
-    }
-    let dataEmailEl = document.querySelector('[data-email]');
-    if (dataEmailEl) {
-      let email = dataEmailEl.getAttribute('data-email');
-      if (isEmail(email)) return email;
-    }
-    let emailInput = document.querySelector('input[type="email"], input[name="identifier"], input[id*="email" i], input[name*="email" i]');
-    if (emailInput && emailInput.value && isEmail(emailInput.value)) {
-      return emailInput.value;
-    }
-    let profileHeader = document.querySelector('div[aria-label*="@"], div[title*="@"]');
-    if (profileHeader) {
-      let val = profileHeader.getAttribute('aria-label') || profileHeader.getAttribute('title') || '';
-      let match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) return match[0];
-    }
-    let elements = document.querySelectorAll('[class*="profile" i], [class*="user" i], [class*="account" i], [id*="profile" i], [id*="user" i], [id*="account" i], header, nav');
-    for (let el of elements) {
-      let text = el.innerText || '';
-      let match = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) {
-        const email = match[0].toLowerCase();
-        if (!email.includes('support') && !email.includes('info') && !email.includes('help') && !email.includes('service') && !email.includes('noreply')) {
-          return match[0];
-        }
-      }
-    }
-    let bodyText = document.body ? document.body.innerText : '';
-    let match = bodyText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-    if (match && isEmail(match[0])) {
-      const email = match[0].toLowerCase();
-      if (!email.includes('support') && !email.includes('info') && !email.includes('help') && !email.includes('service') && !email.includes('noreply')) {
-        return match[0];
-      }
-    }
-  } catch(e) {}
-  return null;
-})()`,
-                                returnByValue: true
-                            });
-                            const detectedEmail = response.result?.value;
-                            if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
-                                const trimmed = detectedEmail.trim();
-                                if (this.browserFarmService) {
-                                    const idx = this.browserFarmService.profiles.findIndex(p => p.id === profileName);
-                                    if (idx !== -1 && this.browserFarmService.profiles[idx].email !== trimmed) {
-                                        this.browserFarmService.profiles[idx].email = trimmed;
-                                        this.browserFarmService._saveProfiles();
-                                        console.log(`[GlobalSpoof] Detected email and saved: ${trimmed}`);
-                                        if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-                                            this.mainWindow.webContents.send('farm:profile-update', {
-                                                profileId: profileName,
-                                                email: trimmed,
-                                                status: 'idle'
-                                            });
-                                        }
-                                    }
-                                } else {
-                                    let farmProfiles = [];
-                                    if (fs.existsSync(pPath)) {
-                                        try { farmProfiles = JSON.parse(fs.readFileSync(pPath, 'utf8')); } catch(e) {}
-                                    }
-                                    const idx = farmProfiles.findIndex(p => p.id === profileName);
-                                    if (idx !== -1 && farmProfiles[idx].email !== trimmed) {
-                                        farmProfiles[idx].email = trimmed;
-                                        fs.writeFileSync(pPath, JSON.stringify(farmProfiles, null, 2));
-                                        console.log(`[GlobalSpoof] Detected email and saved directly: ${trimmed}`);
-                                        if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-                                            this.mainWindow.webContents.send('farm:profile-update', {
-                                                profileId: profileName,
-                                                email: trimmed,
-                                                status: 'idle'
-                                            });
-                                        }
-                                    }
-                                }
-                            }
-                        } catch (err) {
-                        }
-                    }, 5000);
-                    this.checkEmailInterval = checkEmailInterval;
-                }
-
-                client.on('disconnect', () => {
-                    console.log('[GlobalSpoof] Chrome CDP disconnected. Stopping hijack.');
-                    this.stopHijack();
-                });
-
-                if (proxyUser && proxyPass) {
-                    console.log('[GlobalSpoof] Setting up proxy auth handlers for credentials:', proxyUser);
-                    client.Fetch.authRequired(async (params, sessionId) => {
-                        console.log('[GlobalSpoof] Proxy Auth required for session:', sessionId);
-                        try {
-                            await client.send('Fetch.continueWithAuth', {
-                                requestId: params.requestId,
-                                authChallengeResponse: {
-                                    response: 'ProvideCredentials',
-                                    username: proxyUser,
-                                    password: proxyPass
-                                }
-                            }, sessionId);
-                        } catch (err) {
-                            console.error('[GlobalSpoof] Fetch.continueWithAuth error:', err.message);
-                        }
-                    });
-
-                    client.Fetch.requestPaused(async (params, sessionId) => {
-                        try {
-                            await client.send('Fetch.continueRequest', {
-                                requestId: params.requestId
-                            }, sessionId);
-                        } catch (err) {
-                            console.error('[GlobalSpoof] Fetch.continueRequest error:', err.message);
-                        }
-                    });
-                }
-
-                const userAgent = (isMobile && device.ua) ? device.ua : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-                const platform = isMobile ? (device.id.includes('iphone') ? 'iPhone' : 'Linux armv8l') : 'Win32';
-                const platformVersion = isMobile ? '16.0.0' : '10.0.0';
-
-                try {
-                    await client.Browser.grantPermissions({ permissions: ['geolocation'] });
-                } catch (pe) {}
-
-                client.on('Target.attachedToTarget', async (params) => {
-                    const { sessionId, targetInfo, waitingForDebugger } = params;
-                    if (targetInfo.type === 'page' || targetInfo.type === 'iframe') {
-                        this.activeSessions.add(sessionId);
-                        try {
-                            if (proxyUser && proxyPass) {
-                                try {
-                                    await client.send('Fetch.enable', {
-                                        patterns: [{ requestStage: 'Request' }]
-                                    }, sessionId);
-                                } catch (fetchErr) {
-                                    console.error('[GlobalSpoof] Fetch.enable error:', fetchErr.message);
-                                }
-                            }
-
-                            await client.send('Network.enable', {}, sessionId);
-                            await client.send('Network.setUserAgentOverride', {
-                                userAgent: userAgent,
-                                acceptLanguage: tAcceptLang,
-                                platform: platform,
-                                userAgentMetadata: {
-                                    architecture: isMobile ? 'arm' : 'x86',
-                                    bitness: '64',
-                                    mobile: isMobile,
-                                    model: isMobile ? 'iPhone' : '',
-                                    platform: platform,
-                                    platformVersion: platformVersion
-                                }
-                            }, sessionId);
-
-                            await client.send('Emulation.setTimezoneOverride', { timezoneId: tTimezone }, sessionId);
-                            await client.send('Emulation.setGeolocationOverride', { latitude: tLat, longitude: tLng, accuracy: 15 }, sessionId);
-
-                            const disfarcada = await prepararPagina(client, sessionId, deepHijackScript);
-
-                            if (targetInfo.type === 'page' && isMobile) {
-                                try {
-                                    await client.send('Emulation.setDeviceMetricsOverride', {
-                                        width: 0,
-                                        height: 0,
-                                        deviceScaleFactor: device.dpr || 3,
-                                        mobile: true,
-                                        screenOrientation: { angle: 0, type: 'portraitPrimary' }
-                                    }, sessionId);
-                                    await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 10 }, sessionId);
-                                } catch (emErr) {}
-                            }
-
-                            if (waitingForDebugger) {
-                                await client.send('Runtime.runIfWaitingForDebugger', {}, sessionId);
-                            }
-                            if (disfarcada) await abrirUrlPedida(client, sessionId, targetInfo, targetUrl);
-                        } catch (err) {
-                            if (waitingForDebugger) {
-                                try { await client.send('Runtime.runIfWaitingForDebugger', {}, sessionId); } catch (_) {}
-                            }
-                        }
-                    } else {
-                        if (waitingForDebugger) {
-                            try { await client.send('Runtime.runIfWaitingForDebugger', {}, sessionId); } catch (_) {}
-                        }
-                    }
-                });
-
-                client.on('Target.detachedFromTarget', (params) => {
-                    this.activeSessions.delete(params.sessionId);
-                });
-
-                await client.Target.setAutoAttach({ autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
-                console.log('[GlobalSpoof] CDP Auto-Attach activated browser-wide.');
-
-            } catch (e) {
-                console.log('[GlobalSpoof] CDP Integration Error:', e.message);
-            }
-        })();
+        ligarCdp(this, debugPort, {
+            perfil: { id: profileName, arquivo: pPath },
+            proxy,
+            aparelho: { device, celular: isMobile },
+            identidade,
+            script: deepHijackScript,
+            urlPedida: targetUrl,
+        });
 
         this.isHijacking      = true;
         this.activeMode       = 'chrome-y4m';
@@ -982,10 +767,7 @@ applyStealth(window);
 
         console.log('[GlobalSpoof] Stopping Chrome Y4M Hijack...');
 
-        if (this.checkEmailInterval) {
-            clearInterval(this.checkEmailInterval);
-            this.checkEmailInterval = null;
-        }
+        pararVigiaDeEmail(this);
 
         if (this.chromePid) {
             try {
@@ -1003,12 +785,7 @@ applyStealth(window);
             this.ffplayProcess = null;
         }
 
-        if (this.cdpClient) {
-            try {
-                this.cdpClient.close();
-            } catch (_) {}
-            this.cdpClient = null;
-        }
+        fecharCdp(this);
 
         try {
             if (fs.existsSync(this.y4mPath)) fs.unlinkSync(this.y4mPath);
