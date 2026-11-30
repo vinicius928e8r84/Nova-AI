@@ -1,28 +1,20 @@
 'use strict';
 
-const { BrowserWindow, session, app, ipcMain } = require('electron');
+const { app, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { chromium, firefox } = require('playwright');
 const crypto = require('crypto');
 const os = require('os');
 const { completarEspecificacoes, tamanhoDaJanela, proximoNumeroDePerfil, perfilPadrao, perfilAdicionado } = require('./farm-perfil');
 const { executavelDoNavegador } = require('./farm-navegadores');
 const si = require('systeminformation');
-const { SCRIPT_FURTIVO, SCRIPT_DETECTAR_EMAIL, SCRIPT_FECHAR_AVISOS } = require('./farm-scripts-da-pagina');
-const { executarAcao, janelaDaPagina } = require('./farm-acoes');
 const { scriptDeDisfarce } = require('./farm-disfarce');
-const { parseProxy, verificarProxy, consultarGeoOtimo } = require('./farm-rede');
+const { verificarProxy, consultarGeoOtimo } = require('./farm-rede');
 const { abrirLogin } = require('./farm-login');
+const { pedidoDaCorrida, rodarCorrida } = require('./farm-corrida');
+const { rodarPerfil } = require('./farm-passagem');
 
-function detectPlatform(url) {
-  if (!url) return 'unknown';
-  if (url.includes('youtube.com') || url.includes('youtu.be')) return 'youtube';
-  if (url.includes('tiktok.com')) return 'tiktok';
-  if (url.includes('instagram.com')) return 'instagram';
-  if (url.includes('twitter.com') || url.includes('x.com')) return 'twitter';
-  return 'unknown';
-}
+const STATUS_DE_FIM_DE_CORRIDA = ['success', 'error'];
 
 class BrowserFarmService {
   constructor(mainWindow) {
@@ -148,468 +140,16 @@ class BrowserFarmService {
     return verificarProxy(this.profiles.find(p => p.id === profileId));
   }
 
-  async runFarm({ profileIds, targetUrl, action, batchSize, launchDelay, actionDelay, commentText }) {
-    this.stopFarm();
-    await this._sleep(1000);
-
-    this.isRunning = true;
-    this.shouldStop = false;
-    this.currentRunId = Math.random().toString();
-    const runId = this.currentRunId;
-
-    const toRun = profileIds && profileIds.length > 0
-      ? this.profiles.filter(p => profileIds.includes(p.id))
-      : this.profiles;
-
-    if (toRun.length === 0) {
-      this._log('SYSTEM', '❌ No profiles selected! Please select at least one profile.', 'error');
-      this.isRunning = false;
-      return;
-    }
-
-    if (!targetUrl || targetUrl.trim() === '') {
-      this._log('SYSTEM', '❌ No target URL set! Please enter a URL in the Target URL field.', 'error');
-      this.isRunning = false;
-      return;
-    }
-
-    const totalBatches = Math.ceil(toRun.length / batchSize);
-    this._log('SYSTEM', `🚀 Farm started — ${toRun.length} profiles | ${totalBatches} batches | Action: ${action.toUpperCase()} | URL: ${targetUrl}`, 'info');
-
-    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-      this.mainWindow.webContents.send('farm:started', { total: toRun.length, batches: totalBatches });
-    }
-
-    try {
-      for (let bi = 0; bi < totalBatches; bi++) {
-        if (this.shouldStop || this.currentRunId !== runId) break;
-        const batch = toRun.slice(bi * batchSize, (bi + 1) * batchSize);
-        this._log('SYSTEM', `═══ BATCH ${bi + 1}/${totalBatches} — ${batch.length} profiles ═══`, 'info');
-
-        if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-          this.mainWindow.webContents.send('farm:batch-start', { batchNo: bi + 1, totalBatches });
-        }
-
-        const promises = batch.map(async (profile, idx) => {
-          if (this.shouldStop || this.currentRunId !== runId) return;
-          await this._sleep(idx * launchDelay * 1000);
-          if (this.shouldStop || this.currentRunId !== runId) return;
-          await this._runSingleProfile(profile, targetUrl, action, actionDelay, commentText, runId);
-        });
-
-        await Promise.all(promises);
-
-        if (this.shouldStop || this.currentRunId !== runId) break;
-        this._log('SYSTEM', `═══ BATCH ${bi + 1} COMPLETE — RAM freed ═══`, 'success');
-
-        if (bi < totalBatches - 1 && !this.shouldStop && this.currentRunId === runId) {
-          this._log('SYSTEM', `⏱ Next batch in ${launchDelay}s...`, 'info');
-          await this._sleep(launchDelay * 1000);
-        }
-      }
-
-      if (this.currentRunId === runId) {
-        const msg = this.shouldStop ? '⏹ Farm stopped by user' : '🏁 Farm complete!';
-        this._log('SYSTEM', msg, this.shouldStop ? 'warn' : 'success');
-      }
-    } catch (err) {
-      if (this.currentRunId === runId) {
-        this._log('SYSTEM', `❌ Farm crashed: ${err.message}`, 'error');
-      }
-      console.error('[Farm] Unhandled error in runFarm:', err);
-    } finally {
-      if (this.currentRunId === runId) {
-        this.isRunning = false;
-        if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-          this.mainWindow.webContents.send('farm:completed', { stopped: this.shouldStop });
-        }
-      }
-    }
+  corridaInterrompida(runId) {
+    return this.shouldStop || this.currentRunId !== runId;
   }
 
-  async _runSingleProfile(profile, targetUrl, action, actionDelay, commentText, runId) {
-    if (this.shouldStop || this.currentRunId !== runId) return;
-    this._log(profile.id, `🌐 Launching browser...`, 'info');
-    this._updateStatus(profile.id, 'running');
+  async runFarm(pedido) {
+    return rodarCorrida(this, pedidoDaCorrida(pedido));
+  }
 
-    let exePath = null;
-    let playLauncher = chromium;
-    const browserChoice = profile.browser || 'chrome';
-
-    if (browserChoice === 'chrome') {
-      exePath = this.getChromeExecutablePath();
-    } else if (browserChoice === 'brave') {
-      exePath = this.getBraveExecutablePath();
-    } else if (browserChoice === 'vivaldi') {
-      exePath = this.getVivaldiExecutablePath();
-    } else if (browserChoice === 'firefox') {
-      exePath = this.getFirefoxExecutablePath();
-      playLauncher = firefox;
-    }
-
-    if (exePath) {
-      this.activeRunProfiles.add(profile.id);
-
-      const userDataDir = path.join(app.getPath('userData'), 'farm_profiles', profile.id);
-      let lastError = null;
-      let context = null;
-
-      try {
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          if (this.shouldStop || this.currentRunId !== runId) return;
-          try {
-            if (fs.existsSync(userDataDir)) {
-              try {
-                const files = fs.readdirSync(userDataDir);
-                for (const file of files) {
-                  if (file.startsWith('Singleton')) {
-                    fs.unlinkSync(path.join(userDataDir, file));
-                  }
-                }
-              } catch (e) {}
-            }
-            if (attempt === 2) {
-              this._log(profile.id, `Attempt 2: Clearing corrupted profile dir...`, 'warn');
-              try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (e) {}
-              await this._sleep(3000);
-            }
-            if (attempt === 3) {
-              this._log(profile.id, `Attempt 3: Final retry with fresh profile...`, 'warn');
-              try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (e) {}
-              await this._sleep(3500);
-            }
-
-            if (this.shouldStop || this.currentRunId !== runId) return;
-
-            let timezoneVal = profile.timezone === 'optimal' ? 'UTC' : (profile.timezone || 'UTC');
-            let localeVal   = profile.locale   === 'optimal' ? 'en-US' : (profile.locale   || 'en-US');
-            let latVal = (profile.latitude  !== undefined && profile.latitude  !== null) ? profile.latitude  : 0;
-            let lngVal = (profile.longitude !== undefined && profile.longitude !== null) ? profile.longitude : 0;
-            if (profile.timezone === 'optimal' || profile.locale === 'optimal') {
-              this._log(profile.id, `Fetching optimal geo-sync...`, 'info');
-              const geo = await this.getOptimalGeoDetails(profile);
-              if (geo) {
-                if (profile.timezone === 'optimal') timezoneVal = geo.timezone;
-                if (profile.locale   === 'optimal') localeVal   = geo.locale;
-                latVal = geo.lat; lngVal = geo.lng;
-                this._log(profile.id, `Geo-Sync: TZ=${timezoneVal} Locale=${localeVal} Country=${geo.country}`, 'success');
-              }
-            }
-
-            if (this.shouldStop || this.currentRunId !== runId) return;
-
-            const sizeCfg = this._getProfileWindowSize(profile);
-            const plt2 = profile.platform || 'windows';
-            const isMobilePlt2 = (plt2 === 'android' || plt2 === 'ios');
-            let windowArgs = [];
-
-            if (sizeCfg.maximized) {
-              windowArgs.push('--start-maximized');
-            } else {
-              windowArgs.push(`--window-size=${sizeCfg.width},${sizeCfg.height}`);
-            }
-
-            this._log(profile.id, `[Launch] Platform=${plt2} Mode=${profile.windowMode || 'default'} Size=${sizeCfg.maximized ? 'Maximized' : `${sizeCfg.width}x${sizeCfg.height}`}`, 'info');
-
-            const parsed = parseProxy(profile.proxy);
-            const proxyOpts = parsed ? {
-              server: parsed.proxyRules,
-              ...(parsed.username ? { username: parsed.username, password: parsed.password } : {})
-            } : undefined;
-
-            const extraArgs = [
-              '--no-first-run',
-              '--no-default-browser-check',
-              '--force-webrtc-ip-handling-policy=default_public_interface_only',
-              '--lang=en-US',
-              ...windowArgs
-            ];
-
-            if (profile.hardwareAcceleration === 'disable') {
-              extraArgs.push('--disable-gpu');
-              extraArgs.push('--disable-software-rasterizer');
-            }
-
-            if (profile.disableTlsFeatures === 'open') {
-              extraArgs.push('--ssl-version-min=tls1.2');
-            }
-
-            const viewportArg2 = (sizeCfg.maximized && !isMobilePlt2)
-              ? null
-              : { width: sizeCfg.width, height: sizeCfg.height };
-
-            this._log(profile.id, `Launching ${browserChoice.toUpperCase()} via launchPersistentContext...`, 'info');
-            context = await playLauncher.launchPersistentContext(userDataDir, {
-              executablePath: exePath,
-              headless: false,
-              slowMo: 400,
-              viewport: viewportArg2,
-              userAgent: profile.ua,
-              proxy: proxyOpts,
-              timezoneId: timezoneVal,
-              locale: localeVal,
-              geolocation: { latitude: latVal, longitude: lngVal, accuracy: 1 },
-              permissions: ['geolocation'],
-              args: extraArgs,
-              ignoreDefaultArgs: ['--enable-automation'],
-            });
-            break;
-          } catch (err) {
-            lastError = err;
-            this._log(profile.id, `Attempt ${attempt}/3 failed: ${err.message}`, 'warn');
-          }
-        }
-
-        if (!context) {
-          this._log(profile.id, `❌ ${browserChoice.toUpperCase()} failed after retries: ${lastError?.message}`, 'error');
-          this._updateStatus(profile.id, 'error');
-          return;
-        }
-
-        if (this.shouldStop || this.currentRunId !== runId) {
-          await context.close().catch(() => {});
-          return;
-        }
-
-        const spoofScript = this.getStealthSpoofScript(profile);
-        await context.addInitScript(spoofScript).catch(() => {});
-        await context.addInitScript(SCRIPT_FURTIVO).catch(() => {});
-
-        this.playwrightContexts.set(profile.id, context);
-
-        let pages = context.pages();
-        let page  = pages[0] || await context.newPage();
-
-        this._log(profile.id, `📍 Navigating → ${targetUrl}`, 'info');
-
-        try {
-          await page.goto(targetUrl, { timeout: 15000, waitUntil: 'domcontentloaded' });
-        } catch (e) {
-          this._log(profile.id, `⚠️ Page load timeout — proceeding anyway...`, 'warn');
-        }
-
-        if (this.shouldStop || this.currentRunId !== runId) {
-          await context.close().catch(() => {});
-          this.playwrightContexts.delete(profile.id);
-          return;
-        }
-
-        this._log(profile.id, `✓ Page loaded — human delay ${actionDelay}s...`, 'info');
-
-        const dismissPopups = async () => {
-          try { await page.evaluate(SCRIPT_FECHAR_AVISOS); } catch (e) {}
-        };
-
-        await dismissPopups();
-        await this._sleep(2000);
-        await dismissPopups();
-
-        if (this.shouldStop || this.currentRunId !== runId) {
-          await context.close().catch(() => {});
-          this.playwrightContexts.delete(profile.id);
-          return;
-        }
-
-        try {
-          const detectedEmail = await page.evaluate(SCRIPT_DETECTAR_EMAIL);
-          if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
-            const trimmed = detectedEmail.trim();
-            if (profile.email !== trimmed) {
-              profile.email = trimmed;
-              this.updateProfile(profile.id, { email: trimmed });
-              this._log(profile.id, `Detected email: ${trimmed}`, 'success');
-              this._updateStatus(profile.id, 'running');
-            }
-          }
-        } catch (e) {}
-
-        await this._sleep(1500);
-        await page.evaluate(() => {
-          window.scrollBy({ top: Math.floor(Math.random() * 300) + 100, behavior: 'smooth' });
-        }).catch(() => {});
-
-        if (actionDelay > 5) {
-          await this._sleep((actionDelay - 4) * 1000);
-          await dismissPopups();
-          await this._sleep(4000);
-        } else {
-          await this._sleep(actionDelay * 1000);
-        }
-        await dismissPopups();
-
-        if (this.shouldStop || this.currentRunId !== runId) {
-          await context.close().catch(() => {});
-          this.playwrightContexts.delete(profile.id);
-          return;
-        }
-
-        const result = await executarAcao(this, janelaDaPagina(page), { acao: action, comentario: commentText, perfilId: profile.id, plataforma: detectPlatform(targetUrl) });
-
-        if (result.success) {
-          this._log(profile.id, `✅ ${action.toUpperCase()} done!`, 'success');
-          this._updateStatus(profile.id, 'success');
-        } else {
-          this._log(profile.id, `❌ Failed: ${result.error}`, 'error');
-          this._updateStatus(profile.id, 'error');
-        }
-
-        await this._sleep(3000);
-        await context.close().catch(() => {});
-        this.playwrightContexts.delete(profile.id);
-        this._log(profile.id, `🔒 Browser closed — session saved`, 'info');
-        return;
-      } catch (err) {
-        this._log(profile.id, `⚠️ Error during run: ${err.message}`, 'error');
-        this._updateStatus(profile.id, 'error');
-        if (context) await context.close().catch(() => {});
-        this.playwrightContexts.delete(profile.id);
-        return;
-      } finally {
-        this.activeRunProfiles.delete(profile.id);
-      }
-    }
-
-    const ses = session.fromPartition(`persist:farm_${profile.id}`, { cache: true });
-    ses.setUserAgent(profile.ua);
-
-    ses.removeAllListeners('login');
-    const parsed = parseProxy(profile.proxy);
-    if (parsed) {
-      try {
-        await ses.setProxy({ proxyRules: parsed.proxyRules });
-        if (parsed.username) {
-          ses.on('login', (event, details, authInfo, callback) => {
-            if (authInfo.isProxy) {
-              event.preventDefault();
-              callback(parsed.username, parsed.password);
-            }
-          });
-        }
-      } catch (e) {
-        this._log(profile.id, `Proxy config error: ${e.message}`, 'error');
-      }
-    }
-
-    const sizeCfg = this._getProfileWindowSize(profile);
-    const win = new BrowserWindow({
-      width: sizeCfg.width,
-      height: sizeCfg.height,
-      title: `[Farm Running] ${profile.name}`,
-      webPreferences: {
-        session: ses,
-        nodeIntegration: false,
-        contextIsolation: true,
-        webSecurity: false,
-      },
-      autoHideMenuBar: true,
-      show: true,
-    });
-
-    if (sizeCfg.maximized) {
-      win.maximize();
-    }
-
-    win.webContents.setUserAgent(profile.ua);
-    this.profileWindows.set(profile.id, win);
-
-    try {
-      if (this.shouldStop || this.currentRunId !== runId) {
-        win.close();
-        return;
-      }
-
-      win.webContents.on('did-navigate', () => {
-        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
-      });
-      win.webContents.on('did-finish-load', () => {
-        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
-      });
-
-      this._log(profile.id, `📍 Navigating → ${targetUrl}`, 'info');
-
-      await new Promise((resolve) => {
-        const t = setTimeout(() => {
-          this._log(profile.id, `⚠️ Page load took too long, stopping load and proceeding...`, 'warn');
-          try {
-            win.webContents.stop();
-          } catch (e) {}
-          resolve();
-        }, 12000);
-
-        let finished = false;
-        const finish = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(t);
-          resolve();
-        };
-
-        win.webContents.once('dom-ready', finish);
-        win.webContents.once('did-finish-load', finish);
-        win.loadURL(targetUrl).catch(() => {
-          finish();
-        });
-      });
-
-      if (this.shouldStop || this.currentRunId !== runId) {
-        win.close();
-        return;
-      }
-
-      this._log(profile.id, `✓ Page loaded — human delay ${actionDelay}s...`, 'info');
-
-      const dismissPopups = () => win.webContents.executeJavaScript(SCRIPT_FECHAR_AVISOS).catch(() => {});
-
-      await dismissPopups();
-      await this._sleep(2000);
-      await dismissPopups();
-
-      try {
-        const detectedEmail = await win.webContents.executeJavaScript(SCRIPT_DETECTAR_EMAIL);
-        if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
-          const trimmed = detectedEmail.trim();
-          if (profile.email !== trimmed) {
-            profile.email = trimmed;
-            this.updateProfile(profile.id, { email: trimmed });
-            this._log(profile.id, `Detected email/login: ${trimmed}`, 'success');
-            this._updateStatus(profile.id, 'running');
-          }
-        }
-      } catch (e) {}
-
-      await this._sleep(1500);
-      win.webContents.executeJavaScript(`window.scrollBy({ top: ${Math.floor(Math.random() * 300) + 100}, behavior: 'smooth' })`).catch(() => {});
-
-      if (actionDelay > 5) {
-        await this._sleep((actionDelay - 4) * 1000);
-        await dismissPopups();
-        await this._sleep(4000);
-      } else {
-        await this._sleep(actionDelay * 1000);
-      }
-      await dismissPopups();
-
-      if (this.shouldStop || this.currentRunId !== runId) { win.close(); return; }
-
-      const result = await executarAcao(this, win, { acao: action, comentario: commentText, perfilId: profile.id, plataforma: detectPlatform(targetUrl) });
-
-      if (result.success) {
-        this._log(profile.id, `✅ ${action.toUpperCase()} done!`, 'success');
-        this._updateStatus(profile.id, 'success');
-      } else {
-        this._log(profile.id, `❌ Failed: ${result.error}`, 'error');
-        this._updateStatus(profile.id, 'error');
-      }
-
-    } catch (err) {
-      this._log(profile.id, `❌ Error: ${err.message}`, 'error');
-      this._updateStatus(profile.id, 'error');
-    }
-
-    await this._sleep(3000);
-    if (!win.isDestroyed()) { win.close(); }
-    this.profileWindows.delete(profile.id);
-    this._log(profile.id, `🔒 Browser closed — session saved`, 'info');
+  _runSingleProfile(perfil, pedido, runId) {
+    return rodarPerfil(this, perfil, pedido, runId);
   }
 
   stopFarm() {
@@ -716,24 +256,26 @@ class BrowserFarmService {
   }
 
   _updateStatus(profileId, status) {
-    const idx = this.profiles.findIndex(p => p.id === profileId);
-    let email = undefined;
-    if (idx !== -1) {
-      this.profiles[idx].status = status;
-      if (['success', 'error'].includes(status)) {
-        this.profiles[idx].lastRun = new Date().toLocaleString();
-      }
-      email = this.profiles[idx].email;
-      this._saveProfiles();
-    }
+    const perfil = this.profiles.find(p => p.id === profileId);
+    if (perfil) this._gravarOStatus(perfil, status);
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.webContents.send('farm:profile-update', {
         profileId,
         status,
-        lastRun: ['success', 'error'].includes(status) ? new Date().toLocaleString() : undefined,
-        email: email,
+        lastRun: STATUS_DE_FIM_DE_CORRIDA.includes(status) ? new Date().toLocaleString() : undefined,
+        email: perfil?.email,
       });
     }
+  }
+
+  _gravarOStatus(perfil, status) {
+    perfil.status = status;
+    if (STATUS_DE_FIM_DE_CORRIDA.includes(status)) perfil.lastRun = new Date().toLocaleString();
+    this._saveProfiles();
+  }
+
+  _avisarAJanela(canal, dados) {
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) this.mainWindow.webContents.send(canal, dados);
   }
 
   _log(profileId, msg, type = 'info') {
