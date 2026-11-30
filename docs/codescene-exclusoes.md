@@ -67,7 +67,7 @@ O Nova-AI não guarda `.codescene/` nem `@codescene` (regra L14). A exceção ab
 | Arquivo (caminho exato, sem curinga) | Regra | Peso | Por quê | Decidido |
 | --- | --- | --- | --- | --- |
 | `iphone/modelo/GanchosSysctl.m` | Excess Number of Function Arguments | 0.0 | Os ganchos têm a assinatura do `sysctl`/`sysctlbyname` da libc (ABI), como na tabela acima | dono, 30/11 (L14/L18) |
-| `iphone/camera/Grafo.m` | Excess Number of Function Arguments | 0.0 | Mesma razão, para as funções da ponte da câmera; vale quando o arquivo entrar na `main` (#313) | dono, 30/11 (L14/L18) |
+| `iphone/camera/Grafo.m` | Excess Number of Function Arguments | 0.0 | Mesma razão, para as funções da ponte da câmera; o arquivo entrou na `main` pela #313 | dono, 30/11 (L14/L18) |
 
 Risco: o painel não aceita endereço `file://`, então o projeto aponta `nova-ai-regras` para um endereço que não existe, e um `insteadOf` no `.gitconfig` do usuário do painel troca esse endereço pelo caminho local. Esse `.gitconfig` fica em `/codescene`, um volume anônimo do contêiner: se o contêiner for recriado (não só reiniciado), o `insteadOf` some e a análise completa falha até alguém o pôr de volta. O repositório de regras em si fica em `/opencleancode/regras-codescene/`, no volume nomeado, e sobrevive.
 
