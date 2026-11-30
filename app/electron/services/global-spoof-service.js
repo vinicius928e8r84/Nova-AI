@@ -5,14 +5,13 @@ const toolPaths = require('./tool-paths');
 const path  = require('path');
 const fs    = require('fs');
 const os    = require('os');
-const { encerrarChrome } = require('./global-spoof-abertura');
 const { ligarCdp, pararVigiaDeEmail, fecharCdp } = require('./global-spoof-cdp');
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
 const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
 const { valoresDoDisfarce, montarScriptDaPagina, gravarExtensao } = require('./global-spoof-pagina');
 const {
-    limparChromesOrfaos, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
+    limparChromesOrfaos, encerrarChrome, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
     iniciarAudioFalso, portaDeDepuracao, abrirChrome,
 } = require('./global-spoof-chrome');
 
