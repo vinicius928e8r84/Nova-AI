@@ -129,28 +129,28 @@
 
     const enquadrar = (item, [modo, rotulo]) => ({ icon: 'fit', label: rotulo, fn: () => { contexto.fitItem(item, modo); save(); } });
 
-    function girarOItem(item) {
-      if (item.locked) { contexto.toast(AVISO_DO_ITEM_BLOQUEADO); return; }
-      item.rot = proximoQuadrante(item.rot || 0);
+    const trocarARotacao = (item, graus) => {
+      item.rot = graus;
       item.fitMode = 'free';
       contexto.captureRel(item);
       save();
-    }
+    };
 
-    function zerarARotacao(item) {
-      item.rot = 0;
-      item.fitMode = 'free';
-      contexto.captureRel(item);
-      save();
+    function girarOItem(item) {
+      if (item.locked) contexto.toast(AVISO_DO_ITEM_BLOQUEADO);
+      else trocarARotacao(item, proximoQuadrante(item.rot || 0));
     }
 
     const entradasDeQuadro = (item) => [
       '-', ...MODOS_DE_ENQUADRAMENTO.map((modo) => enquadrar(item, modo)),
-      { icon: 'rotate', label: 'Girar 90°', fn: () => girarOItem(item) }, { icon: 'rotate', label: 'Zerar rotação', fn: () => zerarARotacao(item) },
+      { icon: 'rotate', label: 'Girar 90°', fn: () => girarOItem(item) }, { icon: 'rotate', label: 'Zerar rotação', fn: () => trocarARotacao(item, 0) },
     ];
 
-    const entradaDoBloqueio = (item) => ({ icon: item.locked ? 'unlock' : 'lock', label: item.locked ? 'Desbloquear posição' : 'Bloquear posição', fn: () => contexto.toggleLock(item) });
-    const entradaDaVisibilidade = (item) => ({ icon: item.visible ? 'eyeOff' : 'eye', label: item.visible ? 'Ocultar na saída' : 'Mostrar na saída', fn: () => contexto.toggleVisible(item) });
+    const entradaAlternavel = (ativo, [iconeAtivo, rotuloAtivo], [iconeInativo, rotuloInativo], fn) => (
+      { icon: ativo ? iconeAtivo : iconeInativo, label: ativo ? rotuloAtivo : rotuloInativo, fn }
+    );
+    const entradaDoBloqueio = (item) => entradaAlternavel(item.locked, ['unlock', 'Desbloquear posição'], ['lock', 'Bloquear posição'], () => contexto.toggleLock(item));
+    const entradaDaVisibilidade = (item) => entradaAlternavel(item.visible, ['eyeOff', 'Ocultar na saída'], ['eye', 'Mostrar na saída'], () => contexto.toggleVisible(item));
 
     function entradasDoMenuDoItem(item) {
       const comQuadro = !KINDS[item.kind].noFrame;
@@ -171,23 +171,11 @@
     };
   }
 
-  function criarEventosDaEdicao(contexto) {
+  function criarEventosDoNome(contexto) {
     const { R } = contexto;
 
     function teclaNoCampoDeNome(evento) {
       if (evento.key === 'Enter') { evento.preventDefault(); contexto.commitEdit(); } else if (evento.key === 'Escape') { evento.preventDefault(); contexto.cancelEdit(); }
-    }
-
-    function teclaNoModal(evento) {
-      if (evento.key === 'Enter' && eCampoDeTexto(evento.target)) contexto.modalOk();
-      if (evento.key === 'Escape') fecharOModal(contexto);
-    }
-
-    function aoTeclar(evento) {
-      if (temAtributo(evento.target, 'data-edit')) { evento.stopPropagation(); teclaNoCampoDeNome(evento); return; }
-      if (!R.modal) return;
-      evento.stopPropagation();
-      teclaNoModal(evento);
     }
 
     function aoDarDuploClique(evento) {
@@ -201,24 +189,44 @@
       if (R.editing && temAtributo(evento.target, 'data-edit')) contexto.commitEdit();
     }
 
-    return { aoTeclar, aoDarDuploClique, aoPerderOFoco };
+    return { teclaNoCampoDeNome, aoDarDuploClique, aoPerderOFoco };
+  }
+
+  function criarEventosDoTeclado(contexto, nome) {
+    const { R } = contexto;
+
+    function teclaNoModal(evento) {
+      if (evento.key === 'Enter' && eCampoDeTexto(evento.target)) contexto.modalOk();
+      if (evento.key === 'Escape') fecharOModal(contexto);
+    }
+
+    function aoTeclar(evento) {
+      if (temAtributo(evento.target, 'data-edit')) { evento.stopPropagation(); nome.teclaNoCampoDeNome(evento); return; }
+      if (!R.modal) return;
+      evento.stopPropagation();
+      teclaNoModal(evento);
+    }
+
+    return { aoTeclar };
   }
 
   function criarEventosDosCampos(contexto) {
     const { findItem, save } = contexto;
     const q = (seletor) => contexto.q(seletor);
 
+    const exibir = (seletor, visivel) => { q(seletor).style.display = visivel ? '' : 'none'; };
+
     function mudouODestino(alvo) {
       const usb = alvo.value === 'iphone';
-      q('#f-rtmp').style.display = usb ? 'none' : '';
-      q('#f-usb-note').style.display = usb ? '' : 'none';
+      exibir('#f-rtmp', !usb);
+      exibir('#f-usb-note', usb);
     }
 
     function mudouAPredefinicao(alvo) {
       const predefinicao = PRESETS.find((candidata) => candidata.id === alvo.value);
       if (predefinicao && predefinicao.url) { q('#f-url').value = predefinicao.url; q('#f-key').value = predefinicao.key; }
-      q('#f-rtmp-settings').style.display = alvo.value === 'iphone' ? 'none' : '';
-      q('#f-usb-info').style.display = alvo.value === 'iphone' ? '' : 'none';
+      exibir('#f-rtmp-settings', alvo.value !== 'iphone');
+      exibir('#f-usb-info', alvo.value === 'iphone');
     }
 
     const MUDANCAS_DE_CAMPO = new Map([['f-target', mudouODestino], ['f-preset', mudouAPredefinicao], ['f-ratio', (alvo) => contexto.setFormat({ ratio: alvo.value })]]);
@@ -248,8 +256,10 @@
     const { R } = contexto;
     let temporizadorDoDestaque = 0;
 
+    const aceitaArquivos = (evento) => !R.min && temArquivos(evento);
+
     function aoArrastarSobre(evento) {
-      if (R.min || !temArquivos(evento)) return;
+      if (!aceitaArquivos(evento)) return;
       evento.preventDefault();
       try { evento.dataTransfer.dropEffect = 'copy'; } catch (_) {}
       contexto.panel.classList.add('dropping');
@@ -258,7 +268,7 @@
     }
 
     function aoSoltar(evento) {
-      if (R.min || !temArquivos(evento)) return;
+      if (!aceitaArquivos(evento)) return;
       evento.preventDefault();
       clearTimeout(temporizadorDoDestaque);
       contexto.panel.classList.remove('dropping');
@@ -274,7 +284,8 @@
     const acoesDoPainel = criarAcoesDoPainel(contexto);
     const acoesDaJanela = new Map([['close', () => contexto.closeWindow()], ['min', () => alternarMinimizada(contexto)]]);
     const itemMenu = criarMenuDoItem(contexto);
-    const teclado = criarEventosDaEdicao(contexto);
+    const nome = criarEventosDoNome(contexto);
+    const teclado = criarEventosDoTeclado(contexto, nome);
     const campos = criarEventosDosCampos(contexto);
     const arquivos = criarEventosDeArquivos(contexto);
 
@@ -306,8 +317,8 @@
     }
 
     const OUVINTES = [
-      ['click', aoClicar], ['dblclick', teclado.aoDarDuploClique], ['keydown', teclado.aoTeclar], ['contextmenu', aoPedirOMenu],
-      ['change', campos.aoMudar], ['input', campos.aoMexerNoVolume], ['focusout', teclado.aoPerderOFoco], ['dragover', arquivos.aoArrastarSobre], ['drop', arquivos.aoSoltar],
+      ['click', aoClicar], ['dblclick', nome.aoDarDuploClique], ['keydown', teclado.aoTeclar], ['contextmenu', aoPedirOMenu],
+      ['change', campos.aoMudar], ['input', campos.aoMexerNoVolume], ['focusout', nome.aoPerderOFoco], ['dragover', arquivos.aoArrastarSobre], ['drop', arquivos.aoSoltar],
     ];
 
     function ligarEventos(raiz) {
