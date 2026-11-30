@@ -9,142 +9,8 @@ const os = require('os');
 const { completarEspecificacoes, tamanhoDaJanela, idiomaDoPais, proximoNumeroDePerfil, perfilPadrao, perfilAdicionado } = require('./farm-perfil');
 const { executavelDoNavegador } = require('./farm-navegadores');
 const si = require('systeminformation');
-
-const STEALTH_SCRIPT = `
-(function() {
-  try {
-    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-    Object.defineProperty(navigator, 'plugins', { get: () => [1,2,3,4,5] });
-    Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
-    window.chrome = { runtime: {} };
-    const originalQuery = window.navigator.permissions.query;
-    window.navigator.permissions.query = (parameters) =>
-      parameters.name === 'notifications'
-        ? Promise.resolve({ state: Notification.permission })
-        : originalQuery(parameters);
-  } catch(e) {}
-})();
-`;
-
-const DETECT_EMAIL_SCRIPT = `
-(function() {
-  try {
-    const isEmail = (str) => {
-      if (!str) return false;
-      return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/.test(str.trim());
-    };
-
-    // 1. Google accounts signout button aria-label
-    let signOutBtn = document.querySelector('a[href*="SignOutOptions"]');
-    if (signOutBtn) {
-      let label = signOutBtn.getAttribute('aria-label') || '';
-      let match = label.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) return match[0];
-    }
-
-    // 2. Elements with data-email attribute
-    let dataEmailEl = document.querySelector('[data-email]');
-    if (dataEmailEl) {
-      let email = dataEmailEl.getAttribute('data-email');
-      if (isEmail(email)) return email;
-    }
-
-    // 3. Input value that looks like an email
-    let emailInput = document.querySelector('input[type="email"], input[name="identifier"], input[id*="email" i], input[name*="email" i]');
-    if (emailInput && emailInput.value && isEmail(emailInput.value)) {
-      return emailInput.value;
-    }
-
-    // 4. Header elements
-    let profileHeader = document.querySelector('div[aria-label*="@"], div[title*="@"]');
-    if (profileHeader) {
-      let val = profileHeader.getAttribute('aria-label') || profileHeader.getAttribute('title') || '';
-      let match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) return match[0];
-    }
-
-    // 5. Common profile / account containers
-    let elements = document.querySelectorAll('[class*="profile" i], [class*="user" i], [class*="account" i], [id*="profile" i], [id*="user" i], [id*="account" i], header, nav');
-    for (let el of elements) {
-      let text = el.innerText || '';
-      let match = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-      if (match && isEmail(match[0])) {
-        const email = match[0].toLowerCase();
-        if (!email.includes('support') && !email.includes('info') && !email.includes('help') && !email.includes('service') && !email.includes('noreply')) {
-          return match[0];
-        }
-      }
-    }
-
-    // 6. Generic body search
-    let bodyText = document.body ? document.body.innerText : '';
-    let match = bodyText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);
-    if (match && isEmail(match[0])) {
-      const email = match[0].toLowerCase();
-      if (!email.includes('support') && !email.includes('info') && !email.includes('help') && !email.includes('service') && !email.includes('noreply')) {
-        return match[0];
-      }
-    }
-  } catch(e) {}
-  return null;
-})();
-`;
-
-const BYPASS_POPUPS_SCRIPT = `
-(function() {
-  try {
-    const notNowPatterns = [/not now/i, /not_now/i, /dismiss/i, /close/i, /cancel/i, /no thanks/i, /later/i, /not now, thanks/i];
-    
-    const matchesPattern = (text) => {
-      if (!text) return false;
-      const clean = text.trim().toLowerCase();
-      if (clean.length > 40) return false;
-      return notNowPatterns.some(pat => pat.test(clean));
-    };
-
-    const checkAndClick = (el) => {
-      if (!el) return false;
-      const text = el.textContent || el.innerText || '';
-      if (matchesPattern(text)) {
-        const clickTarget = el.closest('button') || el.closest('a') || el;
-        clickTarget.click();
-        const rect = clickTarget.getBoundingClientRect();
-        const opts = { bubbles: true, view: window, clientX: rect.left + rect.width/2, clientY: rect.top + rect.height/2 };
-        clickTarget.dispatchEvent(new MouseEvent('mousedown', opts));
-        clickTarget.dispatchEvent(new MouseEvent('mouseup', opts));
-        clickTarget.dispatchEvent(new MouseEvent('click', opts));
-        return true;
-      }
-      return false;
-    };
-
-    const elements = document.querySelectorAll('button, a, div, span, p, [role="button"]');
-    for (let el of elements) {
-      if (checkAndClick(el)) return true;
-    }
-
-    const scanShadowDOM = (root) => {
-      if (!root) return false;
-      const shadowEls = root.querySelectorAll('*');
-      for (let el of shadowEls) {
-        if (el.shadowRoot) {
-          if (scanShadowDOM(el.shadowRoot)) return true;
-        }
-        if (checkAndClick(el)) return true;
-      }
-      return false;
-    };
-    if (scanShadowDOM(document)) return true;
-
-    let closeBtn = document.querySelector('[aria-label*="close" i], [class*="close" i] button, [class*="modal" i] svg, .tiktok-modal-close, [class*="ButtonClose"]');
-    if (closeBtn) {
-      closeBtn.click();
-      return true;
-    }
-  } catch(e) {}
-  return false;
-})();
-`;
+const { SCRIPT_FURTIVO, SCRIPT_DETECTAR_EMAIL, SCRIPT_FECHAR_AVISOS } = require('./farm-scripts-da-pagina');
+const { executarAcao, janelaDaPagina } = require('./farm-acoes');
 
 function detectPlatform(url) {
   if (!url) return 'unknown';
@@ -487,7 +353,7 @@ class BrowserFarmService {
 
             const spoofScript = this.getStealthSpoofScript(profile);
             await context.addInitScript(spoofScript).catch(() => {});
-            await context.addInitScript(STEALTH_SCRIPT).catch(() => {});
+            await context.addInitScript(SCRIPT_FURTIVO).catch(() => {});
 
             this.playwrightContexts.set(profileId, context);
 
@@ -506,7 +372,7 @@ class BrowserFarmService {
                 if (context.pages().length === 0) { clearInterval(checkEmailInterval); return; }
                 const activePage = context.pages()[0];
                 if (!activePage) return;
-                const detectedEmail = await activePage.evaluate(DETECT_EMAIL_SCRIPT);
+                const detectedEmail = await activePage.evaluate(SCRIPT_DETECTAR_EMAIL);
                 if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
                   const trimmed = detectedEmail.trim();
                   if (profile.email !== trimmed) {
@@ -583,10 +449,10 @@ class BrowserFarmService {
       win.webContents.setUserAgent(profile.ua);
 
       win.webContents.on('did-navigate', () => {
-        win.webContents.executeJavaScript(STEALTH_SCRIPT).catch(() => {});
+        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
       });
       win.webContents.on('did-finish-load', () => {
-        win.webContents.executeJavaScript(STEALTH_SCRIPT).catch(() => {});
+        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
       });
 
       win.loadURL(loginUrl);
@@ -600,7 +466,7 @@ class BrowserFarmService {
           return;
         }
         try {
-          const detectedEmail = await win.webContents.executeJavaScript(DETECT_EMAIL_SCRIPT);
+          const detectedEmail = await win.webContents.executeJavaScript(SCRIPT_DETECTAR_EMAIL);
           if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
             const trimmed = detectedEmail.trim();
             if (profile.email !== trimmed) {
@@ -911,7 +777,7 @@ class BrowserFarmService {
 
         const spoofScript = this.getStealthSpoofScript(profile);
         await context.addInitScript(spoofScript).catch(() => {});
-        await context.addInitScript(STEALTH_SCRIPT).catch(() => {});
+        await context.addInitScript(SCRIPT_FURTIVO).catch(() => {});
 
         this.playwrightContexts.set(profile.id, context);
 
@@ -935,7 +801,7 @@ class BrowserFarmService {
         this._log(profile.id, `✓ Page loaded — human delay ${actionDelay}s...`, 'info');
 
         const dismissPopups = async () => {
-          try { await page.evaluate(BYPASS_POPUPS_SCRIPT); } catch (e) {}
+          try { await page.evaluate(SCRIPT_FECHAR_AVISOS); } catch (e) {}
         };
 
         await dismissPopups();
@@ -949,7 +815,7 @@ class BrowserFarmService {
         }
 
         try {
-          const detectedEmail = await page.evaluate(DETECT_EMAIL_SCRIPT);
+          const detectedEmail = await page.evaluate(SCRIPT_DETECTAR_EMAIL);
           if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
             const trimmed = detectedEmail.trim();
             if (profile.email !== trimmed) {
@@ -981,7 +847,7 @@ class BrowserFarmService {
           return;
         }
 
-        const result = await this._executePlaywrightAction(page, action, commentText, profile.id, targetUrl);
+        const result = await executarAcao(this, janelaDaPagina(page), { acao: action, comentario: commentText, perfilId: profile.id, plataforma: detectPlatform(targetUrl) });
 
         if (result.success) {
           this._log(profile.id, `✅ ${action.toUpperCase()} done!`, 'success');
@@ -1057,10 +923,10 @@ class BrowserFarmService {
       }
 
       win.webContents.on('did-navigate', () => {
-        win.webContents.executeJavaScript(STEALTH_SCRIPT).catch(() => {});
+        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
       });
       win.webContents.on('did-finish-load', () => {
-        win.webContents.executeJavaScript(STEALTH_SCRIPT).catch(() => {});
+        win.webContents.executeJavaScript(SCRIPT_FURTIVO).catch(() => {});
       });
 
       this._log(profile.id, `📍 Navigating → ${targetUrl}`, 'info');
@@ -1096,14 +962,14 @@ class BrowserFarmService {
 
       this._log(profile.id, `✓ Page loaded — human delay ${actionDelay}s...`, 'info');
 
-      const dismissPopups = () => win.webContents.executeJavaScript(BYPASS_POPUPS_SCRIPT).catch(() => {});
+      const dismissPopups = () => win.webContents.executeJavaScript(SCRIPT_FECHAR_AVISOS).catch(() => {});
 
       await dismissPopups();
       await this._sleep(2000);
       await dismissPopups();
 
       try {
-        const detectedEmail = await win.webContents.executeJavaScript(DETECT_EMAIL_SCRIPT);
+        const detectedEmail = await win.webContents.executeJavaScript(SCRIPT_DETECTAR_EMAIL);
         if (detectedEmail && typeof detectedEmail === 'string' && detectedEmail.trim()) {
           const trimmed = detectedEmail.trim();
           if (profile.email !== trimmed) {
@@ -1129,7 +995,7 @@ class BrowserFarmService {
 
       if (this.shouldStop || this.currentRunId !== runId) { win.close(); return; }
 
-      const result = await this._executeAction(win, action, commentText, profile.id, targetUrl);
+      const result = await executarAcao(this, win, { acao: action, comentario: commentText, perfilId: profile.id, plataforma: detectPlatform(targetUrl) });
 
       if (result.success) {
         this._log(profile.id, `✅ ${action.toUpperCase()} done!`, 'success');
@@ -1148,192 +1014,6 @@ class BrowserFarmService {
     if (!win.isDestroyed()) { win.close(); }
     this.profileWindows.delete(profile.id);
     this._log(profile.id, `🔒 Browser closed — session saved`, 'info');
-  }
-
-  async _executePlaywrightAction(page, action, commentText, profileId, url) {
-    const platform = detectPlatform(url);
-    this._log(profileId, `Platform: ${platform} | Action: ${action}`, 'info');
-
-    const mockWin = {
-      webContents: {
-        executeJavaScript: async (script) => {
-          return await page.evaluate(script);
-        }
-      }
-    };
-
-    switch (action) {
-      case 'like':      return this._doLike(mockWin, platform, profileId);
-      case 'subscribe': return this._doSubscribe(mockWin, platform, profileId);
-      case 'comment':   return this._doComment(mockWin, platform, commentText, profileId);
-      case 'share':     return this._doShare(mockWin, platform, profileId);
-      case 'watch':
-        this._log(profileId, `👁 Watching for 45s...`, 'info');
-        await this._sleep(45000);
-        return { success: true };
-      default:
-        return { success: false, error: 'Unknown action' };
-    }
-  }
-
-  async _executeAction(win, action, commentText, profileId, url) {
-    const platform = detectPlatform(url);
-    this._log(profileId, `Platform: ${platform} | Action: ${action}`, 'info');
-
-    switch (action) {
-      case 'like':      return this._doLike(win, platform, profileId);
-      case 'subscribe': return this._doSubscribe(win, platform, profileId);
-      case 'comment':   return this._doComment(win, platform, commentText, profileId);
-      case 'share':     return this._doShare(win, platform, profileId);
-      case 'watch':
-        this._log(profileId, `👁 Watching for 45s...`, 'info');
-        await this._sleep(45000);
-        return { success: true };
-      default:
-        return { success: false, error: 'Unknown action' };
-    }
-  }
-
-  async _doLike(win, platform, profileId) {
-    this._log(profileId, `👍 Looking for Like button...`, 'info');
-    const script = `
-      (async () => {
-        try {
-          // Human scroll simulation
-          window.scrollBy({ top: 350, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 2000 + Math.random() * 1000));
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 1500));
-
-          // YouTube selectors
-          let btn = document.querySelector(
-            'ytd-toggle-button-renderer:first-child button[aria-pressed], ' +
-            '#top-level-buttons-computed ytd-toggle-button-renderer:first-child button, ' +
-            'button[aria-label*="like" i]:not([aria-label*="dislike" i])'
-          );
-          // TikTok
-          if (!btn) btn = document.querySelector('[data-e2e="like-icon"], [class*="likeWrapper"]');
-          // Instagram
-          if (!btn) btn = document.querySelector('svg[aria-label*="Like" i]')?.closest('button');
-          // Twitter
-          if (!btn) btn = document.querySelector('[data-testid="like"]');
-
-          if (!btn) return { success: false, error: 'Like button not found — try scrolling or logging in' };
-
-          // Random offset jitter
-          const rect = btn.getBoundingClientRect();
-          btn.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: rect.x + (Math.random()-0.5)*6, clientY: rect.y + (Math.random()-0.5)*6 }));
-          await new Promise(r => setTimeout(r, Math.random() * 500 + 400));
-          btn.click();
-          return { success: true };
-        } catch(e) { return { success: false, error: e.message }; }
-      })()
-    `;
-    try {
-      return await win.webContents.executeJavaScript(script) || { success: true };
-    } catch (e) { return { success: false, error: e.message }; }
-  }
-
-  async _doSubscribe(win, platform, profileId) {
-    this._log(profileId, `🔔 Looking for Subscribe button...`, 'info');
-    const script = `
-      (async () => {
-        try {
-          // Simulate reading comments / human scrolling before subscribing
-          window.scrollBy({ top: 450, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 2500 + Math.random() * 1000));
-          window.scrollBy({ top: -300, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 1500 + Math.random() * 1000));
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 1500));
-
-          let btn = document.querySelector(
-            'ytd-subscribe-button-renderer button, tp-yt-paper-button#subscribe-button, ' +
-            'button[aria-label*="Subscribe" i], [class*="subscribe" i] button, ' +
-            '[data-e2e="follow-button"], button[class*="follow" i]'
-          );
-          if (!btn) return { success: false, error: 'Subscribe/Follow button not found' };
-
-          // Hover and wait
-          btn.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-          await new Promise(r => setTimeout(r, 600 + Math.random() * 400));
-          btn.click();
-          return { success: true };
-        } catch(e) { return { success: false, error: e.message }; }
-      })()
-    `;
-    try {
-      return await win.webContents.executeJavaScript(script) || { success: true };
-    } catch (e) { return { success: false, error: e.message }; }
-  }
-
-  async _doComment(win, platform, commentText, profileId) {
-    const text = commentText || 'Great content! 🔥';
-    this._log(profileId, `💬 Typing comment: "${text.substring(0, 30)}..."`, 'info');
-    const script = `
-      (async () => {
-        try {
-          window.scrollBy({ top: 700, behavior: 'smooth' });
-          await new Promise(r => setTimeout(r, 2200));
-
-          let box = document.querySelector(
-            '#simplebox-placeholder, [aria-label*="Add a comment" i], ' +
-            '[placeholder*="comment" i], .DPvwYc, [contenteditable="true"]'
-          );
-          if (!box) return { success: false, error: 'Comment box not found' };
-
-          box.click();
-          await new Promise(r => setTimeout(r, 800));
-
-          // Type human-like
-          const text = ${JSON.stringify(text)};
-          const active = document.activeElement;
-          for (const ch of text) {
-            const ev = new KeyboardEvent('keypress', { key: ch, charCode: ch.charCodeAt(0), bubbles: true });
-            active.dispatchEvent(new InputEvent('input', { data: ch, inputType: 'insertText', bubbles: true }));
-            if (active.isContentEditable) {
-              document.execCommand('insertText', false, ch);
-            } else {
-              active.value = (active.value || '') + ch;
-              active.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-            await new Promise(r => setTimeout(r, Math.random() * 90 + 50));
-          }
-
-          await new Promise(r => setTimeout(r, 1200));
-
-          const submitBtn = document.querySelector(
-            '[aria-label="Comment" i], #submit-button button, button[type="submit"], ' +
-            '.commentBox-submitBtn, [data-e2e="comment-post"]'
-          );
-          if (submitBtn) { submitBtn.click(); return { success: true }; }
-          return { success: false, error: 'Submit button not found' };
-        } catch(e) { return { success: false, error: e.message }; }
-      })()
-    `;
-    try {
-      return await win.webContents.executeJavaScript(script) || { success: true };
-    } catch (e) { return { success: false, error: e.message }; }
-  }
-
-  async _doShare(win, platform, profileId) {
-    this._log(profileId, `📤 Looking for Share button...`, 'info');
-    const script = `
-      (async () => {
-        try {
-          const btn = document.querySelector(
-            'button[aria-label*="share" i], [data-e2e="share-icon"], ' +
-            '[aria-label*="Share" i], .share-button'
-          );
-          if (!btn) return { success: false, error: 'Share button not found' };
-          btn.click();
-          return { success: true };
-        } catch(e) { return { success: false, error: e.message }; }
-      })()
-    `;
-    try {
-      return await win.webContents.executeJavaScript(script) || { success: true };
-    } catch (e) { return { success: false, error: e.message }; }
   }
 
   stopFarm() {

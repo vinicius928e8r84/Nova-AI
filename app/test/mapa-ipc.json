@@ -986,6 +986,9 @@
       "window-minimize",
       "window-restore"
     ],
+    "app/dist/cam-live-documento.js": [
+      "camlive:studio-load"
+    ],
     "app/dist/cam-live.js": [
       "camlive:aasc",
       "camlive:apacket",
@@ -996,7 +999,6 @@
       "camlive:pcm",
       "camlive:start",
       "camlive:stop",
-      "camlive:studio-load",
       "camlive:studio-save",
       "screen-recorder:get-sources"
     ],
