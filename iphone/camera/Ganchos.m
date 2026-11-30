@@ -13,109 +13,115 @@ static BOOL g_hookAttempted;
 NSMutableArray<NSData *> *g_audioPackets;
 NSMutableArray *g_photoRoute;
 
+struct AssinaturaDaPonte {
+    const char *classe;
+    const char *seletor;
+    const char *assinatura;
+};
+
+struct GanchoDaPonte {
+    struct AssinaturaDaPonte alvo;
+    IMP substituto;
+    IMP *original;
+    BOOL essencial;
+};
+
+static const struct AssinaturaDaPonte requisitosDoSistema[] = {
+    {"BWGraph", "applicationID", "@16@0:8"},
+    {"BWNode", "graph", "@16@0:8"},
+    {"BWNodeOutput", "node", "@16@0:8"},
+    {"BWMultiStreamCameraSourceNode", "videoCaptureOutput", "@16@0:8"},
+    {"BWMultiStreamCameraSourceNode", "stillImageOutput", "@16@0:8"},
+    {"BWMultiStreamCameraSourceNode", "detectedObjectsOutput", "@16@0:8"},
+    {"BWDeferredProcessingSourceNode", "initWithPortTypes:attributes:colorSpaceProperties:", "@36@0:8@16@24i32"},
+    {"BWDeferredProcessingSourceNode", "outputForPortType:", "@24@0:8@16"},
+    {"BWDeferredProcessingSourceNode", "processBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16"},
+    {"BWMetadataSourceNode", "initWithFormatDescription:clock:", "@32@0:8^{opaqueCMFormatDescription=}16^{OpaqueCMClock=}24"},
+    {"BWMetadataSourceNode", "output", "@16@0:8"},
+};
+
+static const struct AssinaturaDaPonte sequenciaDoEmitStill = {
+    "BWNodeOutput", "emitStillImageReferenceFrameBracketedCaptureSequenceNumberMessageWithSequenceNumber:", "v28@0:8q16"
+};
+
+static const struct GanchoDaPonte ganchosDaPonte[] = {
+    {{"BWQuickTimeMovieFileSinkNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeMovieSinkRender, (IMP *)&g_originalMovieSinkRender, NO},
+    {{"BWRemoteQueueSinkNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeQueueSinkRender, (IMP *)&g_originalQueueSinkRender, NO},
+    {{"BWFigVideoCaptureDevice", "prepareToCaptureStillImageNow:", "v24@0:8@?16"}, (IMP)bridgeDevicePrepare, (IMP *)&g_originalDevicePrepare, NO},
+    {{"BWFigVideoCaptureStream", "prepareForStillImageCaptureFromFirmwareWithStillImageSettings:", "v24@0:8@16"}, (IMP)bridgeStreamPrepareStill, (IMP *)&g_originalStreamPrepareStill, NO},
+    {{"BWStillImageTimeMachineFrameCoordinatorNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeTimeMachineRender, (IMP *)&g_originalTimeMachineRender, NO},
+    {{"BWStillImageTimeMachineFrameCoordinatorNode", "_handleSampleBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16"}, (IMP)bridgeTimeMachineHandle, (IMP *)&g_originalTimeMachineHandle, NO},
+    {{"BWStillImageTimeMachineFrameCoordinatorNode", "_isCaptureComplete", "B16@0:8"}, (IMP)bridgeTimeMachineComplete, (IMP *)&g_originalTimeMachineComplete, NO},
+    {{"BWNodeOutput", "emitSampleBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16"}, (IMP)bridgeOutputEmit, (IMP *)&g_originalOutputEmit, NO},
+    {{"BWStillImageCoordinatorNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeCoordinatorRender, (IMP *)&g_originalCoordinatorRender, NO},
+    {{"BWGNRNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeGNRRender, (IMP *)&g_originalGNRRender, NO},
+    {{"BWVideoCompressorNode", "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"}, (IMP)bridgeCompressorRender, (IMP *)&g_originalCompressorRender, NO},
+    {{"BWBackPressureNode", "setInitialSemaphoreValue:", "v20@0:8i16"}, (IMP)bridgeInitialSemaphore, (IMP *)&g_originalInitialSemaphore, NO},
+    {{"BWGraph", "connectOutput:toInput:pipelineStage:", "B40@0:8@16@24@32"}, (IMP)redirectedConnect, (IMP *)&g_originalConnect, YES},
+    {{"BWMultiStreamCameraSourceNode", "start:", "B24@0:8^@16"}, (IMP)suppressedPhysicalStart, (IMP *)&g_originalPhysicalStart, YES},
+    {{"BWMultiStreamCameraSourceNode", "stop:", "B24@0:8^@16"}, (IMP)suppressedPhysicalStop, (IMP *)&g_originalPhysicalStop, YES},
+    {{"BWMultiStreamCameraSourceNode", "allocateOrReuseBufferPoolsFromSourceNode:", "i24@0:8@16"}, (IMP)suppressedPhysicalPools, (IMP *)&g_originalPhysicalPools, YES},
+    {{"BWMultiStreamCameraSourceNode", "clock", "@16@0:8"}, (IMP)physicalClockOverride, (IMP *)&g_originalPhysicalClock, NO},
+    {{"BWGraph", "start:", "B24@0:8^@16"}, (IMP)bridgeGraphStart, (IMP *)&g_originalGraphStart, YES},
+    {{"BWGraph", "stop:", "B24@0:8^@16"}, (IMP)bridgeGraphStop, (IMP *)&g_originalGraphStop, YES},
+    {{"BWGraph", "commitConfigurationWithID:error:", "B32@0:8q16^@24"}, (IMP)bridgeGraphCommit, (IMP *)&g_originalGraphCommit, YES},
+    {{"BWGraph", "startDeferredSourceNodesIfNeeded", "v16@0:8"}, (IMP)bridgeDeferredStartHook, (IMP *)&g_originalDeferredStart, NO},
+    {{"BWGraph", "startDeferredNodePrepareIfNeededWithCompletionHandler:", "v24@0:8@?16"}, (IMP)bridgeDeferredPrepareHook, (IMP *)&g_originalDeferredPrepare, NO},
+};
+
+static const size_t kTotalDeGanchos = sizeof(ganchosDaPonte) / sizeof(ganchosDaPonte[0]);
+static const size_t kPrimeiroGanchoDoGrafo = 17;
+
+static BOOL assinaturaPresente(const struct AssinaturaDaPonte *alvo) {
+    return hasABI(objc_getClass(alvo->classe), alvo->seletor, alvo->assinatura);
+}
+
+static BOOL requisitosDoSistemaPresentes(void) {
+    for (size_t i = 0; i < sizeof(requisitosDoSistema) / sizeof(requisitosDoSistema[0]); i++) {
+        if (!assinaturaPresente(&requisitosDoSistema[i])) return NO;
+    }
+    return YES;
+}
+
+static BOOL ganchosEssenciaisPresentes(void) {
+    for (size_t i = 0; i < kTotalDeGanchos; i++) {
+        if (ganchosDaPonte[i].essencial && !assinaturaPresente(&ganchosDaPonte[i].alvo)) return NO;
+    }
+    return YES;
+}
+
+static BOOL ganchosEssenciaisInstalados(void) {
+    for (size_t i = 0; i < kTotalDeGanchos; i++) {
+        if (ganchosDaPonte[i].essencial && !*ganchosDaPonte[i].original) return NO;
+    }
+    return YES;
+}
+
+static void instalarGancho(const struct GanchoDaPonte *gancho) {
+    if (!assinaturaPresente(&gancho->alvo)) return;
+    MSHookMessageEx(objc_getClass(gancho->alvo.classe), sel_registerName(gancho->alvo.seletor),
+        gancho->substituto, gancho->original);
+}
+
+static void instalarGanchos(size_t primeiro, size_t fim) {
+    for (size_t i = primeiro; i < fim; i++) instalarGancho(&ganchosDaPonte[i]);
+}
+
+static void guardarSequenciaOriginalDoEmitStill(void) {
+    if (!assinaturaPresente(&sequenciaDoEmitStill)) return;
+    g_originalPhysicalEmitSequence = (void (*)(id, SEL, long long))class_getMethodImplementation(
+        objc_getClass(sequenciaDoEmitStill.classe), sel_registerName(sequenciaDoEmitStill.seletor));
+}
+
 static void installHooks(void) {
     if (g_hookAttempted) return;
-    Class graph = objc_getClass("BWGraph");
     g_physicalClass = objc_getClass("BWMultiStreamCameraSourceNode");
-    Class software = objc_getClass("BWDeferredProcessingSourceNode");
-    Class metadata = objc_getClass("BWMetadataSourceNode");
-    Class node = objc_getClass("BWNode");
-    Class output = objc_getClass("BWNodeOutput");
-    if (!hasABI(graph, "connectOutput:toInput:pipelineStage:", "B40@0:8@16@24@32") ||
-        !hasABI(graph, "start:", "B24@0:8^@16") ||
-        !hasABI(graph, "stop:", "B24@0:8^@16") ||
-        !hasABI(graph, "commitConfigurationWithID:error:", "B32@0:8q16^@24") ||
-        !hasABI(graph, "applicationID", "@16@0:8") ||
-        !hasABI(node, "graph", "@16@0:8") ||
-        !hasABI(output, "node", "@16@0:8") ||
-        !hasABI(g_physicalClass, "start:", "B24@0:8^@16") ||
-        !hasABI(g_physicalClass, "stop:", "B24@0:8^@16") ||
-        !hasABI(g_physicalClass, "allocateOrReuseBufferPoolsFromSourceNode:", "i24@0:8@16") ||
-        !hasABI(g_physicalClass, "videoCaptureOutput", "@16@0:8") ||
-        !hasABI(g_physicalClass, "stillImageOutput", "@16@0:8") ||
-        !hasABI(g_physicalClass, "detectedObjectsOutput", "@16@0:8") ||
-        !hasABI(software, "initWithPortTypes:attributes:colorSpaceProperties:", "@36@0:8@16@24i32") ||
-        !hasABI(software, "outputForPortType:", "@24@0:8@16") ||
-        !hasABI(software, "processBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16") ||
-        !hasABI(metadata, "initWithFormatDescription:clock:", "@32@0:8^{opaqueCMFormatDescription=}16^{OpaqueCMClock=}24") ||
-        !hasABI(metadata, "output", "@16@0:8")) return;
+    if (!requisitosDoSistemaPresentes() || !ganchosEssenciaisPresentes()) return;
     g_hookAttempted = YES;
-    Class pressure = objc_getClass("BWBackPressureNode");
-    Class device = objc_getClass("BWFigVideoCaptureDevice");
-    Class stream = objc_getClass("BWFigVideoCaptureStream");
-    Class timeMachine = objc_getClass("BWStillImageTimeMachineFrameCoordinatorNode");
-    Class coordinator = objc_getClass("BWStillImageCoordinatorNode");
-    Class gnr = objc_getClass("BWGNRNode");
-    Class compressor = objc_getClass("BWVideoCompressorNode");
-    Class movieSink = objc_getClass("BWQuickTimeMovieFileSinkNode");
-    Class queueSink = objc_getClass("BWRemoteQueueSinkNode");
-    if (hasABI(movieSink, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(movieSink, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeMovieSinkRender, (IMP *)&g_originalMovieSinkRender);
-    if (hasABI(queueSink, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(queueSink, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeQueueSinkRender, (IMP *)&g_originalQueueSinkRender);
-    if (hasABI(device, "prepareToCaptureStillImageNow:", "v24@0:8@?16"))
-        MSHookMessageEx(device, sel_registerName("prepareToCaptureStillImageNow:"),
-            (IMP)bridgeDevicePrepare, (IMP *)&g_originalDevicePrepare);
-    if (hasABI(stream, "prepareForStillImageCaptureFromFirmwareWithStillImageSettings:", "v24@0:8@16"))
-        MSHookMessageEx(stream, sel_registerName("prepareForStillImageCaptureFromFirmwareWithStillImageSettings:"),
-            (IMP)bridgeStreamPrepareStill, (IMP *)&g_originalStreamPrepareStill);
-    if (hasABI(timeMachine, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(timeMachine, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeTimeMachineRender, (IMP *)&g_originalTimeMachineRender);
-    if (hasABI(timeMachine, "_handleSampleBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16"))
-        MSHookMessageEx(timeMachine, sel_registerName("_handleSampleBuffer:"),
-            (IMP)bridgeTimeMachineHandle, (IMP *)&g_originalTimeMachineHandle);
-    if (hasABI(timeMachine, "_isCaptureComplete", "B16@0:8"))
-        MSHookMessageEx(timeMachine, sel_registerName("_isCaptureComplete"),
-            (IMP)bridgeTimeMachineComplete, (IMP *)&g_originalTimeMachineComplete);
-    if (hasABI(output, "emitSampleBuffer:", "v24@0:8^{opaqueCMSampleBuffer=}16"))
-        MSHookMessageEx(output, sel_registerName("emitSampleBuffer:"),
-            (IMP)bridgeOutputEmit, (IMP *)&g_originalOutputEmit);
-    if (hasABI(coordinator, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(coordinator, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeCoordinatorRender, (IMP *)&g_originalCoordinatorRender);
-    if (hasABI(gnr, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(gnr, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeGNRRender, (IMP *)&g_originalGNRRender);
-    if (hasABI(compressor, "renderSampleBuffer:forInput:", "v32@0:8^{opaqueCMSampleBuffer=}16@24"))
-        MSHookMessageEx(compressor, sel_registerName("renderSampleBuffer:forInput:"),
-            (IMP)bridgeCompressorRender, (IMP *)&g_originalCompressorRender);
-    if (hasABI(pressure, "setInitialSemaphoreValue:", "v20@0:8i16"))
-        MSHookMessageEx(pressure, sel_registerName("setInitialSemaphoreValue:"),
-            (IMP)bridgeInitialSemaphore, (IMP *)&g_originalInitialSemaphore);
-    MSHookMessageEx(graph, sel_registerName("connectOutput:toInput:pipelineStage:"),
-        (IMP)redirectedConnect, (IMP *)&g_originalConnect);
-    MSHookMessageEx(g_physicalClass, sel_registerName("start:"),
-        (IMP)suppressedPhysicalStart, (IMP *)&g_originalPhysicalStart);
-    MSHookMessageEx(g_physicalClass, sel_registerName("stop:"),
-        (IMP)suppressedPhysicalStop, (IMP *)&g_originalPhysicalStop);
-    MSHookMessageEx(g_physicalClass, sel_registerName("allocateOrReuseBufferPoolsFromSourceNode:"),
-        (IMP)suppressedPhysicalPools, (IMP *)&g_originalPhysicalPools);
-    if (hasABI(g_physicalClass, "clock", "@16@0:8"))
-        MSHookMessageEx(g_physicalClass, sel_registerName("clock"),
-            (IMP)physicalClockOverride, (IMP *)&g_originalPhysicalClock);
-    Class outputClass = objc_getClass("BWNodeOutput");
-    if (outputClass && hasABI(outputClass,
-        "emitStillImageReferenceFrameBracketedCaptureSequenceNumberMessageWithSequenceNumber:", "v28@0:8q16"))
-        g_originalPhysicalEmitSequence = (void (*)(id, SEL, long long))class_getMethodImplementation(
-            outputClass, sel_registerName(
-            "emitStillImageReferenceFrameBracketedCaptureSequenceNumberMessageWithSequenceNumber:"));
-    MSHookMessageEx(graph, sel_registerName("start:"),
-        (IMP)bridgeGraphStart, (IMP *)&g_originalGraphStart);
-    MSHookMessageEx(graph, sel_registerName("stop:"),
-        (IMP)bridgeGraphStop, (IMP *)&g_originalGraphStop);
-    MSHookMessageEx(graph, sel_registerName("commitConfigurationWithID:error:"),
-        (IMP)bridgeGraphCommit, (IMP *)&g_originalGraphCommit);
-    if (hasABI(graph, "startDeferredSourceNodesIfNeeded", "v16@0:8"))
-        MSHookMessageEx(graph, sel_registerName("startDeferredSourceNodesIfNeeded"),
-            (IMP)bridgeDeferredStartHook, (IMP *)&g_originalDeferredStart);
-    if (hasABI(graph, "startDeferredNodePrepareIfNeededWithCompletionHandler:", "v24@0:8@?16"))
-        MSHookMessageEx(graph, sel_registerName("startDeferredNodePrepareIfNeededWithCompletionHandler:"),
-            (IMP)bridgeDeferredPrepareHook, (IMP *)&g_originalDeferredPrepare);
-    g_hooksReady = g_originalConnect && g_originalPhysicalStart && g_originalPhysicalStop &&
-        g_originalPhysicalPools && g_originalGraphStart && g_originalGraphStop && g_originalGraphCommit;
+    instalarGanchos(0, kPrimeiroGanchoDoGrafo);
+    guardarSequenciaOriginalDoEmitStill();
+    instalarGanchos(kPrimeiroGanchoDoGrafo, kTotalDeGanchos);
+    g_hooksReady = ganchosEssenciaisInstalados();
 }
 
 __attribute__((constructor)) static void iniciarPonte(void) {
