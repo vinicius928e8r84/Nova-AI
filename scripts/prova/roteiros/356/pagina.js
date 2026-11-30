@@ -166,8 +166,16 @@ function prepararOsNomes() {
 function prepararOsTextos() {
   const prova = window.__prova;
   prova.texto = (seletor) => { const elemento = prova.raiz().querySelector(seletor); return elemento ? elemento.textContent.replace(/\s+/g, ' ').trim() : null; };
+  prova.html = (seletor) => {
+    const elemento = prova.raiz().querySelector(seletor);
+    if (!elemento) return null;
+    const copia = elemento.cloneNode(true);
+    copia.querySelectorAll('[data-meter] i').forEach((medidor) => medidor.removeAttribute('style'));
+    copia.querySelectorAll('[data-mdb]').forEach((nivel) => { nivel.textContent = ''; });
+    return prova.itens().reduce((html, item) => html.split(item.id).join(`<${item.name}>`), copia.innerHTML);
+  };
   prova.semNivelDoAudio = (texto) => texto && texto.replace(/(-?\d+|-∞) dB/g, '… dB');
-  prova.semAtraso = (texto) => texto && texto.replace(/Atrasados: \d+/, 'Atrasados: …');
+  prova.semAtraso = (texto) => texto && texto.replace(/Atrasados: \d+/, 'Atrasados: …').replace(/\d+ fps/, '… fps');
 }
 
 function prepararOsCampos() {
@@ -186,6 +194,16 @@ function prepararOsCampos() {
   };
   prova.teclar = (seletor, tecla) => emitir(campo(seletor), new KeyboardEvent('keydown', { key: tecla, bubbles: true, composed: true, cancelable: true }));
   prova.duploClique = (seletor) => emitir(campo(seletor), new MouseEvent('dblclick', { bubbles: true, composed: true, cancelable: true }));
+  prova.arrastarOVolume = (seletor, valor) => {
+    const elemento = campo(seletor);
+    elemento.value = valor;
+    emitir(elemento, new Event('input', { bubbles: true, composed: true }));
+  };
+  prova.menuDe = (seletor) => {
+    const caixa = campo(seletor).getBoundingClientRect();
+    const centro = { clientX: Math.round(caixa.x + caixa.width / 2), clientY: Math.round(caixa.y + caixa.height / 2) };
+    emitir(campo(seletor), new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, ...centro }));
+  };
   prova.camposDoModal = () => {
     const modal = prova.raiz().querySelector('#modal');
     if (!modal) return null;
@@ -210,6 +228,8 @@ function prepararOEstado() {
       rodape: prova.semAtraso(prova.texto('.ostatus')),
       aviso: prova.texto('#toast'),
       modal: prova.texto('#modal'),
+      menu: prova.texto('.ctxm'),
+      html: { docas: prova.html('#docks'), formato: prova.html('#fbar'), modal: prova.html('#modal'), menu: prova.html('.ctxm') },
       camposDoModal: prova.camposDoModal(),
       capturas: prova.capturas,
       escolhas: prova.escolhas,

@@ -53,7 +53,7 @@ function verNaArvore(lado, raiz, trabalho) {
   const env = {
     ...process.env, ...casaIsolada(casa),
     NOVA_PROVA_RAIZ: raiz, NOVA_PROVA_DADOS: path.join(pasta, 'dados'), NOVA_PROVA_SAIDA: pasta,
-    NOVA_PROVA_FIXTURES: path.join(raizDoHead, 'test', 'cam-live', 'fixtures'), NOVA_PROVA_PAGINA: path.join(__dirname, 'pagina.js'), NOVA_PROVA_USB: path.join(__dirname, 'usb.js'),
+    NOVA_PROVA_FIXTURES: path.join(raizDoHead, 'test', 'cam-live', 'fixtures'), NOVA_PROVA_PAGINA: path.join(__dirname, 'pagina.js'), NOVA_PROVA_USB: path.join(__dirname, 'usb.js'), NOVA_PROVA_PAINEIS: path.join(__dirname, 'paineis.js'),
   };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NOVA_SMOKE_TEST;

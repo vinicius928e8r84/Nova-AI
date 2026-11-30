@@ -13,6 +13,7 @@ const SAIDA = process.env.NOVA_PROVA_SAIDA;
 const FIXTURES = process.env.NOVA_PROVA_FIXTURES;
 const { AUXILIARES_DA_PAGINA } = require(process.env.NOVA_PROVA_PAGINA);
 const { desviarOsCanais, iphoneDeProva } = require(process.env.NOVA_PROVA_USB);
+const { criarAFaseDosPaineis } = require(process.env.NOVA_PROVA_PAINEIS);
 
 const PASTAS_DO_APP = ['userData', 'appData', 'documents', 'downloads', 'desktop', 'videos', 'music', 'pictures', 'logs'];
 const PRAZO_GERAL = 420000;
@@ -315,37 +316,7 @@ async function transmitirPeloUsb() {
   }
 }
 
-const digitar = (seletor, valor) => naPagina(`digitar(${argumentos(seletor, valor)})`);
-const mudar = (seletor, valor) => naPagina(`mudar(${argumentos(seletor, valor)})`);
-const aplicarOModal = () => clicar('[data-m="modal-ok"]');
-
-async function configurarODestino() {
-  await mudar('#f-target', 'rtmp');
-  await mudar('#f-preset', 'nova');
-  await digitar('#f-br', '1800');
-}
-
-async function girarPelasPropriedades() {
-  await digitar('#f-rot', '15');
-  await aplicarOModal();
-}
-
-async function renomearAFoto() {
-  await naPagina(`duploClique(${argumentos(`[data-m="item"][data-id="${await naPagina('idDoNome("photo")')}"] .nm`)})`);
-  await digitar('[data-edit]', 'Foto da cena');
-  await naPagina(`teclar(${argumentos('[data-edit]', 'Enter')})`);
-}
-
-async function faseDosPaineis() {
-  await passo('17-abriu-as-configuracoes', () => clicar('[data-m="settings"]'));
-  await passo('18-escolheu-o-rtmp-e-o-servidor-do-nova', configurarODestino);
-  await passo('19-aplicou-as-configuracoes', aplicarOModal);
-  await passo('20-abriu-as-propriedades-da-foto', () => selecionarEClicar('photo', 'src-props'));
-  await passo('21-girou-a-foto-pelas-propriedades', girarPelasPropriedades);
-  await passo('22-renomeou-a-foto', renomearAFoto);
-  await passo('23-abriu-as-propriedades-do-video', () => selecionarEClicar('clip', 'src-props'));
-  await passo('24-fechou-as-propriedades', () => clicar('[data-m="modal-close"]'));
-}
+const { faseDosPaineis, faseDosMenusEDasDocas } = criarAFaseDosPaineis({ passo, naPagina, argumentos, clicar, noItem, selecionarEClicar, esperar });
 
 async function faseDoDesenho() {
   await passo('01-abriu', abrirOCamLive);
@@ -365,9 +336,10 @@ async function faseDoDesenho() {
   await passo('15-ocultou-a-imagem-quebrada', () => noItem('eye', 'quebrada'));
   await passo('16-mostrou-o-padrao-e-selecionou-a-foto', async () => { await noItem('eye', 'Padrão de teste'); await noItem('item', 'photo'); });
   await faseDosPaineis();
-  await passo('25-transmitiu-pelo-rtmp', prepararATransmissao);
-  await passo('26-usb-sem-iphone-recusado', recusadoSemIphone);
-  await passo('27-transmitiu-pelo-usb', transmitirPeloUsb);
+  await faseDosMenusEDasDocas();
+  await passo('33-transmitiu-pelo-rtmp', prepararATransmissao);
+  await passo('34-usb-sem-iphone-recusado', recusadoSemIphone);
+  await passo('35-transmitiu-pelo-usb', transmitirPeloUsb);
   diario.codificadores = await naPagina('codificadores');
   diario.canais = { pedidos: canais.pedidos, envios: canais.envios };
 }
