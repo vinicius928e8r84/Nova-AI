@@ -4,15 +4,32 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { NOME_DO_APP, PORTA_DO_FEED, raizDoHead, registrar, executar } = require('./ambiente');
+const { NOME_DO_APP, PORTA_DO_FEED, PORTA_DO_CDP, raizDoHead, registrar, executar } = require('./ambiente');
 
 const servicos = (nome) => require(path.join(raizDoHead, 'app', 'electron', 'services', nome));
 const ARQUIVO_DA_CHAVE_PUBLICA = path.join('app', 'electron', 'services', 'atualizacao-chave-publica.pem');
 const TEMPO_DO_EMPACOTAMENTO = 840000;
+const ENTRADA_DA_PROVA = path.join('electron', 'prova-entrada.js');
 
 function clonarNodeModules(destino) {
   const origem = fs.realpathSync(path.join(raizDoHead, 'app', 'node_modules'));
-  executar('/bin/cp', ['-Rc', origem, path.join(destino, 'app', 'node_modules')]);
+  const alvo = path.join(destino, 'app', 'node_modules');
+  try {
+    executar('/bin/cp', ['-Rc', origem, alvo]);
+  } catch (_) {
+    fs.rmSync(alvo, { recursive: true, force: true });
+    executar('/bin/cp', ['-R', origem, alvo]);
+  }
+}
+
+function gravarEntradaDaProva({ repo, dadosDoApp }) {
+  const linhas = [
+    "const { app } = require('electron');",
+    `app.setPath('userData', ${JSON.stringify(dadosDoApp)});`,
+    `app.commandLine.appendSwitch('remote-debugging-port', '${PORTA_DO_CDP}');`,
+    "require('./main.js');",
+  ];
+  fs.writeFileSync(path.join(repo, 'app', ENTRADA_DA_PROVA), `${linhas.join('\n')}\n`);
 }
 
 function gravarChaves({ repo, chaves }) {
@@ -33,7 +50,8 @@ function prepararFonte(caminhos) {
   fs.rmSync(pacote);
   clonarNodeModules(caminhos.repo);
   gravarChaves(caminhos);
-  registrar('fonte do app copiada, node_modules clonado e par de chaves de teste gerado');
+  gravarEntradaDaProva(caminhos);
+  registrar('fonte do app copiada, node_modules clonado, par de chaves de teste gerado e pasta de dados do app apontada para a pasta da prova');
 }
 
 function ambienteDoEmpacotador() {
@@ -47,7 +65,7 @@ function argumentosDoEmpacotador({ versao, saida }) {
     '--mac', 'zip', '--arm64', '--publish', 'never', '--config.npmRebuild=false',
     '--config.appId=local.nova.prova382', `--config.productName=${NOME_DO_APP}`,
     '--config.extraMetadata.name=nova-prova382', `--config.extraMetadata.productName=${NOME_DO_APP}`,
-    `--config.extraMetadata.version=${versao}`,
+    `--config.extraMetadata.version=${versao}`, `--config.extraMetadata.main=${ENTRADA_DA_PROVA}`,
     '--config.publish.provider=generic', `--config.publish.url=http://127.0.0.1:${PORTA_DO_FEED}/`,
     `--config.directories.output=${saida}`,
   ];

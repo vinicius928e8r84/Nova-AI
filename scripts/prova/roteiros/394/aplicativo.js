@@ -7,8 +7,6 @@ const { spawnSync } = require('child_process');
 const { NOME_DO_APP, executar, esperar, registrar } = require('./ambiente');
 const { conectarNaJanela } = require('./cdp');
 
-const pastaDeDadosDoApp = () => path.join(executar('/usr/bin/getconf', ['DARWIN_USER_TEMP_DIR']), 'nova-test-instance');
-
 function versaoDoPlist(app) {
   return executar('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), 'CFBundleShortVersionString']);
 }
@@ -46,5 +44,5 @@ const sobrasNaPastaDoApp = (caminhos) => fs.readdirSync(path.dirname(caminhos.in
 const pastaDeCacheDoAtualizador = () => path.join(os.userInfo().homedir, 'Library', 'Caches', 'nova-prova382-updater');
 
 module.exports = {
-  pastaDeDadosDoApp, versaoDoPlist, pidsDoApp, instalarONaPastaDeProva, abrirOApp, pararOsPidsSalvos, sobrasNaPastaDoApp, pastaDeCacheDoAtualizador,
+  versaoDoPlist, pidsDoApp, instalarONaPastaDeProva, abrirOApp, pararOsPidsSalvos, sobrasNaPastaDoApp, pastaDeCacheDoAtualizador,
 };
