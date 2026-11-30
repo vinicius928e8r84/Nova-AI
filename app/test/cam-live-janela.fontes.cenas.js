@@ -1,7 +1,7 @@
 'use strict';
 
 const { aguardar, avaliar, abrirPagina } = require('./cam-live-janela.palco');
-const { auxiliaresDasFontes } = require('./cam-live-janela.fontes.pagina');
+const { auxiliaresDasFontes } = require('./cam-live-janela.fontes.pagina.cenas');
 
 const FOTO = ['/fixtures/photo.png', 'photo.png', 'image/png'];
 const TOM = ['/fixtures/tone.wav', 'tone.wav', 'audio/wav'];
