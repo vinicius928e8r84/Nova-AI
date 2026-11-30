@@ -136,13 +136,13 @@ static void instalarNosFalsos(const char *abiDoNoDoFunil) {
     classeNomeada("BWVideoCompressorNode");
 }
 
-static id formatoDeVideo(int largura, int altura) {
+static id formatoDeVideoDoGrafo(int largura, int altura) {
     CMVideoFormatDescriptionRef formato = NULL;
     CMVideoFormatDescriptionCreate(NULL, kCMVideoCodecType_JPEG, largura, altura, NULL, &formato);
     return CFBridgingRelease(formato);
 }
 
-static id formatoDeAudio(void) {
+static id formatoDeAudioDoGrafo(void) {
     AudioStreamBasicDescription descricao = {44100, kAudioFormatLinearPCM, kAudioFormatFlagIsSignedInteger, 2, 1, 2, 1, 16, 0};
     CMAudioFormatDescriptionRef formato = NULL;
     CMAudioFormatDescriptionCreate(NULL, &descricao, 0, NULL, 0, NULL, NULL, &formato);
@@ -356,7 +356,7 @@ static void compressorComGravacaoDiretaDesligada(void) {
 static void videoCriaFonteELiga(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
-    FalsoFisico *fisico = novoFisico(formatoDeVideo(1920, 1080), nil);
+    FalsoFisico *fisico = novoFisico(formatoDeVideoDoGrafo(1920, 1080), nil);
     FalsaEntrada *entrada = novaEntrada(nil);
     conferir(@"grafo: vídeo liga", ligarNoGrafo(grafo, fisico.videoCaptureOutput, entrada), YES);
     conferir(@"grafo: vídeo cria uma fonte", nosCriados.count == 1, YES);
@@ -369,7 +369,7 @@ static void videoCriaFonteELiga(void) {
 static void videoMarcaOContexto(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
-    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, formatoDeVideo(1920, 1080), nil);
+    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, formatoDeVideoDoGrafo(1920, 1080), nil);
     OBSBridgeContext *contexto = contextoDe(fisico);
     conferir(@"grafo: vídeo marca o vídeo como ligado", contexto.videoConnected, YES);
     conferir(@"grafo: vídeo não marca a foto", contexto.stillConnected, NO);
@@ -420,7 +420,7 @@ static void tamanhoDoVideoLimites(void) {
         {4097, 1080, 1584, 1188}, {1920, 4097, 1584, 1188}};
     for (size_t i = 0; i < sizeof(casos) / sizeof(casos[0]); i++) {
         prepararGrafoDeTeste();
-        FalsoFisico *fisico = fisicoLigadoPeloVideo(novoGrafo(), formatoDeVideo(casos[i][0], casos[i][1]), nil);
+        FalsoFisico *fisico = fisicoLigadoPeloVideo(novoGrafo(), formatoDeVideoDoGrafo(casos[i][0], casos[i][1]), nil);
         NSString *nome = [NSString stringWithFormat:@"grafo: tamanho %dx%d vira %dx%d", casos[i][0], casos[i][1], casos[i][2], casos[i][3]];
         conferirTamanhoDoVideo(nome, fisico, casos[i][2], casos[i][3]);
     }
@@ -431,16 +431,16 @@ static void tamanhoDoVideoSemFormato(void) {
     conferirTamanhoDoVideo(@"grafo: sem formato usa 1584x1188", fisicoLigadoPeloVideo(novoGrafo(), nil, nil), 1584, 1188);
     prepararGrafoDeTeste();
     conferirTamanhoDoVideo(@"grafo: sem formato ao vivo usa o formato da saída",
-        fisicoLigadoPeloVideo(novoGrafo(), nil, formatoDeVideo(1280, 720)), 1280, 720);
+        fisicoLigadoPeloVideo(novoGrafo(), nil, formatoDeVideoDoGrafo(1280, 720)), 1280, 720);
     prepararGrafoDeTeste();
     conferirTamanhoDoVideo(@"grafo: formato que não é de vídeo usa 1584x1188",
-        fisicoLigadoPeloVideo(novoGrafo(), formatoDeAudio(), nil), 1584, 1188);
+        fisicoLigadoPeloVideo(novoGrafo(), formatoDeAudioDoGrafo(), nil), 1584, 1188);
 }
 
 static void fotoCriaFonteELiga(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
-    FalsoFisico *fisico = novoFisico(formatoDeVideo(1920, 1080), nil);
+    FalsoFisico *fisico = novoFisico(formatoDeVideoDoGrafo(1920, 1080), nil);
     FalsaEntrada *entrada = novaEntrada(nil);
     conferir(@"grafo: foto liga", ligarNoGrafo(grafo, fisico.stillImageOutput, entrada), YES);
     conferir(@"grafo: foto cria a fonte de 4032x3024",
