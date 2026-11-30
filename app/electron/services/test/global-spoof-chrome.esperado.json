@@ -171,15 +171,15 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -187,7 +187,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -368,15 +368,15 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -384,7 +384,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -565,7 +565,7 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
@@ -573,11 +573,11 @@
           "[GlobalSpoof] Failed to run Chrome cleanup: pkill status 2"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -585,7 +585,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -766,7 +766,7 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
@@ -774,11 +774,11 @@
           "[GlobalSpoof] Failed to run Chrome cleanup: spawn pkill ENOENT"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -786,7 +786,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -967,7 +967,7 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
@@ -975,11 +975,11 @@
           "[GlobalSpoof] Failed to run Chrome cleanup: spawnSync falhou"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -987,7 +987,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -1184,19 +1184,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -1204,7 +1204,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -1401,7 +1401,7 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
@@ -1409,11 +1409,11 @@
           "[GlobalSpoof] Failed to run Chrome cleanup: execSync falhou"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -1421,7 +1421,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -1606,19 +1606,19 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -1626,7 +1626,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -1668,11 +1668,11 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ]
       ],
@@ -1714,15 +1714,15 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/inexistente/temp_canvas.webm"
         ]
       ],
@@ -1971,27 +1971,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -1999,7 +1999,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -2248,27 +2248,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -2276,7 +2276,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -2525,27 +2525,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf transpose=1,setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -2553,7 +2553,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -2802,27 +2802,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf transpose=1,transpose=1,setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -2830,7 +2830,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -3079,27 +3079,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf transpose=2,setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -3107,7 +3107,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -3356,27 +3356,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -3384,7 +3384,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -3633,27 +3633,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -3661,7 +3661,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -3756,23 +3756,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ]
       ],
@@ -3867,23 +3867,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ]
       ],
@@ -3978,23 +3978,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ]
       ],
@@ -4089,23 +4089,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ]
       ],
@@ -4362,27 +4362,27 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1080x1920"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -4390,7 +4390,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -4621,23 +4621,23 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1280x720"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] FFmpeg Y4M args: -y -i <raiz>/nova_webcam_hijack/temp_canvas.webm -f yuv4mpegpipe -c:v rawvideo -pix_fmt yuv420p -crf 0 -b:v 20000k -minrate 12000k -maxrate 20000k -bufsize 20000k -colorspace bt709 -color_primaries bt709 -r 29.97 -vf setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:20[blurred];[original]scale=810:1440:flags=lanczos:force_original_aspect_ratio=increase,crop=810:1440,eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0,format=yuv420p -sws_flags lanczos -map_metadata -1 -fflags +bitexact -flags:v +bitexact -metadata creation_time=\"now\" <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Y4M generated: <raiz>/nova_webcam_hijack/fake_cam.y4m"
         ],
         [
@@ -4645,7 +4645,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -4842,19 +4842,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -4862,7 +4862,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5039,23 +5039,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5236,15 +5236,15 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -5252,7 +5252,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5413,19 +5413,19 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5602,23 +5602,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5795,23 +5795,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -5972,19 +5972,19 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -6142,23 +6142,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -6336,23 +6336,23 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -6547,19 +6547,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -6567,7 +6567,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -6746,15 +6746,15 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -6762,7 +6762,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -6959,19 +6959,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -6979,7 +6979,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -7174,19 +7174,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1440x900"
         ],
         [
@@ -7194,7 +7194,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -7389,19 +7389,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1440x900"
         ],
         [
@@ -7409,7 +7409,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -7606,19 +7606,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -7626,7 +7626,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -7821,19 +7821,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1440x900"
         ],
         [
@@ -7841,7 +7841,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -8038,19 +8038,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -8058,7 +8058,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -8253,19 +8253,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1366x768"
         ],
         [
@@ -8273,7 +8273,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -8480,19 +8480,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1080x1920"
         ],
         [
@@ -8500,7 +8500,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -8697,19 +8697,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -8717,7 +8717,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -8898,15 +8898,15 @@
       ],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -8914,7 +8914,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -9109,19 +9109,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 412x915"
         ],
         [
@@ -9129,7 +9129,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -9324,19 +9324,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 412x915"
         ],
         [
@@ -9344,7 +9344,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -9387,11 +9387,11 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ]
       ],
@@ -9432,11 +9432,11 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ]
       ],
@@ -9631,19 +9631,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -9651,7 +9651,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -9848,19 +9848,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -9868,7 +9868,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],
@@ -10065,19 +10065,19 @@
       "sinais": [],
       "mensagens": [
         [
-          "log",
+          "info",
           "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
         ],
         [
@@ -10085,7 +10085,7 @@
           "[GlobalSpoof] Ambient audio file generated."
         ],
         [
-          "log",
+          "info",
           "[GlobalSpoof] Chrome launched PID=4242"
         ]
       ],

@@ -207,7 +207,8 @@ const MENSAGENS_DO_CHROME = /^\[GlobalSpoof\] (Checking for orphaned|Cleaned up|
 
 function gravarMensagens() {
   const originais = { log: console.log, info: console.info, error: console.error };
-  for (const nivel of Object.keys(originais)) console[nivel] = (...partes) => palco.mensagens.push([nivel, partes.join(' ')]);
+  const gravar = (nivel) => (...partes) => palco.mensagens.push([nivel, partes.join(' ')]);
+  Object.assign(console, { log: gravar('info'), info: gravar('info'), error: gravar('error') });
   return () => Object.assign(console, originais);
 }
 
