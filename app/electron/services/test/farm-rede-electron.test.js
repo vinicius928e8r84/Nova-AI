@@ -69,8 +69,9 @@ function prepararARede(roteiro) {
 const proximoCiclo = () => new Promise((resolve) => setImmediate(resolve));
 
 function pedirOLoginDoProxy(requisicao, respostas) {
-  requisicao.emit('login', { isProxy: true }, (...argumentos) => respostas.proxy.push(argumentos));
-  requisicao.emit('login', { isProxy: false }, (...argumentos) => respostas.outro.push(argumentos));
+  for (const [isProxy, quem] of [[true, 'proxy'], [false, 'outro']]) {
+    requisicao.emit('login', { isProxy }, (...argumentos) => respostas[quem].push(argumentos));
+  }
 }
 
 function entregarOGeo(requisicao) {
