@@ -1,0 +1,40 @@
+'use strict';
+
+const { acharOIphone, conferir, doApp, esperar, executar, montarOServico, naoDeu, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
+
+const NOME_COM_VERSAO = /\(iOS \d+(\.\d+)+\)$/;
+const FUSO_DO_IPHONE = /^[A-Za-z_]+\/[A-Za-z_]+/;
+
+function encerrarOsNovos(antes) {
+  const novos = processosPorNome('iproxy.exe').filter(pid => !antes.includes(pid));
+  for (const pid of novos) executar('taskkill', ['/F', '/PID', String(pid)]);
+  return novos;
+}
+
+async function provarOSsh(celular) {
+  const { garantirTunelDoAparelho } = doApp('iphone-setup/setup-ssh');
+  const aberto = await garantirTunelDoAparelho();
+  conferir('o app abre o túnel USB até o ssh do iPhone', aberto === true, `túnel aberto: ${aberto}`);
+  if (!aberto) return;
+  const sistema = await celular.iosSsh('uname -sm');
+  conferir('o ssh real do app executa um comando no iPhone', sistema.ok && /Darwin/.test(sistema.stdout), sistema.ok ? sistema.stdout.trim() : sistema.error);
+  const fuso = await celular.iosDeviceTimeZone();
+  conferir('o app lê o fuso do iPhone pelo ssh', FUSO_DO_IPHONE.test(String(fuso)), String(fuso));
+}
+
+async function provarOIphone() {
+  prepararOAmbiente('iphone', { iphone: true });
+  const celular = montarOServico();
+  const aparelho = await acharOIphone(celular);
+  if (!aparelho) return naoDeu('iPhone', 'sem iPhone ligado por USB');
+  conferir('o iPhone aparece com o nome e o (iOS versão) de sempre', NOME_COM_VERSAO.test(aparelho.name), aparelho.name);
+  const antes = processosPorNome('iproxy.exe');
+  try {
+    await provarOSsh(celular);
+  } finally {
+    await esperar(300);
+    console.log(`iproxy criados pela prova e encerrados: ${encerrarOsNovos(antes).length}`);
+  }
+}
+
+terminar(provarOIphone);

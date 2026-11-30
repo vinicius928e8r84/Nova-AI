@@ -3,7 +3,7 @@
 const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { acharOAndroid, conferir, doApp, esperar, executar, filhosDoProcesso, montarOServico, naoDeu, prepararOAmbiente, terminar } = require('./comum');
+const { acharOAndroid, conferir, doApp, esperar, executar, filhosDoProcesso, gerarVideo, montarOServico, naoDeu, prepararOAmbiente, terminar } = require('./comum');
 
 const REGRA_DO_REVERSE = 'tcp:1935 tcp:11935';
 const ENDERECO_DO_SERVIDOR = 'rtmp://127.0.0.1:11935/live/nova';
@@ -13,13 +13,6 @@ const RODADAS = 2;
 
 const rtmp = () => doApp('rtmp-server');
 const ffmpegDoApp = () => doApp('tool-paths').ffmpeg();
-
-function gerarVideo(pasta) {
-  const arquivo = path.join(pasta, 'cena.mkv');
-  const argumentos = ['-y', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=15', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '4', '-c:v', 'libx264', '-c:a', 'aac', '-f', 'matroska', arquivo];
-  const feito = executar(ffmpegDoApp(), argumentos, 60000);
-  return feito.codigo === 0 ? arquivo : null;
-}
 
 function lerDoServidor() {
   return new Promise(resolve => {

@@ -9,7 +9,7 @@ const RAIZ = process.env.NOVA_LOTE_RAIZ || process.cwd();
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
 const CASA = os.homedir();
 const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstaller'];
-const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU' };
+const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU', achado: 'ACHADO' };
 const resultados = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
@@ -22,6 +22,7 @@ function registrar(estado, nome, detalhe) {
 
 const conferir = (nome, passou, detalhe) => registrar(passou ? 'passou' : 'falhou', nome, detalhe);
 const naoDeu = (nome, motivo) => registrar('naoDeu', nome, motivo);
+const achado = (nome, detalhe) => registrar('achado', nome, detalhe);
 
 function criarPasta(...partes) {
   const pasta = path.join(...partes);
@@ -43,7 +44,9 @@ function copiarFerramentasUsb(destino) {
 
 function copiarChaveDoIphone(dados) {
   const chaves = criarPasta(dados, 'iphone-ssh');
-  fs.copyFileSync(process.env.NOVA_PROVA_CHAVE_IPHONE, path.join(chaves, 'id_iphone'));
+  const destino = path.join(chaves, 'id_iphone');
+  fs.copyFileSync(process.env.NOVA_PROVA_CHAVE_IPHONE, destino);
+  executar('icacls', [destino, '/inheritance:r', '/grant:r', `${os.userInfo().username}:F`]);
 }
 
 function prepararOAmbiente(prefixo, { iphone = false } = {}) {
@@ -71,6 +74,13 @@ function executar(programa, argumentos, tempo = 30000) {
   } catch (erro) {
     return { codigo: erro.status ?? 1, saida: `${erro.stdout || ''}${erro.stderr || ''}` };
   }
+}
+
+function gerarVideo(pasta) {
+  const arquivo = path.join(pasta, 'cena.mkv');
+  const argumentos = ['-y', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=15', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '4', '-c:v', 'libx264', '-c:a', 'aac', '-f', 'matroska', arquivo];
+  const feito = executar(doApp('tool-paths').ffmpeg(), argumentos, 60000);
+  return feito.codigo === 0 ? arquivo : null;
 }
 
 function filhosDoProcesso(pai, nome) {
@@ -106,6 +116,6 @@ function terminar(corpo) {
 }
 
 module.exports = {
-  CASA, RAIZ, acharOAndroid, acharOIphone, conferir, criarPasta, doApp, esperar, executar, filhosDoProcesso,
-  montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar,
+  CASA, RAIZ, acharOAndroid, acharOIphone, achado, conferir, criarPasta, doApp, esperar, executar, filhosDoProcesso,
+  gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar,
 };
