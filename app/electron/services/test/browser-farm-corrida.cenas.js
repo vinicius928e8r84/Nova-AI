@@ -448,6 +448,43 @@ const cenasDeParadaNaJanela = [
   cenaDeCorridaNaJanela(`só levantar o aviso de parar na janela ${nome}`, {}, { ...extras, gatilhos: pararQuando(quando, levantarOAviso) }),
 ]);
 
+const abrirOLoginDurante = (id, plataforma = 'youtube') => ambiente => { ambiente.corridas.push(ambiente.servico.openLoginBrowser(id, plataforma)); };
+
+const cenasDoLoginDuranteACorrida = [
+  cena('navegador: o login de outro perfil durante a corrida é recusado', {
+    perfis: [PERFIL, OUTRO_PERFIL],
+    gatilhos: [gatilho(aoDizer('Page loaded'), abrirOLoginDurante('profile_02'))],
+  }),
+  cena('navegador: o login de outro perfil enquanto o navegador abre é recusado', {
+    perfis: [PERFIL, OUTRO_PERFIL],
+    gatilhos: [gatilho(aoDizer('Launching CHROME via'), abrirOLoginDurante('profile_02'))],
+  }),
+  cena('navegador: o login do mesmo perfil durante a corrida traz o navegador para a frente', {
+    gatilhos: [gatilho(aoDizer('Page loaded'), abrirOLoginDurante('profile_01'))],
+  }),
+  cena('navegador: o login de outro perfil depois da corrida acabar abre normalmente', {
+    perfis: [PERFIL, OUTRO_PERFIL],
+    acao: emSequencia(correr(), ({ servico }) => servico.openLoginBrowser('profile_02', 'youtube')),
+  }),
+  cena('navegador: o login de outro perfil depois de uma corrida que falhou abre normalmente', {
+    perfis: [PERFIL, OUTRO_PERFIL],
+    falhasDeLancamento: ['um', 'dois', 'três'],
+    acao: emSequencia(correr(), ({ servico }) => servico.openLoginBrowser('profile_02', 'youtube')),
+  }),
+  cena('navegador: o login de outro perfil depois de uma corrida que quebrou abre normalmente', {
+    perfis: [PERFIL, OUTRO_PERFIL],
+    disfarceLanca: 'disfarce quebrou',
+    acao: emSequencia(correr(), ({ servico }) => servico.openLoginBrowser('profile_02', 'youtube')),
+  }),
+  cenaNaJanela('janela: o login de outro perfil durante a corrida não é recusado', {
+    perfis: [PERFIL_NA_JANELA, perfilNumero(2, PERFIL_NA_JANELA)],
+    gatilhos: [gatilho(aoDizer('Page loaded'), abrirOLoginDurante('profile_02'))],
+  }),
+  cenaNaJanela('janela: o login do mesmo perfil durante a corrida dá foco à janela', {
+    gatilhos: [gatilho(aoDizer('Page loaded'), abrirOLoginDurante('profile_01'))],
+  }),
+];
+
 const cenasDoStatus = ['success', 'error', 'running', 'idle'].flatMap(status => [
   cena(`_updateStatus ${status} com data falsa e janela principal`, { acao: emSequencia(preparando(({ servico }) => servico._updateStatus('profile_01', status))) }),
   cena(`_updateStatus ${status} sem janela principal`, { semJanelaPrincipal: true, acao: emSequencia(preparando(({ servico }) => servico._updateStatus('profile_01', status))) }),
@@ -504,6 +541,7 @@ const CENAS = preparoDaPasta([
   ...cenasDeJanelaDestruida,
   ...cenasDeParadaNoNavegador,
   ...cenasDeParadaNaJanela,
+  ...cenasDoLoginDuranteACorrida,
   ...cenasDoStatus,
   ...cenasDoStatusNaCorrida,
 ]);

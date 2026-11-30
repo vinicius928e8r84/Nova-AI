@@ -115589,6 +115589,5274 @@
       ]
     ]
   },
+  "navegador: o login de outro perfil durante a corrida é recusado": {
+    "resultado": {
+      "retorno": "<undefined>",
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        },
+        {
+          "cumprida": {
+            "success": false,
+            "error": "Another profile login browser is already open. Please close it first."
+          }
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "success",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "success",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ]
+    ]
+  },
+  "navegador: o login de outro perfil enquanto o navegador abre é recusado": {
+    "resultado": {
+      "retorno": "<undefined>",
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        },
+        {
+          "cumprida": {
+            "success": false,
+            "error": "Another profile login browser is already open. Please close it first."
+          }
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "success",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "success",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ]
+    ]
+  },
+  "navegador: o login do mesmo perfil durante a corrida traz o navegador para a frente": {
+    "resultado": {
+      "retorno": "<undefined>",
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        },
+        {
+          "cumprida": {
+            "success": true
+          }
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 1 profiles | 1 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 1 profiles | 1 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 1,
+          "batches": 1
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/1 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/1 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 1
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "pagina.bringToFront"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ]
+    ]
+  },
+  "navegador: o login de outro perfil depois da corrida acabar abre normalmente": {
+    "resultado": {
+      "retorno": [
+        {
+          "success": true
+        }
+      ],
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [
+          "profile_02"
+        ],
+        "janelas": [],
+        "emUso": [
+          "profile_02"
+        ],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "success",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:dad3804327e2f6e71c9bae738861618d2f7ac0f55169d7761189bdfe1e6ed2a1:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "success",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME Browser for login..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME Browser for login...",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Starting CHROME via Playwright launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Starting CHROME via Playwright launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Navigating to https://accounts.google.com/signin"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Navigating to https://accounts.google.com/signin",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://accounts.google.com/signin",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "setInterval",
+        2000
+      ],
+      [
+        "contexto.on",
+        "close"
+      ]
+    ]
+  },
+  "navegador: o login de outro perfil depois de uma corrida que falhou abre normalmente": {
+    "resultado": {
+      "retorno": [
+        {
+          "success": true
+        }
+      ],
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [
+          "profile_02"
+        ],
+        "janelas": [],
+        "emUso": [
+          "profile_02"
+        ],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "error",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "success",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Attempt 1/3 failed: um"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Attempt 1/3 failed: um",
+          "type": "warn"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Attempt 2: Clearing corrupted profile dir..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Attempt 2: Clearing corrupted profile dir...",
+          "type": "warn"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Attempt 2/3 failed: dois"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Attempt 2/3 failed: dois",
+          "type": "warn"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Attempt 3: Final retry with fresh profile..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Attempt 3: Final retry with fresh profile...",
+          "type": "warn"
+        }
+      ],
+      [
+        "setTimeout",
+        3500
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Attempt 3/3 failed: três"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Attempt 3/3 failed: três",
+          "type": "warn"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ❌ CHROME failed after retries: três"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "❌ CHROME failed after retries: três",
+          "type": "error"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "error",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://www.youtube.com/watch?v=abc",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "pagina.evaluate",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "pagina.evaluate",
+        "<função>"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "pagina.evaluate",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.evaluate",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "success",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME Browser for login..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME Browser for login...",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Starting CHROME via Playwright launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Starting CHROME via Playwright launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:15bd0cb7bb725904a8476a3ac703db44d1e6fb572b37747109d5e3d41eb3d85f:21"
+      ],
+      [
+        "contexto.addInitScript",
+        "sha256:c723bd38d68801249d951163200ad75358a303da1755945ae9c076668ac26a6c:579"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Navigating to https://accounts.google.com/signin"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Navigating to https://accounts.google.com/signin",
+          "type": "info"
+        }
+      ],
+      [
+        "pagina.goto",
+        "https://accounts.google.com/signin",
+        {
+          "timeout": 15000,
+          "waitUntil": "domcontentloaded"
+        }
+      ],
+      [
+        "setInterval",
+        2000
+      ],
+      [
+        "contexto.on",
+        "close"
+      ]
+    ]
+  },
+  "navegador: o login de outro perfil depois de uma corrida que quebrou abre normalmente": {
+    "resultado": {
+      "retorno": [
+        {
+          "success": false,
+          "error": "Failed to launch CHROME Browser: disfarce quebrou"
+        }
+      ],
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "error",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "error",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {}
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "error",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "error",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 1,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_01",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ⚠️ Error during run: disfarce quebrou"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "⚠️ Error during run: disfarce quebrou",
+          "type": "error"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "error",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME via launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME via launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ⚠️ Error during run: disfarce quebrou"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "⚠️ Error during run: disfarce quebrou",
+          "type": "error"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "error",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "contexto.close"
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Launching CHROME Browser for login..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Launching CHROME Browser for login...",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Starting CHROME via Playwright launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Starting CHROME via Playwright launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Attempt 1/3 failed: disfarce quebrou"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Attempt 1/3 failed: disfarce quebrou",
+          "type": "warn"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Attempt 2: Clearing corrupted profile directory..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Attempt 2: Clearing corrupted profile directory...",
+          "type": "warn"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Starting CHROME via Playwright launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Starting CHROME via Playwright launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Attempt 2/3 failed: disfarce quebrou"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Attempt 2/3 failed: disfarce quebrou",
+          "type": "warn"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Attempt 3: Final retry with fresh profile..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Attempt 3: Final retry with fresh profile...",
+          "type": "warn"
+        }
+      ],
+      [
+        "setTimeout",
+        3500
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] [Launch] Platform=windows Mode=custom Size=800x600"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "[Launch] Platform=windows Mode=custom Size=800x600",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Starting CHROME via Playwright launchPersistentContext..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Starting CHROME via Playwright launchPersistentContext...",
+          "type": "info"
+        }
+      ],
+      [
+        "chromium.launchPersistentContext",
+        "<dados>/farm_profiles/profile_02",
+        {
+          "executablePath": "/navegador/chrome",
+          "headless": false,
+          "slowMo": 400,
+          "viewport": {
+            "width": 800,
+            "height": 600
+          },
+          "userAgent": "UA-DE-TESTE",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
+          "locale": "en-US",
+          "geolocation": {
+            "latitude": 0,
+            "longitude": 0,
+            "accuracy": 1
+          },
+          "permissions": [
+            "geolocation"
+          ],
+          "args": [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--lang=en-US",
+            "--window-size=800,600"
+          ],
+          "ignoreDefaultArgs": [
+            "--enable-automation"
+          ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Attempt 3/3 failed: disfarce quebrou"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Attempt 3/3 failed: disfarce quebrou",
+          "type": "warn"
+        }
+      ]
+    ]
+  },
+  "janela: o login de outro perfil durante a corrida não é recusado": {
+    "resultado": {
+      "retorno": "<undefined>",
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        },
+        {
+          "cumprida": {
+            "success": true
+          }
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null,
+          "profile_02": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          },
+          {
+            "id": "profile_02",
+            "status": "success",
+            "lastRun": "<data 3>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {
+        "persist:farm_profile_01": [],
+        "persist:farm_profile_02": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      },
+      {
+        "id": "profile_02",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 3,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 2 profiles | 2 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 2,
+          "batches": 2
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_02",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "Nova Farm Login — Profile 02",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://accounts.google.com/signin"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Browser opened for login at https://accounts.google.com/signin"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Browser opened for login at https://accounts.google.com/signin",
+          "type": "info"
+        }
+      ],
+      [
+        "setInterval",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 389, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ⏱ Next batch in 2s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "⏱ Next batch in 2s...",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2/2 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2/2 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 2,
+          "totalBatches": 2
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_02",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 02",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 235, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_02",
+          "status": "success",
+          "lastRun": "<data 4>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_02] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_02",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 2 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 2 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ]
+    ]
+  },
+  "janela: o login do mesmo perfil durante a corrida dá foco à janela": {
+    "resultado": {
+      "retorno": "<undefined>",
+      "corridas": [
+        {
+          "cumprida": "<undefined>"
+        },
+        {
+          "cumprida": {
+            "success": true
+          }
+        }
+      ],
+      "estado": {
+        "rodando": false,
+        "parar": false,
+        "corrida": "0.48578827548772097",
+        "contextos": [],
+        "janelas": [],
+        "emUso": [],
+        "abrindo": [],
+        "pastas": {
+          "profile_01": null
+        },
+        "gravados": [
+          {
+            "id": "profile_01",
+            "status": "success",
+            "lastRun": "<data 1>",
+            "email": "<undefined>"
+          }
+        ]
+      },
+      "tratadores": {
+        "persist:farm_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "success",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 2,
+    "chamadas": [
+      [
+        "setTimeout",
+        1000
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🚀 Farm started — 1 profiles | 1 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🚀 Farm started — 1 profiles | 1 batches | Action: LIKE | URL: https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:started",
+        {
+          "total": 1,
+          "batches": 1
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1/1 — 1 profiles ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1/1 — 1 profiles ═══",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:batch-start",
+        {
+          "batchNo": 1,
+          "totalBatches": 1
+        }
+      ],
+      [
+        "setTimeout",
+        0
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🌐 Launching browser..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🌐 Launching browser...",
+          "type": "info"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "running",
+          "lastRun": "<undefined>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        {
+          "cache": true
+        }
+      ],
+      [
+        "session.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "BrowserWindow",
+        {
+          "width": 800,
+          "height": 600,
+          "title": "[Farm Running] Profile 01",
+          "webPreferences": {
+            "session": "<sessão>",
+            "nodeIntegration": false,
+            "contextIsolation": true,
+            "webSecurity": false
+          },
+          "autoHideMenuBar": true,
+          "show": true
+        }
+      ],
+      [
+        "webContents.setUserAgent",
+        "UA-DE-TESTE"
+      ],
+      [
+        "webContents.on",
+        "did-navigate"
+      ],
+      [
+        "webContents.on",
+        "did-finish-load"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 📍 Navigating → https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "📍 Navigating → https://www.youtube.com/watch?v=abc",
+          "type": "info"
+        }
+      ],
+      [
+        "setTimeout",
+        12000
+      ],
+      [
+        "webContents.once",
+        "dom-ready"
+      ],
+      [
+        "webContents.once",
+        "did-finish-load"
+      ],
+      [
+        "janela.loadURL",
+        "https://www.youtube.com/watch?v=abc"
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✓ Page loaded — human delay 3s..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✓ Page loaded — human delay 3s...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "janela.focus"
+      ],
+      [
+        "setTimeout",
+        2000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "webContents.executeJavaScript",
+        "detectar-email",
+        "sha256:6b67d5e45fe5314c419de9536635a0e028c0e458d04d17a81c5e4f8c64516cf2:2598"
+      ],
+      [
+        "setTimeout",
+        1500
+      ],
+      [
+        "webContents.executeJavaScript",
+        "rolagem",
+        "window.scrollBy({ top: 389, behavior: 'smooth' })"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "webContents.executeJavaScript",
+        "fechar-avisos",
+        "sha256:2fbdd2a113f973795111e339fdfe3b86d749a3c66818c252cefd049e8b45c9c3:1909"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Platform: youtube | Action: like"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Platform: youtube | Action: like",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 👍 Looking for Like button..."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "👍 Looking for Like button...",
+          "type": "info"
+        }
+      ],
+      [
+        "webContents.executeJavaScript",
+        "acao",
+        "sha256:d65dbf9495f23d4a0db0f3d2de65e6c31b7052da86c378fbca87e5d3e08afe2a:1569"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] ✅ LIKE done!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "✅ LIKE done!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:profile-update",
+        {
+          "profileId": "profile_01",
+          "status": "success",
+          "lastRun": "<data 2>",
+          "email": "<undefined>"
+        }
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "janela.close"
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] 🔒 Browser closed — session saved"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "🔒 Browser closed — session saved",
+          "type": "info"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] ═══ BATCH 1 COMPLETE — RAM freed ═══"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "═══ BATCH 1 COMPLETE — RAM freed ═══",
+          "type": "success"
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][SYSTEM] 🏁 Farm complete!"
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "SYSTEM",
+          "msg": "🏁 Farm complete!",
+          "type": "success"
+        }
+      ],
+      [
+        "mainWindow.send",
+        "farm:completed",
+        {
+          "stopped": false
+        }
+      ]
+    ]
+  },
   "_updateStatus success com data falsa e janela principal": {
     "resultado": {
       "retorno": [],
