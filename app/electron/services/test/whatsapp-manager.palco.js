@@ -4,6 +4,8 @@ const path = require('path');
 const { EventEmitter } = require('events');
 
 const CAMINHO_DO_MANAGER = path.join(__dirname, '..', 'whatsapp-manager.js');
+const CAMINHOS_DOS_MODULOS = ['whatsapp-manager', 'whatsapp-acoes-do-dono', 'whatsapp-navegador', 'whatsapp-perfil', 'whatsapp-voz']
+  .map(nome => path.join(__dirname, '..', `${nome}.js`));
 const PASTA_DO_USUARIO = '/dados';
 const PASTA_DO_PROJETO = '/projeto';
 const AGORA = 1790000000000;
@@ -15,7 +17,7 @@ let carregamentoAtual = null;
 const carregarOriginal = Module._load;
 
 Module._load = function (pedido, pai, ...resto) {
-  const falso = carregamentoAtual && pai?.filename === CAMINHO_DO_MANAGER ? carregamentoAtual.modulos[pedido] : undefined;
+  const falso = carregamentoAtual && CAMINHOS_DOS_MODULOS.includes(pai?.filename) ? carregamentoAtual.modulos[pedido] : undefined;
   if (falso !== undefined) return falso;
   return carregarOriginal.call(this, pedido, pai, ...resto);
 };
@@ -271,7 +273,7 @@ function instalar(ambiente) {
   return () => {
     carregamentoAtual = null;
     desfazer.reverse().forEach(refazer => refazer());
-    delete require.cache[CAMINHO_DO_MANAGER];
+    CAMINHOS_DOS_MODULOS.forEach(caminho => { delete require.cache[caminho]; });
   };
 }
 
@@ -298,7 +300,7 @@ async function encenar(cena) {
   const ambiente = criarAmbiente(cena);
   const restaurar = instalar(ambiente);
   try {
-    delete require.cache[CAMINHO_DO_MANAGER];
+    CAMINHOS_DOS_MODULOS.forEach(caminho => { delete require.cache[caminho]; });
     const WhatsAppManager = require(CAMINHO_DO_MANAGER);
     ambiente.manager = new WhatsAppManager(ambiente.janela, ambiente.app);
     if (cena.preparar) cena.preparar(ambiente.manager, ambiente);
