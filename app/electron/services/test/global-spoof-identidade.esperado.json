@@ -9727,7 +9727,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -9751,13 +9751,13 @@
         ]
       },
       "inject": {
-        "bytes": 20874,
-        "sha256": "2f84f061fa49ca03421eadaf6f4d545262e6501214a77aaec214f88e49b1970f"
+        "bytes": 20858,
+        "sha256": "8d9ca5c40a3579760c7d4e2f2bdf6c9364d30b336ed44b1e9afb4fe9a07c545c"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20874,
-      "sha256": "2f84f061fa49ca03421eadaf6f4d545262e6501214a77aaec214f88e49b1970f"
+      "bytes": 20858,
+      "sha256": "8d9ca5c40a3579760c7d4e2f2bdf6c9364d30b336ed44b1e9afb4fe9a07c545c"
     },
     "identidadeNoScript": {
       "fuso": "Asia/Dubai",
@@ -10024,7 +10024,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -10048,13 +10048,13 @@
         ]
       },
       "inject": {
-        "bytes": 20887,
-        "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
+        "bytes": 20857,
+        "sha256": "93022ffa6a289b44362879b84615f6c5935725c6f1289f2d7ffa60fb6f3353e7"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20887,
-      "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
+      "bytes": 20857,
+      "sha256": "93022ffa6a289b44362879b84615f6c5935725c6f1289f2d7ffa60fb6f3353e7"
     },
     "identidadeNoScript": {
       "fuso": "Asia/Dubai",
@@ -10161,7 +10161,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9455"
+      "--remote-debugging-port=9801"
     ],
     "extensao": {
       "manifest": {
@@ -10185,13 +10185,13 @@
         ]
       },
       "inject": {
-        "bytes": 20906,
-        "sha256": "acf1ae4582c1528980749a62610f6415e2b9f739fafba3252d246872e3f613e2"
+        "bytes": 20861,
+        "sha256": "878fe0cf771ac2c2dd599d5993cafe74b640d68aa64428f1f478b26237fff9a4"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20906,
-      "sha256": "acf1ae4582c1528980749a62610f6415e2b9f739fafba3252d246872e3f613e2"
+      "bytes": 20861,
+      "sha256": "878fe0cf771ac2c2dd599d5993cafe74b640d68aa64428f1f478b26237fff9a4"
     },
     "identidadeNoScript": {
       "fuso": "Asia/Tokyo",
@@ -10292,7 +10292,7 @@
     "consultasDoGeo": [
       "profile_01"
     ],
-    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\",\n    \"proxy\": \"ana:segredo@203.0.113.5:8080\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"android\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"chrome\",\n    \"ua\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\",\n    \"proxy\": \"ana:segredo@203.0.113.5:8080\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"ios\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"iPhone\",\n    \"webglVendor\": \"Apple Inc.\",\n    \"webglRenderer\": \"Apple GPU\",\n    \"deviceName\": \"LAPTOP-OGKYDDV\",\n    \"macAddress\": \"00-1B-21-AC-2C-E2\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 142,\n    \"webglNoiseSeed\": 166,\n    \"audioNoiseSeed\": 0.00007394,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"Integrated Webcam\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Built-in Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Speakers (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
       "isHijacking": false,
       "status": {
@@ -10316,7 +10316,7 @@
           "battery": 72,
           "anonymityScore": 74,
           "lastRun": null,
-          "platform": "android",
+          "platform": "ios",
           "timezone": "optimal",
           "locale": "optimal",
           "latitude": -23.55,
@@ -10326,22 +10326,22 @@
           "audioNoise": true,
           "cpuCores": "12",
           "ramSize": "32",
-          "platformStr": "Linux aarch64",
-          "webglVendor": "Google Inc. (ARM)",
-          "webglRenderer": "Mali-G720 MC12",
-          "deviceName": "LAPTOP-O8D8RJA",
-          "macAddress": "00-1B-21-2C-E2-B5",
+          "platformStr": "iPhone",
+          "webglVendor": "Apple Inc.",
+          "webglRenderer": "Apple GPU",
+          "deviceName": "LAPTOP-OGKYDDV",
+          "macAddress": "00-1B-21-AC-2C-E2",
           "screenResolution": "412x915",
           "windowMode": "custom",
-          "canvasNoiseSeed": 166,
-          "webglNoiseSeed": 148,
-          "audioNoiseSeed": 0.00003377,
+          "canvasNoiseSeed": 142,
+          "webglNoiseSeed": 166,
+          "audioNoiseSeed": 0.00007394,
           "virtualCamId": "0707070707070707070707070707070707070707070707070707070707070707",
-          "virtualCamLabel": "FaceTime HD Camera",
+          "virtualCamLabel": "Integrated Webcam",
           "virtualMicId": "0707070707070707070707070707070707070707070707070707070707070707",
-          "virtualMicLabel": "Microphone (Realtek High Definition Audio)",
+          "virtualMicLabel": "Built-in Microphone",
           "virtualSpeakerId": "0707070707070707070707070707070707070707070707070707070707070707",
-          "virtualSpeakerLabel": "Headphones (Realtek High Definition Audio)"
+          "virtualSpeakerLabel": "Speakers (Realtek High Definition Audio)"
         }
       ],
       "gravacoes": 1

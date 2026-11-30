@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { completarEspecificacoes, proximoNumeroDePerfil, idDoPerfil } = require('./farm-perfil');
+const { completarEspecificacoes, hardwareFixoDaPlataforma, proximoNumeroDePerfil, idDoPerfil } = require('./farm-perfil');
 
 const USER_AGENT_DO_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const PREFIXO_DO_ID_DO_FARM = 'profile_';
@@ -46,7 +46,7 @@ function montarPerfilDeNomeLivre(id, nome, device, settings) {
     battery: Math.floor(Math.random() * 50) + BATERIA_MINIMA,
     anonymityScore: Math.floor(Math.random() * 30) + PONTOS_DE_ANONIMATO_MINIMOS,
     lastRun: null,
-    platform: device.id !== 'desktop' ? 'android' : 'windows',
+    platform: plataformaDoDispositivo(device),
     timezone: 'optimal',
     locale: 'optimal',
     latitude: settings.regional ? settings.regional.lat : null,
@@ -113,6 +113,7 @@ function criarPerfilTemporario(device) {
     id: 'temp_launch_' + Math.random().toString(36).substring(2, 9),
     name: 'Temporary Profile',
     platform: plataformaDoDispositivo(device),
+    ...hardwareFixoDaPlataforma(plataformaDoDispositivo(device)),
     ua: device.ua || USER_AGENT_DO_WINDOWS,
     proxy: '',
     canvasNoise: true,
