@@ -27,6 +27,7 @@ const SENHA_DE_TESTE = 'senha-de-teste';
 const CABECALHO_ESPERADO = 'Basic dXN1YXJpby1kZS10ZXN0ZTpzZW5oYS1kZS10ZXN0ZQ==';
 const PAGINA_DO_SITE = 'http://pagina-de-teste.test/';
 const TITULO_DA_PAGINA = 'carregou-pelo-proxy';
+const PRIMEIRA_PORTA_DESTE_TESTE = 9722;
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-proxy-autenticado-'));
 const ambienteOriginal = { APPDATA: process.env.APPDATA, LOCALAPPDATA: process.env.LOCALAPPDATA };
@@ -84,7 +85,7 @@ const portaEstaLivre = (porta) => new Promise((resolve) => {
 });
 
 async function acharPortaDeDepuracaoLivre() {
-  for (let porta = 9222; porta < 10222; porta++) {
+  for (let porta = PRIMEIRA_PORTA_DESTE_TESTE; porta < 10222; porta++) {
     if (await portaEstaLivre(porta)) return porta;
   }
   throw new Error('nenhuma porta de depuração livre');
