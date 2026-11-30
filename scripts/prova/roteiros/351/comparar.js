@@ -146,8 +146,8 @@ const pedidosA = (cena, caminho) => cena.pedidos.filter((pedido) => pedido.camin
 
 function conferirOProxy(nome, proxy) {
   for (const [cena, dados] of Object.entries(proxy)) {
-    console.log(`${nome} | ${cena}: título ${JSON.stringify(dados.titulo)}, Fetch.enable ${JSON.stringify(dados.cdp && dados.cdp.fetchEnable)}, Chrome encerrado ${dados.chromeMorreu}`);
-    for (const pedido of dados.pedidos || []) console.log(`${nome} | ${cena}:   ${JSON.stringify(pedido)}`);
+    const resumo = (dados.pedidos || []).map((pedido) => `${pedido.caminho} proxy:${pedido.credencialAoProxy} site:${pedido.credencialAoSite} ${pedido.resposta}`);
+    console.log(`${nome} | ${cena}: título ${JSON.stringify(dados.titulo)}, Fetch ${dados.cdp && dados.cdp.fetchEnable.length ? 'ligado' : 'desligado'}; ${resumo.join('; ')}`);
   }
   const comSenha = proxy[CENA_DO_PROXY_COM_SENHA];
   assert.ok(pedidosA(comSenha, '/pagina').some((pedido) => pedido.credencialAoProxy === 'a do perfil' && pedido.resposta === 'do site'), `${nome}: o proxy não recebeu a credencial do perfil`);
@@ -172,8 +172,8 @@ function principal() {
     aquecerOChromium(contexto.chromium, pasta);
     const main = verNaArvore('main', raizDaMain, contexto);
     const head = verNaArvore('head', raizDoHead, contexto);
-    compararACamera(main.camera, head.camera);
     compararOProxy(main.proxy, head.proxy);
+    compararACamera(main.camera, head.camera);
     console.log(`PASSOU: main (${raizDaMain}) e head (${raizDoHead}) no Electron com o chromium ${contexto.chromium}: mesma câmera falsa, mesmo disfarce, só mudam o nível do console e as globais do script em window; a senha do proxy vai só ao proxy nos dois`);
   } finally {
     if (criada) fs.rmSync(criada, { recursive: true, force: true });
