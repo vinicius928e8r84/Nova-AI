@@ -8,6 +8,7 @@ const {spawn, execFile} = require('child_process');
 const iphoneSsh = require('./iphone-ssh');
 const { quadroValido, entregarQuadro, argumentosDoDecoder, LeitorDoDecoder } = require('./ios-camera-quadros');
 const { configuracaoDaPrevia, configuracaoDaInjecao } = require('./ios-camera-injecao');
+const { AberturaDoRedirecionamento } = require('./ios-camera-tunel');
 const CONTROL = '/var/tmp/obs-graph-bridge-control.json';
 const SSH = ['-p','2222', ...iphoneSsh.sshOptions(),'-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=accept-new'];
 const quote = s => "'" + String(s).replace(/'/g,"'\\''") + "'";
@@ -70,12 +71,7 @@ class IosCamera {
   return new Promise((resolve,reject)=>{
    const child=spawn(require('./tool-paths').exigirOpenssh('ssh'),args,{stdio:['ignore','ignore','pipe'],windowsHide:true});
    child.novaAbort=false; this.tunnelProcess=child;
-   let stderr='',settled=false;
-   const close=()=>{if(this.tunnelProcess===child)this.tunnelProcess=null;try{child.kill();}catch{}}
-   const timer=setTimeout(()=>{if(!settled){settled=true;close();reject(new Error('O túnel USB não confirmou o encaminhamento.'));}},8000);
-   child.stderr.on('data',b=>{stderr+=b.toString();if(!settled && stderr.includes('remote forward success')){settled=true;clearTimeout(timer);resolve(child);}});
-   child.once('error',e=>{clearTimeout(timer);if(!settled){settled=true;close();reject(e);}else this.fail(e.message);});
-   child.once('exit',()=>{clearTimeout(timer);if(child.novaAbort)return;if(!settled){settled=true;close();reject(new Error(stderr||'Túnel USB encerrado'));}else this.fail('Túnel USB encerrado');});
+   new AberturaDoRedirecionamento(this,child,resolve,reject).observar();
   });
  }
  async tunelUnix(socketPath,localPort) {
