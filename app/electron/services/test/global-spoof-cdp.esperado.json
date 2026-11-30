@@ -5785,7 +5785,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "aba-1"
         },
@@ -5971,7 +5972,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "quadro-1"
         },
@@ -6150,7 +6152,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "aba-1"
         },

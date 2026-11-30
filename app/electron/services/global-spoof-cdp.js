@@ -187,7 +187,7 @@ async function liberarGeolocalizacao(cliente) {
 
 async function habilitarFetch(cliente, sessionId) {
   try {
-    await cliente.send('Fetch.enable', { patterns: [{ requestStage: 'Request' }] }, sessionId);
+    await cliente.send('Fetch.enable', { patterns: [{ requestStage: 'Request' }], handleAuthRequests: true }, sessionId);
   } catch (erro) {
     console.error('[GlobalSpoof] Fetch.enable error:', erro.message);
   }
