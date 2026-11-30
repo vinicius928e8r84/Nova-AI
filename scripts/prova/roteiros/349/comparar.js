@@ -175,7 +175,7 @@ function abrirOApp(contexto, nome, raiz) {
     devolverOAparelho(contexto.adb, contexto.aparelho, contexto.inicial);
   }
   if (!fs.existsSync(saida)) throw new Error(`o app da ${nome} saiu com ${feito.status} sem terminar a prova: ${String(feito.stderr || feito.error || '').slice(-2000)}`);
-  const trocas = [...comoOSistemaVe(PACOTE_DO_ELETRON, '<eletron>'), ...comoOSistemaVe(dados, '<dados>'), ...comoOSistemaVe(raiz, '<raiz>'), ...comoOSistemaVe(contexto.pasta, '<pasta>'), [contexto.aparelho, '<aparelho>']];
+  const trocas = [...comoOSistemaVe(PACOTE_DO_ELETRON, '<eletron>'), ...comoOSistemaVe(dados, '<dados>'), ...comoOSistemaVe(raiz, '<raiz>'), ...comoOSistemaVe(contexto.pasta, '<pasta>'), [contexto.aparelho, '<aparelho>']].sort(([um], [outro]) => outro.length - um.length);
   return trocarOsCaminhos(JSON.parse(fs.readFileSync(saida, 'utf8')), trocas);
 }
 
