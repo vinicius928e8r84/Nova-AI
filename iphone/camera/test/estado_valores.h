@@ -44,7 +44,7 @@ static struct GanchoProntoDeTeste ganchosProntosDoEstado[] = {
 
 static NSDictionary *estadoGravadoPelaPonte(void) {
     Method serializar = class_getClassMethod([NSJSONSerialization class], @selector(dataWithJSONObject:options:error:));
-    serializarOriginal = method_setImplementation(serializar, (IMP)serializarEstadoDeTeste);
+    serializarOriginal = method_setImplementation(serializar, serializadorDeEstadoDeTeste());
     estadoGravado = nil;
     saveStatus();
     method_setImplementation(serializar, serializarOriginal);

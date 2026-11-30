@@ -19,44 +19,72 @@ static NSData *lerControleDeTeste(id classe, SEL metodo, NSString *caminho) {
     return controleDeTeste;
 }
 
-static id serializarEstadoDeTeste(id classe, SEL metodo, id objeto, NSJSONWritingOptions opcoes, NSError **erro) {
-    estadoGravado = ((NSData *(*)(id, SEL, id, NSJSONWritingOptions, NSError **))serializarOriginal)(classe, metodo, objeto, opcoes, erro);
-    return [ArquivoDeEstadoDeTeste new];
+static IMP serializadorDeEstadoDeTeste(void) {
+    return imp_implementationWithBlock(^id(id classe, id objeto, NSJSONWritingOptions opcoes, NSError **erro) {
+        estadoGravado = ((NSData *(*)(id, SEL, id, NSJSONWritingOptions, NSError **))serializarOriginal)(classe, @selector(dataWithJSONObject:options:error:), objeto, opcoes, erro);
+        return [ArquivoDeEstadoDeTeste new];
+    });
+}
+
+static void gravarControleDeTeste(NSDictionary *controle) {
+    controleDeTeste = [NSJSONSerialization dataWithJSONObject:controle options:0 error:nil];
+    readControl();
+}
+
+static BOOL aceitaConcessaoELista(void) {
+    return leaseValid() && appAllowed(@"teste.camera") && !appAllowed(@"com.apple.camera");
+}
+
+static BOOL usaUrlSocketEPrazo(NSString *url, NSString *socket, NSNumber *expira) {
+    return [g_url isEqual:url] && [g_socket isEqual:socket] && g_expires == expira.doubleValue;
+}
+
+static BOOL aplicaOpcoesDeMidia(void) {
+    return g_continuous && g_previewOnly && g_directRecording && g_videoInjection && g_audioInjection && g_photoPrepareBypass;
+}
+
+static BOOL aplicaFpsEPortaRemota(void) {
+    return g_frameRate == 22 && [g_remoteQueuePortType isEqual:@"PortTypeFront"];
+}
+
+static void conferirControleCompleto(NSString *url, NSString *socket, NSNumber *expira) {
+    gravarControleDeTeste(@{
+        @"mode": @"inject", @"url": url, @"socket": socket, @"expiresAt": expira,
+        @"appIDs": @[@"teste.camera"], @"continuous": @YES, @"previewOnly": @YES,
+        @"directRecording": @YES, @"videoInjection": @YES, @"audioInjection": @YES,
+        @"photoPrepareBypass": @YES, @"frameRate": @22, @"remoteQueuePortType": @"PortTypeFront"
+    });
+    conferir(@"controle: aceita concessão e aplicativo da lista", aceitaConcessaoELista(), YES);
+    conferir(@"controle: usa URL, socket e prazo fornecidos", usaUrlSocketEPrazo(url, socket, expira), YES);
+    conferir(@"controle: aplica as opções de vídeo, áudio e foto", aplicaOpcoesDeMidia(), YES);
+    conferir(@"controle: aplica FPS e porta remota", aplicaFpsEPortaRemota(), YES);
+}
+
+static void conferirControleDaCamera(NSString *url, NSString *socket, NSNumber *expira) {
+    NSMutableDictionary *controle = [@{
+        @"mode": @"inject", @"url": url, @"socket": socket, @"expiresAt": expira, @"appID": @"com.apple.camera"
+    } mutableCopy];
+    gravarControleDeTeste(controle);
+    conferir(@"controle: aceita appID singular da Câmera", leaseValid() && appAllowed(@"com.apple.camera"), YES);
+    controle[@"mode"] = @"observe";
+    gravarControleDeTeste(controle);
+    conferir(@"controle: observe desliga a concessão", leaseValid(), NO);
 }
 
 static void contratoDoControle(void) {
     NSString *url = @"http://camera.invalid/s/0123456789abcdef0123456789abcdef/frame.jpg";
     NSString *socket = @"/var/tmp/.nb-0123.sock";
     NSNumber *expira = @([[NSDate date] timeIntervalSince1970] + 60);
-    controleDeTeste = [NSJSONSerialization dataWithJSONObject:@{
-        @"mode": @"inject", @"url": url, @"socket": socket, @"expiresAt": expira,
-        @"appIDs": @[@"teste.camera"], @"continuous": @YES, @"previewOnly": @YES,
-        @"directRecording": @YES, @"videoInjection": @YES, @"audioInjection": @YES,
-        @"photoPrepareBypass": @YES, @"frameRate": @22, @"remoteQueuePortType": @"PortTypeFront"
-    } options:0 error:nil];
     Method leitura = class_getClassMethod([NSData class], @selector(dataWithContentsOfFile:));
     IMP original = method_setImplementation(leitura, (IMP)lerControleDeTeste);
-    readControl();
-    conferir(@"controle: aceita concessão e aplicativo da lista", leaseValid() && appAllowed(@"teste.camera") && !appAllowed(@"com.apple.camera"), YES);
-    conferir(@"controle: usa URL, socket e prazo fornecidos", [g_url isEqual:url] && [g_socket isEqual:socket] && g_expires == expira.doubleValue, YES);
-    conferir(@"controle: aplica as opções de vídeo, áudio e foto", g_continuous && g_previewOnly && g_directRecording && g_videoInjection && g_audioInjection && g_photoPrepareBypass, YES);
-    conferir(@"controle: aplica FPS e porta remota", g_frameRate == 22 && [g_remoteQueuePortType isEqual:@"PortTypeFront"], YES);
-    NSMutableDictionary *controle = [@{
-        @"mode": @"inject", @"url": url, @"socket": socket, @"expiresAt": expira, @"appID": @"com.apple.camera"
-    } mutableCopy];
-    controleDeTeste = [NSJSONSerialization dataWithJSONObject:controle options:0 error:nil];
-    readControl();
-    conferir(@"controle: aceita appID singular da Câmera", leaseValid() && appAllowed(@"com.apple.camera"), YES);
-    controle[@"mode"] = @"observe";
-    controleDeTeste = [NSJSONSerialization dataWithJSONObject:controle options:0 error:nil];
-    readControl();
-    conferir(@"controle: observe desliga a concessão", leaseValid(), NO);
+    conferirControleCompleto(url, socket, expira);
+    conferirControleDaCamera(url, socket, expira);
     method_setImplementation(leitura, original);
 }
 
 static void contratoDoEstado(NSString *versao) {
     Method serializar = class_getClassMethod([NSJSONSerialization class], @selector(dataWithJSONObject:options:error:));
-    serializarOriginal = method_setImplementation(serializar, (IMP)serializarEstadoDeTeste);
+    serializarOriginal = method_setImplementation(serializar, serializadorDeEstadoDeTeste());
     g_observedAppIDs = [NSMutableSet set];
     g_graphClasses = [NSMutableSet set];
     saveStatus();
