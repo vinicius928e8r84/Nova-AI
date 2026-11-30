@@ -4373,6 +4373,94 @@
       ]
     ]
   },
+  "geolocalização: latitude e longitude vazias, falsas ou textos usam os padrões": {
+    "resultado": {
+      "resultado": {
+        "timezone": "America/Sao_Paulo",
+        "lat": 0,
+        "lng": 0,
+        "country": "BR",
+        "locale": "en-US"
+      },
+      "tratadores": {
+        "persist:farm_geo_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_geo_profile_01",
+        "<undefined>"
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "http://ip-api.com/json",
+          "session": "persist:farm_geo_profile_01"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        3000
+      ]
+    ]
+  },
+  "geolocalização: latitude e longitude em texto são devolvidas como vieram": {
+    "resultado": {
+      "resultado": {
+        "timezone": "America/Sao_Paulo",
+        "lat": "12.5",
+        "lng": "-7",
+        "country": "BR",
+        "locale": "en-US"
+      },
+      "tratadores": {
+        "persist:farm_geo_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_geo_profile_01",
+        "<undefined>"
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "http://ip-api.com/json",
+          "session": "persist:farm_geo_profile_01"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        3000
+      ]
+    ]
+  },
   "geolocalização: outro status dá nulo": {
     "resultado": {
       "resultado": null,

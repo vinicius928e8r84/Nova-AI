@@ -125,6 +125,8 @@ const cenasDeGeoPorResposta = [
   cenaDeGeo('resposta completa'),
   cenaDeGeo('só o status: usa os padrões', { conexao: corpo('{"status":"success"}') }),
   cenaDeGeo('campos vazios e zeros usam os padrões', { conexao: [respostaDoGeo({ timezone: '', lat: 0, lon: 0, countryCode: '' })] }),
+  cenaDeGeo('latitude e longitude vazias, falsas ou textos usam os padrões', { conexao: [respostaDoGeo({ lat: '', lon: false })] }),
+  cenaDeGeo('latitude e longitude em texto são devolvidas como vieram', { conexao: [respostaDoGeo({ lat: '12.5', lon: '-7' })] }),
   cenaDeGeo('outro status dá nulo', { conexao: corpo('{"status":"fail","message":"private range"}') }),
   cenaDeGeo('status em maiúsculas dá nulo', { conexao: corpo('{"status":"SUCCESS"}') }),
   cenaDeGeo('corpo que não é JSON dá nulo', { conexao: corpo('<html>bloqueado</html>') }),
