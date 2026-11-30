@@ -12606,5 +12606,6619 @@
         "menorQueAntes": false
       }
     }
+  ],
+  "transmissão: o RTMP do início ao fim": [
+    {
+      "passo": "antes de transmitir",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "iniciou: o codificador, o áudio e o serviço",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "um segundo: o primeiro quadro é chave e leva o descritor",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 5
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 5,
+      "diario": [
+        [
+          "encode",
+          33333,
+          true
+        ],
+        [
+          "send",
+          "camlive:avcc",
+          {
+            "bytes": 4,
+            "inicio": [
+              1,
+              77,
+              0,
+              31
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "ptsUs": 33333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "ptsUs": 233333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          433333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                3
+              ]
+            },
+            "ptsUs": 433333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          633333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                4
+              ]
+            },
+            "ptsUs": 633333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          833333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                5
+              ]
+            },
+            "ptsUs": 833333,
+            "key": false
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o áudio AAC chegou ao serviço",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 5
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 5,
+      "diario": [
+        [
+          "send",
+          "camlive:aasc",
+          {
+            "bytes": 2,
+            "inicio": [
+              18,
+              16
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:apacket",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "ptsUs": 21333
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço conecta",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 5
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 5,
+      "diario": []
+    },
+    {
+      "passo": "ao vivo: nova chave pedida e as estatísticas na tela",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "AO VIVO",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 6,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": {
+        "quadros": 10
+      },
+      "painel": {
+        "rotulos": {
+          "status": "AO VIVO",
+          "fps": "6 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge live|AO VIVO",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 10,
+      "diario": [
+        [
+          "encode",
+          1033333,
+          true
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                6
+              ]
+            },
+            "ptsUs": 1033333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          1233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            "ptsUs": 1233333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          1433333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                8
+              ]
+            },
+            "ptsUs": 1433333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          1633333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                9
+              ]
+            },
+            "ptsUs": 1633333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          1833333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                10
+              ]
+            },
+            "ptsUs": 1833333,
+            "key": false
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o bitrate caiu uma vez e o serviço pediu uma chave",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "AO VIVO",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 5,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": {
+        "quadros": 12
+      },
+      "painel": {
+        "rotulos": {
+          "status": "AO VIVO",
+          "fps": "5 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge live|AO VIVO",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 12,
+      "diario": [
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 1800000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "encode",
+          2033333,
+          true
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                11
+              ]
+            },
+            "ptsUs": 2033333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          2233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                12
+              ]
+            },
+            "ptsUs": 2233333,
+            "key": false
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço avisa de um erro",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Reconectando…",
+        "error": "a rede caiu",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 5,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": {
+        "quadros": 12
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Reconectando…",
+          "fps": "5 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge live|Reconectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 12,
+      "diario": []
+    },
+    {
+      "passo": "iniciar de novo com a transmissão no ar não faz nada",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Reconectando…",
+        "error": "a rede caiu",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 5,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": {
+        "quadros": 12
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Reconectando…",
+          "fps": "5 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge live|Reconectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 12,
+      "diario": []
+    },
+    {
+      "passo": "parou: o codificador e o áudio fechados",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "a rede caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 5,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "5 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "a rede caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 12,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "depois de parar o aviso do serviço é ignorado",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "a rede caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 5,
+          "kbps": 2400,
+          "dropped": 3,
+          "cong": 0.25,
+          "lagged": 0,
+          "bitrate": 2200
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "5 fps",
+          "kbps": "2400 kb/s",
+          "dropped": "Quadros perdidos: 3",
+          "cong": "Congestão: 25%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2200 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "a rede caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 12,
+      "diario": []
+    }
+  ],
+  "transmissão: o nível do H.264 pelo tamanho e pela taxa": [
+    {
+      "passo": "celular em pé, 30 quadros: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 30,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 30,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 30,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "celular em pé, 30 quadros: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "computador 1080p, 30 quadros: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d0028",
+            "width": 1920,
+            "height": 1080,
+            "bitrate": 2500000,
+            "framerate": 30,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d0028",
+            "width": 1920,
+            "height": 1080,
+            "bitrate": 2500000,
+            "framerate": 30,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d0028 1920x1080 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "computador 1080p, 30 quadros: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "computador 1080p, 60 quadros: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d002a",
+            "width": 1920,
+            "height": 1080,
+            "bitrate": 2500000,
+            "framerate": 60,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d002a",
+            "width": 1920,
+            "height": 1080,
+            "bitrate": 2500000,
+            "framerate": 60,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d002a 1920x1080 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 1920,
+            "height": 1080,
+            "fps": 60,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "computador 1080p, 60 quadros: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
+  ],
+  "transmissão: o codificador escolhe hardware ou software": [
+    {
+      "passo": "hardware e software aceitos: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "hardware e software aceitos: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "só o software: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-software"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-software"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-software"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "só o software: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o hardware lança, o software serve: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-software"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-software"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-software"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o hardware lança, o software serve: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "nenhum aceita H.264: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Erro no encoder",
+        "error": "Este Electron não codifica H.264 (WebCodecs)",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Erro no encoder",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica H.264 (WebCodecs)",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-software"
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "nenhum aceita H.264: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Erro no encoder",
+        "error": "Este Electron não codifica H.264 (WebCodecs)",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Erro no encoder",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica H.264 (WebCodecs)",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "sem WebCodecs: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Erro no encoder",
+        "error": "WebCodecs (VideoEncoder) indisponível neste Electron",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Erro no encoder",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "WebCodecs (VideoEncoder) indisponível neste Electron",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "sem WebCodecs: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Erro no encoder",
+        "error": "WebCodecs (VideoEncoder) indisponível neste Electron",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Erro no encoder",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "WebCodecs (VideoEncoder) indisponível neste Electron",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    }
+  ],
+  "transmissão: o áudio do RTMP": [
+    {
+      "passo": "o Electron não codifica AAC: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica áudio AAC (WebCodecs): transmitindo só vídeo.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 0,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o Electron não codifica AAC: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica áudio AAC (WebCodecs): transmitindo só vídeo.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ]
+      ]
+    },
+    {
+      "passo": "a captura recusa: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível (sem microfone): transmitindo só vídeo.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "send",
+          "camlive:log",
+          "audio.startCapture: sem microfone"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 0,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "a captura recusa: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível (sem microfone): transmitindo só vídeo.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ]
+      ]
+    },
+    {
+      "passo": "a captura não responde: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível (erro): transmitindo só vídeo.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "send",
+          "camlive:log",
+          "audio.startCapture: null"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 0,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "a captura não responde: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível (erro): transmitindo só vídeo.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ]
+      ]
+    },
+    {
+      "passo": "a captura lança: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível: transmitindo só vídeo.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "send",
+          "camlive:log",
+          "audio.startCapture: o mixer quebrou"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 0,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "a captura lança: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Áudio indisponível: transmitindo só vídeo.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ]
+      ]
+    },
+    {
+      "passo": "o mixer avisa de um erro com a transmissão no ar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Erro no áudio: o microfone caiu",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "audio: o microfone caiu"
+        ]
+      ]
+    },
+    {
+      "passo": "o descritor chega como buffer e como visão",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Erro no áudio: o microfone caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ],
+        [
+          "send",
+          "camlive:aasc",
+          {
+            "bytes": 2,
+            "inicio": [
+              18,
+              16
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:aasc",
+          {
+            "bytes": 2,
+            "inicio": [
+              18,
+              16
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "sem mixer: tentou iniciar",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica áudio AAC (WebCodecs): transmitindo só vídeo.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 0,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "sem mixer: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Este Electron não codifica áudio AAC (WebCodecs): transmitindo só vídeo.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ]
+      ]
+    }
+  ],
+  "transmissão: o serviço recusa o RTMP": [
+    {
+      "passo": "o serviço recusa com motivo: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "porta ocupada",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "porta ocupada",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço recusa com motivo: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "porta ocupada",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "porta ocupada",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "o serviço não responde: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "falha ao iniciar",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "falha ao iniciar",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço não responde: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "falha ao iniciar",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "falha ao iniciar",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    }
+  ],
+  "transmissão: o codificador falha no ar": [
+    {
+      "passo": "transmitindo",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 2
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 2,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ],
+        [
+          "encode",
+          33333,
+          true
+        ],
+        [
+          "send",
+          "camlive:avcc",
+          {
+            "bytes": 4,
+            "inicio": [
+              1,
+              77,
+              0,
+              31
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "ptsUs": 33333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "ptsUs": 233333,
+            "key": false
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o codificador falhou: a transmissão para",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Erro no encoder: a placa de vídeo caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Erro no encoder: a placa de vídeo caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 2,
+      "diario": [
+        [
+          "send",
+          "camlive:log",
+          "encoder: a placa de vídeo caiu"
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
+  ],
+  "transmissão: a fila do codificador cheia": [
+    {
+      "passo": "a fila do codificador cheia: os quadros são contados como atrasados",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 5,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "a fila esvaziou: os quadros voltam, o primeiro é chave",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Conectando…",
+        "error": "",
+        "audioCap": true,
+        "lagged": 5,
+        "aoVivo": false,
+        "stats": {
+          "fps": 1,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 5,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 2
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Conectando…",
+          "fps": "1 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 5",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Conectando…",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 2,
+      "diario": [
+        [
+          "encode",
+          1033333,
+          true
+        ],
+        [
+          "send",
+          "camlive:avcc",
+          {
+            "bytes": 4,
+            "inicio": [
+              1,
+              77,
+              0,
+              31
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "ptsUs": 1033333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          1233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "ptsUs": 1233333,
+            "key": false
+          }
+        ]
+      ]
+    }
+  ],
+  "transmissão: os avisos do serviço": [
+    {
+      "passo": "o aviso chega sem transmissão: ignorado",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "ATIVO conta como ao vivo e o próximo quadro é chave",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "ATIVO",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 5
+      },
+      "painel": {
+        "rotulos": {
+          "status": "ATIVO",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|ATIVO",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 5,
+      "diario": [
+        [
+          "isConfigSupported",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "configure",
+          {
+            "codec": "avc1.4d001f",
+            "width": 720,
+            "height": 1280,
+            "bitrate": 2500000,
+            "framerate": 5,
+            "latencyMode": "realtime",
+            "avc": {
+              "format": "avc"
+            },
+            "bitrateMode": "constant",
+            "hardwareAcceleration": "prefer-hardware"
+          }
+        ],
+        [
+          "send",
+          "camlive:log",
+          "encoder H.264 pronto: avc1.4d001f 720x1280 2500kbps prefer-hardware"
+        ],
+        [
+          "mixer.resume"
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "bitrateKbps",
+            "onAsc",
+            "onError",
+            "onPacket",
+            "t0Ms"
+          ],
+          false,
+          5100,
+          128
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "rtmp",
+            "url": "rtmp://127.0.0.1:11935/live",
+            "key": "cam",
+            "dropMs": 700,
+            "pframeDropMs": 900,
+            "dyn": false,
+            "bitrate": 2500,
+            "audio": 128,
+            "width": 720,
+            "height": 1280,
+            "fps": 5,
+            "retryDelaySec": 2,
+            "maxRetries": 25
+          }
+        ],
+        [
+          "encode",
+          33333,
+          true
+        ],
+        [
+          "send",
+          "camlive:avcc",
+          {
+            "bytes": 4,
+            "inicio": [
+              1,
+              77,
+              0,
+              31
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "ptsUs": 33333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "ptsUs": 233333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          433333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                3
+              ]
+            },
+            "ptsUs": 433333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          633333,
+          true
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                4
+              ]
+            },
+            "ptsUs": 633333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          833333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                5
+              ]
+            },
+            "ptsUs": 833333,
+            "key": false
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço terminou: a janela limpa tudo",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "acabou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Iniciar Transmissão",
+        "botaoTravado": false,
+        "aviso": "acabou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 5,
+      "diario": [
+        [
+          "flush"
+        ],
+        [
+          "close"
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
+  ],
+  "transmissão: o USB do início ao fim": [
+    {
+      "passo": "antes de transmitir",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "iniciou com 60 quadros: o USB pede só 30",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 30,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "duas chamadas juntas iniciam uma vez só",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ],
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ]
+      ]
+    },
+    {
+      "passo": "os quadros JPEG vão ao iPhone",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 3
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço avisa que está ativo",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "ATIVO",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": true,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 3
+      },
+      "painel": {
+        "rotulos": {
+          "status": "ATIVO",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|ATIVO",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "parou, e parar de novo não faz nada",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
+  ],
+  "transmissão: o USB recusado": [
+    {
+      "passo": "o serviço recusa com motivo: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Conecte o iPhone",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Conecte o iPhone",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço recusa com motivo: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Conecte o iPhone",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Conecte o iPhone",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "o serviço não responde: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Não foi possível preparar o iPhone.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Não foi possível preparar o iPhone.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "o serviço não responde: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Não foi possível preparar o iPhone.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Não foi possível preparar o iPhone.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "o início lança e a parada também: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o cabo soltou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o cabo soltou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "o início lança e a parada também: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o cabo soltou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o cabo soltou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "a captura recusa: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "sem acesso ao áudio",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "sem acesso ao áudio",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "a captura recusa: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "sem acesso ao áudio",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "sem acesso ao áudio",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "a captura não responde: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Não foi possível preparar o áudio.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Não foi possível preparar o áudio.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "a captura não responde: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Não foi possível preparar o áudio.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Não foi possível preparar o áudio.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "a captura lança: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o mixer quebrou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o mixer quebrou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "a captura lança: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o mixer quebrou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o mixer quebrou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    },
+    {
+      "passo": "sem mixer: tentou iniciar",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "O mixer de áudio do CAM LIVE não foi carregado.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "O mixer de áudio do CAM LIVE não foi carregado.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ]
+      ]
+    },
+    {
+      "passo": "sem mixer: parou",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "O mixer de áudio do CAM LIVE não foi carregado.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "O mixer de áudio do CAM LIVE não foi carregado.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    }
+  ],
+  "transmissão: os quadros recusados pelo USB": [
+    {
+      "passo": "o iPhone recusa o quadro",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o iPhone desconectou",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o iPhone desconectou",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o iPhone não responde",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Falha ao enviar a imagem pelo USB.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Falha ao enviar a imagem pelo USB.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5250,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o envio lança",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o USB caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o USB caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5400,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o quadro passa de 2 MB",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Quadro grande demais. Reduza a resolução do CAM LIVE.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Quadro grande demais. Reduza a resolução do CAM LIVE.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5550,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o navegador não gera o JPEG",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Quadro grande demais. Reduza a resolução do CAM LIVE.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Quadro grande demais. Reduza a resolução do CAM LIVE.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5700,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o quadro volta ao normal",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 1
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "Quadro grande demais. Reduza a resolução do CAM LIVE.",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 10,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5850,
+          0
+        ],
+        [
+          "toBlob",
+          "image/jpeg",
+          0.85
+        ],
+        [
+          "invoke",
+          "camlive:frame",
+          {
+            "bytes": 4,
+            "inicio": [
+              255,
+              216,
+              255,
+              217
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "transmissão: o áudio PCM pelo USB": [
+    {
+      "passo": "um pacote de áudio chega ao iPhone",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "a pressão de volta espera 15 ms e reenvia",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "dois pacotes: só o primeiro está a caminho",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "o primeiro foi aceito: o segundo segue",
+      "R": {
+        "streaming": true,
+        "starting": false,
+        "stopping": false,
+        "status": "Aguardando fonte",
+        "error": "",
+        "audioCap": true,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": {
+        "quadros": 0
+      },
+      "painel": {
+        "rotulos": {
+          "status": "Aguardando fonte",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge live|Aguardando fonte",
+        "botao": "Parar Transmissão",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "inline-block"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ]
+      ]
+    },
+    {
+      "passo": "parou com um pacote no ar: a resposta tardia e o pacote novo são ignorados",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
+  ],
+  "transmissão: sem a ponte do app": [
+    {
+      "passo": "sem a ponte do app: avisa e não transmite",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Transmitir só funciona dentro do app Nova (sem IPC aqui).",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": []
+    }
+  ],
+  "transmissão: o áudio do USB com falha": [
+    {
+      "passo": "o iPhone recusa o áudio",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o USB caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o USB caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o iPhone não responde ao áudio",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "Falha no áudio USB.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "Falha no áudio USB.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o envio do áudio lança",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "sem rede",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "sem rede",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 1000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o áudio acumulou mais de 100 KB: a transmissão para",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "O áudio ficou atrasado. A transmissão foi interrompida para não enviar som fora de sincronia.",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "O áudio ficou atrasado. A transmissão foi interrompida para não enviar som fora de sincronia.",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:pcm",
+          {
+            "data": {
+              "bytes": 11000,
+              "inicio": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    },
+    {
+      "passo": "o mixer avisa de um erro",
+      "R": {
+        "streaming": false,
+        "starting": false,
+        "stopping": false,
+        "status": "Pronto",
+        "error": "o microfone caiu",
+        "audioCap": false,
+        "lagged": 0,
+        "aoVivo": false,
+        "stats": {
+          "fps": 0,
+          "kbps": 0,
+          "dropped": 0,
+          "cong": 0,
+          "lagged": 0,
+          "bitrate": 0
+        }
+      },
+      "codificador": null,
+      "painel": {
+        "rotulos": {
+          "status": "Pronto",
+          "fps": "0 fps",
+          "kbps": "0 kb/s",
+          "dropped": "Quadros perdidos: 0",
+          "cong": "Congestão: 0%",
+          "lagged": "Atrasados: 0",
+          "bitrate": "Bitrate: 2500 kbps"
+        },
+        "selo": "badge dim|DESCONECTADO",
+        "botao": "Transmitir para o iPhone",
+        "botaoTravado": false,
+        "aviso": "o microfone caiu",
+        "ponto": "none"
+      },
+      "quadrosFechados": 0,
+      "diario": [
+        [
+          "invoke",
+          "camlive:start",
+          {
+            "target": "iphone",
+            "fps": 5,
+            "sampleRate": 48000
+          }
+        ],
+        [
+          "mixer.startCapture",
+          [
+            "onError",
+            "onPcm",
+            "rawPcm",
+            "t0Ms"
+          ],
+          true,
+          5100,
+          0
+        ],
+        [
+          "invoke",
+          "camlive:stop",
+          null
+        ],
+        [
+          "mixer.stopCapture"
+        ]
+      ]
+    }
   ]
 }

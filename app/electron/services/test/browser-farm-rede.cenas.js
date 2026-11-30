@@ -1,6 +1,6 @@
 'use strict';
 const { inspect } = require('util');
-const { tratadoresDeLogin } = require('./browser-farm-pagina.palco');
+const { tratadoresDeLogin, rodarUmPerfilDaCorrida } = require('./browser-farm-pagina.palco');
 
 const PERFIL = { id: 'profile_01', name: 'Profile 01', platform: 'windows', browser: 'chrome', ua: 'UA-DE-TESTE', screenResolution: '800x600', windowMode: 'custom' };
 const PERFIL_NA_JANELA = { ...PERFIL, browser: 'aloha' };
@@ -175,7 +175,7 @@ const abrindoOLogin = plataforma => async ({ servico, ambiente }) => {
 
 const correndo = (endereco = ENDERECOS_DE_PLATAFORMA[0]) => async ({ servico, ambiente }) => {
   preparar(servico);
-  const resultado = await servico._runSingleProfile(servico.profiles[0], endereco, 'like', 3, undefined, 'corrida-1');
+  const resultado = await rodarUmPerfilDaCorrida(servico, servico.profiles[0], { endereco, acao: 'like', atraso: 3, comentario: undefined }, 'corrida-1');
   return { resultado, tratadores: tratadoresDeLogin(ambiente) };
 };
 

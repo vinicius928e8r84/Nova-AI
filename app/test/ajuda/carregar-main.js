@@ -94,6 +94,9 @@ function criarJanela(registro, arranque) {
 
 function criarElectron(raiz, registro, arranque, sobrepor) {
   const canais = { handle: new Map(), on: new Map() };
+  const ouvintesDoApp = new Map();
+  const chamadasDoApp = [];
+  const ouvirNoApp = (evento, ouvinte) => { ouvintesDoApp.set(evento, [...(ouvintesDoApp.get(evento) || []), ouvinte]); };
   const janelas = [];
   const estado = { focada: null };
   function BrowserWindow(opcoes) {
@@ -122,14 +125,15 @@ function criarElectron(raiz, registro, arranque, sobrepor) {
       fs.mkdirSync(pasta, { recursive: true });
       return pasta;
     },
-    setPath: () => {},
-    on: () => {},
-    once: () => {},
-    quit: () => {},
-    exit: () => {},
+    setPath: (...args) => { chamadasDoApp.push(['setPath', ...args]); },
+    on: ouvirNoApp,
+    once: ouvirNoApp,
+    quit: () => { chamadasDoApp.push(['quit']); },
+    exit: (...args) => { chamadasDoApp.push(['exit', ...args]); },
     getVersion: () => '0.0.0-teste',
-    requestSingleInstanceLock: () => true,
+    requestSingleInstanceLock: () => arranque.instanciaUnica,
     whenReady: () => prontoQuando,
+    ...arranque.propriedadesDoApp,
   }, 'app', registro);
   const ipcMain = comResto({
     handle: (canal, tratador) => canais.handle.set(canal, tratador),
@@ -137,7 +141,7 @@ function criarElectron(raiz, registro, arranque, sobrepor) {
   }, 'ipcMain', registro);
   const sobrepostos = Object.fromEntries(Object.entries(sobrepor).map(([nome, valor]) => [nome, valor && typeof valor === 'object' ? comResto(valor, nome, registro) : valor]));
   const electron = comResto({ app, ipcMain, BrowserWindow, ...sobrepostos }, 'electron', registro);
-  return { electron, canais, janelas, estado };
+  return { electron, canais, janelas, estado, ouvintesDoApp, chamadasDoApp };
 }
 
 function processosProibidos() {
@@ -179,16 +183,15 @@ function guardarEstadoDoProcesso() {
   };
 }
 
-function carregarMain({ electron: sobreporElectron = {}, modulos = {}, ausentes = [], preparar = () => {}, arranqueCompleto = false, empacotado = false } = {}) {
+function criarRaizTemporaria() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-main-'));
   raizesCriadas.push(raiz);
-  preparar(raiz);
-  const registro = [];
-  const arranque = { interromper: !arranqueCompleto, empacotado, erros: [] };
-  const falso = criarElectron(raiz, registro, arranque, sobreporElectron);
+  return raiz;
+}
+
+function criarCarregamento(falso, registro, modulos, ausentes) {
   const dubles = new Map();
-  const restaurarProcesso = guardarEstadoDoProcesso();
-  carregamentoAtual = {
+  return {
     ausentes,
     modulos: {
       electron: falso.electron,
@@ -202,6 +205,10 @@ function carregarMain({ electron: sobreporElectron = {}, modulos = {}, ausentes 
       return dubles.get(pedido);
     },
   };
+}
+
+function requererMain(raiz, arranque) {
+  const restaurarProcesso = guardarEstadoDoProcesso();
   process.resourcesPath = raiz;
   try {
     for (const arquivo of Object.keys(require.cache)) if (ehArquivoDoMain(arquivo)) delete require.cache[arquivo];
@@ -211,12 +218,23 @@ function carregarMain({ electron: sobreporElectron = {}, modulos = {}, ausentes 
     arranque.interromper = false;
   }
   if (arranque.erros.length) throw arranque.erros[0];
+}
 
-  const tratador = (canal) => {
-    const encontrado = falso.canais.handle.get(canal);
-    if (!encontrado) throw new Error(`canal sem handle: ${canal}`);
-    return encontrado;
-  };
+function tratadorDoCanal(falso, canal) {
+  const encontrado = falso.canais.handle.get(canal);
+  if (!encontrado) throw new Error(`canal sem handle: ${canal}`);
+  return encontrado;
+}
+
+function emitirNoCanal(falso, canal, args) {
+  const ouvinte = falso.canais.on.get(canal);
+  if (!ouvinte) throw new Error(`canal sem on: ${canal}`);
+  const evento = { sender: {}, returnValue: undefined };
+  silenciado(() => ouvinte(evento, ...args));
+  return evento;
+}
+
+function montarMainCarregado(raiz, registro, falso) {
   return {
     raiz,
     app: falso.electron.app,
@@ -224,17 +242,25 @@ function carregarMain({ electron: sobreporElectron = {}, modulos = {}, ausentes 
     canais: falso.canais,
     janelas: falso.janelas,
     janelaPrincipal: falso.janelas[0],
+    chamadasDoApp: falso.chamadasDoApp,
+    ouvintesDoApp: falso.ouvintesDoApp,
+    emitirNoApp: (evento, ...args) => silenciado(() => (falso.ouvintesDoApp.get(evento) || []).map((ouvinte) => ouvinte(...args))),
     focar: (janela) => { falso.estado.focada = janela; },
     pasta: (nome) => path.join(raiz, nome),
-    invocar: (canal, ...args) => silenciado(() => Promise.resolve(tratador(canal)({ sender: {} }, ...args))),
-    emitir: (canal, ...args) => {
-      const ouvinte = falso.canais.on.get(canal);
-      if (!ouvinte) throw new Error(`canal sem on: ${canal}`);
-      const evento = { sender: {}, returnValue: undefined };
-      silenciado(() => ouvinte(evento, ...args));
-      return evento;
-    },
+    invocar: (canal, ...args) => silenciado(() => Promise.resolve(tratadorDoCanal(falso, canal)({ sender: {} }, ...args))),
+    emitir: (canal, ...args) => emitirNoCanal(falso, canal, args),
   };
+}
+
+function carregarMain({ electron: sobreporElectron = {}, modulos = {}, ausentes = [], preparar = () => {}, arranqueCompleto = false, empacotado = false, instanciaUnica = true, propriedadesDoApp = {} } = {}) {
+  const raiz = criarRaizTemporaria();
+  preparar(raiz);
+  const registro = [];
+  const arranque = { interromper: !arranqueCompleto, empacotado, instanciaUnica, propriedadesDoApp, erros: [] };
+  const falso = criarElectron(raiz, registro, arranque, sobreporElectron);
+  carregamentoAtual = criarCarregamento(falso, registro, modulos, ausentes);
+  requererMain(raiz, arranque);
+  return montarMainCarregado(raiz, registro, falso);
 }
 
 function comPlataforma(plataforma, funcao) {

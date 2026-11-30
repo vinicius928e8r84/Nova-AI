@@ -995,22 +995,26 @@
       "window-minimize",
       "window-restore"
     ],
+    "app/dist/cam-live-codificadores.js": [
+      "camlive:frame"
+    ],
     "app/dist/cam-live-documento.js": [
       "camlive:studio-load"
     ],
     "app/dist/cam-live-fontes.js": [
       "screen-recorder:get-sources"
     ],
-    "app/dist/cam-live.js": [
+    "app/dist/cam-live-transmissao.js": [
       "camlive:aasc",
       "camlive:apacket",
       "camlive:avcc",
-      "camlive:frame",
-      "camlive:log",
       "camlive:packet",
       "camlive:pcm",
       "camlive:start",
-      "camlive:stop",
+      "camlive:stop"
+    ],
+    "app/dist/cam-live.js": [
+      "camlive:log",
       "camlive:studio-save",
       "screen-recorder:get-sources"
     ],

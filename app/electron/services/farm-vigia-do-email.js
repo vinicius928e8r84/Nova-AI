@@ -6,15 +6,17 @@ const INTERVALO_DA_VIGIA_EM_MS = 2000;
 const MENSAGEM_DO_EMAIL_NO_NAVEGADOR = 'Auto-detected login email: ';
 const MENSAGEM_DO_EMAIL_NA_JANELA = 'Detected email/login: ';
 
+const statusDaVigia = farm => (farm.isRunning ? 'running' : 'idle');
+
 const emailLido = valor => (typeof valor === 'string' ? valor.trim() : '');
 
-function gravarEmailDetectado(farm, perfil, valor, mensagem) {
+function gravarEmailDetectado(farm, perfil, valor, aviso) {
   const email = emailLido(valor);
   if (!email || perfil.email === email) return;
   perfil.email = email;
   farm.updateProfile(perfil.id, { email });
-  farm._log(perfil.id, `${mensagem}${email}`, 'success');
-  farm._updateStatus(perfil.id, farm.isRunning ? 'running' : 'idle');
+  farm._log(perfil.id, `${aviso.mensagem}${email}`, 'success');
+  farm._updateStatus(perfil.id, aviso.status);
 }
 
 async function lerDoContexto(farm, perfil, contexto, vigia) {
@@ -25,7 +27,7 @@ async function lerDoContexto(farm, perfil, contexto, vigia) {
   const pagina = contexto.pages()[0];
   if (!pagina) return;
   const detectado = await pagina.evaluate(SCRIPT_DETECTAR_EMAIL);
-  gravarEmailDetectado(farm, perfil, detectado, MENSAGEM_DO_EMAIL_NO_NAVEGADOR);
+  gravarEmailDetectado(farm, perfil, detectado, { mensagem: MENSAGEM_DO_EMAIL_NO_NAVEGADOR, status: statusDaVigia(farm) });
 }
 
 function vigiarOContexto(farm, perfil, contexto) {
@@ -42,7 +44,7 @@ function vigiarOContexto(farm, perfil, contexto) {
 async function lerDaJanela(farm, perfil, janela) {
   try {
     const detectado = await janela.webContents.executeJavaScript(SCRIPT_DETECTAR_EMAIL);
-    gravarEmailDetectado(farm, perfil, detectado, MENSAGEM_DO_EMAIL_NA_JANELA);
+    gravarEmailDetectado(farm, perfil, detectado, { mensagem: MENSAGEM_DO_EMAIL_NA_JANELA, status: statusDaVigia(farm) });
   } catch {}
 }
 
@@ -57,4 +59,4 @@ function vigiarAJanela(farm, perfil, janela) {
   return vigia;
 }
 
-module.exports = { vigiarOContexto, vigiarAJanela };
+module.exports = { vigiarOContexto, vigiarAJanela, gravarEmailDetectado };
