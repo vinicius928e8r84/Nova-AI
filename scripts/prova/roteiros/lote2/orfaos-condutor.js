@@ -29,7 +29,7 @@ function anotarOsCanais() {
   };
   shell.openExternal = async endereco => { pedidosAoSistema.push(endereco); };
   app.exit = codigo => {
-    if (!conduzindo) sairDeVerdade(codigo);
+    if (!conduzindo && codigo === 0) sairDeVerdade(codigo);
   };
 }
 

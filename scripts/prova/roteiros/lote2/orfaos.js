@@ -1,41 +1,19 @@
 'use strict';
 
-const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { RAIZ, achado, conferir, executar, gerarVideo, naoDeu, prepararOAmbiente, terminar } = require('./comum');
+const { abrirOEletron, achado, conferir, executar, gerarVideo, naoDeu, prepararOAmbiente, terminar } = require('./comum');
 
 const FERRAMENTAS = ['iproxy.exe', 'ssh.exe', 'scrcpy.exe', 'ffmpeg.exe', 'adb.exe'];
 const DURADOUROS = ['iproxy.exe', 'adb.exe'];
 const SEM_OCULTAR_DE_PROPOSITO = 'scrcpy';
 const PEDEM_JANELA_OCULTA = ['ssh', 'scp', 'iproxy', 'idevice_id', 'ideviceinfo'];
-const PRAZO_DO_APP_EM_MS = 240000;
 
 function fotografarOsProcessos() {
   const filtro = FERRAMENTAS.map(nome => `Name='${nome}'`).join(' or ');
   const comando = `Get-CimInstance Win32_Process -Filter "${filtro}" | ForEach-Object { "$($_.ProcessId)|$($_.Name)|$($_.ParentProcessId)|$($_.CommandLine)" }`;
   const linhas = executar('powershell.exe', ['-NoProfile', '-Command', comando], 60000).saida.split(/\r?\n/).filter(Boolean);
   return new Map(linhas.map(linha => linha.split('|')).map(([pid, nome, pai, ...comando]) => [Number(pid), { nome, pai, comando: comando.join('|').slice(0, 160) }]));
-}
-
-function abrirOApp(pasta, saida, video) {
-  const eletron = require(path.join(RAIZ, 'app', 'node_modules', 'electron'));
-  const dados = path.join(pasta, 'dados');
-  const env = {
-    ...process.env, NOVA_SMOKE_TEST: '1', NOVA_SMOKE_DIR: dados, NOVA_LOTE2_SAIDA: saida, NOVA_LOTE2_VIDEO: video,
-    NOVA_LOTE2_RECURSOS: process.resourcesPath, NOVA_LOTE_RAIZ: RAIZ,
-  };
-  delete env.ELECTRON_RUN_AS_NODE;
-  const argumentos = ['--require', path.join(__dirname, 'orfaos-condutor.js'), '.', '--use-mock-keychain'];
-  const registro = fs.openSync(path.join(pasta, 'app.log'), 'w');
-  const processo = spawn(eletron, argumentos, { cwd: path.join(RAIZ, 'app'), env, stdio: ['ignore', registro, registro] });
-  return new Promise(resolver => {
-    const prazo = setTimeout(() => processo.kill(), PRAZO_DO_APP_EM_MS);
-    processo.on('close', codigo => {
-      clearTimeout(prazo);
-      resolver(codigo);
-    });
-  });
 }
 
 const nomesDosFilhos = resultado => [...new Set(resultado.filhos.map(filho => filho.nome.toLowerCase()))].sort();
@@ -81,7 +59,7 @@ async function provarOsOrfaos() {
   if (!video) return naoDeu('órfãos ao sair', 'o ffmpeg não gerou o vídeo de teste');
   const saida = path.join(pasta, 'saida.json');
   const antes = fotografarOsProcessos();
-  const codigo = await abrirOApp(pasta, saida, video);
+  const codigo = await abrirOEletron('orfaos-condutor.js', pasta, { NOVA_LOTE2_SAIDA: saida, NOVA_LOTE2_VIDEO: video, NOVA_LOTE2_RECURSOS: process.resourcesPath });
   conferir('o Nova fecha sozinho pelo caminho de encerramento do app', codigo === 0, `saída ${codigo}`);
   const resultado = fs.existsSync(saida) ? JSON.parse(fs.readFileSync(saida, 'utf8')) : { erro: 'sem resposta do app' };
   if (resultado.erro) {

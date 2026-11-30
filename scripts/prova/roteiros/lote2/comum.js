@@ -1,6 +1,6 @@
 'use strict';
 
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -10,14 +10,19 @@ const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
 const CASA = os.homedir();
 const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstaller'];
 const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU', achado: 'ACHADO' };
+const PRAZO_DO_ELETRON_EM_MS = 240000;
 const resultados = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+const MASCARAS = [[/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '<ip>'], [/([A-Za-z]:\\Users\\)[^\\\s]+/g, '$1usuario'], [/\b[0-9a-f]{40}\b/gi, '<udid>']];
+
+const mascarar = texto => MASCARAS.reduce((atual, [padrao, troca]) => atual.replace(padrao, troca), String(texto));
+
 function registrar(estado, nome, detalhe) {
   resultados.push(estado);
-  console.log(`${ESTADOS[estado]} | ${nome} | ${detalhe}`);
+  console.log(`${ESTADOS[estado]} | ${mascarar(nome)} | ${mascarar(detalhe)}`);
 }
 
 const conferir = (nome, passou, detalhe) => registrar(passou ? 'passou' : 'falhou', nome, detalhe);
@@ -83,6 +88,22 @@ function gerarVideo(pasta) {
   return feito.codigo === 0 ? arquivo : null;
 }
 
+function abrirOEletron(condutor, pasta, extras) {
+  const eletron = require(path.join(RAIZ, 'app', 'node_modules', 'electron'));
+  const env = { ...process.env, NOVA_SMOKE_TEST: '1', NOVA_SMOKE_DIR: path.join(pasta, 'dados'), NOVA_LOTE_RAIZ: RAIZ, ...extras };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const registro = fs.openSync(path.join(pasta, 'app.log'), 'w');
+  const argumentos = ['--require', path.join(__dirname, condutor), '.', '--use-mock-keychain'];
+  const processo = spawn(eletron, argumentos, { cwd: path.join(RAIZ, 'app'), env, stdio: ['ignore', registro, registro] });
+  return new Promise(resolver => {
+    const prazo = setTimeout(() => processo.kill(), PRAZO_DO_ELETRON_EM_MS);
+    processo.on('close', codigo => {
+      clearTimeout(prazo);
+      resolver(codigo);
+    });
+  });
+}
+
 function filhosDoProcesso(pai, nome) {
   const filtro = `ParentProcessId=${pai} and Name='${nome}'`;
   const comando = `Get-CimInstance Win32_Process -Filter "${filtro}" | ForEach-Object { $_.ProcessId }`;
@@ -117,5 +138,5 @@ function terminar(corpo) {
 
 module.exports = {
   CASA, RAIZ, acharOAndroid, acharOIphone, achado, conferir, criarPasta, doApp, esperar, executar, filhosDoProcesso,
-  gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar,
+  abrirOEletron, gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar,
 };
