@@ -1,0 +1,114 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { diferencas, pacotesTocados, preverificar, provarOIphone } = require('../prova-do-iphone');
+const { IMPRESSAO } = require('../scripts-do-aparelho');
+
+const pronto = { codigo: 0, saida: '', erro: '' };
+
+function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false } = {}) {
+  const estado = { versao: 'antes', pid: 100, instalacoes: [] };
+  const chamadas = [];
+  const ssh = async (argv, opcoes = {}) => {
+    chamadas.push({ argv, opcoes });
+    const comando = argv.join(' ');
+    if (argv[0] === 'sh' && argv[2] === IMPRESSAO) return { ...pronto, saida: `versao ${estado.versao}\n` };
+    if (argv[0] === '/var/jb/usr/bin/dpkg') return instalar(argv[2]);
+    if (argv[0] === 'killall') {
+      estado.pid += 1;
+      return pronto;
+    }
+    if (comando.startsWith('sh -c ps')) return { ...pronto, saida: `${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n` };
+    if (argv[0] === '/var/jb/usr/bin/novaproxy') return { ...pronto, saida: `resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n` };
+    return pronto;
+  };
+  const instalar = remoto => {
+    estado.instalacoes.push(remoto);
+    estado.versao = /-(main|head|anterior)\.deb$/.exec(remoto)[1].replace('anterior', 'antes');
+    return estado.versao === 'head' && falhaNoHead ? { codigo: 1, saida: '', erro: 'dpkg: erro' } : pronto;
+  };
+  return { estado, chamadas, aparelho: { ssh, pasta: '/var/mobile/.nova-lote', paraOAparelho: async () => pronto, doAparelho: async () => pronto } };
+}
+
+function criarContexto(aparelho) {
+  const guardados = [];
+  const maquina = { caminho: path.posix };
+  return { aparelho, maquina, pasta: '/tmp/lote', espera: 0, debs: { main: '/tmp/lote/pacotes-main', head: '/tmp/lote/pacotes-pr-5' }, evidencia: { guardarArquivo: async (de, para) => guardados.push([de, para]) }, guardados };
+}
+
+test('pacotesTocados: só os pacotes cujas pastas a PR mexeu', () => {
+  assert.deepEqual(pacotesTocados(['iphone/camera/Tweak.x', 'iphone/README.md', 'app/main.js']), ['camera']);
+  assert.deepEqual(pacotesTocados(['iphone/proxy/tool/main.m', 'iphone/modelo/Tweak.m']), ['proxy', 'modelo']);
+  assert.deepEqual(pacotesTocados(['app/main.js']), []);
+});
+
+test('diferencas: compara código de saída, saída e erro comando a comando', () => {
+  const igual = { comando: 'a b c', codigo: 0, saida: 'x', erro: '' };
+  assert.deepEqual(diferencas([igual], [{ ...igual }]), []);
+  assert.deepEqual(diferencas([igual], [{ ...igual, saida: 'y' }]), ['comando 1 (a b c) respondeu diferente']);
+  assert.deepEqual(diferencas([igual], []), ['comando 1 (a b c) respondeu diferente']);
+});
+
+test('preverificar: o iPhone que não responde ao ssh vira motivo, sem exceção', async () => {
+  const mudo = { ssh: async () => ({ codigo: 255, saida: '', erro: 'Connection refused' }), pasta: '/x' };
+  assert.deepEqual(await preverificar(mudo), { ok: false, detalhe: 'o iPhone não respondeu ao ssh: Connection refused' });
+  const vivo = { ssh: async () => ({ codigo: 0, saida: 'iPhone10,2\n', erro: '' }), pasta: '/x' };
+  assert.deepEqual(await preverificar(vivo), { ok: true, detalhe: 'iPhone10,2' });
+});
+
+test('provarOIphone: instala a main e o head, compara, respring e devolve o estado anterior (impressão igual)', async () => {
+  const { aparelho, estado } = criarAparelhoFalso();
+  const itens = await provarOIphone(criarContexto(aparelho), ['proxy']);
+  assert.deepEqual(itens.map(item => [item.nome, item.estado]), [
+    ['iPhone proxy: o pacote do head instala e os comandos respondem igual à main', 'passou'],
+    ['iPhone: o respring volta com o head instalado', 'passou'],
+    ['iPhone proxy: volta ao estado anterior', 'passou'],
+  ]);
+  assert.deepEqual(estado.instalacoes.map(remoto => path.posix.basename(remoto)), ['proxy-main.deb', 'proxy-head.deb', 'com.aquiles.novaproxy-anterior.deb']);
+  assert.equal(estado.versao, 'antes');
+  assert.equal(estado.pid, 101);
+});
+
+test('provarOIphone: comando que responde diferente no head reprova o pacote e ainda devolve o aparelho', async () => {
+  const { aparelho, estado } = criarAparelhoFalso({ respostaDoHead: 'mudou' });
+  const itens = await provarOIphone(criarContexto(aparelho), ['proxy']);
+  assert.equal(itens[0].estado, 'falhou');
+  assert.match(itens[0].detalhe, /comando 1 \(\/var\/jb\/usr\/bin\/novaproxy proxy status\) respondeu diferente/);
+  assert.match(itens[0].head, /resposta mudou/);
+  assert.match(itens[0].main, /resposta igual/);
+  assert.equal(estado.versao, 'antes');
+});
+
+test('provarOIphone: se o head não instala, a prova para, o pacote anterior volta e o item diz o motivo', async () => {
+  const { aparelho, estado } = criarAparelhoFalso({ falhaNoHead: true });
+  const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
+  assert.equal(itens[0].estado, 'falhou');
+  assert.match(itens[0].detalhe, /instalar camera \(head\) saiu com 1: dpkg: erro/);
+  assert.equal(itens.at(-1).nome, 'iPhone camera: volta ao estado anterior');
+  assert.equal(itens.at(-1).estado, 'passou');
+  assert.equal(estado.versao, 'antes');
+});
+
+test('provarOIphone: o aparelho que não volta igual é reprovado em "volta ao estado anterior"', async () => {
+  const { aparelho, estado } = criarAparelhoFalso();
+  const original = aparelho.ssh;
+  let impressoes = 0;
+  const contaImpressao = argv => argv[2] === IMPRESSAO && ++impressoes === 2;
+  aparelho.ssh = async (argv, opcoes) => {
+    const resposta = await original(argv, opcoes);
+    return contaImpressao(argv) ? { ...resposta, saida: 'versao diferente\n' } : resposta;
+  };
+  const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
+  assert.equal(itens.at(-1).estado, 'falhou');
+  assert.match(itens.at(-1).detalhe, /difere da de antes/);
+  assert.equal(estado.versao, 'antes');
+});
+
+test('provarOIphone: guarda o pacote anterior na evidência antes de mexer', async () => {
+  const { aparelho } = criarAparelhoFalso();
+  const contexto = criarContexto(aparelho);
+  await provarOIphone(contexto, ['camera']);
+  assert.deepEqual(contexto.guardados, [['/tmp/lote/camera-anterior.deb', 'iphone/camera-anterior.deb']]);
+});
