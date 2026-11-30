@@ -9,6 +9,20 @@ unsigned long g_startHookDispatchMisses;
 unsigned long g_recordConnections;
 BOOL (*g_originalConnect)(id, SEL, id, id, id);
 
+typedef struct {
+    __unsafe_unretained id graph;
+    SEL selector;
+    __unsafe_unretained id output;
+    __unsafe_unretained id input;
+    __unsafe_unretained id stage;
+} ConnectCall;
+
+typedef struct {
+    BOOL active;
+    BOOL previouslyRedirected;
+    BOOL requested;
+} ConnectLease;
+
 @implementation OBSBridgeContext
 @end
 
@@ -31,36 +45,48 @@ static OBSBridgeContext *contextForGraphAndPhysical(id graph, id physical) {
     return ctx;
 }
 
-static id createVideoSourceWithFormat(id graph, NSString *port, NSUInteger width, NSUInteger height, OSType pixelFormat) {
-    if (!g_softwareSourceClass) {
-        Class base = objc_getClass("BWDeferredProcessingSourceNode");
-        if (!base) return nil;
-        Class created = objc_allocateClassPair(base, "OBSBridgeSoftwareSource", 0);
-        if (!created) return nil;
-        IMP clockIMP = imp_implementationWithBlock(^id(id self) {
-            return (__bridge id)CMClockGetHostTimeClock();
-        });
-        if (!class_addMethod(created, sel_registerName("clock"), clockIMP, "@16@0:8")) {
-            objc_disposeClassPair(created);
-            return nil;
-        }
-        objc_registerClassPair(created);
-        g_softwareSourceClass = created;
+static BOOL addNodeToGraph(id graph, id node) {
+    id error = nil;
+    return node && ((BOOL (*)(id, SEL, id, id *))objc_msgSend)(graph, sel_registerName("addNode:error:"), node, &error);
+}
+
+static Class softwareSourceClass(void) {
+    if (g_softwareSourceClass) return g_softwareSourceClass;
+    Class base = objc_getClass("BWDeferredProcessingSourceNode");
+    if (!base) return nil;
+    Class created = objc_allocateClassPair(base, "OBSBridgeSoftwareSource", 0);
+    if (!created) return nil;
+    IMP clockIMP = imp_implementationWithBlock(^id(id self) {
+        return (__bridge id)CMClockGetHostTimeClock();
+    });
+    if (!class_addMethod(created, sel_registerName("clock"), clockIMP, "@16@0:8")) {
+        objc_disposeClassPair(created);
+        return nil;
     }
-    NSDictionary *attrs = @{
+    objc_registerClassPair(created);
+    g_softwareSourceClass = created;
+    return created;
+}
+
+static NSDictionary *videoAttributes(NSUInteger width, NSUInteger height, OSType pixelFormat) {
+    return @{
         (id)kCVPixelBufferWidthKey:@(width), (id)kCVPixelBufferHeightKey:@(height),
         (id)kCVPixelBufferPixelFormatTypeKey:@(pixelFormat)
     };
+}
+
+static id createVideoSourceWithAttributes(id graph, NSString *port, NSDictionary *attributes) {
+    Class sourceClass = softwareSourceClass();
+    if (!sourceClass) return nil;
     id node = ((id (*)(id, SEL, id, id, int))objc_msgSend)(
-        ((id (*)(id, SEL))objc_msgSend)(g_softwareSourceClass, sel_registerName("alloc")),
-        sel_registerName("initWithPortTypes:attributes:colorSpaceProperties:"), @[port], attrs, 3);
-    id error = nil;
-    if (!node || !((BOOL (*)(id, SEL, id, id *))objc_msgSend)(graph, sel_registerName("addNode:error:"), node, &error)) return nil;
-    return node;
+        ((id (*)(id, SEL))objc_msgSend)(sourceClass, sel_registerName("alloc")),
+        sel_registerName("initWithPortTypes:attributes:colorSpaceProperties:"), @[port], attributes, 3);
+    return addNodeToGraph(graph, node) ? node : nil;
 }
 
 static id createVideoSource(id graph, NSString *port, NSUInteger width, NSUInteger height) {
-    return createVideoSourceWithFormat(graph, port, width, height, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange);
+    return createVideoSourceWithAttributes(graph, port,
+        videoAttributes(width, height, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange));
 }
 
 static id createMetadataSource(id graph) {
@@ -79,116 +105,189 @@ static id createMetadataSource(id graph) {
         ((id (*)(id, SEL))objc_msgSend)(cls, sel_registerName("alloc")),
         sel_registerName("initWithFormatDescription:clock:"), format, CMClockGetHostTimeClock());
     CFRelease(format);
-    id error = nil;
-    if (!node || !((BOOL (*)(id, SEL, id, id *))objc_msgSend)(graph, sel_registerName("addNode:error:"), node, &error)) return nil;
-    return node;
+    return addNodeToGraph(graph, node) ? node : nil;
+}
+
+static id createRecordFunnel(id graph) {
+    Class funnelClass = objc_getClass("BWFunnelNode");
+    if (!hasABI(funnelClass, "initWithNumberOfInputs:mediaType:", "@24@0:8i16I20")) return nil;
+    id funnel = ((id (*)(id, SEL, int32_t, uint32_t))objc_msgSend)(
+        ((id (*)(id, SEL))objc_msgSend)(funnelClass, sel_registerName("alloc")),
+        sel_registerName("initWithNumberOfInputs:mediaType:"), 2, kCMMediaType_Video);
+    return addNodeToGraph(graph, funnel) ? funnel : nil;
+}
+
+static id outputForPort(id source, NSString *port) {
+    return ((id (*)(id, SEL, id))objc_msgSend)(source, sel_registerName("outputForPortType:"), port);
+}
+
+static BOOL refuseWithFault(void) {
+    [g_lock lock];
+    g_faulted = YES;
+    [g_lock unlock];
+    return NO;
+}
+
+static BOOL forwardConnectBetween(const ConnectCall *call, id output, id input) {
+    return g_originalConnect(call->graph, call->selector, output, input, call->stage);
+}
+
+static BOOL forwardConnect(const ConnectCall *call) {
+    return forwardConnectBetween(call, call->output, call->input);
+}
+
+static NSValue *keyForObject(id object) {
+    return [NSValue valueWithPointer:(__bridge const void *)object];
+}
+
+static ConnectLease readConnectLease(id graph, id appID) {
+    ConnectLease lease;
+    [g_lock lock];
+    if ([appID isKindOfClass:[NSString class]] && g_observedAppIDs.count < 32)
+        [g_observedAppIDs addObject:appID];
+    lease.active = leaseValid();
+    lease.previouslyRedirected = [g_redirectedGraphs containsObject:keyForObject(graph)];
+    lease.requested = g_enabled && [[NSDate date] timeIntervalSince1970] < g_expires;
+    [g_lock unlock];
+    return lease;
+}
+
+static OBSBridgeContext *masterContextForGraph(id graph) {
+    [g_lock lock];
+    OBSBridgeContext *found = nil;
+    for (OBSBridgeContext *candidate in g_contexts.allValues)
+        if (candidate.graph == graph && candidate.masterSource) { found = candidate; break; }
+    [g_lock unlock];
+    return found;
+}
+
+static BOOL connectRecordingChain(const ConnectCall *call, id replacement, id funnel, NSArray *inputs) {
+    return forwardConnectBetween(call, call->output, inputs[0]) &&
+        forwardConnectBetween(call, replacement, inputs[1]) &&
+        forwardConnectBetween(call, getObject(funnel, "output"), call->input);
+}
+
+static BOOL connectRecordingFunnel(const ConnectCall *call) {
+    OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
+    if (!recordContext || recordContext.recordSource) return NO;
+    recordContext.recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
+        videoAttributes(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
+    if (!recordContext.recordSource) return NO;
+    id replacement = outputForPort(recordContext.recordSource, @"OBSBridgeRecord");
+    id funnel = createRecordFunnel(call->graph);
+    NSArray *inputs = getObject(funnel, "inputs");
+    if (![inputs isKindOfClass:[NSArray class]] || inputs.count != 2) return NO;
+    recordContext.recordFunnel = funnel;
+    recordContext.recordInputs = @[inputs[0], inputs[1], call->input];
+    BOOL connected = connectRecordingChain(call, replacement, funnel, inputs);
+    if (connected) { [g_lock lock]; g_recordConnections++; [g_lock unlock]; }
+    return connected;
+}
+
+static BOOL isRecordingCompressor(id destination) {
+    return [NSStringFromClass(object_getClass(destination)) isEqual:@"BWVideoCompressorNode"];
+}
+
+static void noteRedirectedGraph(id graph) {
+    [g_lock lock];
+    [g_redirectedGraphs addObject:keyForObject(graph)];
+    if (g_graphClasses.count < 8) [g_graphClasses addObject:NSStringFromClass(object_getClass(graph))];
+    if (class_getMethodImplementation(object_getClass(graph), sel_registerName("start:")) != (IMP)bridgeGraphStart)
+        g_startHookDispatchMisses++;
+    [g_lock unlock];
+}
+
+static CMVideoDimensions liveVideoDimensions(id output) {
+    CMVideoDimensions fallback = {1584, 1188};
+    id format = getObject(output, "liveFormat") ?: getObject(output, "format");
+    if (!format || CMFormatDescriptionGetMediaType((__bridge CMFormatDescriptionRef)format) != kCMMediaType_Video)
+        return fallback;
+    CMVideoDimensions dims = CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
+    BOOL inRange = dims.width >= 320 && dims.width <= 4096 && dims.height >= 240 && dims.height <= 4096;
+    return inRange ? dims : fallback;
+}
+
+static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
+    if (!ctx.videoSource) {
+        CMVideoDimensions dims = liveVideoDimensions(call->output);
+        ctx.videoWidth = dims.width; ctx.videoHeight = dims.height;
+        ctx.videoSource = createVideoSource(call->graph, @"OBSBridgeVideo", dims.width, dims.height);
+    }
+    return outputForPort(ctx.videoSource, @"OBSBridgeVideo");
+}
+
+static id stillReplacementOutput(OBSBridgeContext *ctx, id graph) {
+    if (!ctx.stillSource) ctx.stillSource = createVideoSource(graph, @"OBSBridgeStill", 4032, 3024);
+    return outputForPort(ctx.stillSource, @"OBSBridgeStill");
+}
+
+static id metadataReplacementOutput(OBSBridgeContext *ctx, id graph) {
+    if (!ctx.metadataSource) ctx.metadataSource = createMetadataSource(graph);
+    return getObject(ctx.metadataSource, "output");
+}
+
+static id replacementOutputForRole(OBSBridgeContext *ctx, NSString *role, const ConnectCall *call) {
+    if ([role isEqual:@"video"]) return videoReplacementOutput(ctx, call);
+    if ([role isEqual:@"still"]) return stillReplacementOutput(ctx, call->graph);
+    return metadataReplacementOutput(ctx, call->graph);
+}
+
+static void markRoleConnected(OBSBridgeContext *ctx, NSString *role) {
+    if ([role isEqual:@"video"]) ctx.videoConnected = YES;
+    else if ([role isEqual:@"still"]) ctx.stillConnected = YES;
+    else ctx.metadataConnected = YES;
+}
+
+static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext *ctx, NSString *role) {
+    id replacement = replacementOutputForRole(ctx, role, call);
+    if (!replacement) return refuseWithFault();
+    BOOL connected = forwardConnectBetween(call, replacement, call->input);
+    [g_lock lock];
+    if (connected) {
+        markRoleConnected(ctx, role);
+        g_redirected++;
+    } else g_faulted = YES;
+    [g_lock unlock];
+    return connected;
+}
+
+static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
+    NSString *role = roleForOutput(physical, call->output);
+    if (!role) return refuseWithFault();
+    [g_lock lock];
+    OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
+    [g_lock unlock];
+    if (!ctx) return NO;
+    @try {
+        return connectThroughReplacement(call, ctx, role);
+    } @catch (NSException *exception) {
+        return refuseWithFault();
+    }
+}
+
+static BOOL connectWithoutLease(const ConnectCall *call, ConnectLease lease, id appID) {
+    if (lease.previouslyRedirected) return NO;
+    if (lease.requested && appAllowed(appID)) return NO;
+    return forwardConnect(call);
+}
+
+static BOOL connectUnderLease(const ConnectCall *call, ConnectLease lease) {
+    if (g_directRecording && lease.previouslyRedirected && isRecordingCompressor(getObject(call->input, "node")))
+        return connectRecordingFunnel(call);
+    id physical = getObject(call->output, "node");
+    if (!physical || ![physical isKindOfClass:g_physicalClass]) return forwardConnect(call);
+    noteRedirectedGraph(call->graph);
+    return connectPhysicalOutput(call, physical);
 }
 
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage) {
     @autoreleasepool {
         if (!g_originalConnect) return NO;
-        NSValue *graphKey = [NSValue valueWithPointer:(__bridge const void *)graph];
+        ConnectCall call = {graph, selector, output, input, stage};
         id appID = getObject(graph, "applicationID");
-        [g_lock lock];
-        if ([appID isKindOfClass:[NSString class]] && g_observedAppIDs.count < 32)
-            [g_observedAppIDs addObject:appID];
-        BOOL active = leaseValid(), previouslyRedirected = [g_redirectedGraphs containsObject:graphKey];
-        BOOL requested = g_enabled && [[NSDate date] timeIntervalSince1970] < g_expires;
-        [g_lock unlock];
-        if (!active) {
-            if (previouslyRedirected) return NO;
-            if (requested && appAllowed(appID)) return NO;
-            return g_originalConnect(graph, selector, output, input, stage);
-        }
-        if (!appAllowed(appID))
-            return previouslyRedirected ? NO : g_originalConnect(graph, selector, output, input, stage);
-        id destination = getObject(input, "node");
-        if (g_directRecording && previouslyRedirected &&
-            [NSStringFromClass(object_getClass(destination)) isEqual:@"BWVideoCompressorNode"]) {
-            [g_lock lock];
-            OBSBridgeContext *recordContext = nil;
-            for (OBSBridgeContext *candidate in g_contexts.allValues)
-                if (candidate.graph == graph && candidate.masterSource) { recordContext = candidate; break; }
-            [g_lock unlock];
-            if (!recordContext || recordContext.recordSource) return NO;
-            recordContext.recordSource = createVideoSourceWithFormat(graph, @"OBSBridgeRecord", 1920, 1080,
-                kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange);
-            if (!recordContext.recordSource) return NO;
-            id replacement = ((id (*)(id, SEL, id))objc_msgSend)(recordContext.recordSource,
-                sel_registerName("outputForPortType:"), @"OBSBridgeRecord");
-            Class funnelClass = objc_getClass("BWFunnelNode");
-            if (!hasABI(funnelClass, "initWithNumberOfInputs:mediaType:", "@24@0:8i16I20")) return NO;
-            id funnel = ((id (*)(id, SEL, int32_t, uint32_t))objc_msgSend)(
-                ((id (*)(id, SEL))objc_msgSend)(funnelClass, sel_registerName("alloc")),
-                sel_registerName("initWithNumberOfInputs:mediaType:"), 2, kCMMediaType_Video);
-            id error = nil;
-            if (!funnel || !((BOOL (*)(id, SEL, id, id *))objc_msgSend)(graph,
-                sel_registerName("addNode:error:"), funnel, &error)) return NO;
-            NSArray *inputs = getObject(funnel, "inputs");
-            if (![inputs isKindOfClass:[NSArray class]] || inputs.count != 2) return NO;
-            recordContext.recordFunnel = funnel;
-            recordContext.recordInputs = @[inputs[0], inputs[1], input];
-            BOOL connected = g_originalConnect(graph, selector, output, inputs[0], stage) &&
-                g_originalConnect(graph, selector, replacement, inputs[1], stage) &&
-                g_originalConnect(graph, selector, getObject(funnel, "output"), input, stage);
-            if (connected) { [g_lock lock]; g_recordConnections++; [g_lock unlock]; }
-            return connected;
-        }
-        id physical = getObject(output, "node");
-        if (!physical || ![physical isKindOfClass:g_physicalClass])
-            return g_originalConnect(graph, selector, output, input, stage);
-        [g_lock lock];
-        [g_redirectedGraphs addObject:graphKey];
-        if (g_graphClasses.count < 8) [g_graphClasses addObject:NSStringFromClass(object_getClass(graph))];
-        if (class_getMethodImplementation(object_getClass(graph), sel_registerName("start:")) != (IMP)bridgeGraphStart)
-            g_startHookDispatchMisses++;
-        [g_lock unlock];
-        NSString *role = roleForOutput(physical, output);
-        if (!role) { [g_lock lock]; g_faulted = YES; [g_lock unlock]; return NO; }
-        [g_lock lock];
-        OBSBridgeContext *ctx = contextForGraphAndPhysical(graph, physical);
-        [g_lock unlock];
-        if (!ctx) return NO;
-        id replacement = nil;
-        @try {
-            if ([role isEqual:@"video"]) {
-                if (!ctx.videoSource) {
-                    NSUInteger width = 1584, height = 1188;
-                    id format = getObject(output, "liveFormat") ?: getObject(output, "format");
-                    if (format && CMFormatDescriptionGetMediaType((__bridge CMFormatDescriptionRef)format) == kCMMediaType_Video) {
-                        CMVideoDimensions dims = CMVideoFormatDescriptionGetDimensions(
-                            (__bridge CMVideoFormatDescriptionRef)format);
-                        if (dims.width >= 320 && dims.width <= 4096 && dims.height >= 240 && dims.height <= 4096) {
-                            width = dims.width; height = dims.height;
-                        }
-                    }
-                    ctx.videoWidth = width; ctx.videoHeight = height;
-                    ctx.videoSource = createVideoSource(graph, @"OBSBridgeVideo", width, height);
-                }
-                replacement = ((id (*)(id, SEL, id))objc_msgSend)(ctx.videoSource,
-                    sel_registerName("outputForPortType:"), @"OBSBridgeVideo");
-            } else if ([role isEqual:@"still"]) {
-                if (!ctx.stillSource) ctx.stillSource = createVideoSource(graph, @"OBSBridgeStill", 4032, 3024);
-                replacement = ((id (*)(id, SEL, id))objc_msgSend)(ctx.stillSource,
-                    sel_registerName("outputForPortType:"), @"OBSBridgeStill");
-            } else {
-                if (!ctx.metadataSource) ctx.metadataSource = createMetadataSource(graph);
-                replacement = getObject(ctx.metadataSource, "output");
-            }
-            if (!replacement) { [g_lock lock]; g_faulted = YES; [g_lock unlock]; return NO; }
-            BOOL connected = g_originalConnect(graph, selector, replacement, input, stage);
-            [g_lock lock];
-            if (connected) {
-                if ([role isEqual:@"video"]) ctx.videoConnected = YES;
-                else if ([role isEqual:@"still"]) ctx.stillConnected = YES;
-                else ctx.metadataConnected = YES;
-                g_redirected++;
-            } else g_faulted = YES;
-            [g_lock unlock];
-            return connected;
-        } @catch (NSException *exception) {
-            [g_lock lock]; g_faulted = YES; [g_lock unlock];
-            return NO;
-        }
+        ConnectLease lease = readConnectLease(graph, appID);
+        if (!lease.active) return connectWithoutLease(&call, lease, appID);
+        if (!appAllowed(appID)) return lease.previouslyRedirected ? NO : forwardConnect(&call);
+        return connectUnderLease(&call, lease);
     }
 }
