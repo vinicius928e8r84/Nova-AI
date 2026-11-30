@@ -24,7 +24,7 @@ class DataFixa extends DataReal {
   }
 }
 
-const palco = { spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: false, ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
+const palco = { textoDoScript: null, spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: false, ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
 
 function processoFalso() {
   const processo = new EventEmitter();
@@ -161,6 +161,7 @@ async function scriptEnviadoAoCdp() {
   await esperarAte(() => palco.cliente.ligado);
   await palco.cliente.ouvintes['Target.attachedToTarget']({ sessionId: 'aba-1', targetInfo: { type: 'page', url: 'about:blank' }, waitingForDebugger: false });
   const envio = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument');
+  palco.textoDoScript = envio ? envio.params.source : null;
   return envio ? impressao(envio.params.source) : null;
 }
 
@@ -325,4 +326,9 @@ async function rodarCena(cena) {
   }
 }
 
-module.exports = { rodarCena };
+async function textoDoScript(cena) {
+  await rodarCena(cena);
+  return palco.textoDoScript;
+}
+
+module.exports = { rodarCena, textoDoScript };
