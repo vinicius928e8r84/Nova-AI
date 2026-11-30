@@ -31,9 +31,9 @@ async function abrirOAparelho(opcoes, maquina, home) {
 async function abrirAMesa(opcoes, dependencias, aProvar) {
   const { maquina, agora, gh } = dependencias;
   await maquina.travar();
+  const data = carimbo(agora());
+  const raiz = maquina.caminho.join(maquina.pastaTemporaria, `nova-lote-${data}`);
   try {
-    const data = carimbo(agora());
-    const raiz = maquina.caminho.join(maquina.pastaTemporaria, `nova-lote-${data}`);
     const home = await maquina.home();
     const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
     const fumaca = await abrirSemMexerNosDadosDoDono(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
@@ -41,6 +41,7 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
     return { maquina, raiz, main, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
+    await usarOsArquivos(maquina).remover([raiz]).catch(() => null);
     maquina.destravar();
     throw erro;
   }

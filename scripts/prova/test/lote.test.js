@@ -132,6 +132,16 @@ test('a pasta temporária da rodada é apagada no fim, e só ela', async () => {
   assert.deepEqual(remocoes[0].argv.slice(3), ['/tmp/nova-lote-20261130-120000']);
 });
 
+test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  const executar = maquina.executar;
+  maquina.executar = async (argv, opcoes) => (argv[0] === 'npm' ? { codigo: -1, saida: '', erro: 'spawn npm ENOENT' } : executar(argv, opcoes));
+  await assert.rejects(executarOLote(opcoesDoMac(), dependencias), /spawn npm ENOENT/);
+  const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote-20261130-120000']]);
+  assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
+});
+
 test('fecharAMesa: uma restauração pendente preserva a reserva remota', async () => {
   const maquina = criarMaquinaFalsa();
   const removidos = [];
