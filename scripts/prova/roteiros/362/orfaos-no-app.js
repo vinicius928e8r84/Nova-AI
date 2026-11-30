@@ -1,6 +1,6 @@
 'use strict';
 
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { app, ipcMain, BrowserWindow } = require('electron');
@@ -12,6 +12,7 @@ const ESPERA_DA_PONTE_EM_MS = 22000;
 const ESPERA_DA_TRANSMISSAO_EM_MS = 8000;
 const PRAZO_DA_JANELA_EM_MS = 90000;
 const NOMES_VIGIADOS = ['iproxy', 'ssh', 'ffmpeg'];
+const PORTA_DO_IPROXY_DESTACADO = '12222';
 
 const tratadores = new Map();
 const sairDeVerdade = app.exit.bind(app);
@@ -47,11 +48,13 @@ function descendentesDoNova() {
   return todos.filter(processo => vistos.has(processo.pid) && NOMES_VIGIADOS.includes(processo.nome)).map(({ pid, nome }) => ({ pid, nome }));
 }
 
+const janelaCarregada = janela => Boolean(janela) && !janela.webContents.isLoading();
+
 async function esperarAJanela() {
   const limite = Date.now() + PRAZO_DA_JANELA_EM_MS;
   while (Date.now() < limite) {
     const janela = BrowserWindow.getAllWindows()[0];
-    if (janela && !janela.webContents.isLoading() && tratadores.has('camlive:start')) return janela;
+    if (janelaCarregada(janela) && tratadores.has('camlive:start')) return janela;
     await esperar(250);
   }
   throw new Error('a janela do Nova não carregou');
@@ -59,12 +62,19 @@ async function esperarAJanela() {
 
 const idDoIphone = () => `ios-${execFileSync(path.join(FERRAMENTAS, 'idevice_id'), ['-l'], { encoding: 'utf8' }).trim().split('\n')[0]}`;
 
+function abrirIproxyDestacado() {
+  const filho = spawn(path.join(FERRAMENTAS, 'iproxy'), [PORTA_DO_IPROXY_DESTACADO, '22'], { stdio: 'ignore', detached: true });
+  filho.unref();
+  return filho.pid;
+}
+
 async function conduzir() {
   const janela = await esperarAJanela();
+  const iproxyDestacado = abrirIproxyDestacado();
   await esperar(ESPERA_DA_PONTE_EM_MS);
   const partida = await tratadores.get('camlive:start')({ sender: janela.webContents }, { target: 'iphone', sampleRate: 48000, fps: 15, deviceId: idDoIphone() });
   await esperar(ESPERA_DA_TRANSMISSAO_EM_MS);
-  return { pid: process.pid, dono: process.env.NOVA_PROCESS_OWNER, partida: { ok: partida && partida.ok === true }, filhosAntesDeSair: descendentesDoNova() };
+  return { pid: process.pid, dono: process.env.NOVA_PROCESS_OWNER, iproxyDestacado, partida: { ok: partida && partida.ok === true }, filhosAntesDeSair: descendentesDoNova() };
 }
 
 function sair() {

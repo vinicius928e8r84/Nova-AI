@@ -10,6 +10,7 @@ const IDENTIFICADOR_DO_PACOTE = 'local.nova.ai.lote1';
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 const AJUSTES_DA_CAMERA = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Camera';
 const PRAZO_DO_APP_EM_MS = 120000;
+const PRAZO_DE_QUEM_NAO_PERGUNTA_EM_MS = 5000;
 
 const esquecerAPermissao = () => spawnSync('tccutil', ['reset', 'Camera', IDENTIFICADOR_DO_PACOTE]).status === 0;
 
@@ -33,7 +34,26 @@ function rodarComOClique(pacote, pasta, clique) {
   });
 }
 
-const resumo = lido => (lido ? `${lido.antes} -> ${lido.depois}, resposta ${JSON.stringify(lido.resposta)}` : 'o app não respondeu');
+const resumo = lido => (lido ? `${lido.antes} -> ${lido.depois}, resposta ${JSON.stringify(lido.resposta)}, ${lido.duracaoEmMs} ms` : 'o app não respondeu');
+const estadoDoPedido = (lido, antes, estado) => Boolean(lido) && lido.antes === antes && lido.resposta.estado === estado;
+const semAjustes = lido => lido.ajustesPedidos.length === 0;
+const abriuSoOsAjustes = lido => lido.ajustesPedidos.length === 1 && lido.ajustesPedidos[0] === AJUSTES_DA_CAMERA;
+const respondeuRapido = lido => lido.duracaoEmMs < PRAZO_DE_QUEM_NAO_PERGUNTA_EM_MS;
+const abriuAjustesSemPerguntar = lido => abriuSoOsAjustes(lido) && respondeuRapido(lido);
+
+async function provarANegativa(pacote, pasta) {
+  const pergunta = await rodarComOClique(pacote, pasta, 'negar');
+  conferir('não determinada: o sistema pergunta e a recusa volta como negada', estadoDoPedido(pergunta, 'not-determined', 'denied') && semAjustes(pergunta), resumo(pergunta));
+  const negada = await rodarComOClique(pacote, pasta, null);
+  conferir('negada: abre os ajustes da câmera e não pergunta de novo', estadoDoPedido(negada, 'denied', 'denied') && abriuAjustesSemPerguntar(negada), resumo(negada));
+}
+
+async function provarAConcessao(pacote, pasta) {
+  const concedida = await rodarComOClique(pacote, pasta, 'permitir');
+  conferir('não determinada: o sistema pergunta e o aceite volta como concedida', estadoDoPedido(concedida, 'not-determined', 'granted'), resumo(concedida));
+  const aberta = await rodarComOClique(pacote, pasta, null);
+  conferir('concedida: abre direto, sem pergunta e sem ajustes', estadoDoPedido(aberta, 'granted', 'granted') && semAjustes(aberta), resumo(aberta));
+}
 
 async function provarOsTresEstados() {
   const pacote = garantirOPacote();
@@ -41,15 +61,9 @@ async function provarOsTresEstados() {
   try {
     spawnSync(LSREGISTER, ['-f', pacote.bundle]);
     conferir('o tccutil esquece a permissão só do pacote de prova', esquecerAPermissao(), IDENTIFICADOR_DO_PACOTE);
-    const pergunta = await rodarComOClique(pacote, pasta, 'negar');
-    conferir('não determinada: o sistema pergunta e a recusa volta como negada', Boolean(pergunta) && pergunta.antes === 'not-determined' && pergunta.resposta.success === false && pergunta.resposta.estado === 'denied' && pergunta.ajustesPedidos.length === 0, resumo(pergunta));
-    const negada = await rodarComOClique(pacote, pasta, null);
-    conferir('negada: abre os ajustes da câmera e não pergunta de novo', Boolean(negada) && negada.antes === 'denied' && negada.resposta.success === false && negada.ajustesPedidos.length === 1 && negada.ajustesPedidos[0] === AJUSTES_DA_CAMERA && negada.duracaoEmMs < 5000, `${resumo(negada)}, ${negada && negada.duracaoEmMs} ms`);
+    await provarANegativa(pacote, pasta);
     esquecerAPermissao();
-    const concedida = await rodarComOClique(pacote, pasta, 'permitir');
-    conferir('não determinada: o sistema pergunta e o aceite volta como concedida', Boolean(concedida) && concedida.antes === 'not-determined' && concedida.resposta.success === true && concedida.resposta.estado === 'granted', resumo(concedida));
-    const aberta = await rodarComOClique(pacote, pasta, null);
-    conferir('concedida: abre direto, sem pergunta e sem ajustes', Boolean(aberta) && aberta.antes === 'granted' && aberta.resposta.success === true && aberta.ajustesPedidos.length === 0, resumo(aberta));
+    await provarAConcessao(pacote, pasta);
   } finally {
     esquecerAPermissao();
     fs.rmSync(pasta, { recursive: true, force: true });

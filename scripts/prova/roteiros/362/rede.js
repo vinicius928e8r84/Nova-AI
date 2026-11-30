@@ -5,14 +5,17 @@ const fs = require('fs');
 const path = require('path');
 const { CASA, conferir, esperar, fotografarATela, noIphone, pastaDaEvidencia, semOProxyDoIphone, terminar } = require('./comum');
 const { garantirOPacote, prepararAsPastas } = require('./no-pacote');
-const { tocarNaTela } = require('./toque-vnc');
+const { agirNaTela } = require('./toque-vnc');
 
 const ESPERA_DO_PRONTO_EM_MS = 90000;
 const ESPERA_DA_PAGINA_EM_MS = 9000;
 const ESPERA_DO_FIM_EM_MS = 40000;
 const ESPERA_DO_ENCAMINHAMENTO_EM_MS = 2500;
 const ESPERA_DO_FECHAMENTO_EM_MS = 20000;
-const TOQUES_DO_AVISO = JSON.parse(process.env.NOVA_LOTE1_TOQUES || '[[327,620],[511,818],[311,952]]');
+const PASSOS_DO_AVISO = JSON.parse(process.env.NOVA_LOTE1_PASSOS_AVISO || '[{"toque":[327,620]},{"toque":[511,818]},{"toque":[311,952]}]');
+const TEXTO_DA_MENSAGEM = 'prova do lote';
+const MODELO_ESCOLHIDO = 'Claude 4.5 Opus';
+const PASSOS_DO_PWA = JSON.parse(process.env.NOVA_LOTE1_PASSOS_PWA || `[{"toque":[105,864]},{"toque":[207,910]},{"toque":[177,797]},{"texto":"${TEXTO_DA_MENSAGEM}"},{"toque":[529,508]}]`);
 
 const abrirNoIphone = endereco => noIphone(`uiopen "${endereco}"`).ok;
 
@@ -39,13 +42,14 @@ function encaminharAPortaDoAcessoRemoto(porta) {
   return spawn('ssh', [...opcoes, '-N', '-R', `${porta}:127.0.0.1:${porta}`, 'mobile@127.0.0.1'], { stdio: 'ignore' });
 }
 
-async function provarOPwaPeloUsb(enderecoDoQr, destino) {
+async function provarOPwaPeloUsb(enderecoDoQr, evidencia) {
   const link = new URL(enderecoDoQr);
   const encaminhamento = encaminharAPortaDoAcessoRemoto(link.port);
   try {
     await esperar(ESPERA_DO_ENCAMINHAMENTO_EM_MS);
     link.hostname = '127.0.0.1';
-    return await olharNoSafari(link.href, destino);
+    await olharNoSafari(link.href, path.join(evidencia, 'safari-3-pwa-pelo-usb.png'));
+    await agirNaTela(PASSOS_DO_PWA, indice => fotografarATela(path.join(evidencia, `safari-pwa-passo-${indice + 1}.png`)));
   } finally {
     encaminhamento.kill();
   }
@@ -54,10 +58,11 @@ async function provarOPwaPeloUsb(enderecoDoQr, destino) {
 async function provarNoSafari(pronto, evidencia) {
   await semOProxyDoIphone(async () => {
     await olharNoSafari(`${pronto.http}?lote1=${Date.now()}`, path.join(evidencia, 'safari-1-aviso-do-certificado.png'));
-    if (TOQUES_DO_AVISO.length) await tocarNaTela(TOQUES_DO_AVISO, indice => fotografarATela(path.join(evidencia, `safari-toque-${indice + 1}.png`)));
+    await agirNaTela(PASSOS_DO_AVISO, indice => fotografarATela(path.join(evidencia, `safari-aviso-passo-${indice + 1}.png`)));
     await esperar(ESPERA_DA_PAGINA_EM_MS);
     fotografarATela(path.join(evidencia, 'safari-2-depois-de-aceitar.png'));
-    await provarOPwaPeloUsb(pronto.pwa, path.join(evidencia, 'safari-3-pwa-pelo-usb.png'));
+    await olharNoSafari(pronto.pwa, path.join(evidencia, 'safari-3-link-do-qr-na-rede.png'));
+    await provarOPwaPeloUsb(pronto.pwa, evidencia);
   });
 }
 
@@ -69,8 +74,13 @@ function conferirOServidor(servidor) {
   conferir('depois de aceitar o certificado o iPhone abriu a página da ponte em https', naRede('https').length > 0, `${naRede('https').length} pedido(s)`);
   const noAcesso = doIphone.filter(pedido => pedido.via === 'acesso-remoto');
   conferir('o PWA do acesso remoto abriu no Safari do iPhone pelo encaminhamento USB, com o endereço do QR trocado por 127.0.0.1', noAcesso.some(pedido => pedido.caminho === '/'), `${noAcesso.length} pedido(s)`);
-  conferir('o celular se autenticou com o token do QR (o Nova recebeu client-connected)', servidor.eventosDoCelular.includes('client-connected'), servidor.eventosDoCelular.join(','));
-  console.log(`nota | o acesso remoto escuta em ${servidor.acessoRemotoEscutaEm}: o endereço da rede local do QR não pode abrir num celular`);
+  const nomes = servidor.eventosDoCelular.map(item => item.evento);
+  conferir('o celular se autenticou com o token do QR (o Nova recebeu client-connected)', nomes.includes('client-connected'), nomes.join(','));
+  conferir('o modelo trocado no PWA do iPhone chegou ao Nova', servidor.eventosDoCelular.some(item => item.evento === 'model-select' && item.modelo === MODELO_ESCOLHIDO), MODELO_ESCOLHIDO);
+  const mensagem = servidor.eventosDoCelular.find(item => item.evento === 'mobile-message');
+  conferir('uma mensagem digitada no PWA do iPhone chegou ao Nova', Boolean(mensagem) && mensagem.tamanhoDaMensagem === TEXTO_DA_MENSAGEM.length, mensagem ? `${mensagem.tamanhoDaMensagem} caracteres` : 'não chegou');
+  const peloEnderecoDaRede = noAcesso.filter(pedido => pedido.deFora);
+  conferir('o link do QR com o endereço da rede local não abre no iPhone: o acesso remoto escuta só em 127.0.0.1', servidor.acessoRemotoEscutaEm === '127.0.0.1' && peloEnderecoDaRede.length === 0, `escuta em ${servidor.acessoRemotoEscutaEm}, ${peloEnderecoDaRede.length} pedido(s) pela rede`);
 }
 
 function fecharOApp(app) {

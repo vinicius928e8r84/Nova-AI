@@ -41,7 +41,7 @@ async function ligarAPonte(pedidos, errosDeTls) {
 async function ligarOAcessoRemoto(pedidos, eventos) {
   const RemoteAccessService = doApp('remote-access');
   const acesso = new RemoteAccessService(app);
-  acesso.setDesktopCallback(evento => { eventos.push(String(evento)); });
+  acesso.setDesktopCallback((evento, dados) => { eventos.push({ evento: String(evento), modelo: dados && dados.model, tamanhoDaMensagem: dados && dados.message ? String(dados.message).length : undefined }); });
   const fumaca = process.env.NOVA_SMOKE_TEST;
   delete process.env.NOVA_SMOKE_TEST;
   await acesso.start();
