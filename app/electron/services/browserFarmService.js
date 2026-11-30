@@ -1,17 +1,18 @@
 'use strict';
 
-const { BrowserWindow, session, app, ipcMain, net } = require('electron');
+const { BrowserWindow, session, app, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { chromium, firefox } = require('playwright');
 const crypto = require('crypto');
 const os = require('os');
-const { completarEspecificacoes, tamanhoDaJanela, idiomaDoPais, proximoNumeroDePerfil, perfilPadrao, perfilAdicionado } = require('./farm-perfil');
+const { completarEspecificacoes, tamanhoDaJanela, proximoNumeroDePerfil, perfilPadrao, perfilAdicionado } = require('./farm-perfil');
 const { executavelDoNavegador } = require('./farm-navegadores');
 const si = require('systeminformation');
 const { SCRIPT_FURTIVO, SCRIPT_DETECTAR_EMAIL, SCRIPT_FECHAR_AVISOS } = require('./farm-scripts-da-pagina');
 const { executarAcao, janelaDaPagina } = require('./farm-acoes');
 const { scriptDeDisfarce } = require('./farm-disfarce');
+const { parseProxy, verificarProxy, consultarGeoOtimo } = require('./farm-rede');
 
 function detectPlatform(url) {
   if (!url) return 'unknown';
@@ -30,58 +31,6 @@ function getLoginUrl(platform) {
     twitter: 'https://x.com/i/flow/login',
   };
   return map[platform] || 'https://accounts.google.com/signin';
-}
-
-function parseProxy(proxyStr) {
-  if (!proxyStr) return null;
-  const str = proxyStr.trim();
-  if (!str) return null;
-
-  let host = '';
-  let port = '';
-  let username = '';
-  let password = '';
-  let protocol = 'http';
-
-  let cleanStr = str;
-  const protoMatch = str.match(/^([a-zA-Z0-9]+):\/\/(.*)$/);
-  if (protoMatch) {
-    protocol = protoMatch[1].toLowerCase();
-    cleanStr = protoMatch[2];
-  }
-
-  if (cleanStr.includes('@')) {
-    const parts = cleanStr.split('@');
-    const authParts = parts[0].split(':');
-    const hostParts = parts[1].split(':');
-
-    username = authParts[0];
-    password = authParts[1] || '';
-    host = hostParts[0];
-    port = hostParts[1] || '';
-  } else {
-    const parts = cleanStr.split(':');
-    if (parts.length === 4) {
-      host = parts[0];
-      port = parts[1];
-      username = parts[2];
-      password = parts[3];
-    } else if (parts.length === 2) {
-      host = parts[0];
-      port = parts[1];
-    } else {
-      host = cleanStr;
-    }
-  }
-
-  return {
-    protocol,
-    host,
-    port,
-    username,
-    password,
-    proxyRules: `${protocol}://${host}${port ? ':' + port : ''}`
-  };
 }
 
 class BrowserFarmService {
@@ -493,64 +442,8 @@ class BrowserFarmService {
     }
   }
 
-  async checkProxy(profileId) {
-    const profile = this.profiles.find(p => p.id === profileId);
-    if (!profile) return { ok: false, error: 'Not found' };
-    if (!profile.proxy || !profile.proxy.trim()) return { ok: false, error: 'No proxy configured' };
-    try {
-      const ses = session.fromPartition(`persist:farm_${profileId}`);
-      ses.removeAllListeners('login');
-      const parsed = parseProxy(profile.proxy);
-      if (!parsed) return { ok: false, error: 'Invalid proxy format' };
-
-      await ses.setProxy({ proxyRules: parsed.proxyRules });
-      if (parsed.username) {
-        ses.on('login', (event, details, authInfo, callback) => {
-          if (authInfo.isProxy) {
-            event.preventDefault();
-            callback(parsed.username, parsed.password);
-          }
-        });
-      }
-
-      const { net } = require('electron');
-      return new Promise((resolve) => {
-        const req = net.request({
-          method: 'GET',
-          url: 'https://clients3.google.com/generate_204',
-          session: ses,
-          redirect: 'follow'
-        });
-
-        let finished = false;
-        const finish = (result) => {
-          if (finished) return;
-          finished = true;
-          resolve(result);
-        };
-
-        req.on('response', (res) => {
-          if (res.statusCode >= 200 && res.statusCode < 400) {
-            finish({ ok: true });
-          } else {
-            finish({ ok: false, error: `Bad status code: ${res.statusCode}` });
-          }
-        });
-
-        req.on('error', (err) => {
-          finish({ ok: false, error: err.message || 'Connection failed' });
-        });
-
-        req.setTimeout(5000, () => {
-          req.abort();
-          finish({ ok: false, error: 'Connection timeout' });
-        });
-
-        req.end();
-      });
-    } catch (e) {
-      return { ok: false, error: e.message };
-    }
+  checkProxy(profileId) {
+    return verificarProxy(this.profiles.find(p => p.id === profileId));
   }
 
   async runFarm({ profileIds, targetUrl, action, batchSize, launchDelay, actionDelay, commentText }) {
@@ -1073,52 +966,8 @@ class BrowserFarmService {
     }
   }
 
-  async getOptimalGeoDetails(profile) {
-    const ses = session.fromPartition(`persist:farm_geo_${profile.id}`);
-    const parsed = parseProxy(profile.proxy);
-    if (parsed) {
-      try {
-        await ses.setProxy({ proxyRules: parsed.proxyRules });
-        if (parsed.username) {
-          ses.on('login', (event, details, authInfo, callback) => {
-            if (authInfo.isProxy) {
-              event.preventDefault();
-              callback(parsed.username, parsed.password);
-            }
-          });
-        }
-      } catch (e) {}
-    }
-    return new Promise((resolve) => {
-      const req = net.request({
-        method: 'GET',
-        url: 'http://ip-api.com/json',
-        session: ses
-      });
-      req.on('response', (res) => {
-        let body = '';
-        res.on('data', (chunk) => { body += chunk; });
-        res.on('end', () => {
-          try {
-            const data = JSON.parse(body);
-            if (data && data.status === 'success') {
-              resolve({
-                timezone: data.timezone || 'UTC',
-                lat: data.lat || 0,
-                lng: data.lon || 0,
-                country: data.countryCode || 'US',
-                locale: idiomaDoPais(data.countryCode)
-              });
-              return;
-            }
-          } catch (e) {}
-          resolve(null);
-        });
-      });
-      req.on('error', () => resolve(null));
-      req.end();
-      setTimeout(() => resolve(null), 3000);
-    });
+  getOptimalGeoDetails(profile) {
+    return consultarGeoOtimo(profile);
   }
 
   getStealthSpoofScript(profile) {
