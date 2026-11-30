@@ -39,11 +39,20 @@ async function guardar(contexto, nome) {
   return { nome, impressao, debNoAparelho };
 }
 
+async function versaoInstalada(aparelho, nome) {
+  const resposta = await aparelho.ssh(['/var/jb/usr/bin/dpkg-query', '-W', '-f', '${Version}', PACOTES[nome].pacote]);
+  return resposta.saida.trim();
+}
+
 async function instalar(contexto, nome, deb) {
   const { aparelho } = contexto;
   const remoto = `${aparelho.pasta}/${nome}-${deb.rotulo}.deb`;
   await exigir(`copiar ${nome} (${deb.rotulo})`, await aparelho.paraOAparelho(deb.caminho, remoto));
-  return exigir(`instalar ${nome} (${deb.rotulo})`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', remoto], { sudo: true }));
+  const doDeb = (await aparelho.ssh(['/var/jb/usr/bin/dpkg-deb', '-f', remoto, 'Version'])).saida.trim();
+  await exigir(`instalar ${nome} (${deb.rotulo})`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', remoto], { sudo: true }));
+  const instalada = await versaoInstalada(aparelho, nome);
+  if (!doDeb || doDeb !== instalada) throw new Error(`${nome} (${deb.rotulo}): o deb é da versão "${doDeb}" e o aparelho ficou com "${instalada}"`);
+  return instalada;
 }
 
 async function devolverAConfiguracao(aparelho, nome) {
@@ -72,9 +81,9 @@ function diferencas(main, head) {
 }
 
 async function rodada(contexto, nome, deb) {
-  await instalar(contexto, nome, deb);
+  const versao = await instalar(contexto, nome, deb);
   await devolverAConfiguracao(contexto.aparelho, nome);
-  return rodarComandos(contexto.aparelho, nome);
+  return { versao, respostas: await rodarComandos(contexto.aparelho, nome) };
 }
 
 async function compararComAMain(contexto, nome) {
@@ -82,10 +91,10 @@ async function compararComAMain(contexto, nome) {
   const deDe = rotulo => ({ rotulo, caminho: maquina.caminho.join(debs[rotulo], `${nome}.deb`) });
   const main = await rodada(contexto, nome, deDe('main'));
   const head = await rodada(contexto, nome, deDe('head'));
-  const achadas = diferencas(main, head);
-  const texto = respostas => respostas.map(r => `$ ${r.comando} -> ${r.codigo}\n${r.saida}\n${r.erro}`).join('\n');
-  const detalhe = achadas.length ? achadas.join('; ') : `${main.length} comandos iguais à main`;
-  return item(`iPhone ${nome}: o pacote do head instala e os comandos respondem igual à main`, achadas.length ? 'falhou' : 'passou', detalhe, { main: texto(main), head: texto(head) });
+  const achadas = diferencas(main.respostas, head.respostas);
+  const texto = rodado => `versão ${rodado.versao}\n${rodado.respostas.map(r => `$ ${r.comando} -> ${r.codigo}\n${r.saida}\n${r.erro}`).join('\n')}`;
+  const iguais = `${main.respostas.length} comandos iguais à main; instalou ${head.versao} no lugar da ${main.versao}`;
+  return item(`iPhone ${nome}: o pacote do head instala e os comandos respondem igual à main`, achadas.length ? 'falhou' : 'passou', achadas.length ? achadas.join('; ') : iguais, { main: texto(main), head: texto(head) });
 }
 
 async function pidDoSpringBoard(aparelho) {

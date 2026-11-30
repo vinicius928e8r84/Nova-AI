@@ -84,6 +84,10 @@ Mexer em qualquer caminho de `scripts/regras/caminhos-sensiveis.json` conta como
 
 Uma exceção, conferida por máquina: um arquivo `.js`, `.mjs`, `.cjs` ou `.py` que a PR só **modifica** e que fica igual sem os comentários que perdeu não entra nessa classificação (`scripts/regras/so-tira-comentario.js`, usado pelo `Registro da PR` e por `verificar.js`). Em JavaScript, os tokens do acorn e as quebras de linha entre eles têm de ser idênticos; em Python, a árvore (`ast`) sem as docstrings tem de ser idêntica, e uma docstring só sai se o arquivo não usa `__doc__`. Nenhum comentário pode ser acrescentado ou trocado, e diretiva de ferramenta, shebang e licença não saem por esse caminho. `.github/`, `scripts/regras/` e `scripts/ci/` ficam de fora. Os outros arquivos da PR continuam classificados como antes, o risco `ALTA` do revisor continua valendo, e a revisão independente continua obrigatória. Shell, Objective-C/Logos, HTML e CSS não têm esse verificador: se estão em caminho sensível, a PR continua ALTA.
 
+## A prova real vem do lote
+
+O revisor faz a revisão de código e os testes. A prova real, no app e no aparelho, vem do lote: `node scripts/prova/lote.js mac` (ou `windows`) prova de uma vez as PRs abertas sem prova válida e a posta no head exato; o formato está em [`scripts/prova/README.md`](scripts/prova/README.md). Paridade Windows: até o dono decidir, a prova do Windows é registrada, mas só bloqueia quando a PR pede (`Plataformas: mac, windows`).
+
 ## Proteção da branch `main` (para quem administra o repositório)
 
 Configure em Settings → Branches → Branch protection rule (ou Rulesets) para `main`. O repositório tem uma conta só e o GitHub não deixa o autor aprovar a própria PR, então a proteção não exige aprovação:

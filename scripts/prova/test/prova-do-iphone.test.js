@@ -8,26 +8,36 @@ const { IMPRESSAO } = require('../scripts-do-aparelho');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
+const versaoDoCaminho = remoto => /-(main|head|anterior)\.deb$/.exec(remoto)[1];
+
+function instalarNoFalso(estado, remoto, falhaNoHead) {
+  estado.instalacoes.push(remoto);
+  estado.versao = versaoDoCaminho(remoto).replace('anterior', 'antes');
+  return estado.versao === 'head' && falhaNoHead ? { codigo: 1, saida: '', erro: 'dpkg: erro' } : pronto;
+}
+
+const respostaDoProxy = (estado, respostaDoHead) => ({ ...pronto, saida: `resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n` });
+
 function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false } = {}) {
   const estado = { versao: 'antes', pid: 100, instalacoes: [] };
   const chamadas = [];
-  const ssh = async (argv, opcoes = {}) => {
-    chamadas.push({ argv, opcoes });
-    const comando = argv.join(' ');
-    if (argv[0] === 'sh' && argv[2] === IMPRESSAO) return { ...pronto, saida: `versao ${estado.versao}\n` };
-    if (argv[0] === '/var/jb/usr/bin/dpkg') return instalar(argv[2]);
-    if (argv[0] === 'killall') {
-      estado.pid += 1;
-      return pronto;
-    }
-    if (comando.startsWith('sh -c ps')) return { ...pronto, saida: `${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n` };
-    if (argv[0] === '/var/jb/usr/bin/novaproxy') return { ...pronto, saida: `resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n` };
+  const instalar = remoto => instalarNoFalso(estado, remoto, falhaNoHead);
+  const reiniciar = () => {
+    estado.pid += 1;
     return pronto;
   };
-  const instalar = remoto => {
-    estado.instalacoes.push(remoto);
-    estado.versao = /-(main|head|anterior)\.deb$/.exec(remoto)[1].replace('anterior', 'antes');
-    return estado.versao === 'head' && falhaNoHead ? { codigo: 1, saida: '', erro: 'dpkg: erro' } : pronto;
+  const respondedores = [
+    argv => (argv[2] === IMPRESSAO ? { ...pronto, saida: `versao ${estado.versao}\n` } : null),
+    argv => (argv[0] === '/var/jb/usr/bin/dpkg' ? instalar(argv[2]) : null),
+    argv => (argv[0] === '/var/jb/usr/bin/dpkg-deb' ? { ...pronto, saida: `v-${versaoDoCaminho(argv[2])}\n` } : null),
+    argv => (argv[0] === '/var/jb/usr/bin/dpkg-query' ? { ...pronto, saida: `v-${estado.versao.replace('antes', 'anterior')}\n` } : null),
+    argv => (argv[0] === 'killall' ? reiniciar() : null),
+    argv => (argv.join(' ').startsWith('sh -c ps') ? { ...pronto, saida: `${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n` } : null),
+    argv => (argv[0] === '/var/jb/usr/bin/novaproxy' ? respostaDoProxy(estado, respostaDoHead) : null),
+  ];
+  const ssh = async (argv, opcoes = {}) => {
+    chamadas.push({ argv, opcoes });
+    return respondedores.map(responde => responde(argv)).find(Boolean) || pronto;
   };
   return { estado, chamadas, aparelho: { ssh, pasta: '/var/mobile/.nova-lote', paraOAparelho: async () => pronto, doAparelho: async () => pronto } };
 }
@@ -61,6 +71,7 @@ test('preverificar: o iPhone que não responde ao ssh vira motivo, sem exceção
 test('provarOIphone: instala a main e o head, compara, respring e devolve o estado anterior (impressão igual)', async () => {
   const { aparelho, estado } = criarAparelhoFalso();
   const itens = await provarOIphone(criarContexto(aparelho), ['proxy']);
+  assert.equal(itens[0].detalhe, '6 comandos iguais à main; instalou v-head no lugar da v-main');
   assert.deepEqual(itens.map(item => [item.nome, item.estado]), [
     ['iPhone proxy: o pacote do head instala e os comandos respondem igual à main', 'passou'],
     ['iPhone: o respring volta com o head instalado', 'passou'],
@@ -89,6 +100,15 @@ test('provarOIphone: se o head não instala, a prova para, o pacote anterior vol
   assert.equal(itens.at(-1).nome, 'iPhone camera: volta ao estado anterior');
   assert.equal(itens.at(-1).estado, 'passou');
   assert.equal(estado.versao, 'antes');
+});
+
+test('provarOIphone: o pacote que o aparelho diz ter instalado tem de ser o do deb', async () => {
+  const { aparelho } = criarAparelhoFalso();
+  const original = aparelho.ssh;
+  aparelho.ssh = async (argv, opcoes) => (argv[0] === '/var/jb/usr/bin/dpkg-query' ? { ...pronto, saida: 'v-velha\n' } : original(argv, opcoes));
+  const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
+  assert.equal(itens[0].estado, 'falhou');
+  assert.match(itens[0].detalhe, /o deb é da versão "v-main" e o aparelho ficou com "v-velha"/);
 });
 
 test('provarOIphone: o aparelho que não volta igual é reprovado em "volta ao estado anterior"', async () => {
