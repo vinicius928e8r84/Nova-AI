@@ -50,7 +50,7 @@ function definirDispositivos() {
     }
 
     getUserMedia(pedido) {
-      pedidosRecebidos.push(JSON.parse(JSON.stringify(pedido === undefined ? null : pedido)));
+      globalThis.pedidosRecebidos.push(JSON.parse(JSON.stringify(pedido === undefined ? null : pedido)));
       const tipos = ['video', 'audio'].filter((tipo) => pedido && pedido[tipo]);
       return Promise.resolve({ getTracks: () => tipos.map((tipo) => new MediaStreamTrack(tipo)) });
     }
