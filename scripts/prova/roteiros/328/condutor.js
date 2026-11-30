@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
@@ -81,6 +82,8 @@ async function oQueAPaginaVe(servico, perfil) {
 
 async function conduzir() {
   Math.random = sorteioFixo();
+  let bytesSorteados = 0;
+  crypto.randomBytes = tamanho => Buffer.alloc(tamanho, ++bytesSorteados);
   const visitas = [];
   forcarSemJanelaEPaginaLocal(require(require.resolve('playwright', { paths: [path.dirname(SERVICO)] })).chromium, visitas);
   const Servico = require(SERVICO);

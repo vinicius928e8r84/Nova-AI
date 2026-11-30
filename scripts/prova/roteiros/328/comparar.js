@@ -77,6 +77,15 @@ function conferirODisfarce(perfis) {
   }
 }
 
+const ehObjeto = valor => valor !== null && typeof valor === 'object';
+
+function diferencasEntre(main, head, caminho = '') {
+  if (JSON.stringify(main) === JSON.stringify(head)) return [];
+  if (!ehObjeto(main) || !ehObjeto(head)) return [`${caminho}: main ${JSON.stringify(main)}, head ${JSON.stringify(head)}`];
+  const chaves = [...new Set([...Object.keys(main), ...Object.keys(head)])];
+  return chaves.flatMap(chave => diferencasEntre(main[chave], head[chave], `${caminho}.${chave}`));
+}
+
 function principal() {
   conferirAsDuasArvores();
   const { pasta, criada } = pastaDeTrabalho();
@@ -86,9 +95,8 @@ function principal() {
     const head = verNaArvore('head', raizDoHead, pasta, chromium);
     for (const [id, visto] of Object.entries(head.perfis)) console.log(`${id}: ${JSON.stringify(visto)}`);
     console.log(`páginas pedidas: ${JSON.stringify(head.visitas)}`);
-    assert.deepStrictEqual(head.perfis, main.perfis, 'o que a página vê mudou entre a main e o head');
-    assert.deepStrictEqual(head.perfisDepois, main.perfisDepois, 'o perfil depois do login mudou entre a main e o head');
-    assert.deepStrictEqual(head.visitas, main.visitas, 'as páginas pedidas mudaram entre a main e o head');
+    const diferencas = diferencasEntre(main, head);
+    if (diferencas.length) throw new Error(`a main e o head diferem:\n${diferencas.join('\n')}`);
     conferirODisfarce(head.perfis);
     console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${Object.keys(head.perfis).length} perfis, chromium ${chromium}`);
   } finally {
