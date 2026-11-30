@@ -8,7 +8,7 @@ const path = require('path');
 
 const CONDUTOR = path.join(__dirname, '..', '333', 'condutor.js');
 const ARQUIVO_DO_SERVICO = path.join('app', 'electron', 'services', 'browserFarmService.js');
-const ESPERA_DO_ELECTRON_EM_MS = 900000;
+const ESPERA_DO_ELECTRON_EM_MS = 360000;
 
 const argumento = nome => {
   const indice = process.argv.indexOf(`--${nome}`);
