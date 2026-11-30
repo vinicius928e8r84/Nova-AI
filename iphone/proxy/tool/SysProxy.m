@@ -34,112 +34,128 @@ static NSMutableDictionary *wifiServices(SCPreferencesRef prefs, BOOL mutableCop
                                                       format:NULL error:nil];
 }
 
+static NSString *FalhaDaGravacao(SCPreferencesRef prefs, NSMutableDictionary *services) {
+    if (!SCPreferencesSetValue(prefs, kNetworkServices, (__bridge CFPropertyListRef)services)) return @"SCPreferencesSetValue falhou";
+    if (!SCPreferencesCommitChanges(prefs)) return @"SCPreferencesCommitChanges falhou";
+    if (!SCPreferencesApplyChanges(prefs)) return @"SCPreferencesApplyChanges falhou";
+    return nil;
+}
+
 static BOOL commit(SCPreferencesRef prefs, NSMutableDictionary *services, NSString **error) {
-    if (!SCPreferencesSetValue(prefs, kNetworkServices, (__bridge CFPropertyListRef)services)) {
-        if (error) *error = @"SCPreferencesSetValue falhou";
+    NSString *falha = FalhaDaGravacao(prefs, services);
+    if (falha && error) *error = falha;
+    return falha == nil;
+}
+
+typedef struct {
+    __unsafe_unretained NSString *host;
+    int porta;
+} DestinoLocal;
+
+typedef void (*EdicaoDoServico)(NSMutableDictionary *svc, DestinoLocal destino);
+
+typedef struct {
+    SCPreferencesRef prefs;
+    BOOL travada;
+} SessaoDePreferencias;
+
+typedef enum {
+    GravacaoSemWifi,
+    GravacaoFalhou,
+    GravacaoFeita,
+} ResultadoDaGravacao;
+
+static SCPreferencesRef criar_preferencias(void) {
+    return SCPreferencesCreate(NULL, CFSTR("com.aquiles.novaproxy"), NULL);
+}
+
+static BOOL abrir_sessao(SessaoDePreferencias *sessao, NSString **error) {
+    sessao->prefs = criar_preferencias();
+    if (!sessao->prefs) {
+        if (error) *error = @"SCPreferencesCreate falhou";
         return NO;
     }
-    if (!SCPreferencesCommitChanges(prefs)) {
-        if (error) *error = @"SCPreferencesCommitChanges falhou";
-        return NO;
-    }
-    if (!SCPreferencesApplyChanges(prefs)) {
-        if (error) *error = @"SCPreferencesApplyChanges falhou";
-        return NO;
-    }
+    sessao->travada = SCPreferencesLock(sessao->prefs, true);
     return YES;
 }
 
-BOOL SysProxyApply(NSString *host, int port, NSString **error) {
-    SCPreferencesRef prefs = SCPreferencesCreate(NULL, CFSTR("com.aquiles.novaproxy"), NULL);
-    if (!prefs) {
-        if (error) *error = @"SCPreferencesCreate falhou";
-        return NO;
-    }
-    BOOL locked = SCPreferencesLock(prefs, true);
+static void fechar_sessao(SessaoDePreferencias sessao) {
+    if (sessao.travada) SCPreferencesUnlock(sessao.prefs);
+    CFRelease(sessao.prefs);
+}
 
-    BOOL ok = NO;
-    NSMutableDictionary *services = wifiServices(prefs, YES);
-    if (!services) {
+static void ligar_proxies(NSMutableDictionary *svc, DestinoLocal destino) {
+    NSMutableDictionary *proxies = svc[@"Proxies"];
+    if (![proxies isKindOfClass:[NSMutableDictionary class]]) {
+        proxies = [NSMutableDictionary dictionary];
+        svc[@"Proxies"] = proxies;
+    }
+    proxies[@"HTTPEnable"] = @1;
+    proxies[@"HTTPProxy"] = destino.host;
+    proxies[@"HTTPPort"] = @(destino.porta);
+    proxies[@"HTTPSEnable"] = @1;
+    proxies[@"HTTPSProxy"] = destino.host;
+    proxies[@"HTTPSPort"] = @(destino.porta);
+    [proxies removeObjectForKey:@"SOCKSEnable"];
+    [proxies removeObjectForKey:@"SOCKSProxy"];
+    [proxies removeObjectForKey:@"SOCKSPort"];
+    if (!proxies[@"ExceptionsList"]) {
+        proxies[@"ExceptionsList"] = @[@"*.local", @"169.254/16"];
+    }
+}
+
+static void desligar_proxies(NSMutableDictionary *svc, DestinoLocal destino) {
+    NSMutableDictionary *proxies = svc[@"Proxies"];
+    if (![proxies isKindOfClass:[NSMutableDictionary class]]) return;
+    for (NSString *k in @[@"HTTPEnable", @"HTTPProxy", @"HTTPPort", @"HTTPSEnable",
+                          @"HTTPSProxy", @"HTTPSPort", @"SOCKSEnable", @"SOCKSProxy", @"SOCKSPort"]) {
+        [proxies removeObjectForKey:k];
+    }
+}
+
+static BOOL editar_servicos_wifi(NSMutableDictionary *services, EdicaoDoServico editar, DestinoLocal destino) {
+    BOOL found = NO;
+    for (NSString *key in services) {
+        NSMutableDictionary *svc = services[key];
+        if (!isWifiService(svc)) continue;
+        found = YES;
+        editar(svc, destino);
+    }
+    return found;
+}
+
+static ResultadoDaGravacao gravar_wifi(SessaoDePreferencias sessao, EdicaoDoServico editar, DestinoLocal destino, NSString **error) {
+    NSMutableDictionary *services = wifiServices(sessao.prefs, YES);
+    if (!services || !editar_servicos_wifi(services, editar, destino)) {
         if (error) *error = @"serviço Wi-Fi não encontrado no sistema";
-    } else {
-        BOOL found = NO;
-        for (NSString *key in services) {
-            NSMutableDictionary *svc = services[key];
-            if (!isWifiService(svc)) continue;
-            found = YES;
-            NSMutableDictionary *proxies = svc[@"Proxies"];
-            if (![proxies isKindOfClass:[NSMutableDictionary class]]) {
-                proxies = [NSMutableDictionary dictionary];
-                svc[@"Proxies"] = proxies;
-            }
-            proxies[@"HTTPEnable"] = @1;
-            proxies[@"HTTPProxy"] = host;
-            proxies[@"HTTPPort"] = @(port);
-            proxies[@"HTTPSEnable"] = @1;
-            proxies[@"HTTPSProxy"] = host;
-            proxies[@"HTTPSPort"] = @(port);
-            [proxies removeObjectForKey:@"SOCKSEnable"];
-            [proxies removeObjectForKey:@"SOCKSProxy"];
-            [proxies removeObjectForKey:@"SOCKSPort"];
-            if (!proxies[@"ExceptionsList"]) {
-                proxies[@"ExceptionsList"] = @[@"*.local", @"169.254/16"];
-            }
-        }
-        if (!found) {
-            if (error) *error = @"serviço Wi-Fi não encontrado no sistema";
-        } else {
-            ok = commit(prefs, services, error);
-            if (!ok && error && *error && !locked) {
-                *error = [*error stringByAppendingString:@" (lock também falhou)"];
-            }
-        }
+        return GravacaoSemWifi;
     }
+    return commit(sessao.prefs, services, error) ? GravacaoFeita : GravacaoFalhou;
+}
 
-    if (locked) SCPreferencesUnlock(prefs);
-    CFRelease(prefs);
-    return ok;
+static void avisar_que_o_lock_falhou(NSString **error) {
+    if (error && *error) *error = [*error stringByAppendingString:@" (lock também falhou)"];
+}
+
+BOOL SysProxyApply(NSString *host, int port, NSString **error) {
+    SessaoDePreferencias sessao;
+    if (!abrir_sessao(&sessao, error)) return NO;
+    ResultadoDaGravacao resultado = gravar_wifi(sessao, ligar_proxies, (DestinoLocal){ host, port }, error);
+    if (resultado == GravacaoFalhou && !sessao.travada) avisar_que_o_lock_falhou(error);
+    fechar_sessao(sessao);
+    return resultado == GravacaoFeita;
 }
 
 BOOL SysProxyClear(NSString **error) {
-    SCPreferencesRef prefs = SCPreferencesCreate(NULL, CFSTR("com.aquiles.novaproxy"), NULL);
-    if (!prefs) {
-        if (error) *error = @"SCPreferencesCreate falhou";
-        return NO;
-    }
-    BOOL locked = SCPreferencesLock(prefs, true);
-
-    BOOL ok = NO;
-    NSMutableDictionary *services = wifiServices(prefs, YES);
-    if (!services) {
-        if (error) *error = @"serviço Wi-Fi não encontrado no sistema";
-    } else {
-        BOOL found = NO;
-        for (NSString *key in services) {
-            NSMutableDictionary *svc = services[key];
-            if (!isWifiService(svc)) continue;
-            found = YES;
-            NSMutableDictionary *proxies = svc[@"Proxies"];
-            if (![proxies isKindOfClass:[NSMutableDictionary class]]) continue;
-            for (NSString *k in @[@"HTTPEnable", @"HTTPProxy", @"HTTPPort", @"HTTPSEnable",
-                                  @"HTTPSProxy", @"HTTPSPort", @"SOCKSEnable", @"SOCKSProxy", @"SOCKSPort"]) {
-                [proxies removeObjectForKey:k];
-            }
-        }
-        if (!found) {
-            if (error) *error = @"serviço Wi-Fi não encontrado no sistema";
-        } else {
-            ok = commit(prefs, services, error);
-        }
-    }
-
-    if (locked) SCPreferencesUnlock(prefs);
-    CFRelease(prefs);
-    return ok;
+    SessaoDePreferencias sessao;
+    if (!abrir_sessao(&sessao, error)) return NO;
+    ResultadoDaGravacao resultado = gravar_wifi(sessao, desligar_proxies, (DestinoLocal){ nil, 0 }, error);
+    fechar_sessao(sessao);
+    return resultado == GravacaoFeita;
 }
 
 NSDictionary *SysProxyCurrent(void) {
-    SCPreferencesRef prefs = SCPreferencesCreate(NULL, CFSTR("com.aquiles.novaproxy"), NULL);
+    SCPreferencesRef prefs = criar_preferencias();
     if (!prefs) return nil;
     NSMutableDictionary *services = wifiServices(prefs, NO);
     NSDictionary *result = nil;

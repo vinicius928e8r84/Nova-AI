@@ -1,0 +1,43 @@
+'use strict';
+
+const { igual, linhasDoCorpo, trechoDaSecao, valoresDe } = require('../regras/corpo-da-pr');
+
+const SECAO_DO_ROTEIRO = 'Roteiro de prova';
+const PLATAFORMAS = ['mac', 'windows'];
+const PROGRAMAS_PERMITIDOS = ['node', 'npm', 'npx', 'bash', 'python3'];
+const ITEM = /^\s*(?:[-*]|\d+[.)])\s+(.+?):\s*`([^`]+)`\s*$/;
+
+function separarPalavras(comando) {
+  const palavras = comando.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+  return palavras.map(palavra => palavra.replace(/^(["'])(.*)\1$/, '$2'));
+}
+
+function itemDaLinha(crua) {
+  const achado = ITEM.exec(crua);
+  if (!achado) return null;
+  const argv = separarPalavras(achado[2]);
+  const permitido = PROGRAMAS_PERMITIDOS.includes(argv[0]);
+  return { nome: achado[1].trim(), argv, recusa: permitido ? null : `o programa "${argv[0]}" não está entre ${PROGRAMAS_PERMITIDOS.join(', ')}` };
+}
+
+function plataformasPedidas(textos) {
+  const pedidas = (valoresDe(textos, 'Plataformas')[0] || 'mac').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  return PLATAFORMAS.filter(plataforma => pedidas.includes(plataforma));
+}
+
+function lerRoteiro(corpo) {
+  const trecho = trechoDaSecao(linhasDoCorpo(corpo), SECAO_DO_ROTEIRO);
+  if (!trecho) return null;
+  const validas = trecho.filter(linha => linha.vale);
+  const plataformas = plataformasPedidas(validas.map(linha => linha.texto));
+  return { plataformas: plataformas.length ? plataformas : ['mac'], itens: validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean) };
+}
+
+function plataformasJaProvadas(corpo, head) {
+  const trecho = trechoDaSecao(linhasDoCorpo(corpo), 'Prova real');
+  const textos = (trecho || []).filter(linha => linha.vale).map(linha => linha.texto);
+  if (!valoresDe(textos, 'Head').some(valor => igual(valor, head))) return {};
+  return Object.fromEntries(PLATAFORMAS.map(nome => [nome, (valoresDe(textos, `Plataforma ${nome}`)[0] || '').toUpperCase()]).filter(([, estado]) => estado));
+}
+
+module.exports = { PLATAFORMAS, PROGRAMAS_PERMITIDOS, SECAO_DO_ROTEIRO, lerRoteiro, plataformasJaProvadas, separarPalavras };
