@@ -1,0 +1,169 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { executarOLote } = require('../lote');
+const { fecharAMesa } = require('../mesa');
+const { imprimirATabela } = require('../tabela');
+const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
+
+const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
+
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [] }) {
+  const { gh } = criarGhFalso(prs, arquivos);
+  const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
+  const maquina = criarMaquinaFalsa({
+    commitDe: pasta => cabecas[numeroDoCaminho(pasta)] || sha('0'),
+    roteiroDe: pasta => roteiros[numeroDoCaminho(pasta)] || '',
+    appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)),
+    itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
+  });
+  const registros = [];
+  const rodarLocal = async (comando, args) => {
+    registros.push({ comando, args });
+    return { codigo: 0, saida: 'Corpo gravado', erro: '' };
+  };
+  const reservas = pastaTemporaria();
+  const saidas = [];
+  const dependencias = { gh, maquina, rodarLocal, reservas, agora: () => new Date('2026-11-30T12:00:00Z'), saida: texto => saidas.push(texto) };
+  return { dependencias, maquina, registros, reservas, saidas };
+}
+
+const opcoesDoMac = extras => ({ plataforma: 'mac', so: [], publicar: true, semIphone: true, refazer: false, ...extras });
+const argumentoDe = (registro, nome) => registro.args[registro.args.indexOf(nome) + 1];
+
+test('o lote pega o lock uma vez, monta a main uma vez e cada head uma vez, e não toca a PR que já tem prova', async () => {
+  const prs = [prAberta(10, 'a', corpoComProva(sha('a'))), prAberta(11, 'b', corpoSemRoteiro), prAberta(12, 'c', corpoSemRoteiro)];
+  const { dependencias, maquina } = montarAmbiente({ prs });
+  const { linhas, comProva } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.deepEqual(comProva, [10]);
+  assert.deepEqual(linhas.map(linha => linha.numero), [11, 12]);
+  assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
+  const clones = maquina.chamadas.filter(chamada => chamada.argv[0] === 'git' && chamada.argv[1] === 'clone');
+  const heads = maquina.chamadas.filter(chamada => chamada.argv.includes('worktree'));
+  assert.equal(clones.length, 1);
+  assert.equal(heads.length, 2);
+});
+
+test('PR sem roteiro versionado roda só o comum, mesmo se o corpo pedir um comando', async () => {
+  const corpo = corpoComRoteiro([['Só no corpo', 'node --version']]);
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpo)] });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.equal(argumentoDe(registros[0], '--head'), sha('b'));
+  assert.ok(registros[0].args.includes('--publicar'));
+  assert.match(linhas[0].faltou.join(' '), /arquivo do roteiro de prova/);
+  assert.ok(!maquina.chamadas.some(chamada => chamada.argv.includes('--version')));
+});
+
+test('PR com roteiro no head e Mac passando tem cobertura total, mesmo com Windows pedido', async () => {
+  const pr = prAberta(12, 'c', corpoSemRoteiro);
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'mac, windows');
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [pr], roteiros: { 12: roteiro } });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.deepEqual(linhas[0].faltou, []);
+  assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
+  assert.ok(maquina.chamadas.some(({ argv }) => argv.includes(`${sha('c')}:scripts/prova/roteiros/12.md`)));
+});
+
+test('falha numa PR não para o lote: as outras seguem e a tabela diz o que faltou', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']]);
+  const prs = [prAberta(11, 'b', roteiro), prAberta(12, 'c', roteiro), prAberta(13, 'd', roteiro)];
+  const { dependencias, registros } = montarAmbiente({ prs, roteiros: { 11: roteiro, 12: roteiro, 13: roteiro }, falhaDoApp: [12], falhaDoItem: [13] });
+  const resultado = await executarOLote(opcoesDoMac(), dependencias);
+  assert.deepEqual(resultado.linhas.map(linha => linha.estados.mac), ['PASSOU', 'FALHOU', 'FALHOU']);
+  assert.deepEqual(registros.map(registro => argumentoDe(registro, '--cobertura')), ['total', 'parcial', 'parcial']);
+  assert.match(resultado.linhas[1].faltou[0], /O app abre com pasta de dados temporária/);
+  assert.match(resultado.linhas[2].faltou[0], /Teste do botão/);
+});
+
+test('o head que muda depois da prova invalida só aquela PR: a recusa do registro vira linha da tabela', async () => {
+  const prs = [prAberta(11, 'b', corpoSemRoteiro), prAberta(12, 'c', corpoSemRoteiro)];
+  const { dependencias } = montarAmbiente({ prs });
+  dependencias.rodarLocal = async (_, args) => (args.includes('11')
+    ? { codigo: 1, saida: '✗ Nada foi publicado na PR 11: a prova é do commit bbbb, e o head da PR agora é eeee', erro: '' }
+    : { codigo: 0, saida: 'Corpo gravado', erro: '' });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.match(linhas[0].faltou.join(' '), /não publicada: Nada foi publicado na PR 11/);
+  assert.doesNotMatch(linhas[1].faltou.join(' '), /não publicada/);
+});
+
+test('a evidência de cada PR fica em <reservas>/<data>-lote/<pr>/, com a nota, o corpo anterior e os itens', async () => {
+  const { dependencias, reservas } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  await executarOLote(opcoesDoMac(), dependencias);
+  const pasta = path.join(reservas, '20261130-lote', '11');
+  assert.deepEqual(fs.readdirSync(pasta).sort(), ['corpo-anterior.md', 'itens', 'itens.json', 'nota.md', 'publicacao.txt', 'tela-head.png', 'tela-main.png']);
+  assert.equal(fs.readFileSync(path.join(pasta, 'corpo-anterior.md'), 'utf8'), corpoSemRoteiro);
+  assert.match(fs.readFileSync(path.join(pasta, 'nota.md'), 'utf8'), /Plataforma mac: PASSOU/);
+  assert.ok(fs.readdirSync(path.join(pasta, 'itens')).some(arquivo => arquivo.endsWith('.head.txt')));
+});
+
+test('sem --publicar é um ensaio: o registro roda sem --publicar', async () => {
+  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  await executarOLote(opcoesDoMac({ publicar: false }), dependencias);
+  assert.ok(!registros[0].args.includes('--publicar'));
+});
+
+test('PR de fora do repositório não roda o roteiro dela', async () => {
+  const roteiro = corpoComRoteiro([['Estranho', 'node --test x']]);
+  const { dependencias, maquina, registros } = montarAmbiente({ prs: [prAberta(11, 'b', roteiro, { isCrossRepository: true })] });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.deepEqual(linhas[0].faltou, ['PR de fora do repositório: o roteiro dela não roda aqui']);
+  assert.equal(registros.length, 0);
+  assert.equal(maquina.travas.travou, 0);
+});
+
+test('item do roteiro com programa fora da lista não roda e reprova', async () => {
+  const roteiro = corpoComRoteiro([['Baixa e roda', 'curl http://exemplo.invalido']]);
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], roteiros: { 11: roteiro } });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.match(linhas[0].faltou[0], /o programa "curl" não está entre/);
+  assert.ok(!maquina.chamadas.some(chamada => chamada.argv[0] === 'curl'));
+});
+
+test('a pasta temporária da rodada é apagada no fim, e só ela', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  await executarOLote(opcoesDoMac(), dependencias);
+  const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
+  assert.equal(remocoes.length, 1);
+  assert.deepEqual(remocoes[0].argv.slice(3), ['/tmp/nova-lote-20261130-120000']);
+});
+
+test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  const executar = maquina.executar;
+  maquina.executar = async (argv, opcoes) => (argv[0] === 'npm' ? { codigo: -1, saida: '', erro: 'spawn npm ENOENT' } : executar(argv, opcoes));
+  await assert.rejects(executarOLote(opcoesDoMac(), dependencias), /spawn npm ENOENT/);
+  const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote-20261130-120000']]);
+  assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
+});
+
+test('fecharAMesa: uma restauração pendente preserva a reserva remota', async () => {
+  const maquina = criarMaquinaFalsa();
+  const removidos = [];
+  const aparelho = { pasta: '/var/mobile/.nova-lote', ssh: async argv => removidos.push(argv) };
+  const raiz = '/tmp/nova-lote-teste';
+  await fecharAMesa({ iphone: { aparelho, reservaPendente: true }, maquina, raiz });
+  assert.deepEqual(removidos, []);
+  await fecharAMesa({ iphone: { aparelho, reservaPendente: false }, maquina, raiz });
+  assert.deepEqual(removidos, [['rm', '-rf', aparelho.pasta]]);
+  assert.equal(maquina.travas.destravou, 2);
+});
+
+test('a tabela final traz PR, head, mac, windows e o que faltou', () => {
+  const linhas = [
+    { numero: 11, head: sha('b'), estados: { mac: 'PASSOU', windows: 'NÃO RODOU' }, faltou: ['plataforma windows (não rodou)'] },
+    { numero: 12, head: sha('c'), estados: { mac: 'FALHOU', windows: 'PASSOU' }, faltou: [] },
+  ];
+  const saidas = [];
+  imprimirATabela({ linhas, comProva: [10] }, { plataforma: 'mac', publicar: true }, texto => saidas.push(texto));
+  const [cabecalho, primeira, segunda] = saidas[0].split('\n');
+  assert.match(cabecalho, /^PR\s+\| head\s+\| mac\s+\| windows\s+\| o que faltou$/);
+  assert.match(primeira, /^#11\s+\| bbbbbbbb \| passou\s+\| não rodou \| plataforma windows \(não rodou\)$/);
+  assert.match(segunda, /^#12\s+\| cccccccc \| falhou\s+\| passou\s+\| -$/);
+  assert.match(saidas[1], /PRs que já têm prova válida: #10/);
+});

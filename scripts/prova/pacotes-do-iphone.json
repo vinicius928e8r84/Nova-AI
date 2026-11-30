@@ -1,0 +1,40 @@
+{
+  "proxy": {
+    "pasta": "iphone/proxy/",
+    "pacote": "com.aquiles.novaproxy",
+    "configuracao": "/var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json",
+    "reaplicar": ["/var/jb/usr/bin/novaproxy", "proxy", "reapply"],
+    "comandos": [
+      ["/var/jb/usr/bin/novaproxy", "proxy", "status"],
+      ["/var/jb/usr/bin/novaproxy", "proxy", "set", "socks5://192.0.2.1:1080:prova:prova"],
+      ["/var/jb/usr/bin/novaproxy", "proxy", "status"],
+      { "argv": ["/var/jb/usr/bin/novaproxy", "proxy", "check", "system"], "saiCom": 5 },
+      ["/var/jb/usr/bin/novaproxy", "proxy", "clear"],
+      ["/var/jb/usr/bin/novaproxy", "proxy", "status"]
+    ]
+  },
+  "idioma": {
+    "pasta": "iphone/idioma/",
+    "pacote": "com.aquiles.novalanguage",
+    "comandos": [
+      ["/var/jb/usr/bin/novalanguage", "read"],
+      ["/var/jb/usr/bin/novalanguage", "read", "--domain", "com.apple.mobilesafari"]
+    ]
+  },
+  "modelo": {
+    "pasta": "iphone/modelo/",
+    "pacote": "com.aquiles.novamodel",
+    "comandos": [
+      ["/var/jb/usr/bin/novamodel", "status"],
+      ["/var/jb/usr/bin/novamodel", "set", "iPhone14,5"],
+      ["/var/jb/usr/bin/novamodel", "status"],
+      ["/var/jb/usr/bin/novamodel", "clear"],
+      ["/var/jb/usr/bin/novamodel", "status"]
+    ]
+  },
+  "camera": {
+    "pasta": "iphone/camera/",
+    "pacote": "com.aquiles.obsgraph-bridge",
+    "comandos": []
+  }
+}
