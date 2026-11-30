@@ -1,0 +1,108 @@
+'use strict';
+
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { NOME_DO_APP, PORTA_DO_FEED, raizDoHead, registrar, executar } = require('./ambiente');
+
+const servicos = (nome) => require(path.join(raizDoHead, 'app', 'electron', 'services', nome));
+const ARQUIVO_DA_CHAVE_PUBLICA = path.join('app', 'electron', 'services', 'atualizacao-chave-publica.pem');
+const TEMPO_DO_EMPACOTAMENTO = 840000;
+
+function clonarNodeModules(destino) {
+  const origem = fs.realpathSync(path.join(raizDoHead, 'app', 'node_modules'));
+  executar('/bin/cp', ['-Rc', origem, path.join(destino, 'app', 'node_modules')]);
+}
+
+function gravarChaves({ repo, chaves }) {
+  const { gerarParDeChaves } = servicos('atualizador-mac-assinatura');
+  for (const [nome, par] of [['certa', gerarParDeChaves()], ['errada', gerarParDeChaves()]]) {
+    fs.mkdirSync(path.join(chaves, nome), { recursive: true });
+    fs.writeFileSync(path.join(chaves, nome, 'privada.pem'), par.privateKey, { mode: 0o600 });
+    if (nome === 'certa') fs.writeFileSync(path.join(repo, ARQUIVO_DA_CHAVE_PUBLICA), par.publicKey);
+  }
+}
+
+function prepararFonte(caminhos) {
+  if (fs.existsSync(path.join(caminhos.repo, ARQUIVO_DA_CHAVE_PUBLICA))) return;
+  fs.mkdirSync(caminhos.repo, { recursive: true });
+  const pacote = path.join(caminhos.trabalho, 'fonte.tar');
+  executar('git', ['archive', '--format=tar', '-o', pacote, 'HEAD', 'app'], { cwd: raizDoHead });
+  executar('/usr/bin/tar', ['-xf', pacote, '-C', caminhos.repo]);
+  fs.rmSync(pacote);
+  clonarNodeModules(caminhos.repo);
+  gravarChaves(caminhos);
+  registrar('fonte do app copiada, node_modules clonado e par de chaves de teste gerado');
+}
+
+function ambienteDoEmpacotador() {
+  const ambiente = { ...process.env, HOME: os.userInfo().homedir };
+  delete ambiente.ELECTRON_RUN_AS_NODE;
+  return ambiente;
+}
+
+function argumentosDoEmpacotador({ versao, saida }) {
+  return [
+    '--mac', 'zip', '--arm64', '--publish', 'never', '--config.npmRebuild=false',
+    '--config.appId=local.nova.prova382', `--config.productName=${NOME_DO_APP}`,
+    '--config.extraMetadata.name=nova-prova382', `--config.extraMetadata.productName=${NOME_DO_APP}`,
+    `--config.extraMetadata.version=${versao}`,
+    '--config.publish.provider=generic', `--config.publish.url=http://127.0.0.1:${PORTA_DO_FEED}/`,
+    `--config.directories.output=${saida}`,
+  ];
+}
+
+function empacotar({ caminhos, versao, saida }) {
+  prepararFonte(caminhos);
+  const registroDoBuild = path.join(caminhos.trabalho, `empacotar-${versao}.log`);
+  const descritor = fs.openSync(registroDoBuild, 'w');
+  const inicio = Date.now();
+  const resultado = spawnSync(path.join(caminhos.repo, 'app', 'node_modules', '.bin', 'electron-builder'), argumentosDoEmpacotador({ versao, saida }), {
+    cwd: path.join(caminhos.repo, 'app'), env: ambienteDoEmpacotador(), stdio: ['ignore', descritor, descritor], timeout: TEMPO_DO_EMPACOTAMENTO,
+  });
+  fs.closeSync(descritor);
+  if (resultado.status !== 0) throw new Error(`electron-builder saiu com ${resultado.status}\n${fs.readFileSync(registroDoBuild, 'utf8').slice(-2500)}`);
+  registrar(`app ${versao} empacotado com electron-builder em ${Math.round((Date.now() - inicio) / 1000)} s: ${fs.readdirSync(saida).join(', ')}`);
+}
+
+function acharOZip(saida) {
+  return path.join(saida, fs.readdirSync(saida).find((nome) => nome.endsWith('.zip')));
+}
+
+function assinarCopia({ zip, versao, chavePrivada, pasta }) {
+  fs.mkdirSync(pasta, { recursive: true });
+  const copia = path.join(pasta, path.basename(zip));
+  fs.copyFileSync(zip, copia);
+  executar(process.execPath, [path.join(raizDoHead, 'scripts', 'atualizacao', 'assinar.js'), copia, versao, chavePrivada]);
+  const assinatura = fs.readFileSync(`${copia}.sig`, 'utf8');
+  fs.rmSync(pasta, { recursive: true, force: true });
+  return assinatura;
+}
+
+async function ymlDoFeed({ versao, zip }) {
+  const { resumirArquivo } = servicos('atualizador-mac-assinatura');
+  const { sha512, tamanho } = await resumirArquivo(zip);
+  const nome = path.basename(zip);
+  return `version: ${versao}\nfiles:\n  - url: ${nome}\n    sha512: ${sha512}\n    size: ${tamanho}\npath: ${nome}\nsha512: ${sha512}\nreleaseDate: '2026-11-30T12:00:00.000Z'\n`;
+}
+
+async function publicarNoFeed({ caminhos, zip, assinatura, versao }) {
+  fs.rmSync(caminhos.feed, { recursive: true, force: true });
+  fs.mkdirSync(caminhos.feed, { recursive: true });
+  const nome = path.basename(zip);
+  fs.copyFileSync(zip, path.join(caminhos.feed, nome));
+  fs.writeFileSync(path.join(caminhos.feed, 'latest-mac.yml'), await ymlDoFeed({ versao, zip }));
+  if (assinatura) fs.writeFileSync(path.join(caminhos.feed, `${nome}.sig`), assinatura);
+  registrar(`feed publicado: ${fs.readdirSync(caminhos.feed).join(', ')}`);
+}
+
+function criarZipAdulterado({ caminhos, zip }) {
+  fs.mkdirSync(caminhos.adulterado, { recursive: true });
+  const adulterado = path.join(caminhos.adulterado, path.basename(zip));
+  fs.copyFileSync(zip, adulterado);
+  fs.appendFileSync(adulterado, Buffer.from('lixo-do-atacante'));
+  return adulterado;
+}
+
+module.exports = { prepararFonte, empacotar, acharOZip, assinarCopia, publicarNoFeed, criarZipAdulterado };
