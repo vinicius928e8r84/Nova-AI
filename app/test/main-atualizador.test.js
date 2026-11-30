@@ -30,6 +30,7 @@ function opcoesDoAtualizador(autoUpdater, comFeed, extras = {}) {
     ...extras,
     modulos: {
       'electron-updater': { autoUpdater },
+      './services/atualizador-mac': { escolherAtualizador: (carregarPadrao) => carregarPadrao() },
       './services/paridade-utils': { hasUpdateConfig: () => comFeed.valor, edgeTtsBinary: () => 'edge-tts' },
     },
   };
