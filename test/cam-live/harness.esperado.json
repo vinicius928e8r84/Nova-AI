@@ -494,8 +494,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1201,
-        "sha256": "fc64f7daa310f14a0617bb7bd56deb22779dbeb149119d65f8b313592d98dbfd"
+        "bytes": 1247,
+        "sha256": "7a93cbab867e38e585cadbaa43b92f520562ccd992525e1f760a42e6057f7cc4"
       }
     ],
     [
@@ -503,8 +503,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1201,
-        "sha256": "fc64f7daa310f14a0617bb7bd56deb22779dbeb149119d65f8b313592d98dbfd"
+        "bytes": 1247,
+        "sha256": "7a93cbab867e38e585cadbaa43b92f520562ccd992525e1f760a42e6057f7cc4"
       }
     ]
   ],
@@ -578,6 +578,14 @@
         "status": 200,
         "tipo": "application/javascript",
         "corpo": "igual a app/dist/cam-live-geometria.js"
+      }
+    ],
+    [
+      "GET /cam-live-documento.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-documento.js"
       }
     ],
     [
