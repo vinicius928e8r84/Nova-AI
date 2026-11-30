@@ -8,9 +8,8 @@
   const ipcLog = (m) => { try { hasIpc && bridge.send('camlive:log', m); } catch (_) {} };
   const audio = () => window.CamLiveAudio || null;
 
-  const { CSS, IC, KINDS, PRESETS } = window.CamLiveDados;
-  const { defaultDoc, idbPut } = window.CamLiveModelo;
-  const { centerOf, cursorFor, hitHandle, insideItem, toLocal, toWorld } = window.CamLiveGeometria;
+  const { CSS, IC } = window.CamLiveDados;
+  const { defaultDoc } = window.CamLiveModelo;
   const ic = (n, s = 14) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -22,6 +21,7 @@
   };
   const G = { x: 120, y: 60, w: 900, h: 620 };
   const MIN_W = 800, MIN_H = 540, PILL_W = 380, PILL_H = 50;
+  const GAP_DA_JANELA = 8, LARGURA_MINIMA_AO_LADO = 360, ALTURA_MINIMA_EMPILHADA = 300;
 
   const scene = () => P.scenes[0];
   const findItem = (id) => scene().items.find((i) => i.id === id);
@@ -43,10 +43,11 @@
   let enc = null, t0 = 0;
   const rt = new Map();
   const contexto = {
-    bridge, hasIpc, ipcLog, audio, R, G, rt, scene, findItem, save, ic, esc, updateButton, q,
+    bridge, hasIpc, ipcLog, audio, R, G, rt, scene, findItem, save, ic, esc, updateButton, q, renderPanel, closeWindow, syncPhoneControlPosition, setFormat,
     get P() { return P; },
     set P(doc) { P = doc; },
     get shadow() { return shadow; },
+    get panel() { return panel; },
     get enc() { return enc; },
     set enc(codificador) { enc = codificador; },
     get t0() { return t0; },
@@ -59,12 +60,15 @@
   Object.assign(contexto, window.CamLiveModais(contexto));
   Object.assign(contexto, window.CamLiveCodificadores(contexto));
   Object.assign(contexto, window.CamLiveTransmissao(contexto));
-  const { load, fitItem, captureRel, trocarFormato } = contexto;
-  const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
+  Object.assign(contexto, window.CamLiveArraste(contexto));
+  Object.assign(contexto, window.CamLiveEventos(contexto));
+  const { load, trocarFormato } = contexto;
+  const { playAll, pauseAll, unmount, reconcile, addFiles } = contexto;
   const { ensureLoop, limparMedidores, trocarPrevia } = contexto;
   const { startStreaming, stopStreaming } = contexto;
-  const { paint, paintDocks, paintFormat, startEdit, commitEdit, cancelEdit, toast, closeCtx, ctx, addMenu } = contexto;
-  const { paintModal, openProps, modalOk } = contexto;
+  const { paint, paintDocks, paintFormat, toast, closeCtx } = contexto;
+  const { paintModal } = contexto;
+  const { bindCanvas, ligarEventos } = contexto;
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
@@ -79,48 +83,6 @@
     document.body.appendChild(host);
     shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>${CSS}</style><div class="root"></div>`;
-  }
-
-  function bindCanvas(c) {
-    let d = null; const pt = (e) => { const r = c.getBoundingClientRect(), k = c.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k }; };
-    c.addEventListener('pointerdown', (e) => {
-      const p = pt(e), items = scene().items; let hit = null, mode = 'move', hh = null;
-      const sel = R.sel && findItem(R.sel);
-      if (sel && sel.frame && sel.visible && !sel.locked && (hh = hitHandle(sel, p, p.k))) { hit = sel; mode = hh.type; }
-      else for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (!it.visible || !it.frame) continue; if (insideItem(it, p)) { hit = it; break; } }
-      R.sel = hit ? hit.id : null; paintDocks(); if (!hit || (hit.locked && mode === 'move')) { d = null; return; }
-      d = { id: hit.id, mode, h: hh && hh.h, sx: p.x, sy: p.y, o: { ...hit.frame }, rot: hit.rot || 0, moved: false }; c.setPointerCapture(e.pointerId);
-      if (mode === 'rot') c.style.cursor = 'grabbing';
-    });
-    c.addEventListener('pointermove', (e) => {
-      const p = pt(e);
-      if (!d) {
-        const sel = R.sel && findItem(R.sel); let cur = '';
-        if (sel && sel.frame && sel.visible && !sel.locked) { const h = hitHandle(sel, p, p.k); cur = h ? cursorFor(h, sel) : (insideItem(sel, p) ? 'move' : ''); }
-        c.style.cursor = cur; return;
-      }
-      const it = findItem(d.id); if (!it || it.locked) return; const o = d.o, dx = p.x - d.sx, dy = p.y - d.sy;
-      if (Math.abs(dx) + Math.abs(dy) > 0) d.moved = true;
-      if (d.mode === 'move') it.frame = { x: o.x + dx, y: o.y + dy, w: o.w, h: o.h };
-      else if (d.mode === 'rot') {
-        const cc = centerOf(o); let ang = (Math.atan2(p.y - cc.y, p.x - cc.x) * 180) / Math.PI + 90;
-        ang = ((ang + 180) % 360 + 360) % 360 - 180;
-        if (e.shiftKey) ang = Math.round(ang / 15) * 15;
-        else { const n = Math.round(ang / 90) * 90; if (Math.abs(ang - n) < 3) ang = n; }
-        it.rot = ang === -180 ? 180 : ang;
-      } else {
-        const h = d.h, l = toLocal(o, d.rot, p); let nw = o.w, nh = o.h;
-        if (h.sx) nw = Math.max(16, h.sx > 0 ? l.x + o.w / 2 : o.w / 2 - l.x);
-        if (h.sy) nh = Math.max(16, h.sy > 0 ? l.y + o.h / 2 : o.h / 2 - l.y);
-        if (h.sx && h.sy && !e.shiftKey && o.w > 0 && o.h > 0) {
-          let s = Math.max(nw / o.w, nh / o.h); s = Math.max(s, 16 / o.w, 16 / o.h); nw = o.w * s; nh = o.h * s;
-        }
-        const anchor = toWorld(o, d.rot, { x: (-h.sx * o.w) / 2, y: (-h.sy * o.h) / 2 }), a = (d.rot * Math.PI) / 180, vx = (h.sx * nw) / 2, vy = (h.sy * nh) / 2;
-        const cx = anchor.x + vx * Math.cos(a) - vy * Math.sin(a), cy = anchor.y + vx * Math.sin(a) + vy * Math.cos(a);
-        it.frame = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
-      }
-    });
-    c.addEventListener('pointerup', () => { if (d) { const it = findItem(d.id); if (it && d.moved) { it.fitMode = 'free'; captureRel(it); } d = null; c.style.cursor = ''; save(); } });
   }
 
   function buildPanel() {
@@ -179,147 +141,69 @@
     }));
   }
 
-  function itemMenu(e, id) {
-    const it = findItem(id); if (!it) return; R.sel = id; paintDocks();
-    const vis = !KINDS[it.kind].noFrame;
-    ctx(e.clientX, e.clientY, [
-      { icon: 'edit', label: 'Renomear', fn: () => startEdit(id) }, { icon: 'sliders', label: 'Propriedades…', fn: () => openProps(id) },
-      ...(vis ? ['-', { icon: 'fit', label: 'Ajustar', fn: () => { fitItem(it, 'fit'); save(); } }, { icon: 'fit', label: 'Preencher tela', fn: () => { fitItem(it, 'cover'); save(); } }, { icon: 'fit', label: 'Esticar', fn: () => { fitItem(it, 'stretch'); save(); } }] : []),
-      ...(vis ? [{ icon: 'rotate', label: 'Girar 90°', fn: () => { if (it.locked) return toast('Item bloqueado: desbloqueie para girar.'); it.rot = (((Math.round((it.rot || 0) / 90) * 90 + 90 + 180) % 360) - 180); it.fitMode = 'free'; captureRel(it); save(); } }, { icon: 'rotate', label: 'Zerar rotação', fn: () => { it.rot = 0; it.fitMode = 'free'; captureRel(it); save(); } }] : []),
-      '-', { icon: it.locked ? 'unlock' : 'lock', label: it.locked ? 'Desbloquear posição' : 'Bloquear posição', fn: () => toggleLock(it) },
-      { icon: it.visible ? 'eyeOff' : 'eye', label: it.visible ? 'Ocultar na saída' : 'Mostrar na saída', fn: () => toggleVisible(it) },
-      '-', { icon: 'trash', label: 'Remover', danger: true, fn: () => removeItem(id) },
-    ]);
-  }
-  function onClick(e) {
-    try { const a = audio(); a && a.resume(); } catch (_) {}
-    if (R.needGesture) playAll();
-    if (e.target.closest('[data-edit]')) return;
-    const act = e.target.closest('[data-act]');
-    if (act) { const a = act.dataset.act; if (a === 'close') closeWindow(); if (a === 'min') { R.min = !R.min; if (!R.min) syncPhoneControlPosition(); renderPanel(); } return; }
-    const el = e.target.closest('[data-m]'); if (!el || el.classList.contains('dis')) return; const a = el.dataset.m, id = el.dataset.id;
-    if (a === 'fmt' || a === 'q' || a === 'orient') {
-      if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return; }
-      const v = el.dataset.v; setFormat(a === 'fmt' ? { fmt: v } : a === 'q' ? { q: +v } : { orient: v }); return;
-    }
-    if (a === 'item' || a === 'name') { const iid = el.closest('[data-m="item"]').dataset.id; if (R.sel !== iid) { R.sel = iid; paintDocks(); } return; }
-    if (a === 'eye') { const it = findItem(id); if (it) toggleVisible(it); }
-    if (a === 'lock') { const it = findItem(id); if (it) toggleLock(it); }
-    if (a === 'mute') { const it = findItem(id); if (it) { it.muted = !it.muted; applyAudio(it); save(); paintDocks(); } }
-    if (a === 'monitor') { const it = findItem(id); if (it) { it.monitor = !it.monitor; applyAudio(it); save(); paintDocks(); } }
-    if (a === 'add') { const r = el.getBoundingClientRect(); addMenu(r.left, r.bottom + 2); }
-    if (a === 'src-del') R.sel && removeItem(R.sel);
-    if (a === 'src-up') moveItem(R.sel, true);
-    if (a === 'src-down') moveItem(R.sel, false);
-    if (a === 'src-rename') R.sel && startEdit(R.sel);
-    if (a === 'src-props') openProps(R.sel);
-    if (a === 'stream') (R.streaming ? stopStreaming() : startStreaming());
-    if (a === 'settings') { R.modal = { type: 'settings' }; paintModal(); }
-    if (a === 'modal-close') { R.modal = null; paintModal(); }
-    if (a === 'modal-ok') modalOk();
-    if (a === 'modal-rot90' || a === 'modal-rot0') { const f = q('#f-rot'); if (f) { const cur = parseFloat(f.value) || 0; f.value = a === 'modal-rot0' ? 0 : ((Math.round(cur / 90) * 90 + 90 + 180) % 360) - 180; } }
-    if (a === 'modal-fit' || a === 'modal-cover' || a === 'modal-stretch') { const m = R.modal, it = findItem(m.id); if (it) { fitItem(it, a === 'modal-fit' ? 'fit' : a === 'modal-cover' ? 'cover' : 'stretch'); R.modal = { ...m }; save(); paintModal(); } }
-    if (a === 'modal-reopen') {
-      const m = R.modal, it = findItem(m.id);
-      if (it) pickFiles(it.kind, false, (fs) => { const f = fs[0]; it.path = f.name; delete R.missing[it.id]; idbPut(it.id, f); mountFile(it, f, true); R.modal = { ...m }; save(); paint(); });
-    }
-  }
-  function onDbl(e) {
-    if (e.target.closest('.oic') || e.target.closest('[data-edit]')) return;
-    const el = e.target.closest('[data-m="item"]'); if (el) startEdit(el.dataset.id);
-  }
-  function onKey(e) {
-    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-edit')) {
-      e.stopPropagation();
-      if (e.key === 'Enter') { e.preventDefault(); commitEdit(); } else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
-      return;
-    }
-    if (!R.modal) return; e.stopPropagation();
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') modalOk();
-    if (e.key === 'Escape') { R.modal = null; paintModal(); }
-  }
-  function onCtx(e) {
-    const it = e.composedPath().find((n) => n.dataset && n.dataset.m === 'item');
-    if (it) { e.preventDefault(); itemMenu(e, it.dataset.id); }
-  }
-  function onChange(e) {
-    if (e.target.id === 'f-target') { const usb = e.target.value === 'iphone'; q('#f-rtmp').style.display = usb ? 'none' : ''; q('#f-usb-note').style.display = usb ? '' : 'none'; }
-    if (e.target.id === 'f-preset') { const p = PRESETS.find((x) => x.id === e.target.value); if (p && p.url) { q('#f-url').value = p.url; q('#f-key').value = p.key; } q('#f-rtmp-settings').style.display = e.target.value === 'iphone' ? 'none' : ''; q('#f-usb-info').style.display = e.target.value === 'iphone' ? '' : 'none'; }
-    if (e.target.id === 'f-ratio') setFormat({ ratio: e.target.value });
-    if (e.target.dataset && e.target.dataset.vol) save();
-  }
-  function onInput(e) {
-    const id = e.target.dataset && e.target.dataset.vol; if (!id) return;
-    const it = findItem(id); if (!it) return; it.volume = Math.max(0, Math.min(1, +e.target.value / 100));
-    applyAudio(it); const lbl = q(`[data-volv="${id}"]`); if (lbl) lbl.textContent = Math.round(it.volume * 100) + '%'; save();
-  }
-  function onFocusOut(e) { if (R.painting) return; if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-edit') && R.editing) commitEdit(); }
-  const hasFiles = (e) => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files'));
-  let dropT = 0;
-  function onDragOver(e) {
-    if (R.min || !hasFiles(e)) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
-    panel.classList.add('dropping'); clearTimeout(dropT); dropT = setTimeout(() => panel.classList.remove('dropping'), 160);
-  }
-  function onDrop(e) {
-    if (R.min || !hasFiles(e)) return; e.preventDefault(); clearTimeout(dropT); panel.classList.remove('dropping');
-    const fs = [...e.dataTransfer.files]; if (fs.length) addFiles(fs);
-  }
-
   let pairedPhoneControl = null;
-  function syncPhoneControlPosition() {
+  const preferirOFim = (depois, antes, minimo) => depois >= minimo || depois >= antes;
+  const semTamanho = (rect) => !rect.width || !rect.height;
+  function janelaDoPhoneControl() {
     const header = document.querySelector('.pm-drag');
-    const phone = document.querySelector('[data-phone-control-window]') ||
-      header?.closest('.react-draggable') || header?.parentElement;
+    return document.querySelector('[data-phone-control-window]') || header?.closest('.react-draggable') || header?.parentElement;
+  }
+  function syncPhoneControlPosition() {
+    const phone = janelaDoPhoneControl();
     if (!phone || phone.hidden) {
       pairedPhoneControl = null;
       return;
     }
     if (pairedPhoneControl === phone) return;
     const rect = phone.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (semTamanho(rect)) return;
     pairedPhoneControl = phone;
     placeBesidePhoneControl(rect);
     applyGeom();
   }
-  function placeBesidePhoneControl(rect) {
-
-    const gap = 8;
-    const right = innerWidth - rect.right - gap * 2;
-    const left = rect.left - gap * 2;
-    const onRight = right >= MIN_W || right >= left;
-    const available = onRight ? right : left;
-    if (available >= 360) {
-      G.w = Math.min(G.w, available);
-      G.x = onRight ? rect.right + gap : rect.left - gap - G.w;
+  function posicionarAoLado(rect) {
+    const direita = innerWidth - rect.right - GAP_DA_JANELA * 2;
+    const esquerda = rect.left - GAP_DA_JANELA * 2;
+    const aDireita = preferirOFim(direita, esquerda, MIN_W);
+    const disponivel = aDireita ? direita : esquerda;
+    if (disponivel >= LARGURA_MINIMA_AO_LADO) {
+      G.w = Math.min(G.w, disponivel);
+      G.x = aDireita ? rect.right + GAP_DA_JANELA : rect.left - GAP_DA_JANELA - G.w;
       G.y = rect.top;
-      return;
+      return true;
     }
-
-    const below = innerHeight - rect.bottom - gap * 2;
-    const above = rect.top - gap * 2;
-    const onBottom = below >= MIN_H || below >= above;
-    const height = onBottom ? below : above;
-    if (height >= 300) {
-      G.h = Math.min(G.h, height);
+    return false;
+  }
+  function posicionarEmpilhada(rect) {
+    const abaixo = innerHeight - rect.bottom - GAP_DA_JANELA * 2;
+    const acima = rect.top - GAP_DA_JANELA * 2;
+    const embaixo = preferirOFim(abaixo, acima, MIN_H);
+    const altura = embaixo ? abaixo : acima;
+    if (altura >= ALTURA_MINIMA_EMPILHADA) {
+      G.h = Math.min(G.h, altura);
       G.x = rect.left;
-      G.y = onBottom ? rect.bottom + gap : rect.top - gap - G.h;
+      G.y = embaixo ? rect.bottom + GAP_DA_JANELA : rect.top - GAP_DA_JANELA - G.h;
     }
+  }
+  function placeBesidePhoneControl(rect) {
+    if (!posicionarAoLado(rect)) posicionarEmpilhada(rect);
   }
   async function openWindow() {
     ensureHost(); if (!R.loaded) await load();
     if (!panel) {
-      buildPanel(); const root = shadow.querySelector('.root');
-      root.addEventListener('click', onClick); root.addEventListener('dblclick', onDbl); root.addEventListener('keydown', onKey); root.addEventListener('contextmenu', onCtx);
-      root.addEventListener('change', onChange); root.addEventListener('input', onInput); root.addEventListener('focusout', onFocusOut);
-      root.addEventListener('dragover', onDragOver); root.addEventListener('drop', onDrop);
+      buildPanel(); ligarEventos(shadow.querySelector('.root'));
     } else panel.style.display = 'flex';
     R.open = true; R.min = false;
     pairedPhoneControl = null; syncPhoneControlPosition();
     renderPanel(); reconcile(); playAll(); ensureLoop(); updateButton();
   }
+  const eCaptura = (item) => item.kind === 'screen' || item.kind === 'camera';
+  function soltarAsCapturas() {
+    for (const id of [...rt.keys()]) { const it = findItem(id); if (it && eCaptura(it)) unmount(id); }
+  }
   function closeWindow() {
     R.open = false; if (panel) panel.style.display = 'none'; closeCtx();
-    if (!R.streaming) { for (const id of [...rt.keys()]) { const it = findItem(id); if (it && (it.kind === 'screen' || it.kind === 'camera')) unmount(id); } pauseAll(); }
+    if (!R.streaming) { soltarAsCapturas(); pauseAll(); }
     updateButton();
   }
   function toggleWindow() { (R.open ? closeWindow : openWindow)(); }
