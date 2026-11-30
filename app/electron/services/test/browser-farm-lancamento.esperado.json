@@ -26,7 +26,7 @@
     "sorteios": 0,
     "chamadas": []
   },
-  "dois pedidos, o segundo enquanto o primeiro busca o fuso: o segundo é ignorado": {
+  "dois pedidos, o segundo enquanto o primeiro espera o navegador abrir: o segundo é ignorado": {
     "resultado": {
       "resultado": [
         {
@@ -47,25 +47,7 @@
         "abrindo": [],
         "pasta": null
       },
-      "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
-      }
+      "tratadores": {}
     },
     "perfis": [
       {
@@ -88,78 +70,6 @@
           "profileId": "profile_01",
           "msg": "Launching CHROME Browser for login...",
           "type": "info"
-        }
-      ],
-      [
-        "console.log",
-        "[Farm][profile_01] Fetching optimal timezone/locale via proxy..."
-      ],
-      [
-        "mainWindow.send",
-        "farm:log",
-        {
-          "ts": "<hora>",
-          "profileId": "profile_01",
-          "msg": "Fetching optimal timezone/locale via proxy...",
-          "type": "info"
-        }
-      ],
-      [
-        "session.fromPartition",
-        "persist:farm_geo_profile_01",
-        "<undefined>"
-      ],
-      [
-        "session.setProxy",
-        {
-          "proxyRules": "http://proxy.test:80"
-        }
-      ],
-      [
-        "session.on",
-        "login"
-      ],
-      [
-        "net.request",
-        {
-          "method": "GET",
-          "url": "http://ip-api.com/json",
-          "session": "persist:farm_geo_profile_01"
-        }
-      ],
-      [
-        "requisicao.end"
-      ],
-      [
-        "setTimeout",
-        3000
-      ],
-      [
-        "console.log",
-        "[Farm][profile_01] Already launching browser, ignoring duplicate request."
-      ],
-      [
-        "mainWindow.send",
-        "farm:log",
-        {
-          "ts": "<hora>",
-          "profileId": "profile_01",
-          "msg": "Already launching browser, ignoring duplicate request.",
-          "type": "warn"
-        }
-      ],
-      [
-        "console.log",
-        "[Farm][profile_01] Geo-Sync: TZ=America/Sao_Paulo Locale=en-US Country=BR"
-      ],
-      [
-        "mainWindow.send",
-        "farm:log",
-        {
-          "ts": "<hora>",
-          "profileId": "profile_01",
-          "msg": "Geo-Sync: TZ=America/Sao_Paulo Locale=en-US Country=BR",
-          "type": "success"
         }
       ],
       [
@@ -202,16 +112,12 @@
             "height": 600
           },
           "userAgent": "UA-DE-TESTE",
-          "proxy": {
-            "server": "http://proxy.test:80",
-            "username": "usuario",
-            "password": "senha"
-          },
-          "timezoneId": "America/Sao_Paulo",
+          "proxy": "<undefined>",
+          "timezoneId": "UTC",
           "locale": "en-US",
           "geolocation": {
-            "latitude": -23.5,
-            "longitude": -46.6,
+            "latitude": 0,
+            "longitude": 0,
             "accuracy": 1
           },
           "permissions": [
@@ -227,6 +133,20 @@
           "ignoreDefaultArgs": [
             "--enable-automation"
           ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Already launching browser, ignoring duplicate request."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Already launching browser, ignoring duplicate request.",
+          "type": "warn"
         }
       ],
       [
@@ -269,7 +189,7 @@
       ]
     ]
   },
-  "dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa: o segundo é ignorado": {
+  "dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa abrir: o segundo é ignorado": {
     "resultado": {
       "resultado": [
         {
@@ -412,20 +332,6 @@
       ],
       [
         "console.log",
-        "[Farm][profile_01] Already launching browser, ignoring duplicate request."
-      ],
-      [
-        "mainWindow.send",
-        "farm:log",
-        {
-          "ts": "<hora>",
-          "profileId": "profile_01",
-          "msg": "Already launching browser, ignoring duplicate request.",
-          "type": "warn"
-        }
-      ],
-      [
-        "console.log",
         "[Farm][profile_01] [Launch] Platform=windows Mode=custom Size=800x600"
       ],
       [
@@ -485,6 +391,20 @@
           "ignoreDefaultArgs": [
             "--enable-automation"
           ]
+        }
+      ],
+      [
+        "console.log",
+        "[Farm][profile_01] Already launching browser, ignoring duplicate request."
+      ],
+      [
+        "mainWindow.send",
+        "farm:log",
+        {
+          "ts": "<hora>",
+          "profileId": "profile_01",
+          "msg": "Already launching browser, ignoring duplicate request.",
+          "type": "warn"
         }
       ],
       [

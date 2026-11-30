@@ -60,10 +60,18 @@ const emSequencia = (...passos) => async contexto => {
 
 const esperarOutraVolta = () => new Promise(resolver => setImmediate(resolver));
 
+const VOLTAS_ATE_O_LANCAMENTO_PARAR = 20;
+
+const esperarOLancamentoParado = async ambiente => {
+  for (let volta = 0; volta < VOLTAS_ATE_O_LANCAMENTO_PARAR && !ambiente.liberarOLancamento; volta++) await esperarOutraVolta();
+};
+
 const dois = (primeiro, segundo) => async contexto => {
   const emAndamento = primeiro(contexto);
-  await esperarOutraVolta();
-  return Promise.all([emAndamento, segundo(contexto)]);
+  await esperarOLancamentoParado(contexto.ambiente);
+  const repetido = await segundo(contexto);
+  if (contexto.ambiente.liberarOLancamento) contexto.ambiente.liberarOLancamento();
+  return [await emAndamento, repetido];
 };
 
 const passarOIntervalo = preparando(({ ambiente }) => ambiente.passarOIntervalo());
@@ -119,12 +127,12 @@ const cenaNaJanela = (nome, extras = {}) => cena(nome, { perfis: [PERFIL_NA_JANE
 
 const cenasDeEntrada = [
   cena('perfil que não existe', { acao: emSequencia(abrir('profile_99')) }),
-  cena('dois pedidos, o segundo enquanto o primeiro busca o fuso: o segundo é ignorado', {
-    perfis: [{ ...PERFIL, proxy: 'usuario:senha@proxy.test:80', timezone: 'optimal' }],
-    conexao: [respostaDoGeo()],
+  cena('dois pedidos, o segundo enquanto o primeiro espera o navegador abrir: o segundo é ignorado', {
+    segurarOLancamento: 1,
     acao: dois(abrir(), abrir()),
   }),
-  cena('dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa: o segundo é ignorado', {
+  cena('dois pedidos, o segundo enquanto o primeiro espera a segunda tentativa abrir: o segundo é ignorado', {
+    segurarOLancamento: 2,
     falhasDeLancamento: ['primeira falhou'],
     acao: dois(abrir(), abrir()),
   }),

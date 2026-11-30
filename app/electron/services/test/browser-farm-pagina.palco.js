@@ -106,12 +106,18 @@ function falhaDoLancamento(ambiente) {
   return falhas[ambiente.lancamentos - 1];
 }
 
+async function esperarSeOLancamentoForSegurado(ambiente) {
+  if (ambiente.lancamentos !== ambiente.cena.segurarOLancamento) return;
+  await new Promise(liberar => { ambiente.liberarOLancamento = liberar; });
+}
+
 function navegadorFalso(ambiente, nome) {
   return {
     launchPersistentContext: async (pasta, opcoes) => {
       ambiente.anotar(`${nome}.launchPersistentContext`, pasta, opcoes);
       if (ambiente.cena.pastaNoLancamento) ambiente.anotar('pasta do perfil no lançamento', listarAPasta(pasta));
       const falha = falhaDoLancamento(ambiente);
+      await esperarSeOLancamentoForSegurado(ambiente);
       if (falha) throw new Error(falha);
       return contextoFalso(ambiente);
     },
