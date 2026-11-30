@@ -25,3 +25,5 @@ done
 
 clang -fobjc-arc -Wno-unused-function $DEFINE -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/ponte_test" "$D/ponte_test.m" $OUTRAS
 "$T/ponte_test" "$(awk '/^Version: / { print $2 }' "$P/control")"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
+"$T/ciclo_do_grafo_test"
