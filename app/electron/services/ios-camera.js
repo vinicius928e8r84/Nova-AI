@@ -15,6 +15,9 @@ const quote = s => "'" + String(s).replace(/'/g,"'\\''") + "'";
 function exigirVideoExistente(videoPath) {
  if(!path.isAbsolute(videoPath)||!fs.existsSync(videoPath)) throw new Error('Selecione um arquivo de vídeo existente.');
 }
+const mensagemDaInjecao = enabled => enabled
+ ? 'Injeção ligada. Câmera, FaceTime e Safari (câmera de qualquer app) recebem o CAM LIVE ou ficam pretos enquanto aguardam imagem.'
+ : 'Injeção desligada. Se a Câmera estiver aberta, reabra para voltar ao sensor real.';
 function bridgePatch(state) {
  const match = /^0\.1-(\d+)/.exec(String((state && state.version) || ''));
  return match ? Number(match[1]) : 0;
@@ -214,23 +217,28 @@ class IosCamera {
   if (!endpoint || !endpoint.url) throw new Error('O CAM LIVE ainda não abriu o túnel do iPhone.');
   return this.writeControl(configuracaoDaInjecao(state,endpoint));
  }
+ async exigirCamLiveEPonte() {
+  const camlive=this.camLive();
+  if (!camlive) throw new Error('O serviço CAM LIVE está indisponível.');
+  const state=await this.status();
+  if (!state.ready) throw new Error(state.error || 'A ponte de câmera do iPhone não está pronta.');
+  return {camlive,state};
+ }
+ async aplicarInjecao(camlive,state,enabled) {
+  const write=() => this.gravarInjecao(camlive,state,enabled);
+  if (this.transmissaoLocalAtiva()) {
+   this.suspenderHeartbeatLocal();
+   return write();
+  }
+  return camlive.setCameraEnabled(enabled, write);
+ }
  async setCameraInjection(enabled) {
   try {
-   const camlive=this.camLive();
-   if (!camlive) throw new Error('O serviço CAM LIVE está indisponível.');
-   const state=await this.status();
-   if (!state.ready) throw new Error(state.error || 'A ponte de câmera do iPhone não está pronta.');
-   const write=() => this.gravarInjecao(camlive,state,enabled);
-   if (this.transmissaoLocalAtiva()) {
-    this.suspenderHeartbeatLocal();
-    await write();
-   } else {
-    await camlive.setCameraEnabled(enabled, write);
-   }
-   return {success:true,platform:'ios',message:enabled
-    ? 'Injeção ligada. Câmera, FaceTime e Safari (câmera de qualquer app) recebem o CAM LIVE ou ficam pretos enquanto aguardam imagem.'
-    : 'Injeção desligada. Se a Câmera estiver aberta, reabra para voltar ao sensor real.'};
+   const {camlive,state}=await this.exigirCamLiveEPonte();
+   await this.aplicarInjecao(camlive,state,enabled);
+   return {success:true,platform:'ios',message:mensagemDaInjecao(enabled)};
   } catch(e) {return {success:false,platform:'ios',error:e.message};}
  }
 }
+
 module.exports=IosCamera;

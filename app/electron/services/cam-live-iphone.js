@@ -40,6 +40,11 @@ function exigirUnicoIphone(aparelhos, idPedido) {
   return aparelho;
 }
 
+function statusDaPonte(resposta) {
+  if (!resposta || !resposta.ok) throw new Error('iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.');
+  try { return JSON.parse(resposta.stdout); } catch (_) { throw new Error('A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.'); }
+}
+
 function situacaoDaMidia(media) {
   if (!media) return { queued: 0, frameFresh: false, audioFresh: false };
   return { queued: media.audio.length, frameFresh: media.freshFrame(), audioFresh: media.freshAudio() };
@@ -59,9 +64,7 @@ class CamLiveIphone {
     if (!this.mobile && typeof this.getMobileService === 'function') this.mobile = this.getMobileService();
     if (!this.mobile) throw new Error('Abra PHONE CONTROL e conecte o iPhone antes de transmitir.');
     require('./tool-paths').exigirOpenssh('ssh');
-    const response = await this.mobile.iosSsh('cat /var/tmp/obs-graph-bridge-status.json');
-    if (!response || !response.ok) throw new Error('iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.');
-    try { return JSON.parse(response.stdout); } catch (_) { throw new Error('A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.'); }
+    return statusDaPonte(await this.mobile.iosSsh('cat /var/tmp/obs-graph-bridge-status.json'));
   }
   withTransport(operation) {
     const task = this.transportQueue.then(operation);
