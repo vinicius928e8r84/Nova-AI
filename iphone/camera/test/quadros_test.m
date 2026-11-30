@@ -73,7 +73,7 @@ static void cenarioVideo(void) {
     verificar(@"vídeo: o pedido sai com o caminho da URL pelo socket", [servidor.ultimoPedido isEqual:[@"GET " stringByAppendingString:[caminhoDoQuadro stringByAppendingString:@" HTTP/1.0"]]]);
     verificar(@"vídeo: cada pedido atendido vira uma amostra", amostras.count >= 3 && amostras.count == g_emittedVideo);
     verificar(@"vídeo: nada de foto, gravação nem falha", g_emittedStill == 0 && g_emittedRecord == 0 && g_fetchFailures == 0);
-    verificar(@"vídeo: 1584 x 1188, 420f, porta OBSBridgeVideo, mestre", [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo", YES)]);
+    verificar(@"vídeo: 1584 x 1188, 420f, porta OBSBridgeVideo, mestre", [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo")]);
     verificar(@"vídeo: os quatro cantos da imagem giram 270 graus", lumasConferem((__bridge CMSampleBufferRef)amostras[0], lumasDoVideo()));
     verificar(@"vídeo: duração de 1/20 e tempo crescente", duracaoEhUmSobre((__bridge CMSampleBufferRef)amostras[0], 20) && temposCrescem(amostras));
     verificar(@"vídeo: cores e alinhamento do buffer", coresDoBufferConferem((__bridge CMSampleBufferRef)amostras[0]));
@@ -86,7 +86,7 @@ static void cenarioFoto(void) {
     NSArray *fotos = [fonte(ctx.stillSource) amostras];
     int pedidos = servidor.pedidos;
     verificar(@"foto: uma amostra de foto por pedido atendido", fotos.count >= 1 && fotos.count == g_emittedStill);
-    verificar(@"foto: 4032 x 3024, 420f, porta OBSBridgeStill, mestre", [descreverAmostra((__bridge CMSampleBufferRef)fotos[0]) isEqual:descricaoEsperada(4032, 3024, '420f', @"OBSBridgeStill", YES)]);
+    verificar(@"foto: 4032 x 3024, 420f, porta OBSBridgeStill, mestre", [descreverAmostra((__bridge CMSampleBufferRef)fotos[0]) isEqual:descricaoEsperada(4032, 3024, '420f', @"OBSBridgeStill")]);
     verificar(@"foto: os quatro cantos da imagem giram 270 graus", lumasConferem((__bridge CMSampleBufferRef)fotos[0], lumasDoVideo()));
     verificar(@"foto: sem pedido de foto, a amostra não leva configurações", CMGetAttachment((__bridge CMSampleBufferRef)fotos[0], CFSTR("BWStillImageCaptureSettings"), NULL) == NULL);
     verificar(@"foto: a sequência sai a cada cinco quadros, a partir do primeiro", sequenciasSaemDe1Ate((pedidos + 4) / 5));
@@ -128,7 +128,7 @@ static void cenarioGravacao(void) {
     rodarAmostras(ctx, ^NSArray *{ return [fonte(ctx.recordSource) amostras]; }, 3);
     NSArray *gravacoes = [fonte(ctx.recordSource) amostras];
     verificar(@"gravação: uma amostra por pedido atendido", gravacoes.count >= 3 && gravacoes.count == g_emittedRecord);
-    verificar(@"gravação: 1920 x 1080, 420v, porta OBSBridgeRecord, mestre", [descreverAmostra((__bridge CMSampleBufferRef)gravacoes[0]) isEqual:descricaoEsperada(1920, 1080, '420v', @"OBSBridgeRecord", YES)]);
+    verificar(@"gravação: 1920 x 1080, 420v, porta OBSBridgeRecord, mestre", [descreverAmostra((__bridge CMSampleBufferRef)gravacoes[0]) isEqual:descricaoEsperada(1920, 1080, '420v', @"OBSBridgeRecord")]);
     verificar(@"gravação: os quatro cantos da imagem giram 270 graus", lumasConferem((__bridge CMSampleBufferRef)gravacoes[0], lumasDaGravacao()));
     verificar(@"gravação: no primeiro quadro, vídeo e depois gravação", [[eventosRegistrados() subarrayWithRange:NSMakeRange(0, 2)] isEqual:@[@"video", @"gravacao"]]);
 }
@@ -143,7 +143,7 @@ static void cenarioCompressor(void) {
     ctx.recordInput = entrada;
     rodarAmostras(ctx, ^NSArray *{ return compressor.amostras; }, 3);
     verificar(@"compressor: uma amostra por pedido atendido, com a entrada do compressor", compressor.amostras.count >= 3 && compressor.amostras.count == g_emittedRecord && compressor.entradas[0] == entrada);
-    verificar(@"compressor: 1920 x 1080, 420v, porta Back, mestre", [descreverAmostra((__bridge CMSampleBufferRef)compressor.amostras[0]) isEqual:descricaoEsperada(1920, 1080, '420v', @"Back", YES)]);
+    verificar(@"compressor: 1920 x 1080, 420v, porta Back, mestre", [descreverAmostra((__bridge CMSampleBufferRef)compressor.amostras[0]) isEqual:descricaoEsperada(1920, 1080, '420v', @"Back")]);
     ctx.recordCompressor = nil;
 }
 
@@ -155,7 +155,7 @@ static void cenarioHttp(void) {
     rodarPedidos(ctx, servidor, 3);
     NSArray *amostras = [fonte(ctx.videoSource) amostras];
     verificar(@"http: sem socket, o quadro vem pela URL", amostras.count >= 1 && [servidor.ultimoPedido hasPrefix:[@"GET " stringByAppendingString:caminhoDoQuadro]]);
-    verificar(@"http: a amostra sai igual à do socket", [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo", YES)]);
+    verificar(@"http: a amostra sai igual à do socket", [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo")]);
     unsigned long antes = g_fetchFailures;
     servidor.codigo = 404;
     int pedidosAntes = servidor.pedidos;

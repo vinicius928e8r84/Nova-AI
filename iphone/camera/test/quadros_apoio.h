@@ -357,10 +357,10 @@ static NSDictionary *descreverAmostra(CMSampleBufferRef amostra) {
     };
 }
 
-static NSDictionary *descricaoEsperada(size_t largura, size_t altura, OSType formato, NSString *porta, BOOL mestre) {
+static NSDictionary *descricaoEsperada(size_t largura, size_t altura, OSType formato, NSString *porta) {
     return @{
         @"largura": @(largura), @"altura": @(altura), @"formato": @(formato), @"porta": porta,
-        @"mestre": @(mestre), @"ultimaPorta": @"PortTypeBack"
+        @"mestre": @YES, @"ultimaPorta": @"PortTypeBack"
     };
 }
 
