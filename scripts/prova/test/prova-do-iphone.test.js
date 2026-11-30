@@ -10,36 +10,42 @@ const pronto = { codigo: 0, saida: '', erro: '' };
 
 const versaoDoCaminho = remoto => /-(main|head|anterior)\.deb$/.exec(remoto)[1];
 
-function instalarNoFalso(estado, remoto, falhaNoHead) {
+function instalarNoFalso({ estado, falhaNoHead }, remoto) {
   estado.instalacoes.push(remoto);
   estado.versao = versaoDoCaminho(remoto).replace('anterior', 'antes');
   return estado.versao === 'head' && falhaNoHead ? { codigo: 1, saida: '', erro: 'dpkg: erro' } : pronto;
 }
 
-const respostaDoProxy = (estado, respostaDoHead) => ({ ...pronto, saida: `resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n` });
+function reiniciarNoFalso({ estado }) {
+  estado.pid += 1;
+  return pronto;
+}
+
+const comSaida = saida => ({ ...pronto, saida });
+
+const respostaDoProxy = ({ estado, respostaDoHead }) => comSaida(`resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n`);
+
+const springBoardDoFalso = ({ estado }) => comSaida(`${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n`);
+
+const RESPONDEDORES = [
+  [argv => argv[2] === IMPRESSAO, ({ estado }) => comSaida(`versao ${estado.versao}\n`)],
+  [argv => argv[0] === '/var/jb/usr/bin/dpkg', (contexto, argv) => instalarNoFalso(contexto, argv[2])],
+  [argv => argv[0] === '/var/jb/usr/bin/dpkg-deb', (_, argv) => comSaida(`v-${versaoDoCaminho(argv[2])}\n`)],
+  [argv => argv[0] === '/var/jb/usr/bin/dpkg-query', ({ estado }) => comSaida(`v-${estado.versao.replace('antes', 'anterior')}\n`)],
+  [argv => argv[0] === 'killall', reiniciarNoFalso],
+  [argv => argv.join(' ').startsWith('sh -c ps'), springBoardDoFalso],
+  [argv => argv[0] === '/var/jb/usr/bin/novaproxy', respostaDoProxy],
+];
 
 function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false } = {}) {
-  const estado = { versao: 'antes', pid: 100, instalacoes: [] };
+  const contexto = { estado: { versao: 'antes', pid: 100, instalacoes: [] }, respostaDoHead, falhaNoHead };
   const chamadas = [];
-  const instalar = remoto => instalarNoFalso(estado, remoto, falhaNoHead);
-  const reiniciar = () => {
-    estado.pid += 1;
-    return pronto;
-  };
-  const respondedores = [
-    argv => (argv[2] === IMPRESSAO ? { ...pronto, saida: `versao ${estado.versao}\n` } : null),
-    argv => (argv[0] === '/var/jb/usr/bin/dpkg' ? instalar(argv[2]) : null),
-    argv => (argv[0] === '/var/jb/usr/bin/dpkg-deb' ? { ...pronto, saida: `v-${versaoDoCaminho(argv[2])}\n` } : null),
-    argv => (argv[0] === '/var/jb/usr/bin/dpkg-query' ? { ...pronto, saida: `v-${estado.versao.replace('antes', 'anterior')}\n` } : null),
-    argv => (argv[0] === 'killall' ? reiniciar() : null),
-    argv => (argv.join(' ').startsWith('sh -c ps') ? { ...pronto, saida: `${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n` } : null),
-    argv => (argv[0] === '/var/jb/usr/bin/novaproxy' ? respostaDoProxy(estado, respostaDoHead) : null),
-  ];
   const ssh = async (argv, opcoes = {}) => {
     chamadas.push({ argv, opcoes });
-    return respondedores.map(responde => responde(argv)).find(Boolean) || pronto;
+    const achado = RESPONDEDORES.find(([serve]) => serve(argv));
+    return achado ? achado[1](contexto, argv) : pronto;
   };
-  return { estado, chamadas, aparelho: { ssh, pasta: '/var/mobile/.nova-lote', paraOAparelho: async () => pronto, doAparelho: async () => pronto } };
+  return { estado: contexto.estado, chamadas, aparelho: { ssh, pasta: '/var/mobile/.nova-lote', paraOAparelho: async () => pronto, doAparelho: async () => pronto } };
 }
 
 function criarContexto(aparelho) {
