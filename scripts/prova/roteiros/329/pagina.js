@@ -69,15 +69,23 @@ function prepararOsCliques() {
   prova.idDoNome = (nome) => prova.itens().find((item) => item.name === nome).id;
 }
 
-function prepararALeitura() {
+function prepararOsNomes() {
   const prova = window.__prova;
-  const arredondar = (quadro) => quadro && Object.fromEntries(Object.entries(quadro).map(([chave, valor]) => [chave, Math.round(valor)]));
   const nomeDoId = (id) => { const achado = prova.itens().find((item) => item.id === id); return achado ? achado.name : '(item removido)'; };
   prova.porNome = (mapa) => Object.fromEntries(Object.entries(mapa).map(([id, valor]) => [nomeDoId(id), valor]));
   prova.selecionado = (id) => (id ? nomeDoId(id) : null);
+}
+
+function prepararOsTextos() {
+  const prova = window.__prova;
   prova.texto = (seletor) => { const elemento = prova.raiz().querySelector(seletor); return elemento ? elemento.textContent.replace(/\s+/g, ' ').trim() : null; };
   prova.semNivelDoAudio = (texto) => texto && texto.replace(/(-?\d+|-∞) dB/g, '… dB');
   prova.semAtraso = (texto) => texto && texto.replace(/Atrasados: \d+/, 'Atrasados: …');
+}
+
+function prepararOsResumos() {
+  const prova = window.__prova;
+  const arredondar = (quadro) => quadro && Object.fromEntries(Object.entries(quadro).map(([chave, valor]) => [chave, Math.round(valor)]));
   prova.trilhas = (fluxo) => (fluxo ? fluxo.getTracks().map((trilha) => `${trilha.kind}:${trilha.readyState}`) : null);
   prova.resumoDoItem = (item) => ({ nome: item.name, tipo: item.kind, visivel: item.visible, travado: !!item.locked, mudo: !!item.muted, volume: item.volume, encaixe: item.fitMode, quadro: arredondar(item.frame), caminho: item.path || null });
 }
@@ -117,6 +125,6 @@ function prepararAsRegioes() {
   };
 }
 
-const AUXILIARES_DA_PAGINA = [criarAProva, espiarAsCapturas, contarAsReproducoes, responderAEscolhaDeArquivo, prepararOsCliques, prepararALeitura, prepararOEstado, prepararAsRegioes];
+const AUXILIARES_DA_PAGINA = [criarAProva, espiarAsCapturas, contarAsReproducoes, responderAEscolhaDeArquivo, prepararOsCliques, prepararOsNomes, prepararOsTextos, prepararOsResumos, prepararOEstado, prepararAsRegioes];
 
 module.exports = { AUXILIARES_DA_PAGINA };

@@ -181,14 +181,20 @@ async function faseDaVolta() {
   await passo('20-arquivos-restaurados', () => esperar(1000));
 }
 
+const temOCamLive = (candidata) => candidata.webContents.executeJavaScript('typeof window.camLive === "object"').catch(() => false);
+
+async function janelaComOCamLive() {
+  const abertas = BrowserWindow.getAllWindows().filter((candidata) => !candidata.isDestroyed());
+  for (const candidata of abertas) {
+    if (await temOCamLive(candidata)) return candidata;
+  }
+  return null;
+}
+
 async function acharAJanela() {
   for (let vez = 0; vez < 120 && !janela; vez++) {
     await esperar(1000);
-    for (const candidata of BrowserWindow.getAllWindows()) {
-      if (candidata.isDestroyed()) continue;
-      const tem = await candidata.webContents.executeJavaScript('typeof window.camLive === "object"').catch(() => false);
-      if (tem) janela = candidata;
-    }
+    janela = await janelaComOCamLive();
   }
   if (!janela) throw new Error('nenhuma janela com o CAM LIVE');
 }

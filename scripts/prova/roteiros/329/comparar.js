@@ -100,22 +100,40 @@ function resumoDoPasso({ passo, estado, imagem }) {
   return `${passo}: ${estado.itens.map((item) => `${item.nome}${item.visivel ? '' : '(oculto)'}${item.travado ? '(travado)' : ''}`).join(', ')} | sel=${estado.selecionado} | capturas=[${capturas}]${erros} | imagem ${imagem.sha256.slice(0, 12)}${imagem.previaMascarada ? ' (prévia ao vivo fora da comparação)' : ''}`;
 }
 
+function mostrarOHead(main, head) {
+  head.flatMap((fase) => fase.passos).forEach((passo) => console.log(resumoDoPasso(passo)));
+  const errosDoConsole = (fases) => fases.flatMap((fase) => fase.console).length;
+  console.log(`console com erro: main ${errosDoConsole(main)}, head ${errosDoConsole(head)}`);
+}
+
+function exigirOMesmoEstado(main, head) {
+  const diferencas = diferencasEntre(semConsoleNemHash(main), semConsoleNemHash(head));
+  if (diferencas.length) throw new Error(`a main e o head diferem:\n${diferencas.join('\n')}`);
+}
+
+function exigirAMesmaImagem(pasta, main, head) {
+  const achados = compararAsImagens(pasta, main, head);
+  achados.forEach((achado) => console.log(`imagem ${descreverAchado(achado)}`));
+  const grandes = achados.filter(foraDaTolerancia);
+  if (grandes.length) throw new Error(`a imagem da main e a do head diferem:\n${grandes.map(descreverAchado).join('\n')}`);
+  return achados;
+}
+
+function compararOsLados(pasta) {
+  const main = verNaArvore('main', raizDaMain, pasta);
+  const head = verNaArvore('head', raizDoHead, pasta);
+  mostrarOHead(main, head);
+  exigirOMesmoEstado(main, head);
+  const achados = exigirAMesmaImagem(pasta, main, head);
+  const passos = head.flatMap((fase) => fase.passos).length;
+  console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${passos} passos com o mesmo estado e a mesma imagem da janela (${achados.length} com até ${TOLERANCIA_DE_PIXELS * 100}% de pixels diferentes; os textos da janela são comparados à parte, sem tolerância); evidência em ${pasta}`);
+}
+
 function principal() {
   conferirAsDuasArvores();
   const { pasta, criada } = pastaDeTrabalho();
   try {
-    const main = verNaArvore('main', raizDaMain, pasta);
-    const head = verNaArvore('head', raizDoHead, pasta);
-    for (const fase of head) for (const passo of fase.passos) console.log(resumoDoPasso(passo));
-    console.log(`console com erro: main ${main.flatMap((fase) => fase.console).length}, head ${head.flatMap((fase) => fase.console).length}`);
-    const diferencas = diferencasEntre(semConsoleNemHash(main), semConsoleNemHash(head));
-    if (diferencas.length) throw new Error(`a main e o head diferem:\n${diferencas.join('\n')}`);
-    const achados = compararAsImagens(pasta, main, head);
-    achados.forEach((achado) => console.log(`imagem ${descreverAchado(achado)}`));
-    const grandes = achados.filter(foraDaTolerancia);
-    if (grandes.length) throw new Error(`a imagem da main e a do head diferem:\n${grandes.map(descreverAchado).join('\n')}`);
-    const passos = head.flatMap((fase) => fase.passos).length;
-    console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${passos} passos com o mesmo estado e a mesma imagem da janela (${achados.length} com até ${TOLERANCIA_DE_PIXELS * 100}% de pixels diferentes; os textos da janela são comparados à parte, sem tolerância); evidência em ${pasta}`);
+    compararOsLados(pasta);
   } finally {
     if (criada && !process.env.NOVA_PROVA_GUARDAR) fs.rmSync(criada, { recursive: true, force: true });
   }
