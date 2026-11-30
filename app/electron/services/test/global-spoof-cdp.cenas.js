@@ -78,8 +78,9 @@ module.exports = [
   comProxy('proxy: a página recebe Fetch.enable antes do resto', { passos: [['anexar', pagina('aba-1')]] }),
   comProxy('proxy: o iframe também recebe Fetch.enable', { passos: [['anexar', iframe('quadro-1')]] }),
   comProxy('proxy: o Fetch.enable que falha é registrado e a ligação segue', { falhas: { 'Fetch.enable': true }, passos: [['anexar', pagina('aba-1')]] }),
-  comProxy('proxy: o pedido de autenticação responde com usuário e senha na sessão', { passos: [['autenticar', { params: { requestId: 'pedido-1' }, sessao: 'aba-1' }]] }),
-  comProxy('proxy: a resposta de autenticação que falha é registrada', { falhas: { 'Fetch.continueWithAuth': true }, passos: [['autenticar', { params: { requestId: 'pedido-1' }, sessao: 'aba-1' }]] }),
+  comProxy('proxy: o pedido de autenticação responde com usuário e senha na sessão', { passos: [['autenticar', { params: { requestId: 'pedido-1', authChallenge: { source: 'Proxy' } }, sessao: 'aba-1' }]] }),
+  comProxy('proxy: o site que pede senha não recebe a do proxy e segue o padrão do Chrome', { passos: [['autenticar', { params: { requestId: 'pedido-1', authChallenge: { source: 'Server' } }, sessao: 'aba-1' }]] }),
+  comProxy('proxy: a resposta de autenticação que falha é registrada', { falhas: { 'Fetch.continueWithAuth': true }, passos: [['autenticar', { params: { requestId: 'pedido-1', authChallenge: { source: 'Proxy' } }, sessao: 'aba-1' }]] }),
   comProxy('proxy: o pedido pausado segue sem mudança', { passos: [['pausar', { params: { requestId: 'pedido-2' }, sessao: 'aba-1' }]] }),
   comProxy('proxy: o pedido pausado que não segue é registrado', { falhas: { 'Fetch.continueRequest': true }, passos: [['pausar', { params: { requestId: 'pedido-2' }, sessao: 'aba-1' }]] }),
 

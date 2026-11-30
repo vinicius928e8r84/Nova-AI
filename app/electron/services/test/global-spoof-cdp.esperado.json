@@ -5785,7 +5785,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "aba-1"
         },
@@ -5971,7 +5972,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "quadro-1"
         },
@@ -6150,7 +6152,8 @@
               {
                 "requestStage": "Request"
               }
-            ]
+            ],
+            "handleAuthRequests": true
           },
           "sessao": "aba-1"
         },
@@ -6339,6 +6342,126 @@
               "response": "ProvideCredentials",
               "username": "ana",
               "password": "segredo"
+            }
+          },
+          "sessao": "aba-1"
+        },
+        {
+          "chamada": "close"
+        }
+      ],
+      "intervalos": [
+        {
+          "intervalo": 5000,
+          "limpo": 1
+        }
+      ],
+      "janela": [],
+      "mensagens": [
+        [
+          "info",
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Setting up proxy auth handlers for credentials: ana"
+        ],
+        [
+          "info",
+          "[GlobalSpoof] CDP Auto-Attach activated browser-wide."
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Proxy Auth required for session: aba-1"
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Stopping Chrome Y4M Hijack..."
+        ]
+      ]
+    }
+  },
+  "proxy: o site que pede senha não recebe a do proxy e segue o padrão do Chrome": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "passos": [
+      {
+        "passo": "autenticar",
+        "ativo": true,
+        "sessoes": [],
+        "intervaloDoEmail": 1,
+        "temCliente": true
+      }
+    ],
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"platform\": \"windows\",\n    \"proxy\": \"ana:segredo@203.0.113.1:8080\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    },
+    "cdp": {
+      "chamadas": [
+        {
+          "chamada": "on",
+          "evento": "Target.attachedToTarget"
+        },
+        {
+          "chamada": "on",
+          "evento": "Target.detachedFromTarget"
+        },
+        {
+          "chamada": "on",
+          "evento": "Fetch.requestPaused"
+        },
+        {
+          "chamada": "on",
+          "evento": "disconnect"
+        },
+        {
+          "chamada": "Fetch.authRequired"
+        },
+        {
+          "chamada": "Fetch.requestPaused"
+        },
+        {
+          "chamada": "Browser.grantPermissions",
+          "params": {
+            "permissions": [
+              "geolocation"
+            ]
+          }
+        },
+        {
+          "chamada": "on",
+          "evento": "Target.attachedToTarget"
+        },
+        {
+          "chamada": "on",
+          "evento": "Target.detachedFromTarget"
+        },
+        {
+          "chamada": "Target.setAutoAttach",
+          "params": {
+            "autoAttach": true,
+            "waitForDebuggerOnStart": true,
+            "flatten": true
+          }
+        },
+        {
+          "chamada": "Fetch.continueWithAuth",
+          "params": {
+            "requestId": "pedido-1",
+            "authChallengeResponse": {
+              "response": "Default"
             }
           },
           "sessao": "aba-1"
