@@ -78,12 +78,39 @@ function conferir(nome, modo) {
   assert.deepStrictEqual(vistas.map((aberta) => aberta.gravada), gpus);
 }
 
-async function principal() {
-  if (argumento('abrir')) return abrir(argumento('abrir'), argumento('modo'), argumento('pasta'));
+function rodarNoApp(args, env) {
+  const feito = spawnSync(process.execPath, args, { cwd: path.join(raiz, 'app'), env, encoding: 'utf8' });
+  if (feito.status !== 0) throw new Error(`${args[0]}: ${String(feito.stderr || feito.error).slice(-800)}`);
+  return feito.stdout;
+}
+
+function instalarChromium(navegadores) {
+  const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: navegadores };
+  rodarNoApp([path.join(raiz, 'app', 'node_modules', 'playwright-core', 'cli.js'), 'install', '--no-shell', 'chromium'], env);
+  return rodarNoApp(['-e', "process.stdout.write(require('playwright-core').chromium.executablePath())"], env);
+}
+
+function conferirTodos() {
   for (const nome of Object.keys(APARELHOS)) {
     conferir(nome, 'temporario');
     conferir(nome, 'salvo');
   }
+}
+
+function conferirComChromiumProprio() {
+  const navegadores = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'nova-prova-gpu-navegadores-'));
+  try {
+    process.env.NOVA_PROVA_CHROMIUM = instalarChromium(navegadores);
+    conferirTodos();
+  } finally {
+    fs.rmSync(navegadores, { recursive: true, force: true });
+  }
+}
+
+async function principal() {
+  if (argumento('abrir')) return abrir(argumento('abrir'), argumento('modo'), argumento('pasta'));
+  if (process.env.NOVA_PROVA_CHROMIUM) conferirTodos();
+  else conferirComChromiumProprio();
   console.log('OK: a GPU que a página vê é a mesma em cada abertura e é do aparelho imitado');
 }
 
