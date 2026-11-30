@@ -118,15 +118,14 @@ const proxyDoPlaywright = proxy => (proxy ? { server: proxy.proxyRules, ...crede
 
 const viewportDoPerfil = (perfil, tamanho) => (tamanho.maximized && !ehPerfilDeCelular(perfil) ? null : { width: tamanho.width, height: tamanho.height });
 
-function opcoesDoLancamento(lancamento, tamanho, geografia) {
-  const { perfil, navegador } = lancamento;
+function opcoesDoLancamento({ perfil, navegador }, { tamanho, geografia, proxy }) {
   return {
     executablePath: navegador.executavel,
     headless: false,
     slowMo: 400,
     viewport: viewportDoPerfil(perfil, tamanho),
     userAgent: perfil.ua,
-    proxy: proxyDoPlaywright(parseProxy(perfil.proxy)),
+    proxy,
     timezoneId: geografia.timezone,
     locale: geografia.locale,
     geolocation: { latitude: geografia.latitude, longitude: geografia.longitude, accuracy: 1 },
@@ -140,8 +139,9 @@ function lancarONavegador(lancamento, geografia) {
   const { farm, perfil, navegador, pasta, mensagens } = lancamento;
   const tamanho = farm._getProfileWindowSize(perfil);
   farm._log(perfil.id, descricaoDoLancamento(perfil, tamanho), 'info');
+  const proxy = proxyDoPlaywright(parseProxy(perfil.proxy));
   farm._log(perfil.id, mensagens.iniciando(navegador.nome.toUpperCase()), 'info');
-  return navegador.lancador.launchPersistentContext(pasta, opcoesDoLancamento(lancamento, tamanho, geografia));
+  return navegador.lancador.launchPersistentContext(pasta, opcoesDoLancamento(lancamento, { tamanho, geografia, proxy }));
 }
 
 async function tentarTresVezes(farm, perfilId, tentar) {
