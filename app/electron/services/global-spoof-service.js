@@ -10,6 +10,7 @@ const { findBundledChromiumExecutable, primeiroCaminhoExistente } = require('./p
 const { prepararPagina, abrirUrlPedida, conectarAoChrome, gerarAmbiente, recursosDesligadosDoChrome, encerrarChrome } = require('./global-spoof-abertura');
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
+const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
 
 class GlobalSpoofService {
     constructor(mainWindow, app, browserFarmService) {
@@ -121,25 +122,11 @@ class GlobalSpoofService {
 
         const janela = tamanhoDaJanela(activeProfile);
         const { largura: winW, altura: winH } = janela;
-        const { largura: camW, altura: camH } = tamanhoDaCamera(activeProfile, janela);
+        const camera = tamanhoDaCamera(activeProfile, janela);
+        const { largura: camW, altura: camH } = camera;
 
-        if (!buffer) {
-            return { success: false, error: 'No media buffer received from canvas.' };
-        }
-        const webmPath = path.join(this.tempDir, 'temp_canvas.webm');
-        console.log(`[GlobalSpoof] Saving canvas clip to: ${webmPath}`);
-        try {
-            fs.writeFileSync(webmPath, Buffer.from(buffer));
-        } catch (err) {
-            return { success: false, error: `Failed to save clip: ${err.message}` };
-        }
-
-        console.log(`[GlobalSpoof] Converting clip to Y4M: ${camW}x${camH}`);
-        try {
-            await this._generateY4M(webmPath, settings.rotate || 0, `${camW},${camH}`);
-        } catch (err) {
-            return { success: false, error: `FFmpeg conversion failed: ${err.message}` };
-        }
+        const falhaDoClipe = await converterClipe(this, buffer, settings.rotate || 0, camera);
+        if (falhaDoClipe) return falhaDoClipe;
 
         const chromeArgs = [
             `--use-fake-device-for-media-stream`,
@@ -1122,71 +1109,7 @@ applyStealth(window);
     }
 
     _generateY4M(inputPath, rotateDeg = 0, deviceRes = '1080,1920') {
-        return new Promise((resolve, reject) => {
-            const w = 1080;
-            const h = 1920;
-            const wScale = Math.floor(w * 0.75);
-            const hScale = Math.floor(h * 0.75);
-            
-            let rotFilter = '';
-            if (rotateDeg === 90) {
-                rotFilter = 'transpose=1,';
-            } else if (rotateDeg === 180) {
-                rotFilter = 'transpose=1,transpose=1,';
-            } else if (rotateDeg === 270) {
-                rotFilter = 'transpose=2,';
-            }
-            
-            let vfChain = `${rotFilter}setpts='(RTCTIME - RTCSTART) / (TB * 1000000)',split[original][copy];[copy]scale=${w}:${h}:flags=lanczos:force_original_aspect_ratio=increase,crop=${w}:${h},boxblur=20:20[blurred];[original]scale=${wScale}:${hScale}:flags=lanczos:force_original_aspect_ratio=increase,crop=${wScale}:${hScale},eq=brightness=0.15:contrast=1.1[fg];[blurred][fg]overlay=(W-w)/2:(H-h)/2,unsharp=5:5:1.0:5:5:0.0`;
-
-            const args = [
-                '-y',
-                '-i', inputPath,
-                '-f', 'yuv4mpegpipe',
-                '-c:v', 'rawvideo',
-                '-pix_fmt', 'yuv420p',
-                '-crf', '0',
-                '-b:v', '20000k',
-                '-minrate', '12000k',
-                '-maxrate', '20000k',
-                '-bufsize', '20000k',
-                '-colorspace', 'bt709',
-                '-color_primaries', 'bt709',
-                '-r', '29.97',
-                '-vf', `${vfChain},format=yuv420p`,
-                '-sws_flags', 'lanczos',
-                '-map_metadata', '-1',
-                '-fflags', '+bitexact',
-                '-flags:v', '+bitexact',
-                '-metadata', 'creation_time="now"',
-                this.y4mPath,
-            ];
-
-            console.log('[GlobalSpoof] FFmpeg Y4M args:', args.join(' '));
-
-            this.ffmpegProcess = spawn(this.ffmpegPath, args, {
-                windowsHide: true,
-                stdio: ['ignore', 'pipe', 'pipe'],
-            });
-
-            let stderr = '';
-            this.ffmpegProcess.stderr.on('data', d => { stderr += d.toString(); });
-
-            this.ffmpegProcess.on('close', code => {
-                this.ffmpegProcess = null;
-                if (code === 0) {
-                    console.log(`[GlobalSpoof] Y4M generated: ${this.y4mPath}`);
-                    resolve();
-                } else {
-                    reject(new Error(`FFmpeg exited ${code}: ${stderr.slice(-400)}`));
-                }
-            });
-
-            this.ffmpegProcess.on('error', err => {
-                this.ffmpegProcess = null;
-                reject(new Error(`FFmpeg spawn error: ${err.message}`));
-            });
-        });
+        return gerarY4M(this, inputPath, rotateDeg);
     }
 
     _findChrome(browserChoice = 'chrome') {
