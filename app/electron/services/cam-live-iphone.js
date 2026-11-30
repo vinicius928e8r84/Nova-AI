@@ -27,6 +27,24 @@ function quadrosPorSegundo(valor) {
   return Math.max(1, Math.min(30, Math.round(Number(valor) || 30)));
 }
 
+async function ignorandoFalha(operacao) {
+  try { await operacao(); } catch (_) {}
+}
+
+const ehIphone = (aparelho) => aparelho.ios || String(aparelho.id).startsWith('ios-');
+
+function exigirUnicoIphone(aparelhos, idPedido) {
+  if (aparelhos.length !== 1) throw new Error('Conecte exatamente um iPhone por USB para transmitir.');
+  const [aparelho] = aparelhos;
+  if (idPedido && idPedido !== aparelho.id) throw new Error('O iPhone selecionado não corresponde ao único dispositivo conectado.');
+  return aparelho;
+}
+
+function situacaoDaMidia(media) {
+  if (!media) return { queued: 0, frameFresh: false, audioFresh: false };
+  return { queued: media.audio.length, frameFresh: media.freshFrame(), audioFresh: media.freshAudio() };
+}
+
 class CamLiveIphone {
   constructor({ getMobileService, send = () => {}, ffmpegPath, spawnProcess = spawn }) {
     this.getMobileService = getMobileService; this.send = send; this.ffmpegPath = ffmpegPath; this.spawnProcess = spawnProcess;
@@ -62,8 +80,8 @@ class CamLiveIphone {
   }
   async _prepararCamera(camera) {
     await camera?.liberarPortaCamera();
-    try { camera?.suspenderHeartbeatLocal?.(); } catch (_) {}
-    try { await camera?.writeControl?.({ mode: 'observe' }); } catch (_) {}
+    await ignorandoFalha(() => camera?.suspenderHeartbeatLocal?.());
+    await ignorandoFalha(() => camera?.writeControl?.({ mode: 'observe' }));
   }
   async _abrirTransporte() {
     try {
@@ -120,10 +138,8 @@ class CamLiveIphone {
   async _escolherAparelho(token, cfg) {
     this.mobile = this.getMobileService && this.getMobileService();
     if (!this.mobile) throw new Error('Abra PHONE CONTROL e conecte o iPhone antes de transmitir.');
-    const devices = (await this.mobile.getIosDevices()).filter(d => d.ios || String(d.id).startsWith('ios-')); this._assert(token);
-    if (devices.length !== 1) throw new Error('Conecte exatamente um iPhone por USB para transmitir.');
-    const device = devices[0];
-    if (cfg.deviceId && cfg.deviceId !== device.id) throw new Error('O iPhone selecionado não corresponde ao único dispositivo conectado.');
+    const devices = (await this.mobile.getIosDevices()).filter(ehIphone); this._assert(token);
+    const device = exigirUnicoIphone(devices, cfg.deviceId);
     this.deviceName = device.name || 'iPhone'; this.deviceId = device.id;
   }
   async _exigirPonte(token) {
@@ -189,7 +205,7 @@ class CamLiveIphone {
     this.failing = true; this.error = error.message || String(error); await this.stop(); this.failing = false; this._emit({ finished: true });
   }
   async _devolverCameraAoObservador() {
-    try { await this.getMobileService?.()?.iosCamera?.().writeControl?.({ mode: 'observe' }); } catch (_) {}
+    await ignorandoFalha(() => this.getMobileService?.()?.iosCamera?.().writeControl?.({ mode: 'observe' }));
   }
   async _liberarMidia() {
     this.media?.clearSource();
@@ -215,7 +231,10 @@ class CamLiveIphone {
     if (preparing) await preparing;
     await this._cleanup(); this.status = 'Pronto'; return { ok: true };
   }
-  stats() { return { destination: 'iphone', status: this.status, active: this.active, fps: this.fps || 30, queued: this.media ? this.media.audio.length : 0, dropped: this.droppedPcm, deviceName: this.deviceName || '', frameFresh: !!this.media && this.media.freshFrame(), audioFresh: !!this.media && this.media.freshAudio(), transport: this.transport?.type || '' }; }
+  stats() {
+    const midia = situacaoDaMidia(this.media);
+    return { destination: 'iphone', status: this.status, active: this.active, fps: this.fps || 30, queued: midia.queued, dropped: this.droppedPcm, deviceName: this.deviceName || '', frameFresh: midia.frameFresh, audioFresh: midia.audioFresh, transport: this.transport?.type || '' };
+  }
   snapshot() { return { ...this.stats(), error: this.error, running: this.running }; }
 }
 module.exports = { CamLiveIphone, AdtsParser, UsbMedia };
