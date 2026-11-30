@@ -1,5 +1,4 @@
 const { app, BrowserWindow, ipcMain, powerSaveBlocker, nativeImage, Tray, Menu } = require('electron');
-const { spawn } = require('child_process');
 const toolPaths = require('./services/tool-paths');
 const novaIconFile = toolPaths.iconFile();
 const pythonRuntime = require('./services/python-runtime');
@@ -14,14 +13,13 @@ const cameraAcesso = require('./services/camera-acesso');
 const screenshot = require('screenshot-desktop');
 const {
   getFolderConfigPath, getVaultPath,
-  getSecretKeyPath, getChildAgentModelPath, getChildAgentKeyPath,
+  getSecretKeyPath,
   getWhatsAppSettingsPath, ensureNovaDirectories,
 } = require('./main.caminhos');
 const { registrarSistema, iniciarPalavraDeAtivacao, encerrarPalavraDeAtivacao } = require('./main.sistema');
 const { registrarTeclado } = require('./main.teclado');
 
 console.log('[SYSTEM-WAKEUP] System Restored: Awaiting Fresh Command');
-const axios = require('axios');
 const http = require('http');
 require('dotenv').config();
 if (process.env.NOVA_SMOKE_TEST === '1') {
@@ -102,6 +100,7 @@ const { registrarMensageria } = require('./main.mensageria');
 const { registrarMidia } = require('./main.midia');
 const { registrarVoz } = require('./main.voz');
 const { registrarYoutube } = require('./main.youtube');
+const { registrarAgentes } = require('./main.agentes');
 
 let mainWindow;
 let tray = null;
@@ -734,206 +733,9 @@ function registerHandlers() {
   });
 
 
-  ipcMain.handle('focus-app', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.show();
-      mainWindow.focus();
-    }
-  });
-
-  ipcMain.handle('antigravity:prepare', async (event, { prompt }) => {
-    if (app.antigravityController) {
-      return await app.antigravityController.preparePrompt(prompt);
-    }
-    return { success: false, error: 'Antigravity Controller not initialized' };
-  });
-
-  ipcMain.handle('antigravity:confirm', async () => {
-    if (app.antigravityController) {
-      const success = await app.antigravityController.confirmAndExecute();
-      return { success };
-    }
-    return { success: false, error: 'Antigravity Controller not initialized' };
-  });
-
-  ipcMain.handle('antigravity:cancel', async () => {
-    if (app.antigravityController) {
-      app.antigravityController.pendingPrompt = null;
-      app.antigravityController.stopMonitoring();
-      app.antigravityController.log('Pending prompt cancelled by user.');
-      app.antigravityController.restoreWindow();
-      await app.antigravityController.minimizeEditor();
-      return { success: true };
-    }
-    return { success: false };
-  });
-
-  ipcMain.handle('antigravity:close', async () => {
-    if (app.antigravityController) {
-      const success = await app.antigravityController.closeEditor();
-      return { success };
-    }
-    return { success: false };
-  });
-
-  ipcMain.handle('antigravity:minimize', async () => {
-    if (app.antigravityController) {
-      app.antigravityController.stopMonitoring();
-      app.antigravityController.restoreWindow();
-      const success = await app.antigravityController.minimizeEditor();
-      return { success };
-    }
-    return { success: false };
-  });
-
-  ipcMain.handle('antigravity:maximize', async () => {
-    if (app.antigravityController) {
-      const success = await app.antigravityController.maximizeEditor();
-      return { success };
-    }
-    return { success: false };
-  });
-
-  ipcMain.on('nova-self', (event, data) => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-
-    switch(data.action) {
-      case 'window-minimize':
-        mainWindow.minimize(); 
-        break;
-      case 'window-maximize':
-        if (mainWindow.isMaximized()) mainWindow.unmaximize();
-        else mainWindow.maximize();
-        break;
-      case 'window-restore':
-        mainWindow.restore(); 
-        break;
-      
-      case 'mic-on':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'mic', action: 'turn_on' });
-        break;
-      case 'mic-off':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'mic', action: 'turn_off' });
-        break;
-      case 'camera-on':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'camera', action: 'turn_on' });
-        break;
-      case 'camera-off':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'camera', action: 'turn_off' });
-        break;
-      case 'camera-snapshot':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'camera', action: 'snapshot' });
-        break;
-      case 'mood-detect-on':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'camera', action: 'mood-detect' });
-        break;
-      case 'screen-mirror-on':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'screen', action: 'turn_on' });
-        break;
-      case 'screen-mirror-off':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'sensors', type: 'screen', action: 'turn_off' });
-        break;
-      case 'downloader-open':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'downloader', action: 'open' });
-        break;
-      case 'downloader-close':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'downloader', action: 'close' });
-        break;
-      case 'downloader-folder':
-        shell.openPath(path.join(os.homedir(), 'Downloads', 'Nova Downloads'));
-        break;
-      case 'chat-open':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'window', action: 'chat_open' });
-        break;
-      case 'chat-close':
-        mainWindow.webContents.send('ui-command-trigger', { component: 'window', action: 'chat_close' });
-        break;
-      case 'chat-clear':
-        mainWindow.webContents.send('nova-action', { component: 'chat', action: 'clear' });
-        break;
-      case 'agentic-mode-on':
-        mainWindow.webContents.send('nova-action', { component: 'agentic', action: 'on' });
-        break;
-      case 'agentic-mode-off':
-        mainWindow.webContents.send('nova-action', { component: 'agentic', action: 'off' });
-        break;
-      case 'voice-male':
-        mainWindow.webContents.send('nova-action', { component: 'voice', action: 'male' });
-        break;
-      case 'voice-female':
-        mainWindow.webContents.send('nova-action', { component: 'voice', action: 'female' });
-        break;
-      case 'analytics-open':
-        mainWindow.webContents.send('nova-action', { component: 'analytics', action: 'open' });
-        break;
-      case 'history-open':
-        mainWindow.webContents.send('nova-action', { component: 'history', action: 'open' });
-        break;
-      case 'youtube-play':
-        if (data.videoId) {
-          mainWindow.webContents.send('ui-command-trigger', {
-            component: 'youtube',
-            action: 'play',
-            videoId: data.videoId
-          });
-          console.log('[Main] Nova Player: Playing videoId:', data.videoId);
-        }
-        break;
-    }
-  });
-
   ipcMain.handle('enable-physical-cameras', () => cameraAcesso.liberar({ systemPreferences, shell, platform: process.platform }));
 
 
-
-  ipcMain.handle('execute-ui-command', async (event, payload) => {
-    if (!mainWindow || mainWindow.isDestroyed()) return false;
-
-    if (payload.component === 'window') {
-        switch (payload.action) {
-            case 'minimize': mainWindow.minimize(); break;
-            case 'maximize': 
-                if (mainWindow.isMaximized()) mainWindow.unmaximize();
-                else mainWindow.maximize();
-                break;
-            case 'fullscreen': mainWindow.setFullScreen(!mainWindow.isFullScreen()); break;
-            case 'restore': 
-                mainWindow.show(); 
-                mainWindow.restore();
-                break;
-            case 'close': mainWindow.close(); break;
-        }
-    }
-
-    mainWindow.webContents.send('ui-command-trigger', payload);
-    return true;
-  });
-
-  ipcMain.on('trigger-system-log', (event, { text }) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        const ts = new Date().toLocaleTimeString([], { hour12: false });
-        mainWindow.webContents.send('swarm:log', { 
-            agent: 'nova', 
-            text: `[${ts}] [NOVA] → ${text}` 
-        });
-    }
-  });
-
-  ipcMain.handle('trigger-swarm-status', async (event, { agentId, status, progress }) => {
-    if (app.agentSwarmController) {
-      app.agentSwarmController.setStatus(agentId, status, progress);
-      return true;
-    }
-    return false;
-  });
-
-  ipcMain.handle('trigger-swarm-log', async (event, { agent, text }) => {
-    if (app.agentSwarmController) {
-      app.agentSwarmController.log(agent, text);
-      return true;
-    }
-    return false;
-  });
 
   const getMarkdownNotesPath = () => path.join(app.getPath('documents'), 'Nova Data');
 
@@ -1305,128 +1107,6 @@ function registerHandlers() {
   });
 
 
-  ipcMain.handle('trigger-swarm', async (event, { command, apiKey, isDelegated }) => {
-    try {
-      if (!agentSwarmController) {
-        console.warn('[Swarm] Controller not initialized yet.');
-        return { handled: false };
-      }
-      let childModel = 'gemini-3.8-flash';
-      let effectiveApiKey = apiKey;
-      let groqKey = '';
-      try {
-        const mp = getChildAgentModelPath();
-        if (fs.existsSync(mp)) {
-          const data = JSON.parse(fs.readFileSync(mp, 'utf8'));
-          childModel = data.model || 'gemini-3.8-flash';
-        }
-        const kp = getChildAgentKeyPath();
-        if (fs.existsSync(kp)) {
-          const keyData = JSON.parse(fs.readFileSync(kp, 'utf8'));
-          if (keyData.apiKey && keyData.apiKey.length > 20) {
-            effectiveApiKey = keyData.apiKey;
-            console.log('[Swarm] Using dedicated child-agent API key.');
-          }
-        }
-        const gp = path.join(app.getPath('userData'), 'groq_key.json');
-        if (fs.existsSync(gp)) {
-          const gd = JSON.parse(fs.readFileSync(gp, 'utf8'));
-          groqKey = gd.apiKey || gd.groqKey || gd.key || '';
-          if (groqKey) console.log('[Swarm] Groq fallback key loaded.');
-        }
-      } catch(e) { }
-      return await agentSwarmController.executeWorkflow(command, effectiveApiKey, isDelegated, { model: childModel, groqKey });
-    } catch (e) {
-      console.error('[Swarm] Error:', e);
-      return { handled: false, error: e.message };
-    }
-  });
-
-
-
-  ipcMain.on('cancel-swarm', () => {
-    if (agentSwarmController) agentSwarmController.cancel();
-  });
-
-
-  ipcMain.handle('studio:execute-edit', async (event, data) => {
-    if (app.novaStudioController) {
-      return await app.novaStudioController.executeEdit(data);
-    }
-    return { success: false, error: 'Studio Controller not initialized' };
-  });
-
-  ipcMain.handle('studio:select-sd-path', async () => {
-    const result = dialog.showOpenDialogSync(mainWindow, {
-      title: 'Selecionar Pasta do Stable Diffusion',
-      properties: ['openDirectory']
-    });
-    return result ? result[0] : null;
-  });
-
-  let sdProcess = null;
-  ipcMain.handle('studio:boot-engine', async (event, sdPath) => {
-    if (!sdPath || !fs.existsSync(sdPath)) {
-        return { success: false, error: 'Invalid Stable Diffusion path' };
-    }
-
-    const batPath = path.join(sdPath, process.platform === 'darwin' ? 'webui.sh' : 'webui-user.bat');
-    if (!fs.existsSync(batPath)) {
-        return { success: false, error: 'webui-user.bat not found in selected folder' };
-    }
-
-    try {
-        if (sdProcess) {
-        }
-
-        sdProcess = spawn(process.platform === 'darwin' ? '/bin/bash' : 'cmd.exe', process.platform === 'darwin' ? ['webui.sh', '--api'] : ['/c', 'webui-user.bat', '--api', '--xformers'], {
-            cwd: sdPath,
-            detached: true,
-            stdio: 'ignore'
-        });
-        sdProcess.unref();
-
-        let checkCounter = 0;
-        const checkInterval = setInterval(async () => {
-            checkCounter++;
-            try {
-                const response = await axios.get('http://127.0.0.1:7860/sdapi/v1/options', { timeout: 1000 });
-                if (response.status === 200) {
-                    clearInterval(checkInterval);
-                    mainWindow.webContents.send('studio:engine-status', { status: 'LIVE' });
-                }
-            } catch (e) {
-            }
-
-            if (checkCounter > 120) {
-                clearInterval(checkInterval);
-                mainWindow.webContents.send('studio:engine-status', { status: 'TIMEOUT' });
-            }
-        }, 3000);
-
-        return { success: true };
-    } catch (e) {
-        return { success: false, error: e.message };
-    }
-  });
-
-  ipcMain.handle('studio:get-engine-status', async () => {
-    try {
-        const response = await axios.get('http://127.0.0.1:7860/sdapi/v1/options', { timeout: 500 });
-        return { status: response.status === 200 ? 'LIVE' : 'OFFLINE' };
-    } catch (e) {
-        return { status: 'OFFLINE' };
-    }
-  });
-
-
-  ipcMain.on('studio:open', (event, val) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('open-studio', val);
-    }
-  });
-
-
   registrarYoutube();
 
   registrarSistema({ janela: () => mainWindow, desligando: () => isShuttingDown() });
@@ -1460,68 +1140,7 @@ function registerHandlers() {
     console.error('Failed to register browser handlers:', e);
   }
 
-  let geminiBrowserEngine = null;
-  try {
-    geminiBrowserEngine = require('./services/gemini-browser-engine');
-  } catch (e) {
-    console.warn('[Main] GeminiBrowserEngine not available:', e.message);
-  }
-
-  ipcMain.handle('gemini-account:status', async () => {
-    if (!geminiBrowserEngine) return { isLoggedIn: false, email: null, models: [], selectedModel: null };
-    return {
-      ...geminiBrowserEngine.getAuthStatus(),
-      models:        geminiBrowserEngine.AVAILABLE_MODELS,
-      selectedModel: geminiBrowserEngine.getSelectedModel(),
-    };
-  });
-
-  ipcMain.handle('gemini-account:login', async () => {
-    if (!geminiBrowserEngine) return { success: false, error: 'Engine not available' };
-    try {
-      const result = await geminiBrowserEngine.openGoogleLoginWindow(mainWindow);
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('gemini-account:status-changed', {
-          ...geminiBrowserEngine.getAuthStatus(),
-          models:        geminiBrowserEngine.AVAILABLE_MODELS,
-          selectedModel: geminiBrowserEngine.getSelectedModel(),
-        });
-      }
-      return result;
-    } catch (e) {
-      return { success: false, error: e.message };
-    }
-  });
-
-  ipcMain.handle('gemini-account:logout', async () => {
-    if (!geminiBrowserEngine) return { success: false, error: 'Engine not available' };
-    const result = await geminiBrowserEngine.logoutSession();
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('gemini-account:status-changed', {
-        isLoggedIn: false, email: null,
-        models: geminiBrowserEngine.AVAILABLE_MODELS,
-        selectedModel: geminiBrowserEngine.getSelectedModel(),
-      });
-    }
-    return result;
-  });
-
-  ipcMain.handle('gemini-account:set-model', async (event, model) => {
-    if (!geminiBrowserEngine) return false;
-    geminiBrowserEngine.setSelectedModel(model);
-    return true;
-  });
-
-  ipcMain.handle('gemini-account:send-message', async (event, payload) => {
-    if (!geminiBrowserEngine) return { success: false, error: 'Engine not available' };
-    try {
-      const response = await geminiBrowserEngine.sendMessage(payload);
-      return response;
-    } catch (e) {
-      return { success: false, error: e.message };
-    }
-  });
-
+  registrarAgentes({ janela: () => mainWindow, enxame: () => agentSwarmController });
 
   browserFarmService.registerIPC();
 
