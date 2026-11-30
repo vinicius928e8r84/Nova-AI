@@ -23,6 +23,15 @@ if (process.env.ATUALIZAR_DIARIO_DO_SETUP === '1') {
     assert.deepStrictEqual(CENAS.map((cena) => cena.nome), Object.keys(ESPERADO));
   });
 
+  test('a instalação consulta a versão declarada no pacote da câmera', async () => {
+    const pacote = path.resolve(__dirname, '../../../../iphone/camera/control');
+    const [, versao] = fs.readFileSync(pacote, 'utf8').match(/^Version: (\S+)$/m);
+    const cena = CENAS.find(({ nome }) => nome === 'com tudo já instalado só reenvia o helper de fuso e conta o que já estava');
+    const { comandos } = await encenar(cena);
+    const comparar = `/var/jb/usr/bin/dpkg --compare-versions '${versao}' ge '${versao}' && echo yes || echo no`;
+    assert.ok(comandos.some(({ comando }) => comando === comparar));
+  });
+
   for (const cena of CENAS) {
     test(`setup do iPhone: ${cena.nome}`, async () => {
       const registro = await encenar(cena);

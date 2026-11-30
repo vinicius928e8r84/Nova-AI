@@ -57,3 +57,23 @@ Fora das exclusões, o painel guarda avisos suprimidos método por método (o li
 | `iphone/modelo/GanchosSysctl.m` | `ganchoSysctl` (6 argumentos) | Excess Number of Function Arguments | Mesma razão, para o `sysctl` da libc | dono, 28/11, PR #310 |
 
 Suprimir outro aviso é decisão do dono. Um gancho de função do sistema com a mesma razão entra nesta tabela na PR que o cria.
+
+## Exceções por PR
+
+Isto não é exclusão do painel: o arquivo continua analisado. É a exceção de um check de PR, dada pelo dono e valendo só para a PR dita.
+
+### PR #313 (lote 27, #235): os nove `.m` novos da ponte da câmera
+
+O `Tweak.x` tinha a extensão `.x`, que o painel não analisa, então nunca teve nota. Ao virar nove `.m` por uma divisão mecânica, o código ruim de sempre apareceu como arquivo novo e reprovou o gate "New code is healthy" (nove arquivos abaixo de 10) e o de regras críticas (67 achados). Exceção do dono (28/11): CodeScene vermelho aceito só nesta PR; os achados ficam visíveis e são corrigidos nos lotes 28 a 36. Nenhuma supressão foi feita. Motivo: corte mecânico do `Tweak.x` (#235), código movido sem mudança, refatorado nos lotes 28 a 36 (#236 a #244). Esses lotes continuam cobrados normalmente: os `.m` já existirão e o gate compara com a nota anterior.
+
+| Arquivo | Achados | Funções |
+| --- | ---: | --- |
+| `iphone/camera/Audio.m` | 6 | `bridgeMovieSinkRender`, `fetchAudio`, `sampleWithAudioPacket` |
+| `iphone/camera/CicloDoGrafo.m` | 8 | `bridgeGraphCommit`, `bridgeGraphStart`, `bridgeGraphStop`, `resumeContextConnections`, `suppressedPhysicalStart` |
+| `iphone/camera/Controle.m` | 9 | `httpGetOverUnix`, `isCameraSocketPath`, `isHexTokenPath`, `readControl` |
+| `iphone/camera/Estado.m` | 1 | `saveStatus` |
+| `iphone/camera/Foto.m` | 12 | `bridgeDevicePrepare`, `bridgeGNRRender`, `bridgeOutputEmit`, `bridgeStreamPrepareStill` |
+| `iphone/camera/Ganchos.m` | 3 | `installHooks` |
+| `iphone/camera/Grafo.m` | 8 | `createVideoSourceWithFormat`, `redirectedConnect` |
+| `iphone/camera/Quadros.m` | 15 | `VCPDrawFrame`, `copySample`, `imageFromJPEG`, `produce`, `startProducer` |
+| `iphone/camera/Saidas.m` | 5 | `bridgeCompressorRender`, `bridgeQueueSinkRender` |
