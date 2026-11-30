@@ -20,67 +20,21 @@ BOOL leaseValid(void) {
     return g_enabled && !g_faulted && (g_continuous || [[NSDate date] timeIntervalSince1970] < g_expires);
 }
 
+static BOOL isHexDigit(unichar c) {
+    if (c >= '0' && c <= '9') return YES;
+    return c >= 'a' && c <= 'f';
+}
+
 static BOOL isHexTokenPath(NSString *path) {
     const NSUInteger expected = 3 + 32 + 10;
-    if (![path isKindOfClass:[NSString class]] || path.length != expected) return NO;
-    if (![path hasPrefix:@"/s/"] || ![path hasSuffix:@"/frame.jpg"]) return NO;
+    if (![path isKindOfClass:[NSString class]]) return NO;
+    if (path.length != expected) return NO;
+    if (![path hasPrefix:@"/s/"]) return NO;
+    if (![path hasSuffix:@"/frame.jpg"]) return NO;
     for (NSUInteger i = 3; i < 35; i++) {
-        unichar c = [path characterAtIndex:i];
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return NO;
+        if (!isHexDigit([path characterAtIndex:i])) return NO;
     }
     return YES;
-}
-
-static BOOL isCameraSocketPath(NSString *path) {
-    if (![path isKindOfClass:[NSString class]] || path.length < 12 || path.length > 96) return NO;
-    if (![path hasPrefix:@"/var/tmp/"] && ![path hasPrefix:@"/var/run/"]) return NO;
-    if ([path containsString:@".."] || [path containsString:@"//"]) return NO;
-    return YES;
-}
-
-NSData *httpGetOverUnix(NSString *socketPath, NSString *requestPath, NSTimeInterval timeout, NSUInteger maxBytes) {
-    if (!isCameraSocketPath(socketPath) || requestPath.length == 0 || requestPath.length > 256) return nil;
-    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
-    if (fd < 0) return nil;
-    struct sockaddr_un address;
-    memset(&address, 0, sizeof(address));
-    address.sun_family = AF_UNIX;
-    if (strlcpy(address.sun_path, socketPath.UTF8String, sizeof(address.sun_path)) >= sizeof(address.sun_path)) {
-        close(fd);
-        return nil;
-    }
-    struct timeval tv;
-    tv.tv_sec = (time_t)timeout;
-    tv.tv_usec = (suseconds_t)((timeout - (NSTimeInterval)tv.tv_sec) * 1000000.0);
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
-    NSData *result = nil;
-    if (connect(fd, (struct sockaddr *)&address, sizeof(address)) == 0) {
-        NSString *request = [NSString stringWithFormat:@"GET %@ HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n", requestPath];
-        NSData *payload = [request dataUsingEncoding:NSUTF8StringEncoding];
-        if (payload.length && send(fd, payload.bytes, payload.length, 0) == (ssize_t)payload.length) {
-            NSMutableData *response = [NSMutableData data];
-            uint8_t buffer[8192];
-            while (response.length <= maxBytes + 4096) {
-                ssize_t received = recv(fd, buffer, sizeof(buffer), 0);
-                if (received <= 0) break;
-                [response appendBytes:buffer length:(NSUInteger)received];
-            }
-            NSRange separator = [response rangeOfData:[@"\r\n\r\n" dataUsingEncoding:NSUTF8StringEncoding]
-                                              options:0 range:NSMakeRange(0, MIN(response.length, (NSUInteger)4096))];
-            if (separator.location != NSNotFound) {
-                NSString *head = [[NSString alloc] initWithData:[response subdataWithRange:NSMakeRange(0, separator.location)]
-                                                       encoding:NSUTF8StringEncoding];
-                if ([head hasPrefix:@"HTTP/1.0 200"] || [head hasPrefix:@"HTTP/1.1 200"]) {
-                    NSUInteger start = NSMaxRange(separator);
-                    NSData *body = [response subdataWithRange:NSMakeRange(start, response.length - start)];
-                    if (body.length <= maxBytes) result = body;
-                }
-            }
-        }
-    }
-    close(fd);
-    return result;
 }
 
 BOOL appAllowed(id appID) {
@@ -91,57 +45,123 @@ BOOL appAllowed(id appID) {
     return allowed;
 }
 
-void readControl(void) {
+static NSString *stringValue(id value) {
+    return [value isKindOfClass:[NSString class]] ? value : nil;
+}
+
+static BOOL flagIsSet(NSDictionary *config, NSString *key) {
+    return [config[key] isEqual:@YES];
+}
+
+static NSDictionary *loadControlConfig(void) {
     NSData *data = [NSData dataWithContentsOfFile:kControl];
-    id parsed = data.length > 0 && data.length <= 2048
-        ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
-    NSDictionary *config = [parsed isKindOfClass:[NSDictionary class]] ? parsed : nil;
-    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
-    id expiry = [config isKindOfClass:[NSDictionary class]] ? config[@"expiresAt"] : nil;
-    id address = [config isKindOfClass:[NSDictionary class]] ? config[@"url"] : nil;
-    NSURL *url = [address isKindOfClass:[NSString class]] ? [NSURL URLWithString:address] : nil;
-    BOOL continuous = [config[@"continuous"] isEqual:@YES];
-    NSArray *requestedApps = [config[@"appIDs"] isKindOfClass:[NSArray class]] ? config[@"appIDs"] : nil;
-    NSMutableSet<NSString *> *allowedApps = [NSMutableSet set];
-    if (requestedApps && requestedApps.count > 0 && requestedApps.count <= 16) {
-        for (id item in requestedApps)
-            if ([item isKindOfClass:[NSString class]] && [item length] > 0 && [item length] < 128)
-                [allowedApps addObject:item];
-    } else if ([config[@"appID"] isEqual:kCameraApp]) {
-        [allowedApps addObject:kCameraApp];
+    if (data.length == 0 || data.length > 2048) return nil;
+    id parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+    return [parsed isKindOfClass:[NSDictionary class]] ? parsed : nil;
+}
+
+static BOOL isUsableAppID(id item) {
+    if (![item isKindOfClass:[NSString class]]) return NO;
+    return [item length] > 0 && [item length] < 128;
+}
+
+static NSSet<NSString *> *usableAppIDs(NSArray *requested) {
+    NSMutableSet<NSString *> *usable = [NSMutableSet set];
+    for (id item in requested) {
+        if (isUsableAppID(item)) [usable addObject:item];
     }
-    NSString *socketPath = [config[@"socket"] isKindOfClass:[NSString class]] ? config[@"socket"] : nil;
-    BOOL unixTransport = isCameraSocketPath(socketPath);
+    return usable;
+}
+
+static NSSet<NSString *> *requestedAppIDs(NSDictionary *config) {
+    NSArray *requested = [config[@"appIDs"] isKindOfClass:[NSArray class]] ? config[@"appIDs"] : nil;
+    if (requested.count > 0 && requested.count <= 16) return usableAppIDs(requested);
+    NSMutableSet<NSString *> *fallback = [NSMutableSet set];
+    if ([config[@"appID"] isEqual:kCameraApp]) [fallback addObject:kCameraApp];
+    return fallback;
+}
+
+static BOOL isLocalTcpUrl(NSURL *url) {
     NSInteger port = [url.port integerValue];
-    BOOL tcpTransport = [url.host isEqualToString:@"127.0.0.1"] && port >= 1024 && port <= 65535;
-    BOOL valid = [config[@"mode"] isEqual:@"inject"] && allowedApps.count > 0 &&
-        [expiry isKindOfClass:[NSNumber class]] && [url.scheme isEqualToString:@"http"] &&
-        isHexTokenPath(url.path) && (unixTransport || tcpTransport) &&
-        (continuous || ([expiry doubleValue] > now && [expiry doubleValue] <= now+120));
-    [g_lock lock];
-    g_enabled = valid;
-    g_allowedAppIDs = valid ? [allowedApps copy] : [NSSet set];
-    g_continuous = valid && continuous;
-    g_directRecording = valid && [config[@"directRecording"] isEqual:@YES];
-    g_videoInjection = valid && [config[@"videoInjection"] isEqual:@YES];
-    g_audioInjection = valid && [config[@"audioInjection"] isEqual:@YES];
-    if (!g_audioInjection) { [g_audioPackets removeAllObjects]; g_audioSequence = 0; }
-    g_photoPrepareBypass = valid && [config[@"photoPrepareBypass"] isEqual:@YES];
-    if (!g_photoPrepareBypass)
-        for (OBSBridgeContext *ctx in g_contexts.allValues) {
-            ctx.pendingPhotoSettings = nil;
-            ctx.pendingPhotoStream = nil;
-        }
+    if (![url.host isEqualToString:@"127.0.0.1"]) return NO;
+    return port >= 1024 && port <= 65535;
+}
+
+static BOOL isHttpTokenUrl(NSURL *url) {
+    if (![url.scheme isEqualToString:@"http"]) return NO;
+    return isHexTokenPath(url.path);
+}
+
+static BOOL hasTransport(NSDictionary *config, NSURL *url) {
+    return isCameraSocketPath(stringValue(config[@"socket"])) || isLocalTcpUrl(url);
+}
+
+static BOOL expiryAllowed(id expiry, BOOL continuous) {
+    if (![expiry isKindOfClass:[NSNumber class]]) return NO;
+    if (continuous) return YES;
+    NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
+    return [expiry doubleValue] > now && [expiry doubleValue] <= now + 120;
+}
+
+static BOOL isGrantValid(NSDictionary *config) {
+    NSString *address = stringValue(config[@"url"]);
+    NSURL *url = address ? [NSURL URLWithString:address] : nil;
+    if (![config[@"mode"] isEqual:@"inject"]) return NO;
+    if (requestedAppIDs(config).count == 0) return NO;
+    if (!isHttpTokenUrl(url)) return NO;
+    if (!hasTransport(config, url)) return NO;
+    return expiryAllowed(config[@"expiresAt"], flagIsSet(config, @"continuous"));
+}
+
+static void clearPendingPhotos(void) {
+    for (OBSBridgeContext *ctx in g_contexts.allValues) {
+        ctx.pendingPhotoSettings = nil;
+        ctx.pendingPhotoStream = nil;
+    }
+}
+
+static void applyInjectionOptions(NSDictionary *grant) {
+    g_directRecording = flagIsSet(grant, @"directRecording");
+    g_videoInjection = flagIsSet(grant, @"videoInjection");
+    g_audioInjection = flagIsSet(grant, @"audioInjection");
+    if (!g_audioInjection) {
+        [g_audioPackets removeAllObjects];
+        g_audioSequence = 0;
+    }
+    g_photoPrepareBypass = flagIsSet(grant, @"photoPrepareBypass");
+    if (!g_photoPrepareBypass) clearPendingPhotos();
+}
+
+static int frameRateOf(NSDictionary *config) {
     id rate = config[@"frameRate"];
-    g_frameRate = [rate isKindOfClass:[NSNumber class]] ? MAX(1, MIN(30, [rate intValue])) : 5;
-    g_previewOnly = valid && [config[@"previewOnly"] isEqual:@YES];
-    id portOverride = config[@"remoteQueuePortType"];
-    NSString *portType = nil;
-    if ([portOverride isKindOfClass:[NSString class]] && [portOverride length] > 0 && [portOverride length] <= 64)
-        portType = portOverride;
-    g_remoteQueuePortType = valid ? (portType ?: @"PortTypeBack") : nil;
-    g_expires = valid ? [expiry doubleValue] : 0;
-    g_url = valid ? [address copy] : nil;
-    g_socket = (valid && unixTransport) ? [socketPath copy] : nil;
+    return [rate isKindOfClass:[NSNumber class]] ? MAX(1, MIN(30, [rate intValue])) : 5;
+}
+
+static NSString *remotePortTypeOf(NSDictionary *grant) {
+    if (!grant) return nil;
+    NSString *override = stringValue(grant[@"remoteQueuePortType"]);
+    BOOL usable = override.length > 0 && override.length <= 64;
+    return usable ? override : @"PortTypeBack";
+}
+
+static NSString *grantedSocket(NSDictionary *grant) {
+    NSString *socketPath = stringValue(grant[@"socket"]);
+    return isCameraSocketPath(socketPath) ? [socketPath copy] : nil;
+}
+
+void readControl(void) {
+    NSDictionary *config = loadControlConfig();
+    NSDictionary *grant = isGrantValid(config) ? config : nil;
+    [g_lock lock];
+    g_enabled = grant != nil;
+    g_allowedAppIDs = [requestedAppIDs(grant) copy];
+    g_continuous = flagIsSet(grant, @"continuous");
+    applyInjectionOptions(grant);
+    g_frameRate = frameRateOf(config);
+    g_previewOnly = flagIsSet(grant, @"previewOnly");
+    g_remoteQueuePortType = remotePortTypeOf(grant);
+    g_expires = [grant[@"expiresAt"] doubleValue];
+    g_url = [stringValue(grant[@"url"]) copy];
+    g_socket = grantedSocket(grant);
     [g_lock unlock];
 }
