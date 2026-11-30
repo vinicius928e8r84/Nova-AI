@@ -240,6 +240,7 @@ function anotarDoChrome(diario, { raiz, userData }) {
 function prepararArquivosDaCena(raiz, { servico, userData, ajustes }, cena) {
   if (cena.wavExistente) fs.writeFileSync(path.join(servico.tempDir, 'room_ambience.wav'), 'RIFF');
   if (cena.pastaExistente) fs.mkdirSync(path.join(userData, 'farm_profiles', cena.pastaExistente), { recursive: true });
+  if (cena.raizDasPastasExistente) fs.mkdirSync(path.join(userData, 'farm_profiles'), { recursive: true });
   if (!cena.audio) return;
   ajustes.audioPath = path.join(raiz, cena.audio.nome);
   if (cena.audio.existe) fs.writeFileSync(ajustes.audioPath, 'RIFF');

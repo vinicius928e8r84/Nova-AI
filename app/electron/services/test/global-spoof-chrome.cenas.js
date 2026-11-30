@@ -74,5 +74,6 @@ module.exports = [
   abrir('Chrome: sem nenhum navegador o erro fala do chrome', { navegador: null }),
   comPerfil('pasta do perfil: cria farm_profiles e a pasta do perfil', { platform: 'windows' }),
   comPerfil('pasta do perfil: a pasta que já existe fica como está', { platform: 'windows' }, { cena: { pastaExistente: 'profile_01' } }),
+  comPerfil('pasta do perfil: a raiz farm_profiles que já existe não impede criar a pasta do perfil', { platform: 'windows' }, { cena: { raizDasPastasExistente: true } }),
   abrir('pasta do perfil: o Default também ganha a pasta'),
 ];

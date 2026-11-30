@@ -9877,6 +9877,223 @@
       ]
     }
   },
+  "pasta do perfil: a raiz farm_profiles que já existe não impede criar a pasta do perfil": {
+    "retorno": {
+      "success": true,
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "message": "Chrome alterado aberto! A câmera agora usa o vídeo Y4M como fonte nativa."
+    },
+    "argumentosDoChrome": [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+      "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+      "--window-size=1920,1080",
+      "--window-position=100,100",
+      "--disable-notifications",
+      "--hide-scrollbars",
+      "--lang=en-US",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-blink-features=AutomationControlled",
+      "--force-webrtc-ip-handling-policy=default_public_interface_only",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-background-mode",
+      "--disable-background-networking",
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--start-maximized",
+      "about:blank",
+      "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+      "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+      "--remote-debugging-port=9414"
+    ],
+    "extensao": {
+      "manifest": {
+        "manifest_version": 3,
+        "name": "Nova Stealth Injector",
+        "version": "4.0",
+        "content_scripts": [
+          {
+            "matches": [
+              "<all_urls>"
+            ],
+            "js": [
+              "inject.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN",
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true
+          }
+        ]
+      },
+      "inject": {
+        "bytes": 22770,
+        "sha256": "3acbd5924482aeb0b9bc3377bab7dc0f6408e65c28be54e389ec2fc3513b12c4"
+      }
+    },
+    "scriptDoCdp": {
+      "bytes": 22770,
+      "sha256": "3acbd5924482aeb0b9bc3377bab7dc0f6408e65c28be54e389ec2fc3513b12c4"
+    },
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Fixo\",\n    \"timezone\": \"Europe/Lisbon\",\n    \"locale\": \"pt-PT\",\n    \"platform\": \"windows\",\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"8\",\n    \"platformStr\": \"Win32\",\n    \"webglVendor\": \"Google Inc. (NVIDIA)\",\n    \"webglRenderer\": \"Intel(R) Iris(R) Xe Graphics\",\n    \"deviceName\": \"LAPTOP-ZUNTSP2\",\n    \"macAddress\": \"00-1B-21-AD-AC-2C\",\n    \"screenResolution\": \"1920x1080\",\n    \"windowMode\": \"maximized\",\n    \"canvasNoiseSeed\": 177,\n    \"webglNoiseSeed\": 142,\n    \"audioNoiseSeed\": 0.00008275,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Internal Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Built-in Output\"\n  }\n]",
+    "estadoFinal": {
+      "isHijacking": false,
+      "status": {
+        "isActive": false,
+        "mode": null,
+        "deviceName": null,
+        "pid": null,
+        "isInstallingDriver": false
+      }
+    },
+    "chrome": {
+      "buscasDoNavegador": [
+        "chrome"
+      ],
+      "chamadasSincronas": [
+        {
+          "via": "execSync",
+          "comando": "powershell -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*nova_webcam_hijack*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }\"",
+          "opcoes": {
+            "stdio": "ignore",
+            "timeout": 15000
+          }
+        }
+      ],
+      "processos": [
+        {
+          "comando": "ffmpeg-falso",
+          "args": [
+            "-f",
+            "lavfi",
+            "-i",
+            "anoisesrc=a=0.01:c=white:r=48000",
+            "-t",
+            "15",
+            "-ac",
+            "1",
+            "-ar",
+            "48000",
+            "<raiz>/nova_webcam_hijack/room_ambience.wav"
+          ],
+          "opcoes": {
+            "windowsHide": true
+          },
+          "chamadas": []
+        },
+        {
+          "comando": "powershell",
+          "args": [
+            "-WindowStyle",
+            "Hidden",
+            "-Command",
+            "$wmp = New-Object -ComObject wmplayer.ocx; $wmp.URL = '<raiz>/nova_webcam_hijack/room_ambience.wav'; $wmp.settings.setMode('loop', $true); $wmp.controls.play(); while($wmp.playState -ne 1){ Start-Sleep -Seconds 1 }"
+          ],
+          "opcoes": {
+            "windowsHide": true,
+            "detached": false,
+            "stdio": "ignore"
+          },
+          "chamadas": [
+            "kill"
+          ]
+        },
+        {
+          "comando": "chrome-falso",
+          "args": [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+            "--use-file-for-fake-video-capture=<raiz>/nova_webcam_hijack/fake_cam.y4m",
+            "--user-data-dir=<raiz>/userData/farm_profiles/profile_01",
+            "--window-size=1920,1080",
+            "--window-position=100,100",
+            "--disable-notifications",
+            "--hide-scrollbars",
+            "--lang=en-US",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-blink-features=AutomationControlled",
+            "--force-webrtc-ip-handling-policy=default_public_interface_only",
+            "--password-store=basic",
+            "--use-mock-keychain",
+            "--disable-background-mode",
+            "--disable-background-networking",
+            "--disable-features=CalculateNativeWinOcclusion",
+            "--start-maximized",
+            "about:blank",
+            "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
+            "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
+            "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
+            "--remote-debugging-port=9414"
+          ],
+          "opcoes": {
+            "detached": true,
+            "stdio": "ignore",
+            "windowsHide": false
+          },
+          "chamadas": [
+            "unref"
+          ],
+          "ambiente": {
+            "ATTACH_DEBUGGER": "true",
+            "herdaOAmbiente": true
+          }
+        },
+        {
+          "comando": "taskkill",
+          "args": [
+            "/F",
+            "/T",
+            "/PID",
+            "4242"
+          ],
+          "opcoes": {
+            "windowsHide": true,
+            "detached": true,
+            "stdio": "ignore"
+          },
+          "chamadas": [
+            "unref"
+          ]
+        }
+      ],
+      "sinais": [],
+      "mensagens": [
+        [
+          "info",
+          "[GlobalSpoof] Checking for orphaned Nova Chrome processes..."
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell."
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Saving canvas clip to: <raiz>/nova_webcam_hijack/temp_canvas.webm"
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Converting clip to Y4M: 1920x1080"
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Ambient audio file generated."
+        ],
+        [
+          "info",
+          "[GlobalSpoof] Chrome launched PID=4242"
+        ]
+      ],
+      "pastasDoPerfil": [
+        "profile_01"
+      ]
+    }
+  },
   "pasta do perfil: o Default também ganha a pasta": {
     "retorno": {
       "success": true,
