@@ -275,9 +275,13 @@ static BOOL connectWithoutLease(const ConnectCall *call, ConnectLease lease, id 
     return forwardConnect(call);
 }
 
+static BOOL isDirectRecordingConnect(const ConnectCall *call, ConnectLease lease) {
+    if (!g_directRecording || !lease.previouslyRedirected) return NO;
+    return isRecordingCompressor(getObject(call->input, "node"));
+}
+
 static BOOL connectUnderLease(const ConnectCall *call, ConnectLease lease) {
-    if (g_directRecording && lease.previouslyRedirected && isRecordingCompressor(getObject(call->input, "node")))
-        return connectRecordingFunnel(call);
+    if (isDirectRecordingConnect(call, lease)) return connectRecordingFunnel(call);
     id physical = getObject(call->output, "node");
     if (!physical || ![physical isKindOfClass:g_physicalClass]) return forwardConnect(call);
     noteRedirectedGraph(call->graph);
