@@ -64,21 +64,29 @@ async function devolverAConfiguracao(aparelho, nome) {
 
 async function rodarComandos(aparelho, nome) {
   const respostas = [];
-  for (const comando of PACOTES[nome].comandos) {
-    const { codigo, saida, erro } = await aparelho.ssh(comando, { tempo: 180000 });
-    respostas.push({ comando: comando.slice(0, 3).join(' '), codigo, saida: saida.trim(), erro: erro.trim() });
+  for (const pedido of PACOTES[nome].comandos) {
+    const { argv, saiCom = 0 } = Array.isArray(pedido) ? { argv: pedido } : pedido;
+    const { codigo, saida, erro } = await aparelho.ssh(argv, { tempo: 180000 });
+    respostas.push({ comando: argv.slice(0, 3).join(' '), codigo, esperado: saiCom, saida: saida.trim(), erro: erro.trim() });
   }
   return respostas;
 }
 
+const ambasResponderam = (main, head) => Boolean(main && head);
+
+const mesmaResposta = (main, head) => ambasResponderam(main, head) && ['codigo', 'saida', 'erro'].every(campo => main[campo] === head[campo]);
+
+function problemaDoComando(main, head) {
+  if (!mesmaResposta(main, head)) return 'respondeu diferente';
+  const esperado = head.esperado || 0;
+  return head.codigo === esperado ? null : `saiu com ${head.codigo} na main e no head, e o esperado é ${esperado}`;
+}
+
 function diferencas(main, head) {
-  const quantidade = Math.max(main.length, head.length);
   const achadas = [];
-  for (let i = 0; i < quantidade; i++) {
-    const igual = main[i] && head[i] && ['codigo', 'saida', 'erro'].every(campo => main[i][campo] === head[i][campo]);
-    const rotulo = `comando ${i + 1} (${(main[i] || head[i]).comando})`;
-    if (!igual) achadas.push(`${rotulo} respondeu diferente`);
-    else if (head[i].codigo !== 0) achadas.push(`${rotulo} falhou na main e no head (saída ${head[i].codigo})`);
+  for (let i = 0; i < Math.max(main.length, head.length); i++) {
+    const problema = problemaDoComando(main[i], head[i]);
+    if (problema) achadas.push(`comando ${i + 1} (${(main[i] || head[i]).comando}) ${problema}`);
   }
   return achadas;
 }

@@ -23,7 +23,7 @@ function reiniciarNoFalso({ estado }) {
 
 const comSaida = saida => ({ ...pronto, saida });
 
-const respostaDoProxy = ({ estado, respostaDoHead }) => comSaida(`resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n`);
+const respostaDoProxy = ({ estado, respostaDoHead }, argv) => ({ ...comSaida(`resposta ${estado.versao === 'head' ? respostaDoHead : 'igual'}\n`), codigo: argv[2] === 'check' ? 5 : 0 });
 
 const springBoardDoFalso = ({ estado }) => comSaida(`${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n`);
 
@@ -66,7 +66,10 @@ test('diferencas: compara código de saída, saída e erro comando a comando', (
   assert.deepEqual(diferencas([igual], [{ ...igual, saida: 'y' }]), ['comando 1 (a b c) respondeu diferente']);
   assert.deepEqual(diferencas([igual], [{ ...igual, codigo: 1 }]), ['comando 1 (a b c) respondeu diferente']);
   const falhou = { ...igual, codigo: 1, erro: 'sem conexão' };
-  assert.deepEqual(diferencas([falhou], [falhou]), ['comando 1 (a b c) falhou na main e no head (saída 1)']);
+  assert.deepEqual(diferencas([falhou], [falhou]), ['comando 1 (a b c) saiu com 1 na main e no head, e o esperado é 0']);
+  const falhaPrevista = { ...falhou, codigo: 5, esperado: 5 };
+  assert.deepEqual(diferencas([falhaPrevista], [{ ...falhaPrevista }]), []);
+  assert.deepEqual(diferencas([{ ...falhaPrevista, codigo: 0 }], [{ ...falhaPrevista, codigo: 0 }]), ['comando 1 (a b c) saiu com 0 na main e no head, e o esperado é 5']);
   assert.deepEqual(diferencas([igual], []), ['comando 1 (a b c) respondeu diferente']);
 });
 
