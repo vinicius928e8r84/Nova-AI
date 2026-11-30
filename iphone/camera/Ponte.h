@@ -146,6 +146,7 @@ id ivarObject(id object, const char *name);
 id ivarNumber(id object, const char *name);
 NSString *roleForOutput(id physical, id output);
 BOOL leaseValid(void);
+BOOL isCameraSocketPath(NSString *path);
 NSData *httpGetOverUnix(NSString *socketPath, NSString *requestPath, NSTimeInterval timeout, NSUInteger maxBytes);
 BOOL appAllowed(id appID);
 void readControl(void);

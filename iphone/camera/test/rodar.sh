@@ -12,9 +12,9 @@ if [ -f "$P/Tweak.x" ]; then
     DEFINE=-DPONTE_INTEIRA
     OUTRAS=
 else
-    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m"
+    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m $P/Soquete.m"
     DEFINE=
-    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m"
+    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Soquete.m"
 fi
 
 for otimizacao in -O0 -O2; do
@@ -27,3 +27,13 @@ clang -fobjc-arc -Wno-unused-function $DEFINE -I "$D/falso" -I "$P" -I "$T" $QUA
 "$T/ponte_test" "$(awk '/^Version: / { print $2 }' "$P/control")"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ganchos_test" "$D/ganchos_test.m" "$P/Controle.m" "$P/Estado.m" $OUTRAS
 "$T/ganchos_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
+"$T/ciclo_do_grafo_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_test" "$D/foto_test.m" $OUTRAS
+"$T/foto_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_saida_test" "$D/foto_saida_test.m" $OUTRAS
+"$T/foto_saida_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/saidas_test" "$D/saidas_test.m" $FONTES
+"$T/saidas_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/quadros_test" "$D/quadros_test.m" $FONTES
+"$T/quadros_test"
