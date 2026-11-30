@@ -10,6 +10,8 @@ const BYTES_DO_PCM = 1000;
 const BYTES_DO_PCM_GRANDE = 11000;
 const PACOTES_ATE_O_ATRASO = 10;
 const ESPERA_DO_REENVIO_MS = 15;
+const MEIO_DO_INTERVALO_DE_CHAVES_MS = 600;
+const ESPERA_DO_QUADRO_MS = 400;
 const SEM_IPC = `(() => {
   let ponte;
   Object.defineProperty(window, 'electronAPI', { configurable: true, get: () => ponte, set: (valor) => { ponte = { ...valor, isMobile: true }; } });
@@ -176,8 +178,10 @@ async function avisosDoServico(ctx, deps) {
   await chamar(ctx, 'evento', 'camlive:status', { status: 'AO VIVO' });
   const passos = [await ler(ctx, 'o aviso chega sem transmissão: ignorado')];
   await chamar(ctx, 'iniciar');
+  await passar(ctx, MEIO_DO_INTERVALO_DE_CHAVES_MS);
   await chamar(ctx, 'evento', 'camlive:status', { status: 'ATIVO' });
-  passos.push(await ler(ctx, 'ATIVO conta como ao vivo'));
+  await passar(ctx, ESPERA_DO_QUADRO_MS);
+  passos.push(await ler(ctx, 'ATIVO conta como ao vivo e o próximo quadro é chave'));
   await chamar(ctx, 'evento', 'camlive:status', { status: 'ATIVO', error: 'o servidor reiniciou' });
   await chamar(ctx, 'evento', 'camlive:status', { status: 'Encerrado', error: 'acabou', finished: true });
   await passar(ctx, 100);

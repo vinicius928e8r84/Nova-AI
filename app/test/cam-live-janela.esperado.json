@@ -16568,7 +16568,7 @@
       "diario": []
     },
     {
-      "passo": "ATIVO conta como ao vivo",
+      "passo": "ATIVO conta como ao vivo e o próximo quadro é chave",
       "R": {
         "streaming": true,
         "starting": false,
@@ -16588,7 +16588,7 @@
         }
       },
       "codificador": {
-        "quadros": 0
+        "quadros": 5
       },
       "painel": {
         "rotulos": {
@@ -16606,7 +16606,7 @@
         "aviso": "",
         "ponto": "inline-block"
       },
-      "quadrosFechados": 0,
+      "quadrosFechados": 5,
       "diario": [
         [
           "isConfigSupported",
@@ -16679,6 +16679,129 @@
             "retryDelaySec": 2,
             "maxRetries": 25
           }
+        ],
+        [
+          "encode",
+          33333,
+          true
+        ],
+        [
+          "send",
+          "camlive:avcc",
+          {
+            "bytes": 4,
+            "inicio": [
+              1,
+              77,
+              0,
+              31
+            ]
+          }
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "ptsUs": 33333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          233333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                2
+              ]
+            },
+            "ptsUs": 233333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          433333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                3
+              ]
+            },
+            "ptsUs": 433333,
+            "key": false
+          }
+        ],
+        [
+          "encode",
+          633333,
+          true
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                4
+              ]
+            },
+            "ptsUs": 633333,
+            "key": true
+          }
+        ],
+        [
+          "encode",
+          833333,
+          false
+        ],
+        [
+          "send",
+          "camlive:packet",
+          {
+            "data": {
+              "bytes": 4,
+              "inicio": [
+                0,
+                0,
+                0,
+                5
+              ]
+            },
+            "ptsUs": 833333,
+            "key": false
+          }
         ]
       ]
     },
@@ -16719,7 +16842,7 @@
         "aviso": "acabou",
         "ponto": "none"
       },
-      "quadrosFechados": 0,
+      "quadrosFechados": 5,
       "diario": [
         [
           "flush"
