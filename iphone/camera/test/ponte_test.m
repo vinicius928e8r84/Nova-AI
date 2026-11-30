@@ -65,6 +65,8 @@ static void concessao(void) {
     g_faulted = NO; g_enabled = NO; g_continuous = NO; g_expires = 0;
 }
 
+#include "cenas_do_controle.h"
+
 #include "contratos.h"
 
 int main(int argc, const char *argv[]) {
@@ -72,6 +74,7 @@ int main(int argc, const char *argv[]) {
         caminhoDoToken();
         caminhoDoSocket();
         concessao();
+        cenasDoControle();
         contratoDoControle();
         contratoDoEstado(argc == 2 ? @(argv[1]) : nil);
         contratoDosGanchos();
