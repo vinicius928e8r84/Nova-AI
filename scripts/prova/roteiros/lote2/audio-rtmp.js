@@ -13,7 +13,7 @@ const TIPO_DO_VIDEO = 9;
 
 function gerarFlv(pasta) {
   const arquivo = path.join(pasta, 'cena.flv');
-  const argumentos = ['-y', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=15', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-g', '15', '-c:a', 'aac', '-b:a', '128k', '-f', 'flv', arquivo];
+  const argumentos = ['-y', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=15', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '8', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-g', '15', '-c:a', 'aac', '-b:a', '128k', '-f', 'flv', arquivo];
   return executar(doApp('tool-paths').ffmpeg(), argumentos, 60000).codigo === 0 ? arquivo : null;
 }
 
@@ -76,10 +76,10 @@ async function transmitir(pasta, etiquetas) {
   const aoVivo = await esperarOAoVivo(estados);
   conferir('o CAM LIVE conecta no servidor RTMP local do app', aoVivo, `estados: ${[...new Set(estados)].join(' > ')}`);
   if (!aoVivo) return servico.stop();
-  const leitura = esperar(1200).then(lerDoServidor);
+  const leitura = esperar(500).then(lerDoServidor);
   await reproduzir(servico, etiquetas);
   const lido = await leitura;
-  conferir('o servidor local entrega o vídeo H.264 da cena', /Video: h264/.test(lido), (lido.match(/Video: h264[^\n]{0,60}/) || ['sem vídeo'])[0]);
+  conferir('o servidor local entrega o vídeo H.264 da cena', /Video: h264/.test(lido), (lido.match(/Video: h264[^\n]{0,60}/) || [`sem vídeo: ${lido.replace(/\s+/g, ' ').slice(-160)}`])[0]);
   conferir('o servidor local entrega o áudio AAC da cena', /Audio: aac/.test(lido), (lido.match(/Audio: aac[^\n]{0,60}/) || ['sem áudio'])[0]);
   return servico.stop();
 }
