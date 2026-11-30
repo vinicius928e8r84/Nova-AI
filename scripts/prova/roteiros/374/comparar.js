@@ -99,9 +99,11 @@ function verNoChrome({ lado, raiz, pasta, chromium, porta }) {
 }
 
 const respostaDe = (diario, nome) => diario.sondas[nome];
+const semPontuacao = (resposta) => ({ ok: resposta.ok.map((perfil) => semOsCampos(perfil, 'anonymityScore')) });
 
 function conferirOApp(main, head) {
-  for (const nome of ['detect', 'list-profiles', 'restore sem estar ativa', 'ação inventada', 'update-regional', 'update-transform']) conferirIguais(nome, respostaDe(main, nome), respostaDe(head, nome));
+  for (const nome of ['detect', 'restore sem estar ativa', 'ação inventada', 'update-regional', 'update-transform']) conferirIguais(nome, respostaDe(main, nome), respostaDe(head, nome));
+  conferirIguais('list-profiles sem a pontuação sorteada', semPontuacao(respostaDe(main, 'list-profiles')), semPontuacao(respostaDe(head, 'list-profiles')));
   const statusDaMain = respostaDe(main, 'status').ok;
   assert.strictEqual(statusDaMain.isInstallingDriver, false);
   assert.deepStrictEqual(respostaDe(head, 'status').ok, semOsCampos(statusDaMain, 'isInstallingDriver'));
