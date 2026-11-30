@@ -676,6 +676,19 @@ test('setCameraInjection: sem CAM LIVE, sem bridge pronto ou iPhone indisponíve
   assert.deepStrictEqual(await quebrada.setCameraInjection(true), { success: false, platform: 'ios', error: 'iPhone indisponível por USB/SSH: sem ssh' });
 });
 
+test('setCameraInjection: o erro do CAM LIVE ao mudar a câmera volta como { success: false }, e um valor verdadeiro qualquer liga', async () => {
+  const { IosCamera, diario } = prepararAmbiente();
+  const { servico } = servicoDeCamLive({ setCameraEnabled: async () => { throw new Error('camlive caiu'); } });
+  assert.deepStrictEqual(await camera(IosCamera, diario, { servico }).setCameraInjection(true), { success: false, platform: 'ios', error: 'camlive caiu' });
+  const { servico: aberto, chamadas } = servicoDeCamLive();
+  const resposta = await camera(IosCamera, diario, { servico: aberto }).setCameraInjection('sim');
+  assert.match(resposta.message, /^Injeção ligada\./);
+  assert.deepStrictEqual(chamadas, [['setCameraEnabled', 'sim']]);
+  const semMensagem = camera(IosCamera, diario, { servico: aberto, estado: { version: '0.1-1' } });
+  semMensagem.status = async () => ({ ready: false, error: '' });
+  assert.strictEqual((await semMensagem.setCameraInjection(false)).error, 'A ponte de câmera do iPhone não está pronta.');
+});
+
 test('setCameraInjection com a transmissão local ativa: suspende o heartbeat e grava direto, sem passar pelo CAM LIVE', async () => {
   const { IosCamera, diario } = prepararAmbiente();
   const { servico, chamadas } = servicoDeCamLive();

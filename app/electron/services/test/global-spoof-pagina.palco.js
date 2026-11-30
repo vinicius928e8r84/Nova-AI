@@ -23,12 +23,30 @@ class DataFixa extends DataReal {
   }
 }
 
-const palco = { spawns: [], cliente: null };
+const palco = { spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
 
 function processoFalso() {
   const processo = new EventEmitter();
-  Object.assign(processo, { pid: 4242, unref() {}, kill() {} });
+  const chamadas = [];
+  Object.assign(processo, { pid: 4242, stderr: new EventEmitter(), chamadas, unref() { chamadas.push('unref'); }, kill() { chamadas.push('kill'); } });
   return processo;
+}
+
+function aoAbrirFfmpeg(processo, args) {
+  const { codigo = 0, stderr = '', erro } = palco.ffmpeg;
+  setImmediate(() => {
+    if (erro) {
+      processo.emit('error', new Error(erro));
+      return;
+    }
+    if (stderr) processo.stderr.emit('data', Buffer.from(stderr));
+    try { fs.writeFileSync(args[args.length - 1], 'RIFF'); } catch {}
+    processo.emit('close', codigo);
+  });
+}
+
+function aoAbrirPlayer(processo) {
+  if (palco.falhas.erroDoPlayer) setImmediate(() => processo.emit('error', new Error('player falhou')));
 }
 
 function clienteCdpFalso() {
@@ -37,7 +55,7 @@ function clienteCdpFalso() {
   cliente.send = async (metodo, params, sessao) => { cliente.enviados.push({ metodo, params, sessao }); return {}; };
   cliente.close = () => {};
   cliente.Browser = { grantPermissions: async () => {} };
-  cliente.Fetch = { authRequired() {}, requestPaused() {} };
+  cliente.Fetch = { authRequired(tratador) { cliente.autenticar = tratador; }, requestPaused() {} };
   cliente.Target = { setAutoAttach: async () => { cliente.ligado = true; } };
   return cliente;
 }
@@ -47,18 +65,23 @@ cdpFalso.Version = async () => ({ webSocketDebuggerUrl: 'ws://falso' });
 
 const childProcessFalso = {
   spawn: (comando, args, opcoes) => {
-    palco.spawns.push({ comando, args, opcoes });
     const processo = processoFalso();
-    if (comando === 'ffmpeg-falso') {
-      setImmediate(() => {
-        try { fs.writeFileSync(args[args.length - 1], 'RIFF'); } catch {}
-        processo.emit('close', 0);
-      });
-    }
+    palco.spawns.push({ comando, args, opcoes, processo });
+    if (palco.falhas.spawn === comando) throw new Error('spawn falhou');
+    if (comando === 'ffmpeg-falso') aoAbrirFfmpeg(processo, args);
+    if (comando === 'powershell' || comando === '/usr/bin/afplay') aoAbrirPlayer(processo);
     return processo;
   },
-  execSync: () => '',
-  spawnSync: () => ({ status: 0 }),
+  execSync: (comando, opcoes) => {
+    palco.sincronas.push({ via: 'execSync', comando, opcoes });
+    if (palco.falhas.execSync) throw new Error('execSync falhou');
+    return '';
+  },
+  spawnSync: (comando, args, opcoes) => {
+    palco.sincronas.push({ via: 'spawnSync', comando, args, opcoes });
+    if (palco.falhas.spawnSync) throw new Error('spawnSync falhou');
+    return palco.pkill;
+  },
 };
 
 const carregarOriginal = Module._load;
@@ -89,23 +112,30 @@ async function esperarAte(condicao) {
   if (!condicao()) throw new Error('o CDP falso não foi ligado a tempo');
 }
 
-function farmFalso(userData, { perfis, grava }) {
+function farmFalso(userData, { perfis, grava, geo }) {
   const arquivo = path.join(userData, 'farm_profiles.json');
   const farm = {
     profiles: perfis,
     gravacoes: 0,
+    consultasDoGeo: [],
     _saveProfiles() {
       farm.gravacoes++;
       if (grava) fs.writeFileSync(arquivo, JSON.stringify(farm.profiles, null, 2));
     },
   };
+  if (geo !== undefined) {
+    farm.getOptimalGeoDetails = async (perfil) => {
+      farm.consultasDoGeo.push(perfil.id);
+      return geo;
+    };
+  }
   return farm;
 }
 
-function criarServico(raiz, cenaDoFarm) {
+function criarServico(raiz, cena) {
   const userData = path.join(raiz, 'userData');
   fs.mkdirSync(userData);
-  const farm = cenaDoFarm ? farmFalso(userData, cenaDoFarm) : null;
+  const farm = cena.farm ? farmFalso(userData, cena.farm) : null;
   const tmpdirOriginal = os.tmpdir;
   os.tmpdir = () => raiz;
   let servico;
@@ -115,8 +145,12 @@ function criarServico(raiz, cenaDoFarm) {
     os.tmpdir = tmpdirOriginal;
   }
   servico.ffmpegPath = 'ffmpeg-falso';
-  servico._findChrome = () => 'chrome-falso';
-  servico._generateY4M = async () => {};
+  servico._findChrome = (escolha) => {
+    palco.buscas.push(escolha);
+    return 'navegador' in cena ? cena.navegador : 'chrome-falso';
+  };
+  if (!cena.y4mReal) servico._generateY4M = async (...argumentos) => { palco.clipes.push(argumentos.slice(1)); };
+  if (cena.tempDirInexistente) servico.tempDir = path.join(raiz, 'inexistente');
   return { servico, userData, farm };
 }
 
@@ -125,6 +159,18 @@ async function scriptEnviadoAoCdp() {
   await palco.cliente.ouvintes['Target.attachedToTarget']({ sessionId: 'aba-1', targetInfo: { type: 'page', url: 'about:blank' }, waitingForDebugger: false });
   const envio = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument');
   return envio ? impressao(envio.params.source) : null;
+}
+
+const METODOS_DA_IDENTIDADE = ['Fetch.enable', 'Network.setUserAgentOverride', 'Emulation.setTimezoneOverride', 'Emulation.setGeolocationOverride', 'Emulation.setDeviceMetricsOverride', 'Fetch.continueWithAuth'];
+const LINHA_DA_IDENTIDADE = /^var _(t(?!IP\b)[A-Z]\w*|w|h|cW|cH|m) = /;
+
+async function anotarDaIdentidade(diario, farm) {
+  const fonte = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument').params.source;
+  if (palco.cliente.autenticar) await palco.cliente.autenticar({ requestId: 'pedido-1' }, 'aba-1');
+  diario.identidadeNoScript = fonte.split('\n').filter((linha) => LINHA_DA_IDENTIDADE.test(linha));
+  diario.clipe = palco.clipes;
+  diario.envioDoCdp = JSON.parse(JSON.stringify(palco.cliente.enviados.filter((e) => METODOS_DA_IDENTIDADE.includes(e.metodo))));
+  if (farm && farm.getOptimalGeoDetails) diario.consultasDoGeo = farm.consultasDoGeo;
 }
 
 function lerExtensao(tempDir) {
@@ -142,9 +188,9 @@ function gravarPerfisDaCena(userData, cena) {
   if (cena.arquivoBruto !== undefined) fs.writeFileSync(arquivo, cena.arquivoBruto);
 }
 
-async function abrirDaCena(servico, ajustes, diario) {
+async function abrirDaCena(servico, ajustes, diario, cena) {
   try {
-    return await servico.startHijack(Buffer.alloc(0), ajustes);
+    return await servico.startHijack(cena.semBuffer ? null : Buffer.alloc(0), ajustes);
   } catch (erro) {
     diario.erro = erro.name;
     return { success: false };
@@ -157,8 +203,50 @@ function anotarDoPerfil(diario, cena, { farm, ajustes, servico }) {
   if (cena.listar) diario.lista = servico.listProfiles();
 }
 
-async function rodarCena(cena) {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-spoof-pagina-'));
+const MENSAGENS_DO_CHROME = /^\[GlobalSpoof\] (Checking for orphaned|Cleaned up|Failed to run Chrome cleanup|Saving canvas|Converting clip|FFmpeg Y4M args|Y4M generated|Ambient audio|Chrome launched)/;
+
+function gravarMensagens() {
+  const originais = { log: console.log, info: console.info, error: console.error };
+  const gravar = (nivel) => (...partes) => palco.mensagens.push([nivel, partes.join(' ')]);
+  Object.assign(console, { log: gravar('info'), info: gravar('info'), error: gravar('error') });
+  return () => Object.assign(console, originais);
+}
+
+function resumoDoProcesso({ comando, args, opcoes, processo }) {
+  const env = opcoes && opcoes.env;
+  const resumo = { comando, args, opcoes: opcoes && { ...opcoes, env: undefined }, chamadas: processo.chamadas };
+  if (env) resumo.ambiente = { ATTACH_DEBUGGER: env.ATTACH_DEBUGGER, herdaOAmbiente: Object.entries(process.env).every(([chave, valor]) => env[chave] === valor) };
+  return resumo;
+}
+
+function pastasDoPerfil(userData) {
+  const raizDasPastas = path.join(userData, 'farm_profiles');
+  return fs.existsSync(raizDasPastas) ? fs.readdirSync(raizDasPastas, { recursive: true }).map((pasta) => pasta.split(path.sep).join('/')).sort() : null;
+}
+
+function anotarDoChrome(diario, { raiz, userData }) {
+  const marcar = (valor) => JSON.parse(marcarCaminhos(JSON.stringify(valor), [[raiz, '<raiz>']]));
+  diario.retorno = marcar(diario.retorno);
+  diario.chrome = marcar({
+    buscasDoNavegador: palco.buscas,
+    chamadasSincronas: palco.sincronas,
+    processos: palco.spawns.map(resumoDoProcesso),
+    sinais: palco.sinais,
+    mensagens: palco.mensagens.filter(([, texto]) => MENSAGENS_DO_CHROME.test(texto)),
+    pastasDoPerfil: pastasDoPerfil(userData),
+  });
+}
+
+function prepararArquivosDaCena(raiz, { servico, userData, ajustes }, cena) {
+  if (cena.wavExistente) fs.writeFileSync(path.join(servico.tempDir, 'room_ambience.wav'), 'RIFF');
+  if (cena.pastaExistente) fs.mkdirSync(path.join(userData, 'farm_profiles', cena.pastaExistente), { recursive: true });
+  if (cena.raizDasPastasExistente) fs.mkdirSync(path.join(userData, 'farm_profiles'), { recursive: true });
+  if (!cena.audio) return;
+  ajustes.audioPath = path.join(raiz, cena.audio.nome);
+  if (cena.audio.existe) fs.writeFileSync(ajustes.audioPath, 'RIFF');
+}
+
+function trocarGlobais(cena) {
   const original = {
     plataforma: Object.getOwnPropertyDescriptor(process, 'platform'),
     random: Math.random,
@@ -170,42 +258,63 @@ async function rodarCena(cena) {
   Math.random = sorteioFixo();
   crypto.randomBytes = (tamanho) => Buffer.alloc(tamanho, 7);
   crypto.randomUUID = () => '11111111-2222-4333-8444-555555555555';
-  process.kill = () => true;
+  process.kill = (pid, sinal) => { palco.sinais.push([pid, sinal]); return true; };
   global.Date = DataFixa;
-  palco.spawns = [];
-  palco.cliente = clienteCdpFalso();
-  try {
-    const { servico, userData, farm } = criarServico(raiz, cena.farm);
-    gravarPerfisDaCena(userData, cena);
-    const ajustes = structuredClone({ url: 'about:blank', ...cena.ajustes });
-    const diario = {};
-    if (cena.semAbrir) {
-      anotarDoPerfil(diario, cena, { farm, ajustes, servico });
-      return diario;
-    }
-    const retorno = await abrirDaCena(servico, ajustes, diario);
-    diario.retorno = retorno;
-    if (retorno.success) {
-      const cdp = await scriptEnviadoAoCdp();
-      const chrome = palco.spawns.find((s) => s.comando === 'chrome-falso');
-      diario.argumentosDoChrome = chrome.args.map((argumento) => marcarCaminhos(argumento, [[raiz, '<raiz>']]));
-      diario.extensao = lerExtensao(servico.tempDir);
-      diario.scriptDoCdp = cdp;
-      diario.perfisGravados = fs.existsSync(path.join(userData, 'farm_profiles.json'))
-        ? marcarCaminhos(fs.readFileSync(path.join(userData, 'farm_profiles.json'), 'utf8'), [[raiz, '<raiz>']])
-        : null;
-    }
-    await servico.stopHijack();
-    diario.estadoFinal = { isHijacking: servico.isHijacking, status: servico.getStatus() };
-    anotarDoPerfil(diario, cena, { farm, ajustes, servico });
-    return diario;
-  } finally {
+  const restaurarConsole = cena.registrarChrome ? gravarMensagens() : () => {};
+  return function restaurar() {
+    restaurarConsole();
     global.Date = DataReal;
     Object.defineProperty(process, 'platform', original.plataforma);
     Math.random = original.random;
     crypto.randomBytes = original.bytes;
     crypto.randomUUID = original.uuid;
     process.kill = original.kill;
+  };
+}
+
+function zerarPalco(cena) {
+  Object.assign(palco, {
+    spawns: [], clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [],
+    cliente: clienteCdpFalso(), ffmpeg: cena.ffmpeg || {}, falhas: cena.falhas || {}, pkill: cena.pkill || { status: 0 },
+  });
+}
+
+async function anotarDaAbertura(diario, cena, { raiz, servico, userData, farm }) {
+  const cdp = await scriptEnviadoAoCdp();
+  const chrome = palco.spawns.find((s) => s.comando === 'chrome-falso');
+  diario.argumentosDoChrome = chrome.args.map((argumento) => marcarCaminhos(argumento, [[raiz, '<raiz>']]));
+  diario.extensao = lerExtensao(servico.tempDir);
+  diario.scriptDoCdp = cdp;
+  if (cena.registrarIdentidade) await anotarDaIdentidade(diario, farm);
+  diario.perfisGravados = fs.existsSync(path.join(userData, 'farm_profiles.json'))
+    ? marcarCaminhos(fs.readFileSync(path.join(userData, 'farm_profiles.json'), 'utf8'), [[raiz, '<raiz>']])
+    : null;
+}
+
+async function rodarCena(cena) {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-spoof-pagina-'));
+  const restaurar = trocarGlobais(cena);
+  zerarPalco(cena);
+  try {
+    const { servico, userData, farm } = criarServico(raiz, cena);
+    gravarPerfisDaCena(userData, cena);
+    const ajustes = structuredClone({ url: 'about:blank', ...cena.ajustes });
+    prepararArquivosDaCena(raiz, { servico, userData, ajustes }, cena);
+    const diario = {};
+    if (cena.semAbrir) {
+      anotarDoPerfil(diario, cena, { farm, ajustes, servico });
+      return diario;
+    }
+    const retorno = await abrirDaCena(servico, ajustes, diario, cena);
+    diario.retorno = retorno;
+    if (retorno.success) await anotarDaAbertura(diario, cena, { raiz, servico, userData, farm });
+    await servico.stopHijack();
+    diario.estadoFinal = { isHijacking: servico.isHijacking, status: servico.getStatus() };
+    anotarDoPerfil(diario, cena, { farm, ajustes, servico });
+    if (cena.registrarChrome) anotarDoChrome(diario, { raiz, userData });
+    return diario;
+  } finally {
+    restaurar();
     fs.rmSync(raiz, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CHECK_DO_SERVIDOR, cobranca, situacaoDoCheck, conferir } = require('../../ci/codescene-na-refatoracao');
+const { CHECK_DO_SERVIDOR, checkDoServidor, cobranca, situacaoDoCheck, conferir } = require('../../ci/codescene-na-refatoracao');
 
 const HEAD = 'a'.repeat(40);
 const pr = (numero, titulo = 'Algo', rotulos = []) => ({ numero, titulo, rotulos, head: HEAD });
@@ -84,4 +84,18 @@ test('espera: o check da nuvem pendurado é o que a mensagem nomeia', async () =
   const r = await conferir(pr(40), portas, 600);
   assert.equal(r.ok, false);
   assert.match(r.mensagem, /"CodeScene PR Review".*ainda não terminou em 600 s/);
+});
+
+test('base: a PR noutra base aceita o check do servidor com o nome da base', async () => {
+  const base = 'agent/pi/lote27-20261128';
+  const daBase = (id, status, conclusion = null) => ({ ...servidor(id, status, conclusion), name: checkDoServidor(base) });
+  assert.equal(checkDoServidor(), CHECK_DO_SERVIDOR);
+  let { portas } = portasCom([[daBase(1, 'completed', 'success')]]);
+  assert.equal((await conferir({ ...pr(40), base }, portas, 600)).ok, true);
+  ({ portas } = portasCom([[daBase(1, 'completed', 'failure')]]));
+  assert.equal((await conferir({ ...pr(40), base }, portas, 600)).ok, false);
+  ({ portas } = portasCom([[servidor(1, 'completed', 'success')]]));
+  assert.match((await conferir({ ...pr(40), base }, portas, 600)).mensagem, /\(agent\/pi\/lote27-20261128\)" .*ainda não reportou/);
+  ({ portas } = portasCom([[daBase(1, 'completed', 'success')]]));
+  assert.equal((await conferir(pr(40), portas, 600)).ok, false);
 });
