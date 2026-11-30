@@ -1,4 +1,4 @@
-const { spawn, exec, execFile } = require('child_process');
+const { exec } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -8,6 +8,9 @@ const { listarAparelhosAdb } = require('./android-adb');
 const { conectarWifi, parearPorCodigo, recusarPareamentoPorFio, parearPorFioParaWifi, varrerEConectar } = require('./android-conexao');
 const { abrirEspelhoDoAndroid, fecharEspelhoDoAndroid, alternarAjusteDoAndroid, controlarAppDoAndroid } = require('./android-controle');
 const { automatizarChromeDoAndroid } = require('./android-navegador');
+const { consultarCameraDoAndroid, instalarCameraDoAndroid, iniciarCameraDoAndroid, pararCameraDoAndroid } = require('./android-camera');
+const { iniciarTransmissaoMjpeg, enviarQuadroMjpeg, pararTransmissaoMjpeg } = require('./android-mjpeg');
+const { injetarFrida, conferirCelularNoAdb, iniciarProcessoDoFrida } = require('./android-frida');
 const { executarNoIphone, lerFusoDoIphone, argumentosDoScp, copiarComScp, executarIdeviceinstaller } = require('./iphone-comando');
 const { rodarNovaproxy, traduzirErroDoNovaproxy, definirProxyDoIphone, limparProxyDoIphone, lerProxyDoIphone, conferirProxyDoIphone } = require('./iphone-proxy');
 const {
@@ -1082,419 +1085,49 @@ exit 0
 
     async getCamSpoofStatus(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().status();
-        return new Promise((resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ installed: false, active: false, error: 'ADB missing.' });
-                return;
-            }
-            const cmd = `"${this.adbPath}" -s ${deviceId} shell pm list packages com.nova.camspoofer`;
-            exec(cmd, (err, stdout) => {
-                const installed = stdout && stdout.includes('com.nova.camspoofer');
-                resolve({ installed, active: false });
-            });
-        });
+        return consultarCameraDoAndroid(this, deviceId);
     }
 
     async installCamSpoofer(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().install();
-        return new Promise((resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ success: false, error: 'ADB not found. Please install ADB tools first.' });
-                return;
-            }
-
-            const apkPath = path.join(process.cwd(), 'resources', 'nova-cam-spoofer.apk');
-            const altApkPath = path.join(__dirname, '..', '..', 'resources', 'nova-cam-spoofer.apk');
-            const packagedApkPath = path.join(process.resourcesPath || '', 'nova-cam-spoofer.apk');
-            const finalApkPath = [packagedApkPath, apkPath, altApkPath].find(p => fs.existsSync(p)) || altApkPath;
-
-            if (!fs.existsSync(finalApkPath)) {
-                resolve({ success: false, error: `APK not found at: ${finalApkPath}. Please compile the Android module first using the provided PowerShell script.` });
-                return;
-            }
-
-            console.log(`[CamSpoof] Installing nova-cam-spoofer.apk on device ${deviceId}...`);
-            const cmd = `"${this.adbPath}" -s ${deviceId} install -r -g "${finalApkPath}"`;
-
-            exec(cmd, { timeout: 60000 }, (err, stdout, stderr) => {
-                if (err || (stdout && stdout.toLowerCase().includes('failure'))) {
-                    console.error('[CamSpoof] Install failed:', stderr || stdout);
-                    resolve({ success: false, error: stderr || stdout || 'APK installation failed.' });
-                } else {
-                    console.log('[CamSpoof] APK installed successfully:', stdout);
-                    resolve({ success: true, message: 'nova-cam-spoofer instalado com sucesso!' });
-                }
-            });
-        });
+        return instalarCameraDoAndroid(this, deviceId);
     }
 
     async startCamSpoof(deviceId, videoPath) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().startCamSpoof(videoPath);
-        try {
-            if (!fs.existsSync(this.adbPath)) {
-                return { success: false, error: 'ADB not found. Please connect device.' };
-            }
-            if (!videoPath || !fs.existsSync(videoPath)) {
-                return { success: false, error: `Media file not found: ${videoPath}` };
-            }
-
-            const ext = path.extname(videoPath).toLowerCase();
-            const isImage = ['.jpg', '.jpeg', '.png', '.bmp'].includes(ext);
-
-            console.log(`[CamSpoof] Preparing ${isImage ? 'IMAGE' : 'VIDEO'} camera hijack for device ${deviceId}...`);
-
-            await new Promise((resolve) => {
-                const mkCmd = `"${this.adbPath}" -s ${deviceId} shell "mkdir -p /sdcard/DCIM/Camera1 /sdcard/DCIM/Camera /sdcard/DCIM"`;
-                exec(mkCmd, { timeout: 10000 }, () => resolve());
-            });
-
-            const pushTargets = isImage ? [
-                '/sdcard/DCIM/Camera1/virtual.bmp',
-                '/sdcard/DCIM/Camera1/virtual.jpg',
-                '/sdcard/DCIM/Camera1/virtual.png',
-                '/sdcard/nova_fake_cam.jpg',
-                '/sdcard/DCIM/Camera/virtual.jpg'
-            ] : [
-                '/sdcard/DCIM/Camera1/virtual.mp4',
-                '/sdcard/nova_fake_cam.mp4',
-                '/sdcard/DCIM/Camera/virtual.mp4',
-                '/sdcard/DCIM/virtual.mp4'
-            ];
-
-            for (const target of pushTargets) {
-                console.log(`[CamSpoof] Pushing to ${target}...`);
-                await this.adbPush(deviceId, videoPath, target).catch(() => {});
-            }
-
-            await new Promise((resolve) => {
-                const chCmd = `"${this.adbPath}" -s ${deviceId} shell "chmod -R 777 /sdcard/DCIM/Camera1 /sdcard/nova_fake_cam* /sdcard/DCIM/Camera"`;
-                exec(chCmd, { timeout: 8000 }, () => resolve());
-            });
-
-            const primaryPath = isImage ? '/sdcard/DCIM/Camera1/virtual.jpg' : '/sdcard/DCIM/Camera1/virtual.mp4';
-            const novaPath = isImage ? '/sdcard/nova_fake_cam.jpg' : '/sdcard/nova_fake_cam.mp4';
-
-            const broadcastCommands = [
-                `am broadcast -a com.nova.action.START_SPOOF_CAM --es video_path '${novaPath}'`,
-                `am broadcast -a com.vcam.action.SET_VIDEO --es path '${primaryPath}'`,
-                `am broadcast -a com.vcam.action.SET_PICTURE --es path '${primaryPath}'`,
-                `am broadcast -a com.vcam.action.ENABLE_VCAM`,
-                `am broadcast -a com.fakecam.action.START --es path '${primaryPath}'`
-            ];
-
-            for (const bCmd of broadcastCommands) {
-                await new Promise((resolve) => {
-                    const suCmd = `"${this.adbPath}" -s ${deviceId} shell su -c "${bCmd}"`;
-                    exec(suCmd, { timeout: 5000 }, (err) => {
-                        if (err) {
-                            const normalCmd = `"${this.adbPath}" -s ${deviceId} shell ${bCmd}`;
-                            exec(normalCmd, { timeout: 5000 }, () => resolve());
-                        } else {
-                            resolve();
-                        }
-                    });
-                });
-            }
-
-            console.log(`[CamSpoof] ✅ Camera spoof activated successfully for device ${deviceId}!`);
-            return {
-                success: true,
-                message: `Hardware Camera Hijacked! Open ANY app (WhatsApp, Camera, Instagram, Chrome, KYC) — your ${isImage ? 'photo' : 'video'} will play live!`
-            };
-
-        } catch (err) {
-            console.error('[CamSpoof] startCamSpoof error:', err);
-            return { success: false, error: err.message };
-        }
+        return iniciarCameraDoAndroid(this, deviceId, videoPath);
     }
 
     async stopCamSpoof(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().stopCamSpoof();
-        return new Promise((resolve) => {
-            if (!fs.existsSync(this.adbPath)) {
-                resolve({ success: false, error: 'ADB not found.' });
-                return;
-            }
-
-            console.log(`[CamSpoof] Sending STOP broadcast to device ${deviceId}...`);
-            const cmd = `"${this.adbPath}" -s ${deviceId} shell su -c "am broadcast -a com.nova.action.STOP_SPOOF_CAM"`;
-
-            exec(cmd, { timeout: 15000 }, (err, stdout, stderr) => {
-                if (err) {
-                    const fallback = `"${this.adbPath}" -s ${deviceId} shell am broadcast -a com.nova.action.STOP_SPOOF_CAM`;
-                    exec(fallback, { timeout: 10000 }, (fbErr, fbOut) => {
-                        if (fbErr) {
-                            resolve({ success: false, error: 'Stop broadcast failed.' });
-                        } else {
-                            resolve({ success: true, message: 'Câmera real restaurada com sucesso.' });
-                        }
-                    });
-                } else {
-                    resolve({ success: true, message: 'Câmera real restaurada com sucesso.' });
-                }
-            });
-        });
+        return pararCameraDoAndroid(this, deviceId);
     }
 
     async startLiveStream(deviceId, port = 8899) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().start();
-        try {
-            if (!fs.existsSync(this.adbPath)) {
-                return { success: false, error: 'ADB not found. Install it from Phone Control tab.' };
-            }
-
-            await this.stopLiveStream(deviceId);
-
-            const http = require('http');
-
-            this._mjpegClients   = [];
-            this._mjpegPort      = port;
-            this._mjpegDeviceId  = deviceId;
-            this._mjpegFrameCount = 0;
-
-            this._mjpegServer = http.createServer((req, res) => {
-                if (req.url === '/stream' || req.url === '/') {
-                    res.writeHead(200, {
-                        'Content-Type':  'multipart/x-mixed-replace; boundary=--novacamboundary',
-                        'Cache-Control': 'no-cache, no-store, must-revalidate',
-                        'Pragma':        'no-cache',
-                        'Connection':    'keep-alive',
-                        'Access-Control-Allow-Origin': '*',
-                    });
-
-                    this._mjpegClients.push(res);
-                    console.log(`[LiveStream] Client connected. Total: ${this._mjpegClients.length}`);
-
-                    req.on('close', () => {
-                        this._mjpegClients = this._mjpegClients.filter(c => c !== res);
-                        console.log(`[LiveStream] Client disconnected. Remaining: ${this._mjpegClients.length}`);
-                    });
-
-                    req.on('error', () => {
-                        this._mjpegClients = this._mjpegClients.filter(c => c !== res);
-                    });
-
-                } else if (req.url === '/ping') {
-                    res.writeHead(200, { 'Content-Type': 'text/plain' });
-                    res.end(`Nova Live Cam Stream OK — frames: ${this._mjpegFrameCount}`);
-                } else {
-                    res.writeHead(404);
-                    res.end();
-                }
-            });
-
-            await new Promise((resolve, reject) => {
-                this._mjpegServer.listen(port, '127.0.0.1', () => {
-                    console.log(`[LiveStream] MJPEG server listening on 127.0.0.1:${port}`);
-                    resolve();
-                });
-                this._mjpegServer.on('error', reject);
-            });
-
-            const reverseResult = await new Promise((resolve) => {
-                const cmd = `"${this.adbPath}" -s ${deviceId} reverse tcp:${port} tcp:${port}`;
-                exec(cmd, { timeout: 15000 }, (err, stdout, stderr) => {
-                    if (err) {
-                        console.warn(`[LiveStream] ADB reverse warning (may still work): ${err.message}`);
-                        resolve({ ok: false, error: err.message });
-                    } else {
-                        console.log(`[LiveStream] ADB reverse tcp:${port} <- tcp:${port} established`);
-                        resolve({ ok: true });
-                    }
-                });
-            });
-
-            const broadcastCmd = `"${this.adbPath}" -s ${deviceId} shell am broadcast -a com.nova.action.START_LIVE_STREAM --es stream_url "http://127.0.0.1:${port}/stream"`;
-            exec(broadcastCmd, { timeout: 15000 }, (err, stdout) => {
-                if (err) {
-                    const suCmd = `"${this.adbPath}" -s ${deviceId} shell su -c "am broadcast -a com.nova.action.START_LIVE_STREAM --es stream_url 'http://127.0.0.1:${port}/stream'"`;
-                    exec(suCmd, { timeout: 15000 }, () => {});
-                }
-                console.log(`[LiveStream] START_LIVE_STREAM broadcast sent → stream: http://127.0.0.1:${port}/stream`);
-            });
-
-            return {
-                success: true,
-                port,
-                reverseOk: reverseResult.ok,
-                message: `Live stream started on port ${port}. Phone camera will show PC canvas in real-time.`,
-            };
-
-        } catch (err) {
-            console.error('[LiveStream] startLiveStream error:', err);
-            return { success: false, error: err.message };
-        }
+        return iniciarTransmissaoMjpeg(this, deviceId, port);
     }
 
     pushLiveFrame(base64jpeg) {
         if (this._iosCamera && this._iosCamera.server) this._iosCamera.pushFrame(base64jpeg);
-        if (!this._mjpegServer || !this._mjpegClients || this._mjpegClients.length === 0) return;
-
-        try {
-            const buf    = Buffer.from(base64jpeg, 'base64');
-            const header = `--novacamboundary\r\nContent-Type: image/jpeg\r\nContent-Length: ${buf.length}\r\n\r\n`;
-            const tail   = '\r\n';
-
-            const deadClients = [];
-            for (const client of this._mjpegClients) {
-                try {
-                    if (!client.writableEnded) {
-                        client.write(header);
-                        client.write(buf);
-                        client.write(tail);
-                    } else {
-                        deadClients.push(client);
-                    }
-                } catch (e) {
-                    deadClients.push(client);
-                }
-            }
-            if (deadClients.length > 0) {
-                this._mjpegClients = this._mjpegClients.filter(c => !deadClients.includes(c));
-            }
-            this._mjpegFrameCount++;
-        } catch (err) {
-            console.warn('[LiveStream] pushLiveFrame error:', err.message);
-        }
+        enviarQuadroMjpeg(this, base64jpeg);
     }
 
     async stopLiveStream(deviceId) {
         if (String(deviceId).startsWith('ios-')) return this.iosCamera().stop();
-        try {
-            const port = this._mjpegPort || 8899;
-
-            if (deviceId && fs.existsSync(this.adbPath)) {
-                const stopCmd = `"${this.adbPath}" -s ${deviceId} shell am broadcast -a com.nova.action.STOP_LIVE_STREAM`;
-                exec(stopCmd, { timeout: 10000 }, () => {});
-
-                const removeCmd = `"${this.adbPath}" -s ${deviceId} reverse --remove tcp:${port}`;
-                exec(removeCmd, { timeout: 10000 }, () => {});
-                console.log(`[LiveStream] ADB reverse tcp:${port} removed`);
-            }
-
-            if (this._mjpegClients) {
-                for (const client of this._mjpegClients) {
-                    try { client.end(); } catch (e) {}
-                }
-                this._mjpegClients = [];
-            }
-
-            if (this._mjpegServer) {
-                await new Promise((resolve) => {
-                    this._mjpegServer.close(() => resolve());
-                    setTimeout(resolve, 2000);
-                });
-                this._mjpegServer = null;
-                console.log('[LiveStream] MJPEG server stopped');
-            }
-
-            this._mjpegFrameCount = 0;
-            return { success: true, message: 'Transmissão ao vivo parada. Câmera real restaurada.' };
-
-        } catch (err) {
-            console.error('[LiveStream] stopLiveStream error:', err);
-            return { success: false, error: err.message };
-        }
+        return pararTransmissaoMjpeg(this, deviceId);
     }
 
     async fridaInject(deviceId, appName) {
-        try {
-            const APP_PACKAGES = {
-                tiktok:    'com.zhiliaoapp.musically',
-                whatsapp:  'com.whatsapp',
-                instagram: 'com.instagram.android',
-                snapchat:  'com.snapchat.android',
-                chrome:    'com.android.chrome',
-                telegram:  'org.telegram.messenger',
-                zoom:      'us.zoom.videomeetings',
-            };
-
-            const packageName = APP_PACKAGES[appName] || appName;
-            const fridaDir    = this.app && this.app.isPackaged ? path.join(process.resourcesPath, 'frida') : path.join(__dirname, '../../resources/frida');
-            const scriptPath  = path.join(fridaDir, 'nova_camera_inject.js');
-            const fridaServer = path.join(fridaDir, 'frida-server');
-
-            if (!fs.existsSync(scriptPath)) {
-                return { success: false, error: 'Frida script not found. Resources missing.' };
-            }
-
-            const adb = this.adbPath;
-            const faltaDoCelular = await this.faltaDoCelularAndroid(adb, deviceId);
-            if (faltaDoCelular) return { success: false, error: faltaDoCelular };
-
-            if (fs.existsSync(fridaServer)) {
-                console.log('[Frida] Pushing frida-server to phone...');
-                await new Promise((resolve) => {
-                    exec(`"${adb}" -s ${deviceId} push "${fridaServer}" /data/local/tmp/frida-server`,
-                        { timeout: 30000 }, () => resolve());
-                });
-                await new Promise((resolve) => {
-                    exec(`"${adb}" -s ${deviceId} shell "su -c 'chmod +x /data/local/tmp/frida-server'"`,
-                        { timeout: 10000 }, () => resolve());
-                });
-            }
-
-            await new Promise((resolve) => {
-                exec(`"${adb}" -s ${deviceId} shell "su -c 'pkill frida-server 2>/dev/null; sleep 1; nohup /data/local/tmp/frida-server &'"`,
-                    { timeout: 15000 }, () => resolve());
-            });
-            console.log('[Frida] frida-server started on phone');
-
-            await new Promise(r => setTimeout(r, 2000));
-
-            await new Promise((resolve) => {
-                exec(`"${adb}" -s ${deviceId} forward tcp:27042 tcp:27042`,
-                    { timeout: 10000 }, () => resolve());
-            });
-
-            console.log(`[Frida] Injecting into ${packageName}...`);
-            const { processo: fridaProc, erro: erroDoFrida } = await this.iniciarFrida(['-U', '-f', packageName, '-l', scriptPath, '--runtime=v8']);
-            if (erroDoFrida) return { success: false, error: erroDoFrida };
-
-            fridaProc.stdout.on('data', (d) => {
-                const msg = d.toString().trim();
-                console.log('[Frida]', msg);
-                if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-                    this.mainWindow.webContents.send('physical-mobile:frida-log', msg);
-                }
-            });
-
-            fridaProc.stderr.on('data', (d) => console.warn('[Frida stderr]', d.toString().trim()));
-            fridaProc.on('exit', (code) => console.log(`[Frida] Process exited: ${code}`));
-
-            this._fridaProcess = fridaProc;
-
-            return {
-                success: true,
-                message: `⚡ Frida injected into ${appName} (${packageName}). Camera replaced!`,
-                package: packageName,
-            };
-
-        } catch (err) {
-            console.error('[Frida] fridaInject error:', err);
-            return { success: false, error: err.message };
-        }
+        return injetarFrida(this, deviceId, appName);
     }
 
     faltaDoCelularAndroid(adb, deviceId) {
-        if (!fs.existsSync(adb)) return Promise.resolve('ADB não encontrado.');
-        return new Promise((resolve) => {
-            execFile(adb, ['-s', String(deviceId), 'get-state'], { timeout: 10000 }, (err, stdout) => {
-                const conectado = !err && String(stdout).trim() === 'device';
-                resolve(conectado ? null : `Celular ${deviceId} não está conectado pelo ADB.`);
-            });
-        });
+        return conferirCelularNoAdb(adb, deviceId);
     }
 
     iniciarFrida(argumentos) {
-        const processo = spawn('frida', argumentos, { detached: false, stdio: ['ignore', 'pipe', 'pipe'] });
-        return new Promise((resolve) => {
-            processo.once('spawn', () => resolve({ processo }));
-            processo.on('error', (err) => {
-                console.error('[Frida] spawn:', err.message);
-                resolve({ erro: err.code === 'ENOENT' ? 'Frida não encontrado neste computador.' : err.message });
-            });
-        });
+        return iniciarProcessoDoFrida(argumentos);
     }
 }
 
