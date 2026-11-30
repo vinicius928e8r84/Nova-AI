@@ -6,11 +6,14 @@ const path  = require('path');
 const fs    = require('fs');
 const crypto = require('crypto');
 const os    = require('os');
-const { findBundledChromiumExecutable, primeiroCaminhoExistente } = require('./platform-utils');
-const { prepararPagina, abrirUrlPedida, conectarAoChrome, gerarAmbiente, recursosDesligadosDoChrome, encerrarChrome } = require('./global-spoof-abertura');
+const { prepararPagina, abrirUrlPedida, conectarAoChrome, encerrarChrome } = require('./global-spoof-abertura');
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
 const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
+const {
+    limparChromesOrfaos, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
+    iniciarAudioFalso, portaDeDepuracao, abrirChrome,
+} = require('./global-spoof-chrome');
 
 class GlobalSpoofService {
     constructor(mainWindow, app, browserFarmService) {
@@ -60,20 +63,7 @@ class GlobalSpoofService {
             return { success: false, error: 'Already hijacking.' };
         }
 
-        try {
-            console.log('[GlobalSpoof] Checking for orphaned Nova Chrome processes...');
-            const { execSync, spawnSync } = require('child_process');
-            if (process.platform === 'darwin') {
-                const r = spawnSync('pkill', ['-f', '--', require('./paridade-utils').MAC_CAM_SPOOF_KILL_PATTERN], { timeout: 5000 });
-                if (r.error || r.status > 1) console.error('[GlobalSpoof] Failed to run Chrome cleanup:', r.error ? r.error.message : `pkill status ${r.status}`);
-            } else {
-                const cleanupCmd = `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*nova_webcam_hijack*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
-                execSync(`powershell -NoProfile -Command "${cleanupCmd}"`, { stdio: 'ignore', timeout: 15000 });
-                console.log('[GlobalSpoof] Cleaned up orphaned Nova Chrome instances via PowerShell.');
-            }
-        } catch (cleanupErr) {
-            console.error('[GlobalSpoof] Failed to run Chrome cleanup:', cleanupErr.message);
-        }
+        limparChromesOrfaos();
 
         const device    = settings.device || { id: 'desktop', ua: '', res: '1920,1080', dpr: 1 };
         const targetUrl = (settings.url || '').trim();
@@ -98,10 +88,7 @@ class GlobalSpoofService {
         const { servidor: proxyServer, usuario: proxyUser, senha: proxyPass } = lerProxy(activeProfile.proxy);
         const isMobile = ehCelular(activeProfile);
 
-        const profileRoot = path.join(this.app.getPath('userData'), 'farm_profiles');
-        const profileDir  = path.join(profileRoot, profileName);
-        if (!fs.existsSync(profileRoot)) fs.mkdirSync(profileRoot, { recursive: true });
-        if (!fs.existsSync(profileDir)) fs.mkdirSync(profileDir, { recursive: true });
+        const profileDir = prepararPastaDoPerfil(this.app, profileName);
 
         this.currentDevice   = device;
         this.currentRegional = settings.regional || {};
@@ -128,74 +115,13 @@ class GlobalSpoofService {
         const falhaDoClipe = await converterClipe(this, buffer, settings.rotate || 0, camera);
         if (falhaDoClipe) return falhaDoClipe;
 
+        const argumentosDoAudio = await iniciarAudioFalso(this, settings.audioPath);
         const chromeArgs = [
-            `--use-fake-device-for-media-stream`,
-            `--use-fake-ui-for-media-stream`,
-            `--use-file-for-fake-video-capture=${this.y4mPath}`,
-            `--user-data-dir=${profileDir}`,
-            `--window-size=${winW},${winH}`,
-            `--window-position=100,100`,
-            `--disable-notifications`,
-            `--hide-scrollbars`,
-            `--lang=en-US`,
-            `--no-first-run`,
-            `--no-default-browser-check`,
-            `--disable-blink-features=AutomationControlled`,
-            `--force-webrtc-ip-handling-policy=default_public_interface_only`,
-            `--password-store=basic`,
-            `--use-mock-keychain`,
-            `--disable-background-mode`,
-            `--disable-background-networking`,
-            recursosDesligadosDoChrome(process.platform)
+            ...argumentosBasicosDoChrome(this.y4mPath, profileDir, janela),
+            ...argumentosDoPerfil(activeProfile, device.ua, proxyServer),
+            'about:blank',
+            ...argumentosDoAudio,
         ];
-
-        if (proxyServer) {
-            chromeArgs.push(`--proxy-server=${proxyServer}`);
-        }
-
-        if (device.ua) {
-            chromeArgs.push(`--user-agent=${device.ua}`);
-        }
-
-        if (isMobile) {
-            chromeArgs.push(`--force-device-scale-factor=1`); 
-            chromeArgs.push(`--high-dpi-support=1`);
-            chromeArgs.push(`--touch-events=enabled`);
-            chromeArgs.push(`--enable-touch-drag-drop`);
-        }
-
-        if (activeProfile && (activeProfile.windowMode === 'maximized' || activeProfile.platform === 'windows' || activeProfile.platform === 'linux')) {
-            if (!activeProfile.screenResolution || activeProfile.screenResolution === 'Based on User-Agent' || activeProfile.screenResolution === '1920x1080') {
-                chromeArgs.push('--start-maximized');
-            }
-        }
-
-        chromeArgs.push('about:blank');
-
-        let audioFile = settings.audioPath;
-        if (!audioFile) {
-            audioFile = path.join(this.tempDir, 'room_ambience.wav');
-            if (!fs.existsSync(audioFile)) {
-                const audioArgs = [
-                    '-f', 'lavfi', '-i', 'anoisesrc=a=0.01:c=white:r=48000', 
-                    '-t', '15', '-ac', '1', '-ar', '48000', audioFile
-                ];
-                await gerarAmbiente(spawn, this.ffmpegPath, audioArgs);
-            }
-        }
-
-        if (audioFile && fs.existsSync(audioFile)) {
-            chromeArgs.push(`--use-file-for-fake-audio-capture=${audioFile}`);
-            try {
-                const psCommand = `$wmp = New-Object -ComObject wmplayer.ocx; $wmp.URL = '${audioFile.replace(/'/g, "''")}'; $wmp.settings.setMode('loop', $true); $wmp.controls.play(); while($wmp.playState -ne 1){ Start-Sleep -Seconds 1 }`;
-                this.ffplayProcess = process.platform === 'darwin' ? spawn('/usr/bin/afplay', [audioFile]) : spawn('powershell', ['-WindowStyle', 'Hidden', '-Command', psCommand], {
-                    windowsHide: true,
-                    detached: false,
-                    stdio: 'ignore'
-                });
-                this.ffplayProcess.on('error', () => {});
-            } catch (err) {}
-        }
 
         const randDeviceId = crypto.randomBytes(32).toString('hex');
         const randGroupId = crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex');
@@ -803,17 +729,10 @@ applyStealth(window);
             chromeArgs.push(`--disable-extensions-except=${extDir}`);
         }
 
-        const debugPort = 9222 + Math.floor(Math.random() * 1000);
+        const debugPort = portaDeDepuracao();
         chromeArgs.push(`--remote-debugging-port=${debugPort}`);
 
-        this.chromeProcess = spawn(chromePath, chromeArgs, {
-            detached: true,
-            stdio: 'ignore',
-            windowsHide: false,
-            env: { ...process.env, ATTACH_DEBUGGER: 'true' }
-        });
-        this.chromeProcess.unref();
-        this.chromePid = this.chromeProcess.pid;
+        abrirChrome(this, chromePath, chromeArgs);
 
         (async () => {
             try {
@@ -1113,114 +1032,7 @@ applyStealth(window);
     }
 
     _findChrome(browserChoice = 'chrome') {
-        if (process.platform === "darwin") {
-            return require('./mac-native').browser(browserChoice);
-        }
-
-        let resolvedPath = null;
-        if (this.browserFarmService) {
-            if (browserChoice === 'chrome') {
-                resolvedPath = this.browserFarmService.getChromeExecutablePath();
-            } else if (browserChoice === 'brave') {
-                resolvedPath = this.browserFarmService.getBraveExecutablePath();
-            } else if (browserChoice === 'vivaldi') {
-                resolvedPath = this.browserFarmService.getVivaldiExecutablePath();
-            } else if (browserChoice === 'firefox') {
-                resolvedPath = this.browserFarmService.getFirefoxExecutablePath();
-            }
-            if (resolvedPath && fs.existsSync(resolvedPath)) {
-                return resolvedPath;
-            }
-        }
-
-        const isPackaged = this.app ? this.app.isPackaged : false;
-        const baseBrowsersPath = isPackaged
-            ? path.join(process.resourcesPath, 'browsers')
-            : path.join(process.cwd(), 'browsers');
-
-        let searchPaths = [];
-        if (browserChoice === 'chrome') {
-            searchPaths = [
-                path.join(baseBrowsersPath, 'chrome', 'chrome.exe'),
-                'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-                'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-                path.join(os.homedir(), 'AppData\\Local\\Google\\Chrome\\Application\\chrome.exe'),
-                findBundledChromiumExecutable([baseBrowsersPath]),
-            ];
-        } else if (browserChoice === 'brave') {
-            searchPaths = [
-                path.join(baseBrowsersPath, 'brave', 'brave.exe'),
-                'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
-                'C:\\Program Files (x86)\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
-                path.join(os.homedir(), 'AppData\\Local\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'),
-            ];
-        } else if (browserChoice === 'vivaldi') {
-            searchPaths = [
-                path.join(baseBrowsersPath, 'vivaldi', 'vivaldi.exe'),
-                path.join(os.homedir(), 'AppData\\Local\\Vivaldi\\Application\\vivaldi.exe'),
-                'C:\\Program Files\\Vivaldi\\Application\\vivaldi.exe',
-                'C:\\Program Files (x86)\\Vivaldi\\Application\\vivaldi.exe'
-            ];
-        } else if (browserChoice === 'firefox') {
-            searchPaths = [
-                path.join(baseBrowsersPath, 'firefox', 'firefox.exe'),
-                'C:\\Program Files\\Mozilla Firefox\\firefox.exe',
-                'C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe',
-                path.join(os.homedir(), 'AppData\\Local\\Mozilla Firefox\\firefox.exe'),
-            ];
-        }
-
-        const doNavegadorPedido = primeiroCaminhoExistente(searchPaths);
-        if (doNavegadorPedido) return doNavegadorPedido;
-
-        const fallbackOrders = ['chrome', 'brave', 'vivaldi', 'firefox'];
-        for (const fb of fallbackOrders) {
-            if (fb === browserChoice) continue;
-            let fbPath = null;
-            if (this.browserFarmService) {
-                if (fb === 'chrome') fbPath = this.browserFarmService.getChromeExecutablePath();
-                else if (fb === 'brave') fbPath = this.browserFarmService.getBraveExecutablePath();
-                else if (fb === 'vivaldi') fbPath = this.browserFarmService.getVivaldiExecutablePath();
-                else if (fb === 'firefox') fbPath = this.browserFarmService.getFirefoxExecutablePath();
-            }
-            if (fbPath && fs.existsSync(fbPath)) return fbPath;
-
-            let fbPaths = [];
-            if (fb === 'chrome') {
-                fbPaths = [
-                    path.join(baseBrowsersPath, 'chrome', 'chrome.exe'),
-                    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-                    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-                    path.join(os.homedir(), 'AppData\\Local\\Google\\Chrome\\Application\\chrome.exe'),
-                    findBundledChromiumExecutable([baseBrowsersPath]),
-                ];
-            } else if (fb === 'brave') {
-                fbPaths = [
-                    path.join(baseBrowsersPath, 'brave', 'brave.exe'),
-                    'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
-                    'C:\\Program Files (x86)\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
-                    path.join(os.homedir(), 'AppData\\Local\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'),
-                ];
-            } else if (fb === 'vivaldi') {
-                fbPaths = [
-                    path.join(baseBrowsersPath, 'vivaldi', 'vivaldi.exe'),
-                    path.join(os.homedir(), 'AppData\\Local\\Vivaldi\\Application\\vivaldi.exe'),
-                    'C:\\Program Files\\Vivaldi\\Application\\vivaldi.exe',
-                    'C:\\Program Files (x86)\\Vivaldi\\Application\\vivaldi.exe'
-                ];
-            } else if (fb === 'firefox') {
-                fbPaths = [
-                    path.join(baseBrowsersPath, 'firefox', 'firefox.exe'),
-                    'C:\\Program Files\\Mozilla Firefox\\firefox.exe',
-                    'C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe',
-                    path.join(os.homedir(), 'AppData\\Local\\Mozilla Firefox\\firefox.exe'),
-                ];
-            }
-            const doAlternativo = primeiroCaminhoExistente(fbPaths);
-            if (doAlternativo) return doAlternativo;
-        }
-
-        return null;
+        return acharNavegador(this, browserChoice);
     }
 
     async spoofRegistryName() {
