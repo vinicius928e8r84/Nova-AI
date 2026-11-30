@@ -58,21 +58,22 @@ async function esperarQue(condicao, prazo) {
 }
 
 function registroDaJanelaPrincipal(palco) {
-  const guardarOTamanhoDaJanela = fala => {
-    const janela = palco.servico.profileWindows.get(fala.perfil);
-    if (!janela || janela.isDestroyed()) return;
-    palco.janelas.push({ perfil: fala.perfil, titulo: janela.getTitle(), tamanho: janela.getSize() });
-  };
   const anotar = (canal, dado) => {
     if (canal !== 'farm:log') {
       palco.eventos.push({ canal, ...dado });
       return;
     }
-    const fala = { canal, perfil: dado.profileId, tipo: dado.type, fala: dado.msg };
-    palco.eventos.push(fala);
-    if (dado.msg.includes('Page loaded')) guardarOTamanhoDaJanela(fala);
+    palco.eventos.push({ canal, perfil: dado.profileId, tipo: dado.type, fala: dado.msg });
   };
   return { isDestroyed: () => false, webContents: { send: anotar } };
+}
+
+function janelasQueAnotam(palco, janelas) {
+  const guardar = janelas.set.bind(janelas);
+  janelas.set = (perfil, janela) => {
+    palco.janelas.push({ perfil, titulo: janela.getTitle(), tamanho: janela.getSize() });
+    return guardar(perfil, janela);
+  };
 }
 
 async function lancarSemJanela(original, pasta, opcoes) {
@@ -147,7 +148,7 @@ function resumoDoCenario(palco, ids) {
   return {
     perfis: servico.profiles.map(({ id, status, lastRun, email }) => ({ id, status, temData: Boolean(lastRun), email })),
     cliques: [...palco.cliques].sort(),
-    janelas: palco.janelas,
+    janelas: [...palco.janelas],
     contextos: [...servico.playwrightContexts.keys()],
     janelasAbertas: [...servico.profileWindows.keys()],
     emUso: [...servico.activeRunProfiles],
@@ -201,6 +202,7 @@ function montarOServico(palco) {
   const servico = new Servico(registroDaJanelaPrincipal(palco));
   for (const [metodo, caminho] of Object.entries(EXECUTAVEIS)) servico[metodo] = () => caminho;
   servico.profiles = [];
+  janelasQueAnotam(palco, servico.profileWindows);
   return servico;
 }
 
