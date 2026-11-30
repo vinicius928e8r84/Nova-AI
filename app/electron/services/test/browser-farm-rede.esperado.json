@@ -42,11 +42,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -56,23 +59,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -100,10 +87,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -113,11 +96,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -127,23 +113,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -171,10 +141,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -184,11 +150,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -235,11 +204,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -286,11 +258,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -300,23 +275,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -344,10 +303,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -357,11 +312,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -408,11 +366,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -459,11 +420,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -510,11 +474,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -524,23 +491,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  ""
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -568,10 +519,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -581,11 +528,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -595,23 +545,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  ""
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -639,10 +573,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -652,11 +582,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -703,11 +636,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -717,23 +653,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -761,10 +681,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -774,11 +690,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -788,23 +707,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -832,10 +735,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -845,11 +744,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -859,23 +761,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "a",
-                  ""
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -903,10 +789,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -916,11 +798,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -930,23 +815,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "p"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -974,10 +843,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -987,11 +852,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1038,11 +906,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1089,11 +960,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1140,11 +1014,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1191,11 +1068,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1205,23 +1085,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1249,10 +1113,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1262,11 +1122,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1313,11 +1176,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1327,23 +1193,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "1]",
-                  "8080"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1371,10 +1221,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1384,11 +1230,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1435,11 +1284,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1486,11 +1338,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1500,23 +1355,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1544,10 +1383,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1557,11 +1392,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1571,23 +1409,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1615,10 +1437,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1628,11 +1446,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1679,11 +1500,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1784,23 +1608,7 @@
         "error": "Bad status code: 199"
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1828,10 +1636,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1841,11 +1645,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1855,23 +1662,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1899,10 +1690,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1912,11 +1699,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1926,23 +1716,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -1970,10 +1744,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -1983,11 +1753,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -1997,23 +1770,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2041,10 +1798,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2054,11 +1807,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2068,23 +1824,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2112,10 +1852,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2125,11 +1861,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2140,23 +1879,7 @@
         "error": "Bad status code: 400"
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2184,10 +1907,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2197,11 +1916,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2212,23 +1934,7 @@
         "error": "Bad status code: 404"
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2256,10 +1962,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2269,11 +1971,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2284,23 +1989,7 @@
         "error": "Bad status code: 407"
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2328,10 +2017,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2341,11 +2026,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2356,23 +2044,7 @@
         "error": "Bad status code: 500"
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -2400,10 +2072,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -2413,11 +2081,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2483,11 +2154,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2535,11 +2209,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -2587,14 +2264,243 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
+      ],
+      [
+        "requisicao.abort"
+      ]
+    ]
+  },
+  "verificar proxy: resposta depois do prazo não vale": {
+    "resultado": {
+      "resultado": {
+        "ok": false,
+        "error": "Connection timeout"
+      },
+      "tratadores": {
+        "persist:farm_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "https://clients3.google.com/generate_204",
+          "session": "persist:farm_profile_01",
+          "redirect": "follow"
+        }
       ],
       [
         "requisicao.end"
       ],
       [
+        "setTimeout",
+        5000
+      ],
+      [
         "requisicao.abort"
+      ]
+    ]
+  },
+  "verificar proxy: o proxy pede o login: usuário e senha saem pela requisição": {
+    "resultado": {
+      "resultado": {
+        "ok": true
+      },
+      "tratadores": {
+        "persist:farm_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "https://clients3.google.com/generate_204",
+          "session": "persist:farm_profile_01",
+          "redirect": "follow"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        5000
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "requisicao.login",
+        "usuario",
+        "senha"
+      ],
+      [
+        "clearTimeout"
+      ]
+    ]
+  },
+  "verificar proxy: o pedido de login que não é do proxy fica sem resposta": {
+    "resultado": {
+      "resultado": {
+        "ok": false,
+        "error": "Connection timeout"
+      },
+      "tratadores": {
+        "persist:farm_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "https://clients3.google.com/generate_204",
+          "session": "persist:farm_profile_01",
+          "redirect": "follow"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        5000
+      ],
+      [
+        "requisicao.abort"
+      ]
+    ]
+  },
+  "verificar proxy: proxy sem usuário não responde ao pedido de login": {
+    "resultado": {
+      "resultado": {
+        "ok": true
+      },
+      "tratadores": {
+        "persist:farm_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.removeAllListeners",
+        "login"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "https://clients3.google.com/generate_204",
+          "session": "persist:farm_profile_01",
+          "redirect": "follow"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        5000
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "clearTimeout"
       ]
     ]
   },
@@ -2641,11 +2547,17 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
+      ],
+      [
+        "clearTimeout"
       ]
     ]
   },
@@ -2693,11 +2605,17 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
+      ],
+      [
+        "clearTimeout"
       ]
     ]
   },
@@ -2744,11 +2662,17 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
+      ],
+      [
+        "clearTimeout"
       ]
     ]
   },
@@ -2796,117 +2720,17 @@
         }
       ],
       [
-        "requisicao.setTimeout",
-        5000
-      ],
-      [
-        "requisicao.end"
-      ]
-    ]
-  },
-  "verificar proxy: resposta e tempo esgotado depois: ainda aborta, vale a resposta": {
-    "resultado": {
-      "resultado": {
-        "ok": true
-      },
-      "tratadores": {
-        "persist:farm_profile_01": []
-      }
-    },
-    "perfis": [
-      {
-        "id": "profile_01",
-        "status": "<undefined>",
-        "email": "<undefined>"
-      }
-    ],
-    "sorteios": 0,
-    "chamadas": [
-      [
-        "session.fromPartition",
-        "persist:farm_profile_01",
-        "<undefined>"
-      ],
-      [
-        "session.removeAllListeners",
-        "login"
-      ],
-      [
-        "session.setProxy",
-        {
-          "proxyRules": "http://proxy.test:80"
-        }
-      ],
-      [
-        "net.request",
-        {
-          "method": "GET",
-          "url": "https://clients3.google.com/generate_204",
-          "session": "persist:farm_profile_01",
-          "redirect": "follow"
-        }
-      ],
-      [
-        "requisicao.setTimeout",
-        5000
-      ],
-      [
-        "requisicao.end"
-      ]
-    ]
-  },
-  "verificar proxy: tempo esgotado e resposta depois: vale o tempo esgotado": {
-    "resultado": {
-      "resultado": {
-        "ok": false,
-        "error": "Connection timeout"
-      },
-      "tratadores": {
-        "persist:farm_profile_01": []
-      }
-    },
-    "perfis": [
-      {
-        "id": "profile_01",
-        "status": "<undefined>",
-        "email": "<undefined>"
-      }
-    ],
-    "sorteios": 0,
-    "chamadas": [
-      [
-        "session.fromPartition",
-        "persist:farm_profile_01",
-        "<undefined>"
-      ],
-      [
-        "session.removeAllListeners",
-        "login"
-      ],
-      [
-        "session.setProxy",
-        {
-          "proxyRules": "http://proxy.test:80"
-        }
-      ],
-      [
-        "net.request",
-        {
-          "method": "GET",
-          "url": "https://clients3.google.com/generate_204",
-          "session": "persist:farm_profile_01",
-          "redirect": "follow"
-        }
-      ],
-      [
-        "requisicao.setTimeout",
-        5000
-      ],
-      [
         "requisicao.end"
       ],
       [
-        "requisicao.abort"
+        "setTimeout",
+        5000
+      ],
+      [
+        "clearTimeout"
+      ],
+      [
+        "clearTimeout"
       ]
     ]
   },
@@ -2980,7 +2804,7 @@
       ]
     ]
   },
-  "verificar proxy: duas verificações seguidas deixam um tratador só": {
+  "verificar proxy: duas verificações seguidas não deixam tratador de login na sessão": {
     "resultado": {
       "primeira": {
         "ok": true
@@ -2989,23 +2813,7 @@
         "ok": true
       },
       "tratadores": {
-        "persist:farm_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_profile_01": []
       }
     },
     "perfis": [
@@ -3033,10 +2841,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -3046,11 +2850,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ],
       [
         "session.fromPartition",
@@ -3068,10 +2875,6 @@
         }
       ],
       [
-        "session.on",
-        "login"
-      ],
-      [
         "net.request",
         {
           "method": "GET",
@@ -3081,11 +2884,14 @@
         }
       ],
       [
-        "requisicao.setTimeout",
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
         5000
       ],
       [
-        "requisicao.end"
+        "clearTimeout"
       ]
     ]
   },
@@ -3369,23 +3175,7 @@
         "locale": "en-US"
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -3407,10 +3197,6 @@
         {
           "proxyRules": "http://proxy.test:8080"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -3439,23 +3225,7 @@
         "locale": "en-US"
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -3477,10 +3247,6 @@
         {
           "proxyRules": "http://proxy.test:8080"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -3609,23 +3375,7 @@
         "locale": "en-US"
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -3647,10 +3397,6 @@
         {
           "proxyRules": "socks5://proxy.test:1080"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -3779,23 +3525,7 @@
         "locale": "en-US"
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -3817,10 +3547,6 @@
         {
           "proxyRules": "x://proxy.test:1"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -5084,7 +4810,7 @@
       ]
     ]
   },
-  "geolocalização: duas consultas seguidas somam um tratador cada": {
+  "geolocalização: duas consultas seguidas não deixam tratador de login na sessão": {
     "resultado": {
       "primeira": {
         "timezone": "America/Sao_Paulo",
@@ -5101,38 +4827,7 @@
         "locale": "en-US"
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          },
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -5154,10 +4849,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -5186,8 +4877,97 @@
         }
       ],
       [
-        "session.on",
-        "login"
+        "net.request",
+        {
+          "method": "GET",
+          "url": "http://ip-api.com/json",
+          "session": "persist:farm_geo_profile_01"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        3000
+      ]
+    ]
+  },
+  "geolocalização: o proxy pede o login: usuário e senha saem pela requisição": {
+    "resultado": {
+      "resultado": null,
+      "tratadores": {
+        "persist:farm_geo_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_geo_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
+      ],
+      [
+        "net.request",
+        {
+          "method": "GET",
+          "url": "http://ip-api.com/json",
+          "session": "persist:farm_geo_profile_01"
+        }
+      ],
+      [
+        "requisicao.end"
+      ],
+      [
+        "setTimeout",
+        3000
+      ],
+      [
+        "requisicao.login",
+        "usuario",
+        "senha"
+      ]
+    ]
+  },
+  "geolocalização: o pedido de login que não é do proxy fica sem resposta": {
+    "resultado": {
+      "resultado": null,
+      "tratadores": {
+        "persist:farm_geo_profile_01": []
+      }
+    },
+    "perfis": [
+      {
+        "id": "profile_01",
+        "status": "<undefined>",
+        "email": "<undefined>"
+      }
+    ],
+    "sorteios": 0,
+    "chamadas": [
+      [
+        "session.fromPartition",
+        "persist:farm_geo_profile_01",
+        "<undefined>"
+      ],
+      [
+        "session.setProxy",
+        {
+          "proxyRules": "http://proxy.test:80"
+        }
       ],
       [
         "net.request",
@@ -10507,23 +10287,7 @@
         "success": true
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -10553,10 +10317,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -10660,23 +10420,7 @@
         "success": true
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -10706,10 +10450,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -10807,23 +10547,7 @@
     "resultado": {
       "resultado": "<undefined>",
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -10853,10 +10577,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -11018,23 +10738,7 @@
     "resultado": {
       "resultado": "<undefined>",
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -11064,10 +10768,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
