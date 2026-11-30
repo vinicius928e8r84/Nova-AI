@@ -150,11 +150,18 @@ function semOQueMudaComOTempo(fase) {
   return { ...fase, fumaca, registro };
 }
 
+function trechoQueDifere(main, head) {
+  let inicio = 0;
+  while (main[inicio] === head[inicio]) inicio += 1;
+  const desde = Math.max(0, inicio - 60);
+  return `a partir do caractere ${inicio}: main ${main.slice(desde, inicio + 180)}, head ${head.slice(desde, inicio + 180)}`;
+}
+
 const ehObjeto = valor => valor !== null && typeof valor === 'object';
 
 function diferencasEntre(main, head, caminho = '') {
   if (JSON.stringify(main) === JSON.stringify(head)) return [];
-  if (!ehObjeto(main) || !ehObjeto(head)) return [`${caminho}: main ${JSON.stringify(main).slice(0, 240)}, head ${JSON.stringify(head).slice(0, 240)}`];
+  if (!ehObjeto(main) || !ehObjeto(head)) return [`${caminho}: ${trechoQueDifere(JSON.stringify(main), JSON.stringify(head))}`];
   const chaves = [...new Set([...Object.keys(main), ...Object.keys(head)])];
   return chaves.flatMap(chave => diferencasEntre(main[chave], head[chave], `${caminho}.${chave}`));
 }
