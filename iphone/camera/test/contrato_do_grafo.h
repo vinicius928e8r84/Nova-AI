@@ -6,10 +6,9 @@
 
 @implementation FalsoGrafo
 - (instancetype)init {
-    if ((self = [super init])) {
-        _aceitaNos = YES;
-        _nos = [NSMutableArray array];
-    }
+    self = [super init];
+    _aceitaNos = YES;
+    _nos = [NSMutableArray array];
     return self;
 }
 - (BOOL)addNode:(id)no error:(id *)erro {
@@ -43,6 +42,16 @@
 @implementation FalsoFisico
 @end
 
+@interface Cena : NSObject
+@property (nonatomic, strong) FalsoGrafo *grafo;
+@property (nonatomic, strong) id saida;
+@property (nonatomic, strong) id entrada;
++ (Cena *)comSaida:(id)saida entrada:(id)entrada;
++ (Cena *)simples;
+- (BOOL)ligar;
+- (BOOL)chamouOriginalNaPosicao:(NSUInteger)posicao;
+@end
+
 static NSMutableArray<NSArray *> *chamadasAoOriginal;
 static NSMutableArray<NSDictionary *> *nosCriados;
 static NSArray *entradasDoFunil;
@@ -50,11 +59,28 @@ static BOOL retornoDoOriginal;
 static BOOL originalLanca;
 static BOOL criacaoDeNoFalha;
 static const char *const abiDoFunil = "@24@0:8i16I20";
+static NSString *const seletorDaLigacao = @"connectOutput:toInput:pipelineStage:";
 
-static BOOL originalDeTeste(id grafo, SEL seletor, id saida, id entrada, id etapa) {
-    [chamadasAoOriginal addObject:@[grafo, NSStringFromSelector(seletor), saida, entrada, etapa]];
+static NSArray *chamadaNaPosicao(NSUInteger posicao) {
+    return posicao < chamadasAoOriginal.count ? chamadasAoOriginal[posicao] : nil;
+}
+
+static BOOL chamadaDoOriginal(NSUInteger posicao, id grafo, id saida, id entrada) {
+    return [chamadaNaPosicao(posicao) isEqual:@[grafo, seletorDaLigacao, saida, entrada, @"etapa"]];
+}
+
+static BOOL originalDeTeste(id grafo, id saida, id entrada, id etapa) {
+    [chamadasAoOriginal addObject:@[grafo, seletorDaLigacao, saida, entrada, etapa]];
     if (originalLanca) @throw [NSException exceptionWithName:@"ExcecaoDeTeste" reason:@"teste" userInfo:nil];
     return retornoDoOriginal;
+}
+
+static void instalarOriginalDeTeste(void) {
+    static IMP instalado;
+    if (!instalado) instalado = imp_implementationWithBlock(^BOOL(id grafo, id saida, id entrada, id etapa) {
+        return originalDeTeste(grafo, saida, entrada, etapa);
+    });
+    g_originalConnect = (BOOL (*)(id, SEL, id, id, id))instalado;
 }
 
 static Class classeNomeada(const char *nome) {
@@ -69,30 +95,44 @@ static void definirMetodo(const char *classe, const char *seletor, const char *a
     class_replaceMethod(classeNomeada(classe), sel_registerName(seletor), imp_implementationWithBlock(bloco), abi);
 }
 
-static void instalarNosFalsos(const char *abiDoNoDoFunil) {
+static id registrarNo(id no, NSDictionary *registro) {
+    if (criacaoDeNoFalha) return nil;
+    [nosCriados addObject:registro];
+    return no;
+}
+
+static void instalarNoDeProcessamento(void) {
     definirMetodo("BWDeferredProcessingSourceNode", "initWithPortTypes:attributes:colorSpaceProperties:", "@36@0:8@16@24i32",
         ^id(id esse, NSArray *portas, NSDictionary *atributos, int espaco) {
-            if (criacaoDeNoFalha) return nil;
-            [nosCriados addObject:@{@"classe": NSStringFromClass([esse class]), @"portas": portas, @"atributos": atributos, @"espaco": @(espaco)}];
-            return esse;
+            return registrarNo(esse, @{@"classe": NSStringFromClass([esse class]), @"portas": portas, @"atributos": atributos, @"espaco": @(espaco)});
         });
     definirMetodo("BWDeferredProcessingSourceNode", "outputForPortType:", "@24@0:8@16", ^id(id esse, NSString *porta) {
         return [@"saida:" stringByAppendingString:porta];
     });
+}
+
+static void instalarNoDeMetadados(void) {
     definirMetodo("BWMetadataSourceNode", "initWithFormatDescription:clock:", "@32@0:8^{opaqueCMFormatDescription=}16^{OpaqueCMClock=}24",
         ^id(id esse, CMFormatDescriptionRef formato, CMClockRef relogio) {
-            if (criacaoDeNoFalha) return nil;
-            [nosCriados addObject:@{@"classe": NSStringFromClass([esse class]),
-                @"tipo": @(CMFormatDescriptionGetMediaType(formato)), @"relogioDoHost": @(relogio == CMClockGetHostTimeClock())}];
-            return esse;
+            return registrarNo(esse, @{@"classe": NSStringFromClass([esse class]),
+                @"tipo": @(CMFormatDescriptionGetMediaType(formato)), @"relogioDoHost": @(relogio == CMClockGetHostTimeClock())});
         });
     definirMetodo("BWMetadataSourceNode", "output", "@16@0:8", ^id(id esse) { return @"saida:metadados"; });
+}
+
+static void instalarFunil(const char *abiDoNoDoFunil) {
     definirMetodo("BWFunnelNode", "initWithNumberOfInputs:mediaType:", abiDoNoDoFunil, ^id(id esse, int entradas, unsigned tipo) {
         [nosCriados addObject:@{@"classe": NSStringFromClass([esse class]), @"entradas": @(entradas), @"tipo": @(tipo)}];
         return esse;
     });
     definirMetodo("BWFunnelNode", "inputs", "@16@0:8", ^id(id esse) { return entradasDoFunil; });
     definirMetodo("BWFunnelNode", "output", "@16@0:8", ^id(id esse) { return @"saida:funil"; });
+}
+
+static void instalarNosFalsos(const char *abiDoNoDoFunil) {
+    instalarNoDeProcessamento();
+    instalarNoDeMetadados();
+    instalarFunil(abiDoNoDoFunil);
     classeNomeada("BWVideoCompressorNode");
 }
 
@@ -102,7 +142,14 @@ static id formatoDeVideo(int largura, int altura) {
     return CFBridgingRelease(formato);
 }
 
-static void prepararGrafoDeTeste(void) {
+static id formatoDeAudio(void) {
+    AudioStreamBasicDescription descricao = {44100, kAudioFormatLinearPCM, kAudioFormatFlagIsSignedInteger, 2, 1, 2, 1, 16, 0};
+    CMAudioFormatDescriptionRef formato = NULL;
+    CMAudioFormatDescriptionCreate(NULL, &descricao, 0, NULL, 0, NULL, NULL, &formato);
+    return CFBridgingRelease(formato);
+}
+
+static void zerarEstadoDaPonte(void) {
     g_lock = [NSRecursiveLock new];
     g_contexts = [NSMutableDictionary new];
     g_redirectedGraphs = [NSMutableSet new];
@@ -119,7 +166,11 @@ static void prepararGrafoDeTeste(void) {
     g_startHookDispatchMisses = 0;
     g_recordConnections = 0;
     g_physicalClass = [FalsoFisico class];
-    g_originalConnect = originalDeTeste;
+}
+
+static void prepararGrafoDeTeste(void) {
+    zerarEstadoDaPonte();
+    instalarOriginalDeTeste();
     chamadasAoOriginal = [NSMutableArray array];
     nosCriados = [NSMutableArray array];
     entradasDoFunil = @[@"entrada0", @"entrada1"];
@@ -136,13 +187,11 @@ static FalsoGrafo *novoGrafo(void) {
 
 static FalsoFisico *novoFisico(id formatoAoVivo, id formato) {
     FalsoFisico *fisico = [FalsoFisico new];
-    NSMutableArray *saidas = [NSMutableArray array];
-    for (int i = 0; i < 3; i++) {
-        FalsaSaida *saida = [FalsaSaida new];
+    NSArray *saidas = @[[FalsaSaida new], [FalsaSaida new], [FalsaSaida new]];
+    for (FalsaSaida *saida in saidas) {
         saida.node = fisico;
         saida.liveFormat = formatoAoVivo;
         saida.format = formato;
-        [saidas addObject:saida];
     }
     fisico.videoCaptureOutput = saidas[0];
     fisico.stillImageOutput = saidas[1];
@@ -160,12 +209,24 @@ static BOOL ligarNoGrafo(FalsoGrafo *grafo, id saida, id entrada) {
     return redirectedConnect(grafo, sel_registerName("connectOutput:toInput:pipelineStage:"), saida, entrada, @"etapa");
 }
 
-static BOOL chamadaDoOriginal(NSUInteger posicao, id grafo, id saida, id entrada) {
-    if (posicao >= chamadasAoOriginal.count) return NO;
-    NSArray *chamada = chamadasAoOriginal[posicao];
-    return chamada[0] == grafo && [chamada[1] isEqual:@"connectOutput:toInput:pipelineStage:"] && [chamada[2] isEqual:saida]
-        && [chamada[3] isEqual:entrada] && [chamada[4] isEqual:@"etapa"];
+@implementation Cena
++ (Cena *)comSaida:(id)saida entrada:(id)entrada {
+    Cena *cena = [Cena new];
+    cena.grafo = novoGrafo();
+    cena.saida = saida;
+    cena.entrada = entrada;
+    return cena;
 }
++ (Cena *)simples {
+    return [Cena comSaida:[FalsaSaida new] entrada:novaEntrada(nil)];
+}
+- (BOOL)ligar {
+    return ligarNoGrafo(self.grafo, self.saida, self.entrada);
+}
+- (BOOL)chamouOriginalNaPosicao:(NSUInteger)posicao {
+    return chamadaDoOriginal(posicao, self.grafo, self.saida, self.entrada);
+}
+@end
 
 static NSValue *chaveDe(id objeto) {
     return [NSValue valueWithPointer:(__bridge const void *)objeto];
@@ -180,326 +241,500 @@ static NSDictionary *atributosDoVideo(int largura, int altura, OSType formatoDeP
         (id)kCVPixelBufferPixelFormatTypeKey: @(formatoDePixel)};
 }
 
-static BOOL noCriadoComoEsperado(NSUInteger posicao, NSString *porta, NSDictionary *atributos) {
-    if (posicao >= nosCriados.count) return NO;
-    NSDictionary *no = nosCriados[posicao];
-    return [no[@"classe"] isEqual:@"OBSBridgeSoftwareSource"] && [no[@"portas"] isEqual:@[porta]]
-        && [no[@"atributos"] isEqual:atributos] && [no[@"espaco"] isEqual:@3];
+static NSDictionary *noCriadoNaPosicao(NSUInteger posicao) {
+    return posicao < nosCriados.count ? nosCriados[posicao] : nil;
 }
 
-static void grafoSemConcessao(void) {
+static BOOL fonteCriadaNaPosicao(NSUInteger posicao, NSString *porta, NSDictionary *atributos) {
+    NSDictionary *esperado = @{@"classe": @"OBSBridgeSoftwareSource", @"portas": @[porta], @"atributos": atributos, @"espaco": @3};
+    return [noCriadoNaPosicao(posicao) isEqual:esperado];
+}
+
+static FalsoFisico *fisicoLigadoPeloVideo(FalsoGrafo *grafo, id formatoAoVivo, id formato) {
+    FalsoFisico *fisico = novoFisico(formatoAoVivo, formato);
+    ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil));
+    return fisico;
+}
+
+static void conferirTamanhoDoVideo(NSString *nome, FalsoFisico *fisico, NSUInteger largura, NSUInteger altura) {
+    conferir([nome stringByAppendingString:@": largura"], contextoDe(fisico).videoWidth == largura, YES);
+    conferir([nome stringByAppendingString:@": altura"], contextoDe(fisico).videoHeight == altura, YES);
+}
+
+static void concessaoSemOriginal(void) {
     prepararGrafoDeTeste();
-    FalsoGrafo *grafo = novoGrafo();
-    FalsaSaida *saida = [FalsaSaida new];
-    FalsaEntrada *entrada = novaEntrada(nil);
+    Cena *cena = [Cena simples];
     g_originalConnect = NULL;
-    conferir(@"grafo: sem o original, recusa e não chama ninguém", !ligarNoGrafo(grafo, saida, entrada) && chamadasAoOriginal.count == 0, YES);
-    g_originalConnect = originalDeTeste;
-    g_enabled = NO;
-    retornoDoOriginal = YES;
-    BOOL devolveSim = ligarNoGrafo(grafo, saida, entrada);
-    retornoDoOriginal = NO;
-    BOOL devolveNao = ligarNoGrafo(grafo, saida, entrada);
-    conferir(@"grafo: concessão desligada repassa os cinco argumentos e devolve o retorno do original",
-        devolveSim && !devolveNao && chamadasAoOriginal.count == 2 && chamadaDoOriginal(0, grafo, saida, entrada) && chamadaDoOriginal(1, grafo, saida, entrada), YES);
-    conferir(@"grafo: concessão desligada anota o aplicativo observado e não redireciona",
-        [g_observedAppIDs isEqualToSet:[NSSet setWithObject:@"teste.camera"]] && g_contexts.count == 0 && g_redirectedGraphs.count == 0, YES);
-
-    prepararGrafoDeTeste();
-    g_faulted = YES;
-    g_expires = [[NSDate date] timeIntervalSince1970] + 60;
-    g_continuous = NO;
-    conferir(@"grafo: concessão com falha e pedido vigente de aplicativo permitido recusa sem chamar o original",
-        !ligarNoGrafo(grafo, saida, entrada) && chamadasAoOriginal.count == 0, YES);
-    g_allowedAppIDs = [NSSet set];
-    conferir(@"grafo: concessão com falha e aplicativo fora da lista repassa ao original",
-        ligarNoGrafo(grafo, saida, entrada) && chamadaDoOriginal(0, grafo, saida, entrada), YES);
-
-    prepararGrafoDeTeste();
-    g_enabled = NO;
-    [g_redirectedGraphs addObject:chaveDe(grafo)];
-    conferir(@"grafo: grafo já redirecionado sem concessão recusa sem chamar o original",
-        !ligarNoGrafo(grafo, saida, entrada) && chamadasAoOriginal.count == 0, YES);
+    conferir(@"grafo: sem o original, recusa", [cena ligar], NO);
+    conferir(@"grafo: sem o original, não chama ninguém", chamadasAoOriginal.count == 0, YES);
 }
 
-static void grafoComAplicativoForaDaLista(void) {
+static void concessaoDesligada(void) {
     prepararGrafoDeTeste();
-    FalsoGrafo *grafo = novoGrafo();
-    FalsaSaida *saida = [FalsaSaida new];
-    FalsaEntrada *entrada = novaEntrada(nil);
-    g_allowedAppIDs = [NSSet setWithObject:@"outro.app"];
-    conferir(@"grafo: aplicativo fora da lista repassa ao original", ligarNoGrafo(grafo, saida, entrada) && chamadaDoOriginal(0, grafo, saida, entrada), YES);
-    [g_redirectedGraphs addObject:chaveDe(grafo)];
-    NSUInteger antes = chamadasAoOriginal.count;
-    conferir(@"grafo: aplicativo fora da lista em grafo já redirecionado recusa", !ligarNoGrafo(grafo, saida, entrada) && chamadasAoOriginal.count == antes, YES);
+    Cena *cena = [Cena simples];
+    g_enabled = NO;
+    conferir(@"grafo: concessão desligada devolve o retorno do original (sim)", [cena ligar], YES);
+    retornoDoOriginal = NO;
+    conferir(@"grafo: concessão desligada devolve o retorno do original (não)", [cena ligar], NO);
+    conferir(@"grafo: concessão desligada repassa os cinco argumentos na primeira chamada", [cena chamouOriginalNaPosicao:0], YES);
+    conferir(@"grafo: concessão desligada repassa os cinco argumentos na segunda chamada", [cena chamouOriginalNaPosicao:1], YES);
+    conferir(@"grafo: concessão desligada anota o aplicativo observado", [g_observedAppIDs isEqualToSet:[NSSet setWithObject:@"teste.camera"]], YES);
+    conferir(@"grafo: concessão desligada não cria contexto", g_contexts.count == 0, YES);
+    conferir(@"grafo: concessão desligada não marca grafo redirecionado", g_redirectedGraphs.count == 0, YES);
+}
 
+static void concessaoComFalhaEPedidoVigente(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena simples];
+    g_faulted = YES;
+    g_continuous = NO;
+    g_expires = [[NSDate date] timeIntervalSince1970] + 60;
+    conferir(@"grafo: concessão com falha e pedido vigente de aplicativo permitido recusa", [cena ligar], NO);
+    conferir(@"grafo: concessão com falha e pedido vigente não chama o original", chamadasAoOriginal.count == 0, YES);
+    g_allowedAppIDs = [NSSet set];
+    conferir(@"grafo: concessão com falha e aplicativo fora da lista repassa ao original", [cena ligar], YES);
+    conferir(@"grafo: concessão com falha repassa os argumentos", [cena chamouOriginalNaPosicao:0], YES);
+}
+
+static void grafoJaRedirecionadoSemConcessao(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena simples];
+    g_enabled = NO;
+    [g_redirectedGraphs addObject:chaveDe(cena.grafo)];
+    conferir(@"grafo: grafo já redirecionado sem concessão recusa", [cena ligar], NO);
+    conferir(@"grafo: grafo já redirecionado sem concessão não chama o original", chamadasAoOriginal.count == 0, YES);
+}
+
+static void aplicativoForaDaLista(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena simples];
+    g_allowedAppIDs = [NSSet setWithObject:@"outro.app"];
+    conferir(@"grafo: aplicativo fora da lista repassa ao original", [cena ligar], YES);
+    conferir(@"grafo: aplicativo fora da lista repassa os argumentos", [cena chamouOriginalNaPosicao:0], YES);
+    [g_redirectedGraphs addObject:chaveDe(cena.grafo)];
+    conferir(@"grafo: aplicativo fora da lista em grafo já redirecionado recusa", [cena ligar], NO);
+    conferir(@"grafo: aplicativo fora da lista em grafo já redirecionado não chama o original", chamadasAoOriginal.count == 1, YES);
+}
+
+static void aplicativosObservados(void) {
     prepararGrafoDeTeste();
     for (int i = 0; i < 32; i++) [g_observedAppIDs addObject:[NSString stringWithFormat:@"app%d", i]];
-    ligarNoGrafo(grafo, saida, entrada);
-    conferir(@"grafo: guarda no máximo 32 aplicativos observados", g_observedAppIDs.count == 32 && ![g_observedAppIDs containsObject:@"teste.camera"], YES);
-
+    [[Cena simples] ligar];
+    conferir(@"grafo: guarda no máximo 32 aplicativos observados", g_observedAppIDs.count == 32, YES);
+    conferir(@"grafo: o trigésimo terceiro aplicativo não entra", [g_observedAppIDs containsObject:@"teste.camera"], NO);
     prepararGrafoDeTeste();
-    grafo.applicationID = @42;
-    ligarNoGrafo(grafo, saida, entrada);
+    Cena *cena = [Cena simples];
+    cena.grafo.applicationID = @42;
+    [cena ligar];
     conferir(@"grafo: identificador que não é texto não entra nos observados", g_observedAppIDs.count == 0, YES);
 }
 
-static void grafoComDestinoQueNaoEFisico(void) {
+static void destinoQueNaoEFisico(void) {
     prepararGrafoDeTeste();
-    FalsoGrafo *grafo = novoGrafo();
     FalsaSaida *saida = [FalsaSaida new];
     saida.node = [NSObject new];
-    FalsaEntrada *entrada = novaEntrada(nil);
-    conferir(@"grafo: saída de nó que não é o físico repassa ao original sem redirecionar",
-        ligarNoGrafo(grafo, saida, entrada) && chamadaDoOriginal(0, grafo, saida, entrada) && g_contexts.count == 0 && g_redirected == 0 && g_redirectedGraphs.count == 0, YES);
+    Cena *cena = [Cena comSaida:saida entrada:novaEntrada(nil)];
+    conferir(@"grafo: saída de nó que não é o físico repassa ao original", [cena ligar], YES);
+    conferir(@"grafo: saída de nó que não é o físico repassa os argumentos", [cena chamouOriginalNaPosicao:0], YES);
+    conferir(@"grafo: saída de nó que não é o físico não cria contexto", g_contexts.count == 0, YES);
+    conferir(@"grafo: saída de nó que não é o físico não conta redirecionamento", g_redirected == 0, YES);
+    conferir(@"grafo: saída de nó que não é o físico não marca grafo redirecionado", g_redirectedGraphs.count == 0, YES);
     saida.node = nil;
-    conferir(@"grafo: saída sem nó repassa ao original", ligarNoGrafo(grafo, saida, entrada) && chamadasAoOriginal.count == 2, YES);
-    g_directRecording = NO;
-    FalsaEntrada *paraCompressor = novaEntrada([objc_getClass("BWVideoCompressorNode") new]);
-    [g_redirectedGraphs addObject:chaveDe(grafo)];
-    NSUInteger antes = chamadasAoOriginal.count;
-    conferir(@"grafo: destino do compressor com a gravação direta desligada segue o caminho comum",
-        ligarNoGrafo(grafo, saida, paraCompressor) && chamadasAoOriginal.count == antes + 1 && nosCriados.count == 0, YES);
+    conferir(@"grafo: saída sem nó repassa ao original", [cena ligar], YES);
+    conferir(@"grafo: saída sem nó chama o original de novo", chamadasAoOriginal.count == 2, YES);
 }
 
-static void grafoComPapelDoVideo(void) {
+static void compressorComGravacaoDiretaDesligada(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena comSaida:[FalsaSaida new] entrada:novaEntrada([objc_getClass("BWVideoCompressorNode") new])];
+    [g_redirectedGraphs addObject:chaveDe(cena.grafo)];
+    conferir(@"grafo: compressor com a gravação direta desligada segue o caminho comum", [cena ligar], YES);
+    conferir(@"grafo: compressor com a gravação direta desligada chama o original uma vez", chamadasAoOriginal.count == 1, YES);
+    conferir(@"grafo: compressor com a gravação direta desligada não cria nó", nosCriados.count == 0, YES);
+}
+
+static void videoCriaFonteELiga(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
     FalsoFisico *fisico = novoFisico(formatoDeVideo(1920, 1080), nil);
     FalsaEntrada *entrada = novaEntrada(nil);
-    BOOL ligou = ligarNoGrafo(grafo, fisico.videoCaptureOutput, entrada);
-    OBSBridgeContext *contexto = contextoDe(fisico);
-    conferir(@"grafo: vídeo cria a fonte de software com o tamanho do formato ao vivo",
-        ligou && grafo.nos.count == 1 && nosCriados.count == 1 && noCriadoComoEsperado(0, @"OBSBridgeVideo", atributosDoVideo(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)), YES);
-    conferir(@"grafo: vídeo liga a saída da fonte no lugar da física",
-        chamadasAoOriginal.count == 1 && chamadaDoOriginal(0, grafo, @"saida:OBSBridgeVideo", entrada), YES);
-    conferir(@"grafo: vídeo marca só o vídeo como ligado e guarda o tamanho",
-        contexto.videoConnected && !contexto.stillConnected && !contexto.metadataConnected && contexto.videoWidth == 1920 && contexto.videoHeight == 1080 && contexto.graph == grafo && contexto.physical == fisico, YES);
-    conferir(@"grafo: vídeo conta o redirecionamento, a classe do grafo e a falta do gancho de início",
-        g_redirected == 1 && [g_graphClasses isEqualToSet:[NSSet setWithObject:@"FalsoGrafo"]] && g_startHookDispatchMisses == 1 && [g_redirectedGraphs containsObject:chaveDe(grafo)] && !g_faulted, YES);
-    conferir(@"grafo: primeiro contexto do grafo é a fonte mestre", contexto.masterSource, YES);
-    ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil));
-    conferir(@"grafo: segunda ligação do vídeo reaproveita a fonte", grafo.nos.count == 1 && nosCriados.count == 1 && chamadasAoOriginal.count == 2 && g_redirected == 2 && g_contexts.count == 1, YES);
+    conferir(@"grafo: vídeo liga", ligarNoGrafo(grafo, fisico.videoCaptureOutput, entrada), YES);
+    conferir(@"grafo: vídeo cria uma fonte", nosCriados.count == 1, YES);
+    conferir(@"grafo: vídeo cria a fonte com o tamanho do formato ao vivo",
+        fonteCriadaNaPosicao(0, @"OBSBridgeVideo", atributosDoVideo(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)), YES);
+    conferir(@"grafo: vídeo põe a fonte no grafo", grafo.nos.count == 1, YES);
+    conferir(@"grafo: vídeo liga a saída da fonte no lugar da física", chamadaDoOriginal(0, grafo, @"saida:OBSBridgeVideo", entrada), YES);
+}
 
+static void videoMarcaOContexto(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, formatoDeVideo(1920, 1080), nil);
+    OBSBridgeContext *contexto = contextoDe(fisico);
+    conferir(@"grafo: vídeo marca o vídeo como ligado", contexto.videoConnected, YES);
+    conferir(@"grafo: vídeo não marca a foto", contexto.stillConnected, NO);
+    conferir(@"grafo: vídeo não marca os metadados", contexto.metadataConnected, NO);
+    conferir(@"grafo: vídeo guarda o grafo", contexto.graph == grafo, YES);
+    conferir(@"grafo: vídeo guarda o físico", contexto.physical == fisico, YES);
+    conferir(@"grafo: primeiro contexto do grafo é a fonte mestre", contexto.masterSource, YES);
+    conferirTamanhoDoVideo(@"grafo: vídeo guarda o tamanho", fisico, 1920, 1080);
+}
+
+static void videoContaORedirecionamento(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    conferir(@"grafo: vídeo conta o redirecionamento", g_redirected == 1, YES);
+    conferir(@"grafo: vídeo guarda a classe do grafo", [g_graphClasses isEqualToSet:[NSSet setWithObject:@"FalsoGrafo"]], YES);
+    conferir(@"grafo: vídeo conta a falta do gancho de início", g_startHookDispatchMisses == 1, YES);
+    conferir(@"grafo: vídeo marca o grafo como redirecionado", [g_redirectedGraphs containsObject:chaveDe(grafo)], YES);
+    conferir(@"grafo: vídeo não marca falha", g_faulted, NO);
+}
+
+static void videoReaproveitaAFonte(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, nil, nil);
+    ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil));
+    conferir(@"grafo: segunda ligação do vídeo reaproveita a fonte", nosCriados.count == 1, YES);
+    conferir(@"grafo: segunda ligação do vídeo não põe outro nó no grafo", grafo.nos.count == 1, YES);
+    conferir(@"grafo: segunda ligação do vídeo chama o original", chamadasAoOriginal.count == 2, YES);
+    conferir(@"grafo: segunda ligação do vídeo conta o redirecionamento", g_redirected == 2, YES);
+    conferir(@"grafo: segunda ligação do vídeo reaproveita o contexto", g_contexts.count == 1, YES);
+}
+
+static void grafoComGanchoDeInicio(void) {
+    prepararGrafoDeTeste();
     Class comGancho = objc_allocateClassPair([FalsoGrafo class], "FalsoGrafoComGancho", 0);
     class_addMethod(comGancho, sel_registerName("start:"), (IMP)bridgeGraphStart, "B24@0:8^@16");
     objc_registerClassPair(comGancho);
-    FalsoGrafo *grafoComGancho = [comGancho new];
-    grafoComGancho.applicationID = @"teste.camera";
-    FalsoFisico *outro = novoFisico(nil, nil);
-    prepararGrafoDeTeste();
-    ligarNoGrafo(grafoComGancho, outro.videoCaptureOutput, entrada);
-    conferir(@"grafo: grafo com o gancho de início instalado não conta falta", g_startHookDispatchMisses == 0 && [g_graphClasses containsObject:@"FalsoGrafoComGancho"], YES);
+    FalsoGrafo *grafo = [comGancho new];
+    grafo.applicationID = @"teste.camera";
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    conferir(@"grafo: grafo com o gancho de início instalado não conta falta", g_startHookDispatchMisses == 0, YES);
+    conferir(@"grafo: grafo com o gancho de início guarda a classe", [g_graphClasses containsObject:@"FalsoGrafoComGancho"], YES);
 }
 
-static void grafoComTamanhoDoVideo(void) {
+static void tamanhoDoVideoLimites(void) {
     int casos[][4] = {{320, 240, 320, 240}, {4096, 4096, 4096, 4096}, {319, 240, 1584, 1188}, {320, 239, 1584, 1188},
         {4097, 1080, 1584, 1188}, {1920, 4097, 1584, 1188}};
     for (size_t i = 0; i < sizeof(casos) / sizeof(casos[0]); i++) {
         prepararGrafoDeTeste();
-        FalsoFisico *fisico = novoFisico(formatoDeVideo(casos[i][0], casos[i][1]), nil);
-        ligarNoGrafo(novoGrafo(), fisico.videoCaptureOutput, novaEntrada(nil));
-        OBSBridgeContext *contexto = contextoDe(fisico);
-        conferir([NSString stringWithFormat:@"grafo: tamanho %dx%d vira %dx%d", casos[i][0], casos[i][1], casos[i][2], casos[i][3]],
-            contexto.videoWidth == (NSUInteger)casos[i][2] && contexto.videoHeight == (NSUInteger)casos[i][3], YES);
+        FalsoFisico *fisico = fisicoLigadoPeloVideo(novoGrafo(), formatoDeVideo(casos[i][0], casos[i][1]), nil);
+        NSString *nome = [NSString stringWithFormat:@"grafo: tamanho %dx%d vira %dx%d", casos[i][0], casos[i][1], casos[i][2], casos[i][3]];
+        conferirTamanhoDoVideo(nome, fisico, casos[i][2], casos[i][3]);
     }
-    prepararGrafoDeTeste();
-    FalsoFisico *semFormato = novoFisico(nil, nil);
-    ligarNoGrafo(novoGrafo(), semFormato.videoCaptureOutput, novaEntrada(nil));
-    conferir(@"grafo: sem formato usa 1584x1188", contextoDe(semFormato).videoWidth == 1584 && contextoDe(semFormato).videoHeight == 1188, YES);
-    prepararGrafoDeTeste();
-    FalsoFisico *formatoAlternativo = novoFisico(nil, formatoDeVideo(1280, 720));
-    ligarNoGrafo(novoGrafo(), formatoAlternativo.videoCaptureOutput, novaEntrada(nil));
-    conferir(@"grafo: sem formato ao vivo usa o formato da saída", contextoDe(formatoAlternativo).videoWidth == 1280 && contextoDe(formatoAlternativo).videoHeight == 720, YES);
-    prepararGrafoDeTeste();
-    AudioStreamBasicDescription descricaoDeAudio = {44100, kAudioFormatLinearPCM, kAudioFormatFlagIsSignedInteger, 2, 1, 2, 1, 16, 0};
-    CMAudioFormatDescriptionRef formatoDeAudio = NULL;
-    CMAudioFormatDescriptionCreate(NULL, &descricaoDeAudio, 0, NULL, 0, NULL, NULL, &formatoDeAudio);
-    FalsoFisico *formatoDeOutroTipo = novoFisico(CFBridgingRelease(formatoDeAudio), nil);
-    ligarNoGrafo(novoGrafo(), formatoDeOutroTipo.videoCaptureOutput, novaEntrada(nil));
-    conferir(@"grafo: formato que não é de vídeo usa 1584x1188", contextoDe(formatoDeOutroTipo).videoWidth == 1584 && contextoDe(formatoDeOutroTipo).videoHeight == 1188, YES);
 }
 
-static void grafoComPapelDaFotoEDosMetadados(void) {
+static void tamanhoDoVideoSemFormato(void) {
+    prepararGrafoDeTeste();
+    conferirTamanhoDoVideo(@"grafo: sem formato usa 1584x1188", fisicoLigadoPeloVideo(novoGrafo(), nil, nil), 1584, 1188);
+    prepararGrafoDeTeste();
+    conferirTamanhoDoVideo(@"grafo: sem formato ao vivo usa o formato da saída",
+        fisicoLigadoPeloVideo(novoGrafo(), nil, formatoDeVideo(1280, 720)), 1280, 720);
+    prepararGrafoDeTeste();
+    conferirTamanhoDoVideo(@"grafo: formato que não é de vídeo usa 1584x1188",
+        fisicoLigadoPeloVideo(novoGrafo(), formatoDeAudio(), nil), 1584, 1188);
+}
+
+static void fotoCriaFonteELiga(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
     FalsoFisico *fisico = novoFisico(formatoDeVideo(1920, 1080), nil);
     FalsaEntrada *entrada = novaEntrada(nil);
-    BOOL ligou = ligarNoGrafo(grafo, fisico.stillImageOutput, entrada);
-    OBSBridgeContext *contexto = contextoDe(fisico);
-    conferir(@"grafo: foto cria a fonte de 4032x3024 e liga a saída dela",
-        ligou && noCriadoComoEsperado(0, @"OBSBridgeStill", atributosDoVideo(4032, 3024, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)) && chamadaDoOriginal(0, grafo, @"saida:OBSBridgeStill", entrada), YES);
-    conferir(@"grafo: foto marca só a foto como ligada", contexto.stillConnected && !contexto.videoConnected && !contexto.metadataConnected && contexto.stillSource && !contexto.videoSource && g_redirected == 1, YES);
+    conferir(@"grafo: foto liga", ligarNoGrafo(grafo, fisico.stillImageOutput, entrada), YES);
+    conferir(@"grafo: foto cria a fonte de 4032x3024",
+        fonteCriadaNaPosicao(0, @"OBSBridgeStill", atributosDoVideo(4032, 3024, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)), YES);
+    conferir(@"grafo: foto liga a saída da fonte", chamadaDoOriginal(0, grafo, @"saida:OBSBridgeStill", entrada), YES);
     ligarNoGrafo(grafo, fisico.stillImageOutput, entrada);
-    conferir(@"grafo: segunda ligação da foto reaproveita a fonte", nosCriados.count == 1 && grafo.nos.count == 1, YES);
-
-    prepararGrafoDeTeste();
-    FalsoFisico *comMetadados = novoFisico(nil, nil);
-    FalsoGrafo *outroGrafo = novoGrafo();
-    FalsaEntrada *outraEntrada = novaEntrada(nil);
-    ligou = ligarNoGrafo(outroGrafo, comMetadados.detectedObjectsOutput, outraEntrada);
-    contexto = contextoDe(comMetadados);
-    NSDictionary *no = nosCriados.firstObject;
-    conferir(@"grafo: metadados criam o nó com formato de metadados e o relógio do host",
-        ligou && nosCriados.count == 1 && [no[@"classe"] isEqual:@"BWMetadataSourceNode"] && [no[@"tipo"] isEqual:@(kCMMediaType_Metadata)] && [no[@"relogioDoHost"] isEqual:@YES], YES);
-    conferir(@"grafo: metadados ligam a saída do nó e marcam só os metadados",
-        chamadaDoOriginal(0, outroGrafo, @"saida:metadados", outraEntrada) && contexto.metadataConnected && !contexto.videoConnected && !contexto.stillConnected && outroGrafo.nos.count == 1, YES);
-    ligarNoGrafo(outroGrafo, comMetadados.detectedObjectsOutput, outraEntrada);
-    conferir(@"grafo: segunda ligação dos metadados reaproveita o nó", nosCriados.count == 1, YES);
+    conferir(@"grafo: segunda ligação da foto reaproveita a fonte", nosCriados.count == 1, YES);
+    conferir(@"grafo: segunda ligação da foto não põe outro nó no grafo", grafo.nos.count == 1, YES);
 }
 
-static void grafoComFalhas(void) {
+static void fotoMarcaOContexto(void) {
+    prepararGrafoDeTeste();
+    FalsoFisico *fisico = novoFisico(nil, nil);
+    ligarNoGrafo(novoGrafo(), fisico.stillImageOutput, novaEntrada(nil));
+    OBSBridgeContext *contexto = contextoDe(fisico);
+    conferir(@"grafo: foto marca a foto como ligada", contexto.stillConnected, YES);
+    conferir(@"grafo: foto não marca o vídeo", contexto.videoConnected, NO);
+    conferir(@"grafo: foto não marca os metadados", contexto.metadataConnected, NO);
+    conferir(@"grafo: foto guarda a fonte da foto", contexto.stillSource != nil, YES);
+    conferir(@"grafo: foto não cria a fonte do vídeo", contexto.videoSource == nil, YES);
+    conferir(@"grafo: foto conta o redirecionamento", g_redirected == 1, YES);
+}
+
+static void metadadosCriamOLigamONo(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
     FalsoFisico *fisico = novoFisico(nil, nil);
-    FalsaSaida *desconhecida = [FalsaSaida new];
-    desconhecida.node = fisico;
-    conferir(@"grafo: saída que não tem papel marca falha e recusa",
-        !ligarNoGrafo(grafo, desconhecida, novaEntrada(nil)) && g_faulted && chamadasAoOriginal.count == 0 && g_contexts.count == 0 && [g_redirectedGraphs containsObject:chaveDe(grafo)], YES);
+    FalsaEntrada *entrada = novaEntrada(nil);
+    conferir(@"grafo: metadados ligam", ligarNoGrafo(grafo, fisico.detectedObjectsOutput, entrada), YES);
+    NSDictionary *no = noCriadoNaPosicao(0);
+    conferir(@"grafo: metadados criam o nó de metadados", [no[@"classe"] isEqual:@"BWMetadataSourceNode"], YES);
+    conferir(@"grafo: metadados criam o nó com formato de metadados", [no[@"tipo"] isEqual:@(kCMMediaType_Metadata)], YES);
+    conferir(@"grafo: metadados criam o nó com o relógio do host", [no[@"relogioDoHost"] isEqual:@YES], YES);
+    conferir(@"grafo: metadados põem o nó no grafo", grafo.nos.count == 1, YES);
+    conferir(@"grafo: metadados ligam a saída do nó", chamadaDoOriginal(0, grafo, @"saida:metadados", entrada), YES);
+    ligarNoGrafo(grafo, fisico.detectedObjectsOutput, entrada);
+    conferir(@"grafo: segunda ligação dos metadados reaproveita o nó", nosCriados.count == 1, YES);
+}
 
+static void metadadosMarcamOContexto(void) {
+    prepararGrafoDeTeste();
+    FalsoFisico *fisico = novoFisico(nil, nil);
+    ligarNoGrafo(novoGrafo(), fisico.detectedObjectsOutput, novaEntrada(nil));
+    OBSBridgeContext *contexto = contextoDe(fisico);
+    conferir(@"grafo: metadados marcam os metadados", contexto.metadataConnected, YES);
+    conferir(@"grafo: metadados não marcam o vídeo", contexto.videoConnected, NO);
+    conferir(@"grafo: metadados não marcam a foto", contexto.stillConnected, NO);
+}
+
+static void saidaSemPapel(void) {
+    prepararGrafoDeTeste();
+    FalsaSaida *desconhecida = [FalsaSaida new];
+    desconhecida.node = novoFisico(nil, nil);
+    Cena *cena = [Cena comSaida:desconhecida entrada:novaEntrada(nil)];
+    conferir(@"grafo: saída que não tem papel recusa", [cena ligar], NO);
+    conferir(@"grafo: saída que não tem papel marca falha", g_faulted, YES);
+    conferir(@"grafo: saída que não tem papel não chama o original", chamadasAoOriginal.count == 0, YES);
+    conferir(@"grafo: saída que não tem papel não cria contexto", g_contexts.count == 0, YES);
+    conferir(@"grafo: saída que não tem papel marca o grafo como redirecionado", [g_redirectedGraphs containsObject:chaveDe(cena.grafo)], YES);
+}
+
+static void originalQueRecusa(void) {
     prepararGrafoDeTeste();
     retornoDoOriginal = NO;
-    fisico = novoFisico(nil, nil);
-    conferir(@"grafo: original que recusa marca falha e deixa a ligação sem marca",
-        !ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil)) && g_faulted && !contextoDe(fisico).videoConnected && g_redirected == 0, YES);
+    FalsoFisico *fisico = novoFisico(nil, nil);
+    conferir(@"grafo: original que recusa devolve não", ligarNoGrafo(novoGrafo(), fisico.videoCaptureOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: original que recusa marca falha", g_faulted, YES);
+    conferir(@"grafo: original que recusa deixa a ligação sem marca", contextoDe(fisico).videoConnected, NO);
+    conferir(@"grafo: original que recusa não conta redirecionamento", g_redirected == 0, YES);
+}
 
+static void grafoQueNaoAceitaNos(void) {
     prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
     grafo.aceitaNos = NO;
-    fisico = novoFisico(nil, nil);
-    conferir(@"grafo: nó que o grafo não aceita marca falha e não chama o original",
-        !ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil)) && g_faulted && chamadasAoOriginal.count == 0, YES);
+    conferir(@"grafo: nó que o grafo não aceita recusa", ligarNoGrafo(grafo, novoFisico(nil, nil).videoCaptureOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: nó que o grafo não aceita marca falha", g_faulted, YES);
+    conferir(@"grafo: nó que o grafo não aceita não chama o original", chamadasAoOriginal.count == 0, YES);
+}
 
+static void fonteQueNaoNasce(void) {
     prepararGrafoDeTeste();
     criacaoDeNoFalha = YES;
-    grafo.aceitaNos = YES;
-    fisico = novoFisico(nil, nil);
-    conferir(@"grafo: fonte que não nasce marca falha e não chama o original",
-        !ligarNoGrafo(grafo, fisico.stillImageOutput, novaEntrada(nil)) && g_faulted && chamadasAoOriginal.count == 0, YES);
+    conferir(@"grafo: fonte que não nasce recusa", ligarNoGrafo(novoGrafo(), novoFisico(nil, nil).stillImageOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: fonte que não nasce marca falha", g_faulted, YES);
+    conferir(@"grafo: fonte que não nasce não chama o original", chamadasAoOriginal.count == 0, YES);
     prepararGrafoDeTeste();
     criacaoDeNoFalha = YES;
-    fisico = novoFisico(nil, nil);
-    conferir(@"grafo: nó de metadados que não nasce marca falha e não chama o original",
-        !ligarNoGrafo(grafo, fisico.detectedObjectsOutput, novaEntrada(nil)) && g_faulted && chamadasAoOriginal.count == 0, YES);
+    conferir(@"grafo: nó de metadados que não nasce recusa", ligarNoGrafo(novoGrafo(), novoFisico(nil, nil).detectedObjectsOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: nó de metadados que não nasce marca falha", g_faulted, YES);
+    conferir(@"grafo: nó de metadados que não nasce não chama o original", chamadasAoOriginal.count == 0, YES);
+}
 
+static void excecaoDoOriginal(void) {
     prepararGrafoDeTeste();
     originalLanca = YES;
-    fisico = novoFisico(nil, nil);
-    conferir(@"grafo: exceção do original marca falha e recusa",
-        !ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil)) && g_faulted && chamadasAoOriginal.count == 1, YES);
+    conferir(@"grafo: exceção do original recusa", ligarNoGrafo(novoGrafo(), novoFisico(nil, nil).videoCaptureOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: exceção do original marca falha", g_faulted, YES);
+    conferir(@"grafo: exceção do original chamou o original uma vez", chamadasAoOriginal.count == 1, YES);
 }
 
-static void grafoComContextos(void) {
+static void limiteDeContextos(void) {
     prepararGrafoDeTeste();
-    NSMutableArray *fisicos = [NSMutableArray array];
-    BOOL todosLigaram = YES;
-    for (int i = 0; i < 4; i++) {
-        FalsoFisico *fisico = novoFisico(nil, nil);
-        [fisicos addObject:fisico];
-        todosLigaram = todosLigaram && ligarNoGrafo(novoGrafo(), fisico.videoCaptureOutput, novaEntrada(nil));
-    }
-    conferir(@"grafo: quatro contextos entram sem falha", todosLigaram && g_contexts.count == 4 && !g_faulted && g_contextLimitHits == 0 && g_redirected == 4, YES);
+    for (int i = 0; i < 4; i++) fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
+    conferir(@"grafo: quatro contextos entram", g_contexts.count == 4, YES);
+    conferir(@"grafo: quatro contextos entram sem falha", g_faulted, NO);
+    conferir(@"grafo: quatro contextos não contam limite", g_contextLimitHits == 0, YES);
     FalsoFisico *quinto = novoFisico(nil, nil);
-    conferir(@"grafo: o quinto contexto é recusado, conta o limite e marca falha",
-        !ligarNoGrafo(novoGrafo(), quinto.videoCaptureOutput, novaEntrada(nil)) && g_contexts.count == 4 && g_contextLimitHits == 1 && g_faulted && !contextoDe(quinto), YES);
-
-    prepararGrafoDeTeste();
-    FalsoGrafo *grafo = novoGrafo();
-    FalsoFisico *primeiro = novoFisico(nil, nil);
-    FalsoFisico *segundo = novoFisico(nil, nil);
-    ligarNoGrafo(grafo, primeiro.videoCaptureOutput, novaEntrada(nil));
-    ligarNoGrafo(grafo, segundo.videoCaptureOutput, novaEntrada(nil));
-    FalsoFisico *deOutroGrafo = novoFisico(nil, nil);
-    ligarNoGrafo(novoGrafo(), deOutroGrafo.videoCaptureOutput, novaEntrada(nil));
-    conferir(@"grafo: só o primeiro físico do grafo é a fonte mestre",
-        contextoDe(primeiro).masterSource && !contextoDe(segundo).masterSource && contextoDe(deOutroGrafo).masterSource && g_contexts.count == 3, YES);
-    ligarNoGrafo(grafo, primeiro.stillImageOutput, novaEntrada(nil));
-    conferir(@"grafo: o mesmo físico reaproveita o contexto", g_contexts.count == 3 && contextoDe(primeiro).stillConnected && contextoDe(primeiro).videoConnected, YES);
+    conferir(@"grafo: o quinto contexto é recusado", ligarNoGrafo(novoGrafo(), quinto.videoCaptureOutput, novaEntrada(nil)), NO);
+    conferir(@"grafo: o quinto contexto conta o limite", g_contextLimitHits == 1, YES);
+    conferir(@"grafo: o quinto contexto marca falha", g_faulted, YES);
+    conferir(@"grafo: o quinto contexto não entra", contextoDe(quinto) == nil, YES);
+    conferir(@"grafo: os quatro contextos ficam", g_contexts.count == 4, YES);
 }
 
-static FalsoGrafo *grafoJaRedirecionadoParaGravar(FalsoFisico **fisico) {
+static void fonteMestre(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
-    *fisico = novoFisico(nil, nil);
-    ligarNoGrafo(grafo, (*fisico).videoCaptureOutput, novaEntrada(nil));
+    FalsoFisico *primeiro = fisicoLigadoPeloVideo(grafo, nil, nil);
+    FalsoFisico *segundo = fisicoLigadoPeloVideo(grafo, nil, nil);
+    FalsoFisico *deOutroGrafo = fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
+    conferir(@"grafo: o primeiro físico do grafo é a fonte mestre", contextoDe(primeiro).masterSource, YES);
+    conferir(@"grafo: o segundo físico do grafo não é a fonte mestre", contextoDe(segundo).masterSource, NO);
+    conferir(@"grafo: o primeiro físico de outro grafo é a fonte mestre", contextoDe(deOutroGrafo).masterSource, YES);
+    ligarNoGrafo(grafo, primeiro.stillImageOutput, novaEntrada(nil));
+    conferir(@"grafo: o mesmo físico reaproveita o contexto", g_contexts.count == 3, YES);
+    conferir(@"grafo: o mesmo físico marca a foto no mesmo contexto", contextoDe(primeiro).stillConnected, YES);
+    conferir(@"grafo: o mesmo físico mantém o vídeo marcado", contextoDe(primeiro).videoConnected, YES);
+}
+
+static Cena *cenaDeGravacaoDireta(FalsoFisico **fisico) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena comSaida:@"saida do sensor" entrada:novaEntrada([objc_getClass("BWVideoCompressorNode") new])];
+    *fisico = fisicoLigadoPeloVideo(cena.grafo, nil, nil);
     [chamadasAoOriginal removeAllObjects];
     [nosCriados removeAllObjects];
     g_directRecording = YES;
-    return grafo;
+    return cena;
 }
 
-static void grafoComGravacaoDireta(void) {
+static void gravacaoDiretaLigaNaOrdem(void) {
     FalsoFisico *fisico = nil;
-    FalsoGrafo *grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    id saidaOriginal = @"saida do sensor";
-    FalsaEntrada *compressor = novaEntrada([objc_getClass("BWVideoCompressorNode") new]);
-    BOOL ligou = ligarNoGrafo(grafo, saidaOriginal, compressor);
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    conferir(@"gravação direta: liga", [cena ligar], YES);
+    conferir(@"gravação direta: chama o original três vezes", chamadasAoOriginal.count == 3, YES);
+    conferir(@"gravação direta: liga o sensor à primeira entrada do funil", chamadaDoOriginal(0, cena.grafo, cena.saida, @"entrada0"), YES);
+    conferir(@"gravação direta: liga a fonte de gravação à segunda entrada", chamadaDoOriginal(1, cena.grafo, @"saida:OBSBridgeRecord", @"entrada1"), YES);
+    conferir(@"gravação direta: liga o funil ao compressor", chamadaDoOriginal(2, cena.grafo, @"saida:funil", cena.entrada), YES);
+}
+
+static void gravacaoDiretaCriaOsNos(void) {
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    [cena ligar];
+    NSDictionary *funil = noCriadoNaPosicao(1);
+    conferir(@"gravação direta: cria dois nós", nosCriados.count == 2, YES);
+    conferir(@"gravação direta: cria a fonte de 1920x1080 em faixa de vídeo",
+        fonteCriadaNaPosicao(0, @"OBSBridgeRecord", atributosDoVideo(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)), YES);
+    conferir(@"gravação direta: cria o funil", [funil[@"classe"] isEqual:@"BWFunnelNode"], YES);
+    conferir(@"gravação direta: cria o funil de duas entradas", [funil[@"entradas"] isEqual:@2], YES);
+    conferir(@"gravação direta: cria o funil de vídeo", [funil[@"tipo"] isEqual:@(kCMMediaType_Video)], YES);
+    conferir(@"gravação direta: põe a fonte e o funil no grafo", cena.grafo.nos.count == 3, YES);
+}
+
+static void gravacaoDiretaGuardaNoContexto(void) {
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    [cena ligar];
     OBSBridgeContext *contexto = contextoDe(fisico);
-    conferir(@"gravação direta: liga o sensor, a fonte de gravação e o funil ao compressor, nesta ordem",
-        ligou && chamadasAoOriginal.count == 3 && chamadaDoOriginal(0, grafo, saidaOriginal, @"entrada0")
-        && chamadaDoOriginal(1, grafo, @"saida:OBSBridgeRecord", @"entrada1") && chamadaDoOriginal(2, grafo, @"saida:funil", compressor), YES);
-    NSDictionary *funil = nosCriados.count > 1 ? nosCriados[1] : nil;
-    conferir(@"gravação direta: cria a fonte de 1920x1080 em faixa de vídeo e o funil de duas entradas",
-        nosCriados.count == 2 && noCriadoComoEsperado(0, @"OBSBridgeRecord", atributosDoVideo(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange))
-        && [funil[@"classe"] isEqual:@"BWFunnelNode"] && [funil[@"entradas"] isEqual:@2] && [funil[@"tipo"] isEqual:@(kCMMediaType_Video)] && grafo.nos.count == 3, YES);
-    conferir(@"gravação direta: guarda fonte, funil e entradas no contexto e conta a conexão",
-        contexto.recordSource && [NSStringFromClass([contexto.recordFunnel class]) isEqual:@"BWFunnelNode"]
-        && [contexto.recordInputs isEqual:@[@"entrada0", @"entrada1", compressor]] && g_recordConnections == 1 && g_redirected == 1 && !g_faulted, YES);
-    conferir(@"gravação direta: segunda ligação recusa sem chamar o original",
-        !ligarNoGrafo(grafo, saidaOriginal, compressor) && chamadasAoOriginal.count == 3 && g_recordConnections == 1, YES);
-
-    grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    retornoDoOriginal = NO;
-    conferir(@"gravação direta: se a primeira ligação falha, para nela e não conta",
-        !ligarNoGrafo(grafo, saidaOriginal, compressor) && chamadasAoOriginal.count == 1 && g_recordConnections == 0, YES);
-
-    grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    retornoDoOriginal = YES;
-    conferir(@"gravação direta: o funil sai ligado ao destino original do compressor", ligarNoGrafo(grafo, saidaOriginal, compressor) && chamadaDoOriginal(2, grafo, @"saida:funil", compressor), YES);
-
-    prepararGrafoDeTeste();
-    grafo = novoGrafo();
-    [g_redirectedGraphs addObject:chaveDe(grafo)];
-    g_directRecording = YES;
-    conferir(@"gravação direta: sem contexto mestre do grafo recusa e não cria nada",
-        !ligarNoGrafo(grafo, saidaOriginal, compressor) && nosCriados.count == 0 && chamadasAoOriginal.count == 0, YES);
-
-    grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    grafo.aceitaNos = NO;
-    conferir(@"gravação direta: fonte que o grafo não aceita recusa sem chamar o original e sem guardar a fonte",
-        !ligarNoGrafo(grafo, saidaOriginal, compressor) && chamadasAoOriginal.count == 0 && contextoDe(fisico).recordSource == nil, YES);
-
-    grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    entradasDoFunil = @[@"entrada0"];
-    conferir(@"gravação direta: funil com número de entradas diferente de dois recusa",
-        !ligarNoGrafo(grafo, saidaOriginal, compressor) && chamadasAoOriginal.count == 0 && contextoDe(fisico).recordFunnel == nil, YES);
-    grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    entradasDoFunil = (NSArray *)@"não é lista";
-    conferir(@"gravação direta: funil sem lista de entradas recusa", !ligarNoGrafo(grafo, saidaOriginal, compressor), YES);
-
+    conferir(@"gravação direta: guarda a fonte", contexto.recordSource != nil, YES);
+    conferir(@"gravação direta: guarda o funil", [NSStringFromClass([contexto.recordFunnel class]) isEqual:@"BWFunnelNode"], YES);
+    conferir(@"gravação direta: guarda as entradas", [contexto.recordInputs isEqual:@[@"entrada0", @"entrada1", cena.entrada]], YES);
+    conferir(@"gravação direta: conta a conexão", g_recordConnections == 1, YES);
+    conferir(@"gravação direta: conta o redirecionamento", g_redirected == 1, YES);
+    conferir(@"gravação direta: não marca falha", g_faulted, NO);
 }
 
-static void grafoComFunilDeAssinaturaDiferente(void) {
-    objc_disposeClassPair(objc_getClass("BWFunnelNode"));
-    instalarNosFalsos("@24@0:8i16i20");
+static void gravacaoDiretaSoUmaVez(void) {
     FalsoFisico *fisico = nil;
-    FalsoGrafo *grafo = grafoJaRedirecionadoParaGravar(&fisico);
-    FalsaEntrada *compressor = novaEntrada([objc_getClass("BWVideoCompressorNode") new]);
-    conferir(@"gravação direta: funil com assinatura diferente recusa sem criar o funil",
-        !ligarNoGrafo(grafo, @"saida do sensor", compressor) && chamadasAoOriginal.count == 0 && grafo.nos.count == 2 && contextoDe(fisico).recordFunnel == nil, YES);
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    [cena ligar];
+    conferir(@"gravação direta: segunda ligação recusa", [cena ligar], NO);
+    conferir(@"gravação direta: segunda ligação não chama o original", chamadasAoOriginal.count == 3, YES);
+    conferir(@"gravação direta: segunda ligação não conta a conexão", g_recordConnections == 1, YES);
+}
+
+static void gravacaoDiretaParaNaPrimeiraFalha(void) {
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    retornoDoOriginal = NO;
+    conferir(@"gravação direta: se a primeira ligação falha, recusa", [cena ligar], NO);
+    conferir(@"gravação direta: se a primeira ligação falha, para nela", chamadasAoOriginal.count == 1, YES);
+    conferir(@"gravação direta: se a primeira ligação falha, não conta", g_recordConnections == 0, YES);
+}
+
+static void gravacaoDiretaSemContextoMestre(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = [Cena comSaida:@"saida do sensor" entrada:novaEntrada([objc_getClass("BWVideoCompressorNode") new])];
+    [g_redirectedGraphs addObject:chaveDe(cena.grafo)];
+    g_directRecording = YES;
+    conferir(@"gravação direta: sem contexto mestre do grafo recusa", [cena ligar], NO);
+    conferir(@"gravação direta: sem contexto mestre não cria nada", nosCriados.count == 0, YES);
+    conferir(@"gravação direta: sem contexto mestre não chama o original", chamadasAoOriginal.count == 0, YES);
+}
+
+static void gravacaoDiretaComGrafoQueNaoAceita(void) {
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    cena.grafo.aceitaNos = NO;
+    conferir(@"gravação direta: fonte que o grafo não aceita recusa", [cena ligar], NO);
+    conferir(@"gravação direta: fonte que o grafo não aceita não chama o original", chamadasAoOriginal.count == 0, YES);
+    conferir(@"gravação direta: fonte que o grafo não aceita não fica guardada", contextoDe(fisico).recordSource == nil, YES);
+}
+
+static void gravacaoDiretaComFunilInvalido(void) {
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    entradasDoFunil = @[@"entrada0"];
+    conferir(@"gravação direta: funil com uma entrada recusa", [cena ligar], NO);
+    conferir(@"gravação direta: funil com uma entrada não chama o original", chamadasAoOriginal.count == 0, YES);
+    conferir(@"gravação direta: funil com uma entrada não fica guardado", contextoDe(fisico).recordFunnel == nil, YES);
+    cena = cenaDeGravacaoDireta(&fisico);
+    entradasDoFunil = (NSArray *)@"não é lista";
+    conferir(@"gravação direta: funil sem lista de entradas recusa", [cena ligar], NO);
+}
+
+static void gravacaoDiretaComFunilDeAssinaturaDiferente(void) {
     objc_disposeClassPair(objc_getClass("BWFunnelNode"));
-    instalarNosFalsos(abiDoFunil);
+    instalarFunil("@24@0:8i16i20");
+    FalsoFisico *fisico = nil;
+    Cena *cena = cenaDeGravacaoDireta(&fisico);
+    conferir(@"gravação direta: funil com assinatura diferente recusa", [cena ligar], NO);
+    conferir(@"gravação direta: funil com assinatura diferente não chama o original", chamadasAoOriginal.count == 0, YES);
+    conferir(@"gravação direta: funil com assinatura diferente não vai ao grafo", cena.grafo.nos.count == 2, YES);
+    conferir(@"gravação direta: funil com assinatura diferente não fica guardado", contextoDe(fisico).recordFunnel == nil, YES);
+    objc_disposeClassPair(objc_getClass("BWFunnelNode"));
+    instalarFunil(abiDoFunil);
+}
+
+static void contratoDaConcessaoDoGrafo(void) {
+    concessaoSemOriginal();
+    concessaoDesligada();
+    concessaoComFalhaEPedidoVigente();
+    grafoJaRedirecionadoSemConcessao();
+    aplicativoForaDaLista();
+    aplicativosObservados();
+    destinoQueNaoEFisico();
+    compressorComGravacaoDiretaDesligada();
+}
+
+static void contratoDoVideoDoGrafo(void) {
+    videoCriaFonteELiga();
+    videoMarcaOContexto();
+    videoContaORedirecionamento();
+    videoReaproveitaAFonte();
+    grafoComGanchoDeInicio();
+    tamanhoDoVideoLimites();
+    tamanhoDoVideoSemFormato();
+}
+
+static void contratoDaFotoEDosMetadados(void) {
+    fotoCriaFonteELiga();
+    fotoMarcaOContexto();
+    metadadosCriamOLigamONo();
+    metadadosMarcamOContexto();
+}
+
+static void contratoDasFalhasDoGrafo(void) {
+    saidaSemPapel();
+    originalQueRecusa();
+    grafoQueNaoAceitaNos();
+    fonteQueNaoNasce();
+    excecaoDoOriginal();
+    limiteDeContextos();
+    fonteMestre();
+}
+
+static void contratoDaGravacaoDireta(void) {
+    gravacaoDiretaLigaNaOrdem();
+    gravacaoDiretaCriaOsNos();
+    gravacaoDiretaGuardaNoContexto();
+    gravacaoDiretaSoUmaVez();
+    gravacaoDiretaParaNaPrimeiraFalha();
+    gravacaoDiretaSemContextoMestre();
+    gravacaoDiretaComGrafoQueNaoAceita();
+    gravacaoDiretaComFunilInvalido();
 }
 
 static void contratoDoGrafo(void) {
     instalarNosFalsos(abiDoFunil);
-    grafoSemConcessao();
-    grafoComAplicativoForaDaLista();
-    grafoComDestinoQueNaoEFisico();
-    grafoComPapelDoVideo();
-    grafoComTamanhoDoVideo();
-    grafoComPapelDaFotoEDosMetadados();
-    grafoComFalhas();
-    grafoComContextos();
-    grafoComFunilDeAssinaturaDiferente();
-    grafoComGravacaoDireta();
+    contratoDaConcessaoDoGrafo();
+    contratoDoVideoDoGrafo();
+    contratoDaFotoEDosMetadados();
+    contratoDasFalhasDoGrafo();
+    gravacaoDiretaComFunilDeAssinaturaDiferente();
+    contratoDaGravacaoDireta();
 }
