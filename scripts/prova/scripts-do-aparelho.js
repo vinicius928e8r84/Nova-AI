@@ -35,7 +35,7 @@ const IMPRESSAO = [
   '  if [ -f "$f" ] && [ ! -L "$f" ]; then sha256sum "$f"; fi',
   'done',
   'if [ -n "$cfg" ] && [ -f "$cfg" ]; then sha256sum "$cfg"; fi',
-  'for f in /var/mobile/.ssh/authorized_keys /var/root/.ssh/authorized_keys /var/jb/usr/libexec/nova-locale.sh; do',
+  'for f in /var/jb/var/mobile/.ssh/authorized_keys /var/mobile/.ssh/authorized_keys /var/jb/var/root/.ssh/authorized_keys /var/root/.ssh/authorized_keys /var/jb/usr/libexec/nova-locale.sh; do',
   '  if [ -f "$f" ]; then sha256sum "$f"; else printf "ausente %s\\n" "$f"; fi',
   'done',
 ].join('\n');
