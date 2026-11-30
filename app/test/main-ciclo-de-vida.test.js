@@ -301,7 +301,7 @@ test('o desligamento fecha servidor, acesso remoto, palavra e WhatsApp e depois 
   const { estado } = await carregarComTudoLigado(t);
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'palavra.kill', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
   assert.strictEqual(estado.processosDaPalavra[0].processo.mortes, 1);
 });
 
@@ -324,7 +324,7 @@ test('uma etapa do desligamento que falha vai para o log e as outras seguem', as
   estado.falhas['ios-bridge.stop'] = erroDaPonte;
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'palavra.kill', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
   assert.deepStrictEqual(estado.erros, [['[Shutdown]', erroDoAcesso], ['[Shutdown]', erroDoZap], ['[Shutdown]', erroDaPonte]]);
 });
 

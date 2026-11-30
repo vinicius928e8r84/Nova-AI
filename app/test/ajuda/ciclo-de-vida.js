@@ -60,12 +60,12 @@ function classeFalsa(nome, metodos, estado) {
   return Falsa;
 }
 
-function processoFalso() {
+function processoFalso(estado) {
   const processo = new EventEmitter();
   processo.stdout = new EventEmitter();
   processo.stderr = new EventEmitter();
   processo.mortes = 0;
-  processo.kill = () => { processo.mortes++; };
+  processo.kill = () => { processo.mortes++; registrarEvento(estado, 'palavra.kill'); };
   return processo;
 }
 
@@ -100,7 +100,7 @@ function servicosFalsos(estado) {
     http: { createServer: (tratador) => servidorFalso(estado, tratador) },
     child_process: {
       spawn: (comando, argumentos, opcoes) => {
-        const processo = processoFalso();
+        const processo = processoFalso(estado);
         estado.processosDaPalavra.push({ comando, argumentos, opcoes, processo });
         return processo;
       },
