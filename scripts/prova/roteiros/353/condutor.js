@@ -5,13 +5,14 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-const { app, BrowserWindow, nativeImage, session } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, session } = require('electron');
 
 const RAIZ = process.env.NOVA_PROVA_RAIZ;
 const DADOS = process.env.NOVA_PROVA_DADOS;
 const SAIDA = process.env.NOVA_PROVA_SAIDA;
 const FIXTURES = process.env.NOVA_PROVA_FIXTURES;
 const { AUXILIARES_DA_PAGINA } = require(process.env.NOVA_PROVA_PAGINA);
+const { desviarOsCanais, iphoneDeProva } = require(process.env.NOVA_PROVA_USB);
 
 const PASTAS_DO_APP = ['userData', 'appData', 'documents', 'downloads', 'desktop', 'videos', 'music', 'pictures', 'logs'];
 const PRAZO_GERAL = 420000;
@@ -28,11 +29,12 @@ for (const nome of PASTAS_DO_APP) {
 }
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 if (process.platform === 'win32') app.disableHardwareAcceleration();
+const canais = desviarOsCanais(ipcMain);
 require(path.join(RAIZ, 'app', 'electron', 'main.js'));
 
 const prints = path.join(SAIDA, 'prints');
 fs.mkdirSync(prints, { recursive: true });
-const diario = { passos: [], console: [], rtmp: null };
+const diario = { passos: [], console: [], rtmp: null, semIphone: null, usb: null, codificadores: null, canais: null };
 let janela = null;
 
 const js = (codigo) => janela.webContents.executeJavaScript(codigo);
@@ -286,6 +288,33 @@ async function prepararATransmissao() {
   await transmitirPeloRtmp();
 }
 
+const doEstado = (expressao) => js(`(() => { const { R } = window.camLive.state(); return ${expressao}; })()`);
+
+async function recusadoSemIphone() {
+  await naPagina('ligarOUsb()');
+  await clicar('[data-m="stream"]');
+  await aguardar(() => doEstado('!R.starting && !R.streaming && !!R.error'), 'o USB sem iPhone não foi recusado', 120);
+  diario.semIphone = await naPagina('painelDaTransmissao()');
+}
+
+async function transmitirPeloUsb() {
+  const iphone = iphoneDeProva();
+  canais.desvios = iphone.desvios;
+  try {
+    await clicar('[data-m="stream"]');
+    await aguardar(async () => (await doEstado('R.status === "AO VIVO" && !!R.liveSince')) && iphone.recebido.quadros >= iphone.QUADRO_GUARDADO, 'o USB não ficou AO VIVO com quadros');
+    const noAr = await naPagina('painelDaTransmissao()');
+    await esperar(2000);
+    await clicar('[data-m="stream"]');
+    await aguardar(() => doEstado('!R.streaming && !R.stopping'), 'o USB não parou');
+    const { quadro, ...recebido } = iphone.recebido;
+    fs.writeFileSync(path.join(prints, 'usb-recebido.png'), nativeImage.createFromBuffer(quadro).toPNG());
+    diario.usb = { recebido, noAr, parado: await naPagina('painelDaTransmissao()') };
+  } finally {
+    canais.desvios = {};
+  }
+}
+
 async function faseDoDesenho() {
   await passo('01-abriu', abrirOCamLive);
   await passo('02-selecionou-o-padrao', () => noItem('item', 'Padrão de teste'));
@@ -304,6 +333,10 @@ async function faseDoDesenho() {
   await passo('15-ocultou-a-imagem-quebrada', () => noItem('eye', 'quebrada'));
   await passo('16-mostrou-o-padrao-e-selecionou-a-foto', async () => { await noItem('eye', 'Padrão de teste'); await noItem('item', 'photo'); });
   await passo('17-transmitiu-pelo-rtmp', prepararATransmissao);
+  await passo('18-usb-sem-iphone-recusado', recusadoSemIphone);
+  await passo('19-transmitiu-pelo-usb', transmitirPeloUsb);
+  diario.codificadores = await naPagina('codificadores');
+  diario.canais = { pedidos: canais.pedidos, envios: canais.envios };
 }
 
 const temOCamLive = (candidata) => candidata.webContents.executeJavaScript('typeof window.camLive === "object"').catch(() => false);

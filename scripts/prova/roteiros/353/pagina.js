@@ -94,6 +94,39 @@ function espiarOCodificador() {
   };
 }
 
+function espiarOsCodificadoresEscolhidos() {
+  const prova = window.__prova;
+  const escolhas = { perguntas: [], configuracoes: [], jpeg: [] };
+  prova.codificadores = escolhas;
+  const perguntar = VideoEncoder.isConfigSupported.bind(VideoEncoder);
+  VideoEncoder.isConfigSupported = async (config) => {
+    const suporte = await perguntar(config);
+    escolhas.perguntas.push({ motor: config.hardwareAcceleration, codec: config.codec, aceita: suporte.supported });
+    return suporte;
+  };
+  const configurar = VideoEncoder.prototype.configure;
+  VideoEncoder.prototype.configure = function (config) {
+    const { codec, width, height, bitrate, framerate, hardwareAcceleration, latencyMode, bitrateMode, avc } = config;
+    escolhas.configuracoes.push({ codec, width, height, bitrate, framerate, hardwareAcceleration, latencyMode, bitrateMode, avc });
+    return configurar.call(this, config);
+  };
+  const paraBlob = HTMLCanvasElement.prototype.toBlob;
+  HTMLCanvasElement.prototype.toBlob = function (aoTerminar, tipo, qualidade) {
+    const pedido = `${tipo} ${qualidade}`;
+    if (!escolhas.jpeg.includes(pedido)) escolhas.jpeg.push(pedido);
+    return paraBlob.call(this, aoTerminar, tipo, qualidade);
+  };
+  prova.ligarOUsb = () => { window.camLive.state().P.stream.target = 'iphone'; };
+  prova.painelDaTransmissao = () => {
+    const { R } = window.camLive.state();
+    const selo = prova.raiz().querySelector('#badge');
+    return {
+      status: R.status, aoVivo: Boolean(R.liveSince), transmitindo: R.streaming, preparando: R.starting, parando: R.stopping, audio: R.audioCap, erro: R.error,
+      selo: `${selo.className}|${selo.textContent}`, botao: prova.texto('[data-m="stream"]'),
+    };
+  };
+}
+
 function prepararOsCliques() {
   const prova = window.__prova;
   prova.isolarAJanela = () => {
@@ -169,6 +202,6 @@ function prepararAsRegioes() {
   };
 }
 
-const AUXILIARES_DA_PAGINA = [criarAProva, prepararORelogio, espiarAsCapturas, acompanharOsVideos, responderAEscolhaDeArquivo, espiarOCodificador, prepararOsCliques, prepararOsPontos, prepararOsNomes, prepararOsTextos, prepararOEstado, prepararAsRegioes];
+const AUXILIARES_DA_PAGINA = [criarAProva, prepararORelogio, espiarAsCapturas, acompanharOsVideos, responderAEscolhaDeArquivo, espiarOCodificador, espiarOsCodificadoresEscolhidos, prepararOsCliques, prepararOsPontos, prepararOsNomes, prepararOsTextos, prepararOEstado, prepararAsRegioes];
 
 module.exports = { AUXILIARES_DA_PAGINA };

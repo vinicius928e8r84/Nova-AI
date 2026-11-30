@@ -53,7 +53,7 @@ function verNaArvore(lado, raiz, trabalho) {
   const env = {
     ...process.env, ...casaIsolada(casa),
     NOVA_PROVA_RAIZ: raiz, NOVA_PROVA_DADOS: path.join(pasta, 'dados'), NOVA_PROVA_SAIDA: pasta,
-    NOVA_PROVA_FIXTURES: path.join(raizDoHead, 'test', 'cam-live', 'fixtures'), NOVA_PROVA_PAGINA: path.join(__dirname, 'pagina.js'),
+    NOVA_PROVA_FIXTURES: path.join(raizDoHead, 'test', 'cam-live', 'fixtures'), NOVA_PROVA_PAGINA: path.join(__dirname, 'pagina.js'), NOVA_PROVA_USB: path.join(__dirname, 'usb.js'),
   };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NOVA_SMOKE_TEST;
@@ -85,6 +85,7 @@ function compararUmaImagem(pasta, passo, arquivo) {
 function compararAsImagens(pasta, main) {
   const achados = main.passos.flatMap(({ passo }) => [compararUmaImagem(pasta, `${passo} (janela)`, `${passo}.comparada.png`), compararUmaImagem(pasta, `${passo} (quadro da prévia)`, `${passo}.quadro.png`)]);
   achados.push(compararUmaImagem(pasta, 'quadro enviado ao codificador do RTMP', 'rtmp-enviado.png'));
+  achados.push(compararUmaImagem(pasta, 'quadro JPEG que chegou ao iPhone de prova pelo USB', 'usb-recebido.png'));
   return achados;
 }
 
@@ -105,6 +106,23 @@ function exigirORtmp(main, head) {
   }
   const diferencas = diferencasEntre(doRecebido(main.rtmp), doRecebido(head.rtmp));
   if (diferencas.length) throw new Error(`o RTMP da main e o do head diferem:\n${diferencas.join('\n')}`);
+}
+
+const contagemDosEnvios = (envios) => ({ avcc: envios['camlive:avcc'], aasc: envios['camlive:aasc'], pacotesDeVideo: envios['camlive:packet'] > 0, pacotesDeAudio: envios['camlive:apacket'] > 0 });
+
+function doUsb({ semIphone, usb, codificadores, canais }) {
+  const { quadros, pcm, sha256DoQuadro, ...recebido } = usb.recebido;
+  return { codificadores, pedidos: canais.pedidos, envios: contagemDosEnvios(canais.envios), semIphone, usb: { ...recebido, chegaramQuadros: quadros > 0, chegouSom: pcm > 0, noAr: usb.noAr, parado: usb.parado } };
+}
+
+function exigirOUsb(main, head) {
+  for (const [lado, diario] of [['main', main], ['head', head]]) {
+    const { recebido, noAr } = diario.usb;
+    console.log(`USB ${lado}: sem iPhone ${JSON.stringify(diario.semIphone.erro)}; pedido ${JSON.stringify(recebido.pedido)}, ${recebido.quadros} quadros JPEG, ${recebido.pcm} blocos de PCM ${JSON.stringify(recebido.primeiroPcm)}, avisos ${recebido.avisos.join(' > ')}, no ar ${JSON.stringify(noAr)}`);
+    console.log(`codificadores ${lado}: ${JSON.stringify(diario.codificadores)}`);
+  }
+  const diferencas = diferencasEntre(doUsb(main), doUsb(head));
+  if (diferencas.length) throw new Error(`os codificadores ou o USB da main e do head diferem:\n${diferencas.join('\n')}`);
 }
 
 function informarORecebido(pasta, main, head) {
@@ -128,9 +146,10 @@ function compararOsLados(pasta) {
   const diferencas = diferencasEntre(soOEstado(main), soOEstado(head));
   if (diferencas.length) throw new Error(`a main e o head diferem:\n${diferencas.join('\n')}`);
   exigirORtmp(main, head);
+  exigirOUsb(main, head);
   const comRuido = exigirAMesmaImagem(pasta, main);
   informarORecebido(pasta, main, head);
-  console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${head.passos.length} passos com o mesmo estado, a mesma imagem da janela e o mesmo quadro da prévia com o relógio parado, e o mesmo quadro enviado ao RTMP local (${comRuido} imagens com até ${TOLERANCIA_DE_PIXELS * 100}% de pixels diferentes); evidência em ${pasta}`);
+  console.log(`IGUAIS: main (${raizDaMain}) e head (${raizDoHead}), ${head.passos.length} passos com o mesmo estado, a mesma imagem da janela e o mesmo quadro da prévia com o relógio parado, o mesmo quadro enviado ao RTMP local, os mesmos codificadores escolhidos, a mesma recusa do USB sem iPhone e a mesma transmissão pelo USB até o aviso de ao vivo, com o mesmo quadro JPEG recebido (${comRuido} imagens com até ${TOLERANCIA_DE_PIXELS * 100}% de pixels diferentes); evidência em ${pasta}`);
 }
 
 function principal() {
