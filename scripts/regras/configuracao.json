@@ -74,7 +74,8 @@
       {"glob": "teste/", "motivo": "testes e os dados deles (decisão do dono na issue 136, Q1)"},
       {"glob": "testes/", "motivo": "testes e os dados deles (decisão do dono na issue 136, Q1)"},
       {"glob": "fixtures/", "motivo": "dados de teste, como as caracterizações .esperado.json"},
-      {"glob": "*.test.*", "motivo": "arquivo de teste fora de pasta de teste"}
+      {"glob": "*.test.*", "motivo": "arquivo de teste fora de pasta de teste"},
+      {"glob": "LICENSE", "motivo": "texto legal da licença, não é código nem documentação do projeto (decisão do dono, 30/11, L24)"}
     ]
   }
 }
