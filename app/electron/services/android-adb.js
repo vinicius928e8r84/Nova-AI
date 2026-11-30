@@ -38,4 +38,12 @@ function executarComando(comando) {
   });
 }
 
-module.exports = { listarAparelhosAdb, executarComando };
+function executarComandoComLimite(comando, timeout) {
+  return new Promise((resolve) => {
+    exec(comando, { timeout }, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
+  });
+}
+
+const comandoDoAdb = (adb, deviceId, resto) => `"${adb}" -s ${deviceId} ${resto}`;
+
+module.exports = { listarAparelhosAdb, executarComando, executarComandoComLimite, comandoDoAdb };
