@@ -4,6 +4,7 @@ const { aguardar, avaliar, moverMouse, pausa, abrirPagina } = require('./cam-liv
 const { cenasDeDocumento } = require('./cam-live-janela.documentos.cenas');
 const { auxiliaresDaPagina } = require('./cam-live-janela.pagina.cenas');
 const { cenasDasFontes } = require('./cam-live-janela.fontes.cenas');
+const { cenasDoDesenho } = require('./cam-live-janela.desenho.cenas');
 
 const FOTO = ['/fixtures/photo.png', 'photo.png', 'image/png'];
 const TOM = ['/fixtures/tone.wav', 'tone.wav', 'audio/wav'];
@@ -229,4 +230,5 @@ module.exports = [
   { nome: 'janela: transmitir e parar pela bancada USB', roteiro: transmitirPelaBancada },
   ...cenasDeDocumento({ registrar, estadoEstavel, estadoDaJanela, esperarEstado }),
   ...cenasDasFontes({ chamar, clicarEEsperar, estavel, estadoDaJanela, esperarEstado, abrirJanelaDaBancada, abrirPeloBotao, instalarAuxiliares }),
+  ...cenasDoDesenho({ clicarEEsperar, estadoDaJanela, esperarEstado, abrirJanelaDaBancada, abrirPeloBotao }),
 ];
