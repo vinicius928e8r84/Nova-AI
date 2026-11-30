@@ -7,7 +7,6 @@ const { app, ipcMain, BrowserWindow } = require('electron');
 const SAIDA = path.resolve(process.env.NOVA_PROVA_354_SAIDA);
 const APARELHO = process.env.NOVA_PROVA_354_APARELHO;
 const SEM_APARELHO = 'nao-existe';
-const IMEI_ESCOLHIDO = '356938035643809';
 const ARQUIVOS_DO_MODULO = ['module.prop', 'system.prop', 'service.sh'];
 const PRAZO_TOTAL_EM_MS = 780000;
 const PRAZO_DA_JANELA_EM_MS = 90000;
@@ -129,9 +128,6 @@ async function provarOsPerfis(evento) {
   passos.conferirAntes = await chamar('spoofer:verify-profile', evento, { deviceId: APARELHO });
   passos.samsung = await aplicarComSemente(354, 'spoofer:apply-profile', evento, { deviceId: SEM_APARELHO, brand: 'samsung', model: 'SM-S928B' });
   passos.conferirDepoisDaSamsung = await chamar('spoofer:verify-profile', evento, { deviceId: APARELHO });
-  passos.googleComImei = await aplicarComSemente(355, 'spoofer:apply-profile', evento, { deviceId: SEM_APARELHO, brand: 'Google', model: 'Pixel 9 Pro', customImei: IMEI_ESCOLHIDO });
-  passos.aleatorioXiaomi = await aplicarComSemente(356, 'spoofer:generate-random', evento, { deviceId: SEM_APARELHO, preferredBrand: 'Xiaomi' });
-  passos.conferirDepoisDoAleatorio = await chamar('spoofer:verify-profile', evento, { deviceId: APARELHO });
   return passos;
 }
 

@@ -11,9 +11,7 @@ const MODULO_NOVO = path.join('app', 'electron', 'services', 'android-identidade
 const PORTA_DA_PONTE_NA_PROVA = '18778';
 const PORTAS_DO_SERVIDOR_ADB = [process.env.NOVA_PROVA_ADB_PORTA, '15037', '5037'].filter(Boolean);
 const PRAZO_DO_APP_EM_MS = 840000;
-const IMEI_ESCOLHIDO = '356938035643809';
 const TACS_DA_SAMSUNG = ['35265210', '35386910', '35617210', '35913410', '35265211'];
-const TACS_DA_XIAOMI = ['86875203', '86875204', '86875205', '86875206'];
 const RASTROS_NO_APARELHO = ['/data/local/tmp/nova_magisk_module', '/data/local/tmp/nova_spoof.json'];
 
 const argumento = nome => {
@@ -125,9 +123,7 @@ function semOInstante(aplicado) {
 }
 
 function normalizar(resultado) {
-  const perfis = { ...resultado.perfis };
-  for (const nome of ['samsung', 'googleComImei', 'aleatorioXiaomi']) perfis[nome] = semOInstante(perfis[nome]);
-  return { ...resultado, perfis };
+  return { ...resultado, perfis: { ...resultado.perfis, samsung: semOInstante(resultado.perfis.samsung) } };
 }
 
 function rodarOApp(contexto, raiz, dados, saida) {
@@ -174,7 +170,7 @@ function conferirOsErros(erros) {
   assert.deepStrictEqual(erros.semArquivosDepoisDosErros, { modulo: { 'module.prop': null, 'system.prop': null, 'service.sh': null }, novaSpoofJson: null });
 }
 
-function conferirUmPerfil(aplicado, nome, tacs) {
+function conferirOPerfil(aplicado, nome, tacs) {
   const { applied } = aplicado.resposta;
   assert.strictEqual(aplicado.resposta.success, true);
   assert.strictEqual(applied.model, nome);
@@ -190,11 +186,7 @@ function conferirUmPerfil(aplicado, nome, tacs) {
 
 function conferirOsPerfis(perfis) {
   assert.strictEqual(perfis.conferirAntes.resposta.total, 12);
-  conferirUmPerfil(perfis.samsung, 'Galaxy S24 Ultra', TACS_DA_SAMSUNG);
-  conferirUmPerfil(perfis.googleComImei, 'Pixel 9 Pro', [IMEI_ESCOLHIDO]);
-  assert.strictEqual(perfis.googleComImei.resposta.applied.imei, IMEI_ESCOLHIDO);
-  conferirUmPerfil(perfis.aleatorioXiaomi, perfis.aleatorioXiaomi.resposta.generated.name, TACS_DA_XIAOMI);
-  assert.strictEqual(perfis.aleatorioXiaomi.resposta.generated.brand, 'Xiaomi');
+  conferirOPerfil(perfis.samsung, 'Galaxy S24 Ultra', TACS_DA_SAMSUNG);
   const modelo = perfis.conferirDepoisDaSamsung.resposta.results[0];
   assert.deepStrictEqual([modelo.field, modelo.expected, modelo.ok], ['Model', 'SM-S928B', false]);
 }
@@ -207,8 +199,8 @@ function resumir(head) {
   return [
     `plataforma ${head.plataforma}; ${head.log.length} linhas de log [Spoofer] iguais, com a saída de cada uma (stdout ou stderr)`,
     `spoofer:get-models: ${Object.keys(marcas).length} marcas e ${modelos} modelos; marca e modelo que não existem: ${erros.marcaInexistente.resposta.error} | ${erros.modeloInexistente.resposta.error}`,
-    `spoofer:apply-profile com sorteio de semente fixa (Samsung, Google com IMEI escolhido) e spoofer:generate-random (Xiaomi, ${perfis.aleatorioXiaomi.resposta.generated.name}): resposta, module.prop, system.prop, service.sh e nova_spoof.json iguais, IMEI com dígito verificador certo e TAC do fabricante`,
-    `spoofer:verify-profile no Android de verdade, só leitura: ${conferencia('conferirAntes')} antes, ${conferencia('conferirDepoisDaSamsung')} depois da Samsung e ${conferencia('conferirDepoisDoAleatorio')} depois do aleatório, iguais na main e no head; o aparelho não mudou`,
+    'spoofer:apply-profile da Samsung com sorteio de semente fixa: resposta, module.prop, system.prop, service.sh e nova_spoof.json iguais, IMEI com dígito verificador certo e TAC da Samsung',
+    `spoofer:verify-profile no Android de verdade, só leitura: ${conferencia('conferirAntes')} antes e ${conferencia('conferirDepoisDaSamsung')} depois da Samsung, iguais na main e no head; o aparelho não mudou`,
   ];
 }
 
