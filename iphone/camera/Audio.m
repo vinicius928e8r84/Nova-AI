@@ -8,11 +8,86 @@ unsigned long g_audioDropped;
 unsigned long g_audioFetchFailures;
 void (*g_originalMovieSinkRender)(id, SEL, CMSampleBufferRef, id);
 
+static const uint8_t silencioDeAudio[] = {0x01, 0x18, 0x20, 0x07};
+
+static BOOL podeBuscarAudio(void) {
+    if (!leaseValid() || !g_audioInjection) return NO;
+    return !g_audioFetchPending && g_audioPackets.count < 12;
+}
+
+static BOOL respostaDeAudioValida(NSData *data, NSInteger status) {
+    if (status != 200 || data.length < 4) return NO;
+    return !memcmp(data.bytes, "OBA1", 4);
+}
+
+static unsigned long long sequenciaDoQuadro(const uint8_t *bytes) {
+    unsigned long long sequencia = 0;
+    for (int i = 0; i < 8; i++) sequencia = (sequencia << 8) | bytes[i];
+    return sequencia;
+}
+
+static BOOL quadroDeAudioCabe(NSUInteger tamanho, NSUInteger restante) {
+    if (!tamanho || tamanho > 8192) return NO;
+    return tamanho <= restante;
+}
+
+static BOOL audioAindaPodeEntrar(unsigned long long sequencia) {
+    if (sequencia <= g_audioSequence) return NO;
+    return leaseValid() && g_audioInjection;
+}
+
+static void guardarPacoteDeAudio(unsigned long long sequencia, const uint8_t *bytes, NSUInteger tamanho) {
+    if (!audioAindaPodeEntrar(sequencia)) return;
+    [g_audioPackets addObject:[NSData dataWithBytes:bytes length:tamanho]];
+    g_audioSequence = sequencia;
+}
+
+static void guardarQuadrosDeAudio(NSData *data) {
+    const uint8_t *bytes = data.bytes;
+    NSUInteger offset = 4;
+    while (offset + 10 <= data.length) {
+        unsigned long long sequencia = sequenciaDoQuadro(bytes + offset);
+        NSUInteger tamanho = ((NSUInteger)bytes[offset + 8] << 8) | bytes[offset + 9];
+        offset += 10;
+        if (!quadroDeAudioCabe(tamanho, data.length - offset)) break;
+        guardarPacoteDeAudio(sequencia, bytes + offset, tamanho);
+        offset += tamanho;
+    }
+    while (g_audioPackets.count > 24) [g_audioPackets removeObjectAtIndex:0];
+}
+
+static void concluirBuscaDeAudio(NSData *data, NSInteger status) {
+    [g_lock lock];
+    g_audioFetchPending = NO;
+    if (respostaDeAudioValida(data, status)) guardarQuadrosDeAudio(data);
+    else g_audioFetchFailures++;
+    [g_lock unlock];
+}
+
+static NSInteger statusDaResposta(NSURLResponse *response, NSError *error) {
+    if (error || ![response isKindOfClass:[NSHTTPURLResponse class]]) return 0;
+    return ((NSHTTPURLResponse *)response).statusCode;
+}
+
+static void buscarAudioPeloSocket(NSString *socketPath, NSString *audioPath) {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSData *data = httpGetOverUnix(socketPath, audioPath, 0.7, 32*8192);
+        concluirBuscaDeAudio(data, data ? 200 : 0);
+    });
+}
+
+static void buscarAudioPelaRede(NSURL *frameURL, NSString *audioPath) {
+    NSString *urlText = [NSString stringWithFormat:@"http://%@:%@%@", frameURL.host, frameURL.port, audioPath];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlText]];
+    request.timeoutInterval = 0.7;
+    [[g_audioSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        concluirBuscaDeAudio(data, statusDaResposta(response, error));
+    }] resume];
+}
+
 void fetchAudio(void) {
     [g_lock lock];
-    if (!leaseValid() || !g_audioInjection || g_audioFetchPending || g_audioPackets.count >= 12) {
-        [g_lock unlock]; return;
-    }
+    if (!podeBuscarAudio()) { [g_lock unlock]; return; }
     g_audioFetchPending = YES;
     unsigned long long after = g_audioSequence;
     NSString *frameURLText = [g_url copy];
@@ -21,103 +96,94 @@ void fetchAudio(void) {
     NSURL *frameURL = [NSURL URLWithString:frameURLText];
     NSString *audioPath = [[[frameURL path] stringByReplacingOccurrencesOfString:@"/frame.jpg" withString:@"/audio"]
                            stringByAppendingFormat:@"?after=%llu", after];
-    void (^handle)(NSData *, NSInteger) = ^(NSData *data, NSInteger status) {
-        [g_lock lock];
-        g_audioFetchPending = NO;
-        const uint8_t *bytes = data.bytes;
-        if (status != 200 || data.length < 4 || memcmp(bytes, "OBA1", 4)) {
-            g_audioFetchFailures++;
-        } else {
-            NSUInteger offset = 4;
-            while (offset + 10 <= data.length) {
-                unsigned long long seq = 0;
-                for (int i = 0; i < 8; i++) seq = (seq << 8) | bytes[offset + i];
-                NSUInteger length = ((NSUInteger)bytes[offset + 8] << 8) | bytes[offset + 9];
-                offset += 10;
-                if (!length || length > 8192 || offset + length > data.length) break;
-                if (seq > g_audioSequence && leaseValid() && g_audioInjection) {
-                    [g_audioPackets addObject:[NSData dataWithBytes:bytes + offset length:length]];
-                    g_audioSequence = seq;
-                }
-                offset += length;
-            }
-            while (g_audioPackets.count > 24) [g_audioPackets removeObjectAtIndex:0];
-        }
-        [g_lock unlock];
-    };
-    if (socketPath.length) {
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            NSData *data = httpGetOverUnix(socketPath, audioPath, 0.7, 32*8192);
-            handle(data, data ? 200 : 0);
-        });
-        return;
-    }
-    NSString *urlText = [NSString stringWithFormat:@"http://%@:%@%@", frameURL.host, frameURL.port, audioPath];
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlText]];
-    request.timeoutInterval = 0.7;
-    [[g_audioSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        NSInteger status = (!error && [(NSHTTPURLResponse *)response isKindOfClass:[NSHTTPURLResponse class]])
-            ? ((NSHTTPURLResponse *)response).statusCode : 0;
-        handle(data, status);
-    }] resume];
+    if (socketPath.length) buscarAudioPeloSocket(socketPath, audioPath);
+    else buscarAudioPelaRede(frameURL, audioPath);
 }
 
 static void copyAudioAttachment(const void *key, const void *value, void *context) {
     CFDictionarySetValue((CFMutableDictionaryRef)context, key, value);
 }
 
-static CMSampleBufferRef sampleWithAudioPacket(CMSampleBufferRef original, NSData *packet) {
-    CMFormatDescriptionRef format = CMSampleBufferGetFormatDescription(original);
-    if (!format || !packet.length) return NULL;
+static CMBlockBufferRef blocoDoPacoteDeAudio(NSData *packet) {
     CMBlockBufferRef block = NULL;
     OSStatus status = CMBlockBufferCreateWithMemoryBlock(kCFAllocatorDefault, NULL, packet.length,
         kCFAllocatorDefault, NULL, 0, packet.length, 0, &block);
     if (status || !block) return NULL;
-    status = CMBlockBufferReplaceDataBytes(packet.bytes, block, 0, packet.length);
+    if (CMBlockBufferReplaceDataBytes(packet.bytes, block, 0, packet.length)) { CFRelease(block); return NULL; }
+    return block;
+}
+
+static CMSampleBufferRef amostraComBloco(CMSampleBufferRef original, CMBlockBufferRef block, size_t size) {
     CMSampleTimingInfo timing = {0};
-    if (!status) status = CMSampleBufferGetSampleTimingInfo(original, 0, &timing);
+    if (CMSampleBufferGetSampleTimingInfo(original, 0, &timing)) return NULL;
     CMSampleBufferRef replacement = NULL;
-    size_t size = packet.length;
-    if (!status) status = CMSampleBufferCreateReady(kCFAllocatorDefault, block, format, 1, 1,
-        &timing, 1, &size, &replacement);
-    CFRelease(block);
-    if (status || !replacement) return NULL;
+    OSStatus status = CMSampleBufferCreateReady(kCFAllocatorDefault, block, CMSampleBufferGetFormatDescription(original),
+        1, 1, &timing, 1, &size, &replacement);
+    return status ? NULL : replacement;
+}
+
+static BOOL temAnexosDeAmostra(CFArrayRef attachments) {
+    return attachments && CFArrayGetCount(attachments);
+}
+
+static void copiarAnexosDaAmostra(CMSampleBufferRef original, CMSampleBufferRef replacement) {
     CFArrayRef from = CMSampleBufferGetSampleAttachmentsArray(original, false);
     CFArrayRef to = CMSampleBufferGetSampleAttachmentsArray(replacement, true);
-    if (from && to && CFArrayGetCount(from) && CFArrayGetCount(to)) {
-        CFDictionaryRef source = CFArrayGetValueAtIndex(from, 0);
-        CFMutableDictionaryRef target = (CFMutableDictionaryRef)CFArrayGetValueAtIndex(to, 0);
-        CFDictionaryApplyFunction(source, copyAudioAttachment, target);
-    }
+    if (!temAnexosDeAmostra(from) || !temAnexosDeAmostra(to)) return;
+    CFDictionaryRef source = CFArrayGetValueAtIndex(from, 0);
+    CFMutableDictionaryRef target = (CFMutableDictionaryRef)CFArrayGetValueAtIndex(to, 0);
+    CFDictionaryApplyFunction(source, copyAudioAttachment, target);
+}
+
+static CMSampleBufferRef sampleWithAudioPacket(CMSampleBufferRef original, NSData *packet) {
+    if (!CMSampleBufferGetFormatDescription(original) || !packet.length) return NULL;
+    CMBlockBufferRef block = blocoDoPacoteDeAudio(packet);
+    if (!block) return NULL;
+    CMSampleBufferRef replacement = amostraComBloco(original, block, packet.length);
+    CFRelease(block);
+    if (replacement) copiarAnexosDaAmostra(original, replacement);
     return replacement;
+}
+
+static BOOL amostraAacDeAudio(CMSampleBufferRef sample) {
+    CMFormatDescriptionRef format = sample ? CMSampleBufferGetFormatDescription(sample) : NULL;
+    if (!format) return NO;
+    if (CMFormatDescriptionGetMediaType(format) != kCMMediaType_Audio) return NO;
+    return CMFormatDescriptionGetMediaSubType(format) == 'aac ';
+}
+
+static void contarAudioDescartado(void) {
+    __atomic_add_fetch(&g_audioDropped, 1, __ATOMIC_RELAXED);
+}
+
+static BOOL injecaoDeAudioAtiva(id graph) {
+    if (!leaseValid() || !g_audioInjection) return NO;
+    return [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+}
+
+static NSData *proximoPacoteOuSilencio(void) {
+    if (!g_audioPackets.count) {
+        contarAudioDescartado();
+        return [NSData dataWithBytes:silencioDeAudio length:sizeof(silencioDeAudio)];
+    }
+    NSData *packet = g_audioPackets.firstObject;
+    [g_audioPackets removeObjectAtIndex:0];
+    return packet;
+}
+
+static NSData *pacoteParaSubstituir(id graph) {
+    [g_lock lock];
+    NSData *packet = injecaoDeAudioAtiva(graph) ? proximoPacoteOuSilencio() : nil;
+    [g_lock unlock];
+    return packet;
 }
 
 void bridgeMovieSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input) {
     if (!g_originalMovieSinkRender) return;
-    if (!sample) { g_originalMovieSinkRender(node, selector, sample, input); return; }
-    CMFormatDescriptionRef format = CMSampleBufferGetFormatDescription(sample);
-    if (!format || CMFormatDescriptionGetMediaType(format) != kCMMediaType_Audio ||
-        CMFormatDescriptionGetMediaSubType(format) != 'aac ') {
-        g_originalMovieSinkRender(node, selector, sample, input); return;
-    }
-    id graph = getObject(node, "graph");
-    [g_lock lock];
-    BOOL active = leaseValid() && g_audioInjection &&
-        [g_redirectedGraphs containsObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
-    NSData *packet = nil;
-    if (active && g_audioPackets.count) {
-        packet = g_audioPackets.firstObject;
-        [g_audioPackets removeObjectAtIndex:0];
-    }
-    [g_lock unlock];
-    if (!active) { g_originalMovieSinkRender(node, selector, sample, input); return; }
-    if (!packet) {
-        static const uint8_t silence[] = {0x01, 0x18, 0x20, 0x07};
-        packet = [NSData dataWithBytes:silence length:sizeof(silence)];
-        __atomic_add_fetch(&g_audioDropped, 1, __ATOMIC_RELAXED);
-    }
+    NSData *packet = amostraAacDeAudio(sample) ? pacoteParaSubstituir(getObject(node, "graph")) : nil;
+    if (!packet) { g_originalMovieSinkRender(node, selector, sample, input); return; }
     CMSampleBufferRef replacement = sampleWithAudioPacket(sample, packet);
-    if (!replacement) { __atomic_add_fetch(&g_audioDropped, 1, __ATOMIC_RELAXED); return; }
+    if (!replacement) { contarAudioDescartado(); return; }
     g_originalMovieSinkRender(node, selector, replacement, input);
     __atomic_add_fetch(&g_audioReplaced, 1, __ATOMIC_RELAXED);
     CFRelease(replacement);
