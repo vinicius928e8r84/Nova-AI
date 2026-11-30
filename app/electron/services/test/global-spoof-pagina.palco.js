@@ -7,6 +7,7 @@ const path = require('path');
 const Module = require('module');
 const { EventEmitter } = require('events');
 const { marcarCaminhos } = require('./caminhos-do-palco');
+const cdpDoPalco = require('./global-spoof-cdp.palco');
 
 const MODULO = path.join(__dirname, '..', 'global-spoof-service.js');
 const AGORA = Date.UTC(2026, 10, 27, 12, 0, 0);
@@ -23,7 +24,7 @@ class DataFixa extends DataReal {
   }
 }
 
-const palco = { spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
+const palco = { spawns: [], cliente: null, clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: false, ffmpeg: {}, falhas: {}, pkill: { status: 0 } };
 
 function processoFalso() {
   const processo = new EventEmitter();
@@ -60,8 +61,9 @@ function clienteCdpFalso() {
   return cliente;
 }
 
-const cdpFalso = async () => palco.cliente;
-cdpFalso.Version = async () => ({ webSocketDebuggerUrl: 'ws://falso' });
+const falharSeNaoHaChrome = () => { if (palco.conexaoFalha) throw new Error('sem Chrome'); };
+const cdpFalso = async () => { falharSeNaoHaChrome(); return palco.cliente; };
+cdpFalso.Version = async () => { falharSeNaoHaChrome(); return { webSocketDebuggerUrl: 'ws://falso' }; };
 
 const childProcessFalso = {
   spawn: (comando, args, opcoes) => {
@@ -112,7 +114,7 @@ async function esperarAte(condicao) {
   if (!condicao()) throw new Error('o CDP falso não foi ligado a tempo');
 }
 
-function farmFalso(userData, { perfis, grava, geo }) {
+function farmFalso(userData, { perfis, grava, geo, falhaAoGravar }) {
   const arquivo = path.join(userData, 'farm_profiles.json');
   const farm = {
     profiles: perfis,
@@ -120,6 +122,7 @@ function farmFalso(userData, { perfis, grava, geo }) {
     consultasDoGeo: [],
     _saveProfiles() {
       farm.gravacoes++;
+      if (falhaAoGravar) throw new Error('sem disco');
       if (grava) fs.writeFileSync(arquivo, JSON.stringify(farm.profiles, null, 2));
     },
   };
@@ -140,7 +143,7 @@ function criarServico(raiz, cena) {
   os.tmpdir = () => raiz;
   let servico;
   try {
-    servico = new GlobalSpoofService(null, { getPath: () => userData }, farm);
+    servico = new GlobalSpoofService(cena.cdp ? cdpDoPalco.janelaFalsa(palco, cena.cdp) : null, { getPath: () => userData }, farm);
   } finally {
     os.tmpdir = tmpdirOriginal;
   }
@@ -260,8 +263,10 @@ function trocarGlobais(cena) {
   crypto.randomUUID = () => '11111111-2222-4333-8444-555555555555';
   process.kill = (pid, sinal) => { palco.sinais.push([pid, sinal]); return true; };
   global.Date = DataFixa;
-  const restaurarConsole = cena.registrarChrome ? gravarMensagens() : () => {};
+  const restaurarConsole = cena.registrarChrome || cena.cdp ? gravarMensagens() : () => {};
+  const restaurarRelogio = cena.cdp ? cdpDoPalco.trocarRelogio(palco, cena.cdp) : () => {};
   return function restaurar() {
+    restaurarRelogio();
     restaurarConsole();
     global.Date = DataReal;
     Object.defineProperty(process, 'platform', original.plataforma);
@@ -274,8 +279,8 @@ function trocarGlobais(cena) {
 
 function zerarPalco(cena) {
   Object.assign(palco, {
-    spawns: [], clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [],
-    cliente: clienteCdpFalso(), ffmpeg: cena.ffmpeg || {}, falhas: cena.falhas || {}, pkill: cena.pkill || { status: 0 },
+    spawns: [], clipes: [], sincronas: [], buscas: [], sinais: [], mensagens: [], intervalos: [], janela: [], conexaoFalha: Boolean(cena.cdp && cena.cdp.conexaoFalha),
+    cliente: cena.cdp ? cdpDoPalco.clienteDoCdp(cena.cdp) : clienteCdpFalso(), ffmpeg: cena.ffmpeg || {}, falhas: cena.falhas || {}, pkill: cena.pkill || { status: 0 },
   });
 }
 
@@ -307,11 +312,12 @@ async function rodarCena(cena) {
     }
     const retorno = await abrirDaCena(servico, ajustes, diario, cena);
     diario.retorno = retorno;
-    if (retorno.success) await anotarDaAbertura(diario, cena, { raiz, servico, userData, farm });
+    if (retorno.success) await (cena.cdp ? cdpDoPalco.anotarDoCdp : anotarDaAbertura)(diario, cena, { palco, raiz, servico, userData, farm });
     await servico.stopHijack();
     diario.estadoFinal = { isHijacking: servico.isHijacking, status: servico.getStatus() };
     anotarDoPerfil(diario, cena, { farm, ajustes, servico });
     if (cena.registrarChrome) anotarDoChrome(diario, { raiz, userData });
+    if (cena.cdp) cdpDoPalco.anotarFinalDoCdp(diario, { palco });
     return diario;
   } finally {
     restaurar();
