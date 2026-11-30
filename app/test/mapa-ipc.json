@@ -1004,6 +1004,9 @@
     "app/dist/cam-live-fontes.js": [
       "screen-recorder:get-sources"
     ],
+    "app/dist/cam-live-modais.js": [
+      "screen-recorder:get-sources"
+    ],
     "app/dist/cam-live-transmissao.js": [
       "camlive:aasc",
       "camlive:apacket",
@@ -1015,8 +1018,7 @@
     ],
     "app/dist/cam-live.js": [
       "camlive:log",
-      "camlive:studio-save",
-      "screen-recorder:get-sources"
+      "camlive:studio-save"
     ],
     "app/electron/preload.js": [
       "cancel-swarm",

@@ -494,8 +494,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1432,
-        "sha256": "b5070502c0351de9c7aecf7d0395156dbfefd3ae394d49595a9db5513da92a5b"
+        "bytes": 1517,
+        "sha256": "6368b2c3a4f94aa664e90f494a7c9c4b18fc7e043868067b89fc3421deae790e"
       }
     ],
     [
@@ -503,8 +503,8 @@
       {
         "status": 200,
         "tipo": "text/html",
-        "bytes": 1432,
-        "sha256": "b5070502c0351de9c7aecf7d0395156dbfefd3ae394d49595a9db5513da92a5b"
+        "bytes": 1517,
+        "sha256": "6368b2c3a4f94aa664e90f494a7c9c4b18fc7e043868067b89fc3421deae790e"
       }
     ]
   ],
@@ -602,6 +602,22 @@
         "status": 200,
         "tipo": "application/javascript",
         "corpo": "igual a app/dist/cam-live-desenho.js"
+      }
+    ],
+    [
+      "GET /cam-live-docas.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-docas.js"
+      }
+    ],
+    [
+      "GET /cam-live-modais.js",
+      {
+        "status": 200,
+        "tipo": "application/javascript",
+        "corpo": "igual a app/dist/cam-live-modais.js"
       }
     ],
     [

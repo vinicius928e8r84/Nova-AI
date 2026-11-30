@@ -8,7 +8,7 @@
   const ipcLog = (m) => { try { hasIpc && bridge.send('camlive:log', m); } catch (_) {} };
   const audio = () => window.CamLiveAudio || null;
 
-  const { CSS, IC, KINDS, PRESETS, RATIOS } = window.CamLiveDados;
+  const { CSS, IC, KINDS, PRESETS } = window.CamLiveDados;
   const { defaultDoc, idbPut } = window.CamLiveModelo;
   const { centerOf, cursorFor, hitHandle, insideItem, toLocal, toWorld } = window.CamLiveGeometria;
   const ic = (n, s = 14) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -25,7 +25,6 @@
 
   const scene = () => P.scenes[0];
   const findItem = (id) => scene().items.find((i) => i.id === id);
-  const kindLabel = (it) => KINDS[it.kind].label;
 
   let saveT = 0;
   const serialize = () => JSON.parse(JSON.stringify(P));
@@ -44,7 +43,7 @@
   let enc = null, t0 = 0;
   const rt = new Map();
   const contexto = {
-    bridge, hasIpc, ipcLog, audio, R, G, rt, scene, findItem, save, paint, paintDocks, paintFormat, toast, updateButton, updateStatusDom, updateStatsDom, q,
+    bridge, hasIpc, ipcLog, audio, R, G, rt, scene, findItem, save, ic, esc, updateButton, q,
     get P() { return P; },
     set P(doc) { P = doc; },
     get shadow() { return shadow; },
@@ -56,12 +55,16 @@
   Object.assign(contexto, window.CamLiveDocumento(contexto));
   Object.assign(contexto, window.CamLiveFontes(contexto));
   Object.assign(contexto, window.CamLiveDesenho(contexto));
+  Object.assign(contexto, window.CamLiveDocas(contexto));
+  Object.assign(contexto, window.CamLiveModais(contexto));
   Object.assign(contexto, window.CamLiveCodificadores(contexto));
   Object.assign(contexto, window.CamLiveTransmissao(contexto));
   const { load, fitItem, captureRel, trocarFormato } = contexto;
-  const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, addSource, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
-  const { ensureLoop, cacheMeters, limparMedidores, trocarPrevia } = contexto;
+  const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
+  const { ensureLoop, limparMedidores, trocarPrevia } = contexto;
   const { startStreaming, stopStreaming } = contexto;
+  const { paint, paintDocks, paintFormat, startEdit, commitEdit, cancelEdit, toast, closeCtx, ctx, addMenu } = contexto;
+  const { paintModal, openProps, modalOk } = contexto;
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
@@ -76,150 +79,6 @@
     document.body.appendChild(host);
     shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>${CSS}</style><div class="root"></div>`;
-  }
-
-  function formatHTML() {
-    const v = P.video, lk = R.streaming;
-    const seg = (m, cur, opts) => `<span class="seg">${opts.map((o) => `<b data-m="${m}" data-v="${o[0]}" class="${String(o[0]) === String(cur) ? 'on' : ''}">${o[2] || ''}${o[1]}</b>`).join('')}</span>`;
-    return `${seg('fmt', v.fmt, [['pc', 'Computador', ic('monitor', 13)], ['phone', 'Celular', '']])}
-      <select id="f-ratio" title="Proporção" ${lk ? 'disabled' : ''}>${RATIOS[v.fmt].map((r) => `<option value="${r[0]}" ${r[0] === v.ratio ? 'selected' : ''}>${esc(r[2])}</option>`).join('')}</select>
-      ${seg('q', v.q, [[720, 'HD 720p', ''], [1080, 'Full HD 1080p', '']])}
-      ${seg('orient', v.orient, [['land', 'Deitado', ic('rectH', 14)], ['port', 'Em pé', ic('rectV', 14)]])}
-      <span class="sp"></span><span class="fres" title="Resolução da transmissão">${v.w}×${v.h}</span>`;
-  }
-  function paintFormat() {
-    const e = q('#fbar'); if (!e) return;
-    e.className = 'fbar' + (R.streaming ? ' lock' : '');
-    e.title = R.streaming ? 'O formato não pode ser mudado durante a transmissão. Pare a transmissão para alterar.' : '';
-    e.innerHTML = formatHTML();
-  }
-
-  const dock = (t, icon, body) => `<div class="dock"><div class="dhead">${ic(icon, 14)}${t}</div>${body}</div>`;
-  function itemRow(it) {
-    const sel = it.id === R.sel, editing = R.editing === it.id;
-    const sub = R.srcErr[it.id] ? 'sem sinal' : R.missing[it.id] ? 'arquivo ausente' : kindLabel(it);
-    return `<div class="orow ${sel ? 'osel' : ''} ${it.visible ? '' : 'hid'}" data-m="item" data-id="${it.id}">
-      <span class="oic ${it.visible ? '' : 'off'}" data-m="eye" data-id="${it.id}" title="${it.visible ? 'Ocultar na saída' : 'Mostrar na saída'}">${ic(it.visible ? 'eye' : 'eyeOff', 14)}</span>
-      <span class="oic ${it.locked ? 'amber' : 'off'}" data-m="lock" data-id="${it.id}" title="${it.locked ? 'Desbloquear (permite mover)' : 'Bloquear posição'}">${ic(it.locked ? 'lock' : 'unlock', 13)}</span>
-      ${ic(KINDS[it.kind].icon, 14)}
-      ${editing ? `<input data-edit value="${esc(it.name)}" maxlength="80">` : `<span class="nm" data-m="name" title="Duplo clique para renomear">${esc(it.name)}</span>`}
-      <small style="opacity:.55;font-size:11px;white-space:nowrap">${sub}</small></div>`;
-  }
-  function audioRow(it) {
-    const pct = Math.round(it.volume * 100);
-    return `<div class="arow ${it.visible ? '' : 'ahid'}" data-id="${it.id}">
-      <div class="ar1"><span class="aname">${ic(KINDS[it.kind].icon, 12)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(it.name)}${it.visible ? '' : ' (oculto)'}</span></span>
-        <span class="oic ${it.muted ? 'on' : ''}" data-m="mute" data-id="${it.id}" title="${it.muted ? 'Ativar som' : 'Mudo'}">${ic(it.muted ? 'volumeX' : 'volume', 14)}</span>
-        <span class="oic ${it.monitor ? 'mon' : ''}" data-m="monitor" data-id="${it.id}" title="${it.monitor ? 'Parar de ouvir (fone)' : 'Ouvir no fone (monitorar)'}">${ic('headphones', 14)}</span></div>
-      <div class="ar2"><div class="mt" data-meter="${it.id}"><i></i></div><input type="range" min="0" max="100" value="${pct}" data-vol="${it.id}" title="Volume"><small data-volv="${it.id}">${pct}%</small></div></div>`;
-  }
-  function docksHTML() {
-    const items = [...scene().items].reverse(), st = P.stream, v = P.video, a = audio();
-    const lista = items.length ? items.map(itemRow).join('') : '<div class="aempty">Nenhum item. Use + para adicionar foto, vídeo, áudio e mais.</div>';
-    const sel = R.sel ? findItem(R.sel) : null, has = !!sel;
-    const ch = items.filter((it) => KINDS[it.kind].av);
-    const mix = a && ch.length ? ch.map(audioRow).join('')
-      : `<div class="aempty">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.${a ? '' : '<div class="awarn">Módulo de áudio indisponível nesta instalação: a transmissão sai só com vídeo.</div>'}</div>`;
-    return `${dock('Cenas', 'layers', `<div class="dbody">${lista}</div><div class="dtools"><b data-m="add" title="Adicionar foto, vídeo, áudio, captura...">${ic('plus')}</b><b data-m="src-del" class="${has ? '' : 'dis'}" title="Remover">${ic('minus')}</b><b data-m="src-up" class="${has ? '' : 'dis'}" title="Subir">${ic('up')}</b><b data-m="src-down" class="${has ? '' : 'dis'}" title="Descer">${ic('down')}</b><b data-m="src-rename" class="${has ? '' : 'dis'}" title="Renomear">${ic('edit', 13)}</b><b data-m="src-props" class="${has ? '' : 'dis'}" style="margin-left:auto">${ic('sliders', 13)} Propriedades</b></div>`)}
-      ${dock('Áudio', 'volume', `<div class="dbody">${mix}</div><div class="aout"><b>Saída</b><div class="mt" data-meter="master"><i></i></div><small data-mdb>-∞ dB</small></div>`)}
-      ${dock('Controles', 'radio', `<div class="dbody" style="padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden">
-        <button class="obtn big ${R.streaming ? 'red' : 'blue'}" data-m="stream" ${R.starting ? 'disabled' : ''}>${ic(R.streaming ? 'stop' : 'radio', 14)} ${R.starting ? 'Preparando…' : R.streaming ? 'Parar Transmissão' : P.stream.target === 'rtmp' ? 'Iniciar Transmissão' : 'Transmitir para o iPhone'}</button>
-        <button class="obtn big" data-m="settings">${ic('settings', 14)} Configurações</button>
-        <div style="margin-top:auto;font-size:11px;color:#8b90a6;line-height:1.5;word-break:break-all">${st.target === 'iphone' ? 'Destino: iPhone por USB<br>Rede configurada automaticamente<br>Áudio das cenas → iPhone<br>' : `${st.target === 'rtmp' ? 'Servidor: ' + esc(st.url) : 'Destino: iPhone por USB<br>Conexão automática — sem IP ou servidor'}<br>`}${v.w}×${v.h} @ ${st.target === 'iphone' ? Math.min(30, v.fps) : v.fps} fps${st.target === 'rtmp' ? `, ${st.bitrate} kbps${st.dyn ? ', bitrate dinâmico' : ''}` : ''}</div></div>`)}`;
-  }
-  const field = (l, h) => `<div class="frow"><label>${l}</label><div>${h}</div></div>`;
-  function modalHTML() {
-    const m = R.modal; if (!m) return ''; let body = '';
-    if (m.type === 'error') body = `<h3>Erro</h3><p style="font-size:13px;line-height:1.5">${esc(m.text)}</p><div class="sheet-bt"><button class="obtn blue" data-m="modal-close">OK</button></div>`;
-    if (m.type === 'settings') {
-      const s = P.stream, v = P.video, cur = s.target !== 'rtmp' ? 'iphone' : (PRESETS.find((p) => p.url === s.url && p.key === s.key) || PRESETS.find(p => p.id === 'custom')).id;
-      body = `<h3>Configurações</h3><div class="sec">Destino</div>
-      ${field('Enviar para', `<select id="f-target" ${R.streaming ? 'disabled' : ''}><option value="iphone" ${s.target === 'iphone' ? 'selected' : ''}>iPhone por USB — automático</option><option value="rtmp" ${s.target === 'rtmp' ? 'selected' : ''}>Servidor RTMP — avançado</option></select>`)}
-      <p id="f-usb-note" style="font-size:12px;line-height:1.6;color:#9db6c6;${s.target === 'rtmp' ? 'display:none' : ''}">Conecte seu iPhone em PHONE CONTROL. O Nova prepara a conexão pelo cabo; não precisa preencher endereço, porta ou chave. O áudio vem apenas dos arquivos adicionados às cenas. Use até 30 fps.</p>
-      <div id="f-rtmp" ${s.target !== 'rtmp' ? 'style="display:none"' : ''}><div class="sec">Transmissão RTMP</div>
-      ${field('Predefinição', `<select id="f-preset">${PRESETS.map((p) => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`)}
-      <p id="f-usb-info" style="font-size:12px;line-height:1.6;${cur === 'iphone' ? '' : 'display:none'}">O Nova prepara o envio de imagem e áudio pelo cabo. Conecte o iPhone em PHONE CONTROL antes de transmitir. Sem OBS, servidor externo ou configuração de rede.</p><div id="f-rtmp-settings" style="${cur === 'iphone' ? 'display:none' : ''}">${field('Servidor (rtmp://host:porta/app)', `<input class="input" id="f-url" value="${esc(s.url)}">`)}${field('Chave da stream', `<input class="input" id="f-key" type="password" value="${esc(s.key)}">`)}
-      ${field('Bitrate dinâmico', `<label class="chk"><input type="checkbox" id="f-dyn" ${s.dyn ? 'checked' : ''}> reduz o bitrate em vez de descartar frames</label>`)}
-      <div class="sec">Saída</div>${field('Bitrate (kbps)', `<input class="input" id="f-br" type="number" min="200" max="20000" step="100" value="${s.bitrate}">`)}${field('Keyframe a cada (s)', `<input class="input" id="f-ki" type="number" min="1" max="10" value="${s.keyint}">`)}
-      </div></div><div class="sec">Vídeo</div>${field('Resolução', `<span style="font-family:'JetBrains Mono',monospace;color:#ffb020">${v.w}×${v.h}</span> <span style="color:#8b90a6;font-size:11px">(definida pelo formato, na barra acima do preview)</span>`)}
-      ${field('FPS', `<select id="f-fps">${[24, 25, 30, 48, 50, 60].map((n) => `<option ${n === v.fps ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-      <details><summary style="cursor:pointer;margin-top:12px">Avançado — RTMP</summary><div class="sec">RTMP</div>${field('Limiar de descarte (ms)', `<input class="input" id="f-dr" type="number" min="100" max="5000" step="100" value="${s.drop}">`)}${field('Limiar de P-frames (ms)', `<input class="input" id="f-pd" type="number" min="100" max="5000" step="100" value="${s.pdrop}">`)}
-      ${field('Reconexão', `<div style="display:flex;gap:6px;align-items:center">a cada <input class="input" id="f-rd" type="number" min="1" max="60" value="${s.retryDelay}" style="width:64px"> s, até <input class="input" id="f-mr" type="number" min="0" max="100" value="${s.maxRetries}" style="width:70px"> vezes</div>`)}
-      </details>${R.streaming ? '<p style="font-size:11px;color:#ffb020;margin-top:8px">Mudanças de FPS e bitrate valem na próxima transmissão.</p>' : ''}
-      <div class="sheet-bt"><button class="obtn" data-m="modal-close">Cancelar</button><button class="obtn blue" data-m="modal-ok">Aplicar</button></div>`;
-    }
-    if (m.type === 'props') {
-      const it = findItem(m.id); if (!it) return ''; const f = it.frame || { x: 0, y: 0, w: 0, h: 0 }, K = KINDS[it.kind];
-      let devSel = '';
-      if (it.kind === 'camera') devSel = field('Dispositivo', `<select id="f-dev"><option value="">Padrão do sistema</option>${(m.devices || []).map((d) => `<option value="${esc(d.id)}" ${d.id === it.deviceId ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`);
-      if (it.kind === 'screen') devSel = field('Tela / janela', `<select id="f-dev"><option value="">Tela principal</option>${(m.devices || []).map((d) => `<option value="${esc(d.id)}" ${d.id === it.deviceId ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`);
-      body = `<h3>Propriedades</h3>${field('Nome', `<input class="input" id="f-name" value="${esc(it.name)}">`)}${field('Tipo', `<span>${K.label}</span>`)}
-      ${devSel}${it.kind === 'color' ? field('Cor', `<input type="color" id="f-color" value="${it.color}" style="width:60px;height:28px;padding:0">`) : ''}
-      ${K.file ? field('Arquivo', `<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;word-break:break-all">${esc(it.path || '(nenhum)')}${R.missing[it.id] ? ' <b style="color:#ffb020">(ausente)</b>' : ''}</span><button class="obtn" data-m="modal-reopen">Escolher…</button></div>`) : ''}
-      ${K.av ? field('Reprodução', `<label class="chk"><input type="checkbox" id="f-loop" ${it.loop !== false ? 'checked' : ''}> Repetir</label>`) : ''}
-      ${K.noFrame ? '' : field('Posição', `<label class="chk"><input type="checkbox" id="f-locked" ${it.locked ? 'checked' : ''}> Bloqueado (não move nem redimensiona na prévia)</label>`)}
-      ${K.noFrame ? '' : `<div class="sec">Transformação (área de edição ${P.video.w}×${P.video.h})</div>
-      ${field('X / Y', `<div style="display:flex;gap:6px"><input class="input" id="f-x" type="number" value="${Math.round(f.x)}"><input class="input" id="f-y" type="number" value="${Math.round(f.y)}"></div>`)}
-      ${field('Largura / Altura', `<div style="display:flex;gap:6px"><input class="input" id="f-pw" type="number" value="${Math.round(f.w)}"><input class="input" id="f-ph" type="number" value="${Math.round(f.h)}"></div>`)}
-      ${field('Rotação (graus)', `<div style="display:flex;gap:6px"><input class="input" id="f-rot" type="number" step="1" value="${Math.round(it.rot || 0)}"><button class="obtn" data-m="modal-rot90">Girar 90°</button><button class="obtn" data-m="modal-rot0">Zerar</button></div>`)}
-      <div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap"><button class="obtn" data-m="modal-fit">${ic('fit', 13)} Ajustar</button><button class="obtn" data-m="modal-cover">${ic('fit', 13)} Preencher tela</button><button class="obtn" data-m="modal-stretch">${ic('fit', 13)} Esticar</button></div>`}
-      <div class="sheet-bt"><button class="obtn" data-m="modal-close">Fechar</button><button class="obtn blue" data-m="modal-ok">Aplicar</button></div>`;
-    }
-    return `<div class="sheet-back"><div class="sheet">${body}</div></div>`;
-  }
-  function paintDocks() {
-    const e = q('#docks'); if (!e) return;
-    const old = R.editing && q('[data-edit]'), keep = old ? { v: old.value, s: old.selectionStart, e: old.selectionEnd } : null;
-    R.painting = true; e.innerHTML = docksHTML(); R.painting = false;
-    if (R.editing) { const i = q('[data-edit]'); if (i) { if (keep) { i.value = keep.v; i.focus(); try { i.setSelectionRange(keep.s, keep.e); } catch (_) {} } } }
-    cacheMeters();
-  }
-  function paintModal() { const e = q('#modal'); if (!e) return; e.innerHTML = modalHTML(); const i = e.querySelector('input[autofocus]'); if (i) { i.focus(); i.select(); } }
-  function paint() { paintDocks(); paintFormat(); paintModal(); updateStatusDom(); }
-
-  function startEdit(id) { R.sel = id; R.editing = id; paintDocks(); const i = q('[data-edit]'); if (i) { i.focus(); i.select(); } }
-  function commitEdit() {
-    const id = R.editing; if (!id) return; const i = q('[data-edit]'), it = findItem(id); R.editing = null;
-    if (it && i && i.value.trim() && i.value.trim() !== it.name) { it.name = i.value.trim(); save(); }
-    paintDocks();
-  }
-  function cancelEdit() { R.editing = null; paintDocks(); }
-
-  const fmtTime = (s) => [(s / 3600) | 0, ((s / 60) | 0) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
-  function updateStatusDom() {
-    if (!shadow) return;
-    const set = (k, v) => { const e = q(`[data-st="${k}"]`); if (e && e.textContent !== v) e.textContent = v; };
-    set('status', R.status); set('time', R.status === 'AO VIVO' && R.liveSince ? fmtTime(Math.floor((Date.now() - R.liveSince) / 1000)) : '');
-    const s = R.stats; set('fps', s.fps.toFixed(0) + ' fps'); set('kbps', s.kbps + ' kb/s'); set('dropped', 'Quadros perdidos: ' + s.dropped);
-    set('cong', 'Congestão: ' + Math.round(Math.min(100, s.cong * 100)) + '%'); set('lagged', 'Atrasados: ' + s.lagged); set('bitrate', 'Bitrate: ' + (s.bitrate || P.stream.bitrate) + ' kbps');
-    const d = q('#sdot'); if (d) d.style.background = R.streaming ? '#ff4d4d' : '#7c8196';
-    const b = q('#badge'); if (b) { b.className = 'badge ' + (R.streaming ? 'live' : 'dim'); b.textContent = R.streaming ? (R.status === 'AO VIVO' ? 'AO VIVO' : R.status) : 'DESCONECTADO'; }
-  }
-  function updateStatsDom(now) {
-    if (now - R.lastTick >= 1000) {
-      R.lastTick = now; R.stats.fps = R.streaming && enc ? enc.frames - R.lastFrames : 0; R.lastFrames = enc ? enc.frames : 0; R.stats.lagged = R.lagged;
-      if (!R.streaming) { R.stats.kbps = 0; R.stats.cong = 0; }
-    }
-    updateStatusDom();
-  }
-  function toast(msg) { const t = q('#toast'); if (!t) return; t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.opacity = 0; }, 4500); }
-
-  let ctxEl = null, ctxOff = null;
-  function closeCtx() { if (ctxEl) { ctxEl.remove(); ctxEl = null; } if (ctxOff) { removeEventListener('pointerdown', ctxOff, true); ctxOff = null; } }
-  function ctx(x, y, items) {
-    closeCtx(); const m = document.createElement('div'); m.className = 'ctxm';
-    items.forEach((it) => { if (it === '-') { m.appendChild(document.createElement('hr')); return; } const d = document.createElement('div'); d.innerHTML = (it.icon ? ic(it.icon, 13) : '') + '<span>' + it.label + '</span>'; if (it.danger) d.style.color = '#ff7b7b'; d.onclick = () => { closeCtx(); it.fn(); }; m.appendChild(d); });
-    shadow.querySelector('.root').appendChild(m);
-    m.style.left = Math.max(4, Math.min(x, innerWidth - m.offsetWidth - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 4)) + 'px'; ctxEl = m;
-    ctxOff = (e) => { if (!e.composedPath().includes(m)) closeCtx(); }; setTimeout(() => addEventListener('pointerdown', ctxOff, true));
-  }
-  function addMenu(x, y) {
-    const pick = (k) => () => pickFiles(k, true, (fs) => addFiles(fs, k));
-    ctx(x, y, [
-      { icon: 'image', label: 'Foto…', fn: pick('image') }, { icon: 'film', label: 'Vídeo…', fn: pick('video') }, { icon: 'music', label: 'Áudio…', fn: pick('audio') }, '-',
-      { icon: 'monitor', label: 'Captura de Tela', fn: () => addSource('screen') }, { icon: 'camera', label: 'Câmera (só vídeo)', fn: () => addSource('camera') },
-      { icon: 'palette', label: 'Cor', fn: () => addSource('color') }, { icon: 'test', label: 'Padrão de teste', fn: () => addSource('test') },
-    ]);
   }
 
   function bindCanvas(c) {
@@ -262,43 +121,6 @@
       }
     });
     c.addEventListener('pointerup', () => { if (d) { const it = findItem(d.id); if (it && d.moved) { it.fitMode = 'free'; captureRel(it); } d = null; c.style.cursor = ''; save(); } });
-  }
-
-  const $v = (id) => { const e = q('#' + id); return e ? e.value : ''; };
-  const num = (id, d, lo, hi) => { const n = parseFloat($v(id)); return isNaN(n) ? d : Math.min(hi, Math.max(lo, n)); };
-  async function openProps(id) {
-    R.modal = { type: 'props', id, devices: [] }; paintModal();
-    try {
-      const it = findItem(id);
-      if (it.kind === 'camera') { const ds = await navigator.mediaDevices.enumerateDevices(); R.modal.devices = ds.filter((d) => d.kind === 'videoinput').map((d, i) => ({ id: d.deviceId, name: d.label || 'Câmera ' + (i + 1) })); }
-      if (it.kind === 'screen' && hasIpc) { const src = await bridge.invoke('screen-recorder:get-sources'); R.modal.devices = (src || []).map((s) => ({ id: s.id, name: (/^screen:/.test(s.id) ? 'Tela: ' : 'Janela: ') + s.name })); }
-      if (R.modal && R.modal.id === id) paintModal();
-    } catch (_) {}
-  }
-  function modalOk() {
-    const m = R.modal; if (!m) return;
-    if (m.type === 'settings') {
-      const s = P.stream, v = P.video; if (!R.streaming) s.target = $v('f-target') === 'rtmp' ? 'rtmp' : 'iphone'; s.url = $v('f-url').trim(); s.key = $v('f-key'); s.dyn = q('#f-dyn').checked; s.bitrate = num('f-br', s.bitrate, 200, 20000); s.keyint = num('f-ki', s.keyint, 1, 10);
-      if (!R.streaming) v.fps = +$v('f-fps') || v.fps;
-      s.drop = num('f-dr', s.drop, 100, 5000); s.pdrop = num('f-pd', s.pdrop, 100, 5000); s.retryDelay = num('f-rd', s.retryDelay, 1, 60); s.maxRetries = num('f-mr', s.maxRetries, 0, 100);
-    }
-    if (m.type === 'props') {
-      const it = findItem(m.id);
-      if (it) {
-        if ($v('f-name').trim()) it.name = $v('f-name').trim();
-        if (it.kind === 'color') it.color = $v('f-color');
-        const dev = q('#f-dev'); if (dev && dev.value !== it.deviceId) { it.deviceId = dev.value; unmount(it.id); delete R.srcErr[it.id]; }
-        const lp = q('#f-loop'); if (lp) { it.loop = lp.checked; const r = rt.get(it.id); if (r && r.media) r.media.loop = it.loop; }
-        const lk = q('#f-locked'); if (lk) it.locked = lk.checked;
-        if (!KINDS[it.kind].noFrame) {
-          const nf = { x: num('f-x', 0, -99999, 99999), y: num('f-y', 0, -99999, 99999), w: num('f-pw', 16, 1, 99999), h: num('f-ph', 16, 1, 99999) }, of = it.frame || {};
-          const nr = num('f-rot', 0, -360, 360), rotChanged = Math.abs(nr - Math.round(it.rot || 0)) > 0.5;
-          if (rotChanged) it.rot = nr;
-          if (rotChanged || ['x', 'y', 'w', 'h'].some((k) => Math.abs((nf[k] || 0) - Math.round(of[k] || 0)) > 0.5)) { it.frame = nf; it.fitMode = 'free'; captureRel(it); }
-        }
-      }
-    }
-    R.modal = null; save(); reconcile(); paint();
   }
 
   function buildPanel() {

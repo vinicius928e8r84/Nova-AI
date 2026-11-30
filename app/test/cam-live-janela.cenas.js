@@ -6,6 +6,7 @@ const { auxiliaresDaPagina } = require('./cam-live-janela.pagina.cenas');
 const { cenasDasFontes } = require('./cam-live-janela.fontes.cenas');
 const { cenasDoDesenho } = require('./cam-live-janela.desenho.cenas');
 const { cenasDaTransmissao } = require('./cam-live-janela.transmissao.cenas');
+const { cenasDosPaineis } = require('./cam-live-janela.paineis.cenas');
 
 const FOTO = ['/fixtures/photo.png', 'photo.png', 'image/png'];
 const TOM = ['/fixtures/tone.wav', 'tone.wav', 'audio/wav'];
@@ -233,4 +234,5 @@ module.exports = [
   ...cenasDasFontes({ chamar, clicarEEsperar, estavel, estadoDaJanela, esperarEstado, abrirJanelaDaBancada, abrirPeloBotao, instalarAuxiliares }),
   ...cenasDoDesenho({ clicarEEsperar, estadoDaJanela, esperarEstado, abrirJanelaDaBancada, abrirPeloBotao }),
   ...cenasDaTransmissao({ clicarEEsperar, abrirJanelaDaBancada, abrirPeloBotao, instalarAuxiliares }),
+  ...cenasDosPaineis({ chamar, estavel, clicarEEsperar, estadoDaJanela, esperarEstado, abrirJanelaDaBancada }),
 ];
