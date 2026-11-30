@@ -14,7 +14,7 @@ const SEMENTE_DO_SORTEIO = 20261129;
 const ARGUMENTOS_DO_NAVEGADOR = [
   '--headless=new', '--no-first-run', '--no-default-browser-check', '--no-sandbox', '--disable-gpu',
   '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required',
-  '--window-size=1400,900',
+  '--window-size=1400,900', '--disable-features=BackForwardCache',
 ];
 
 const SORTEIO_FIXO = `(() => {

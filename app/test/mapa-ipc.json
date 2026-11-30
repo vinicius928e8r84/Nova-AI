@@ -995,6 +995,9 @@
     "app/dist/cam-live-documento.js": [
       "camlive:studio-load"
     ],
+    "app/dist/cam-live-fontes.js": [
+      "screen-recorder:get-sources"
+    ],
     "app/dist/cam-live.js": [
       "camlive:aasc",
       "camlive:apacket",

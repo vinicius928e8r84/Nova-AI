@@ -9,7 +9,7 @@
   const audio = () => window.CamLiveAudio || null;
 
   const { CSS, IC, KINDS, PRESETS, RATIOS } = window.CamLiveDados;
-  const { defaultDoc, idbDel, idbPut, mkItem } = window.CamLiveModelo;
+  const { defaultDoc, idbPut } = window.CamLiveModelo;
   const { HANDLES, ROT_ARC, ROT_HEAD, ROT_OFF, centerOf, cursorFor, hitHandle, insideItem, rad, toLocal, toWorld } = window.CamLiveGeometria;
   const ic = (n, s = 14) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,131 +40,14 @@
 
   const rt = new Map();
   const contexto = {
-    bridge, hasIpc, ipcLog, R, G, rt, scene, mountFile,
+    bridge, hasIpc, ipcLog, R, G, rt, scene, findItem, save, paint, paintDocks, ensureLoop, toast,
     get P() { return P; },
     set P(doc) { P = doc; },
   };
   Object.assign(contexto, window.CamLiveDocumento(contexto));
+  Object.assign(contexto, window.CamLiveFontes(contexto));
   const { load, fitItem, captureRel, trocarFormato } = contexto;
-  const shouldPlay = () => R.open || R.streaming;
-  function applyAudio(it) {
-    const a = audio(); if (!a || !KINDS[it.kind].av) return;
-    try { a.setParams(it.id, { volume: it.volume, muted: it.muted, visible: it.visible, monitor: it.monitor }); } catch (_) {}
-  }
-  function playMedia(r) {
-    const el = r && r.media; if (!el) return;
-    const p = el.play(); if (p && p.catch) p.catch(() => { R.needGesture = true; });
-  }
-  function playAll() { R.needGesture = false; rt.forEach((r) => { if (r.media) playMedia(r); }); }
-  function pauseAll() { rt.forEach((r) => { if (r.media) try { r.media.pause(); } catch (_) {} }); }
-  function unmount(id) {
-    const r = rt.get(id); if (!r) return;
-    try { const a = audio(); if (a && r.media) a.detach(id); } catch (_) {}
-    if (r.stream) r.stream.getTracks().forEach((t) => t.stop());
-    if (r.media) { try { r.media.pause(); r.media.removeAttribute('src'); r.media.load(); } catch (_) {} }
-    if (r.video && r.video !== r.media) { try { r.video.pause(); r.video.srcObject = null; } catch (_) {} }
-    if (r.url) { try { URL.revokeObjectURL(r.url); } catch (_) {} }
-    rt.delete(id);
-  }
-  function mountFile(it, blob, fit) {
-    unmount(it.id);
-    const url = URL.createObjectURL(blob);
-    if (it.kind === 'image') {
-      const img = new Image(); img.onload = () => { if (fit) fitItem(it, 'fit'); paintDocks(); }; img.src = url; rt.set(it.id, { img, url });
-    } else {
-      const el = document.createElement(it.kind === 'audio' ? 'audio' : 'video');
-      el.loop = it.loop !== false; el.preload = 'auto'; if (it.kind === 'video') el.playsInline = true;
-      const r = { media: el, video: it.kind === 'video' ? el : null, url }; rt.set(it.id, r);
-      el.onloadedmetadata = () => { if (fit && it.kind === 'video') fitItem(it, 'fit'); paintDocks(); };
-      el.src = url;
-      const a = audio(); if (a) { try { a.attach(it.id, el); } catch (e) { ipcLog('audio.attach: ' + e.message); } applyAudio(it); }
-      if (shouldPlay()) playMedia(r);
-    }
-  }
-  async function startCapture(it) {
-    if (rt.has(it.id)) return;
-    const slot = { video: document.createElement('video'), stream: null, starting: true };
-    slot.video.muted = true; slot.video.playsInline = true;
-    rt.set(it.id, slot);
-    try {
-      let stream;
-      if (it.kind === 'camera') {
-        const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: P.video.fps } };
-        if (it.deviceId) v.deviceId = { exact: it.deviceId };
-        stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
-      } else {
-        let sid = it.deviceId;
-        if (!sid && hasIpc) { const src = await bridge.invoke('screen-recorder:get-sources'); const scr = (src || []).find((s) => /^screen:/.test(s.id)) || (src || [])[0]; sid = scr && scr.id; }
-        if (!sid) throw new Error('nenhuma tela encontrada');
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: sid, maxFrameRate: P.video.fps } } });
-      }
-      if (rt.get(it.id) !== slot) { stream.getTracks().forEach((t) => t.stop()); return; }
-      slot.stream = stream; slot.video.srcObject = stream; await slot.video.play();
-      delete R.srcErr[it.id];
-      if (!it.frame) fitItem(it, 'fit');
-      paintDocks();
-    } catch (e) {
-      R.srcErr[it.id] = (e && e.message) || String(e);
-      ipcLog(`fonte '${it.name}': ${R.srcErr[it.id]}`);
-      rt.delete(it.id);
-      toast(`Não foi possível abrir "${it.name}": ${R.srcErr[it.id]}`);
-    }
-    slot.starting = false;
-  }
-  function reconcile() {
-    const need = new Set();
-    scene().items.forEach((it) => { if (it.visible && (it.kind === 'screen' || it.kind === 'camera')) need.add(it.id); });
-    for (const [id] of [...rt]) { const it = findItem(id); if (!it) { unmount(id); continue; } if ((it.kind === 'screen' || it.kind === 'camera') && !need.has(id)) unmount(id); }
-    scene().items.forEach((it) => { if (need.has(it.id) && !rt.has(it.id) && !R.srcErr[it.id] && (R.open || R.streaming)) startCapture(it); });
-  }
-
-  const uniqueName = (base) => { const names = new Set(scene().items.map((i) => i.name)); if (!names.has(base)) return base; let n = 2; while (names.has(base + ' ' + n)) n++; return base + ' ' + n; };
-  const baseName = (f) => f.name.replace(/\.[^.]+$/, '') || f.name;
-  function kindOfFile(f, hint) {
-    const t = (f.type || '').toLowerCase(), n = (f.name || '').toLowerCase();
-    if (t.startsWith('image/')) return 'image';
-    if (t.startsWith('video/')) return 'video';
-    if (t.startsWith('audio/')) return 'audio';
-    if (/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/.test(n)) return 'image';
-    if (/\.(mp4|m4v|mov|webm|mkv|ogv)$/.test(n)) return 'video';
-    if (/\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)$/.test(n)) return 'audio';
-    return hint || null;
-  }
-  function addFile(kind, file) {
-    const it = mkItem(kind, uniqueName(baseName(file)), KINDS[kind].noFrame ? null : { x: 0, y: 0, w: P.video.w, h: P.video.h }, { path: file.name });
-    scene().items.push(it); delete R.missing[it.id];
-    idbPut(it.id, file);
-    mountFile(it, file, true);
-    R.sel = it.id; save(); reconcile(); paint(); ensureLoop();
-    return it;
-  }
-  function addFiles(files, hint) {
-    const out = []; let skipped = 0;
-    [...files].forEach((f) => { const k = kindOfFile(f, hint); if (k) out.push(addFile(k, f)); else skipped++; });
-    if (skipped) toast(skipped + ' arquivo(s) ignorado(s): use foto, vídeo ou áudio.');
-    try { const a = audio(); a && a.resume(); } catch (_) {}
-    return out;
-  }
-  function addSource(kind) {
-    const it = mkItem(kind, uniqueName(KINDS[kind].label), null);
-    fitItem(it, kind === 'color' ? 'stretch' : 'fit');
-    scene().items.push(it); R.sel = it.id; save(); reconcile(); paint(); ensureLoop();
-  }
-  function moveItem(id, up) { const a = scene().items, i = a.findIndex((x) => x.id === id), j = up ? i + 1 : i - 1; if (i < 0 || j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(); paint(); }
-  function removeItem(id) {
-    const sc = scene(); sc.items = sc.items.filter((x) => x.id !== id);
-    unmount(id); delete R.srcErr[id]; delete R.missing[id]; idbDel(id);
-    if (R.sel === id) R.sel = null; if (R.editing === id) R.editing = null;
-    save(); paint();
-  }
-  let pickInput = null;
-  function pickFiles(kind, multiple, cb) {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = KINDS[kind].accept; inp.multiple = !!multiple; pickInput = inp;
-    inp.onchange = () => { if (inp.files && inp.files.length) cb([...inp.files]); pickInput = null; };
-    inp.click();
-  }
-  function toggleVisible(it) { it.visible = !it.visible; applyAudio(it); save(); reconcile(); paintDocks(); }
-  function toggleLock(it) { it.locked = !it.locked; save(); paintDocks(); }
+  const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, addSource, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
