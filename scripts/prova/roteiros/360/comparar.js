@@ -26,10 +26,12 @@ function conferirAsDuasArvores() {
 
 function navegadoresDaSessaoAbertos() {
   if (process.platform === 'win32') {
-    const filtro = `Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*${MARCA_DO_PERFIL_DA_SESSAO}*' } | ForEach-Object { $_.ProcessId }`;
+    const filtro = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -in @('chrome.exe','msedge.exe')) -and ($_.CommandLine -like '*${MARCA_DO_PERFIL_DA_SESSAO}*') } | ForEach-Object { $_.ProcessId }`;
     return String(spawnSync('powershell', ['-NoProfile', '-Command', filtro], { encoding: 'utf8', windowsHide: true }).stdout || '').trim();
   }
-  return String(spawnSync('pgrep', ['-f', '--', MARCA_DO_PERFIL_DA_SESSAO], { encoding: 'utf8' }).stdout || '').trim();
+  const { MAC_BROWSER_KILL_PATTERN } = require(path.join(raizDoHead, 'app', 'electron', 'services', 'paridade-utils'));
+  const padrao = process.platform === 'darwin' ? MAC_BROWSER_KILL_PATTERN : MARCA_DO_PERFIL_DA_SESSAO;
+  return String(spawnSync('pgrep', ['-f', '--', padrao], { encoding: 'utf8' }).stdout || '').trim();
 }
 
 function conferirAMaquina() {
