@@ -15,26 +15,41 @@ function auxiliaresDoDesenho() {
   const hex = (numero) => numero.toString(16).padStart(2, '0');
   const arredondar = (numero) => Math.round(numero * 100) / 100;
 
-  const espiarOContexto = () => {
-    const contexto = CanvasRenderingContext2D.prototype;
-    const { fillRect, fillText, drawImage } = contexto;
-    contexto.fillRect = function (x, y, largura, altura) {
-      const eFundo = !this.canvas.isConnected && x === 0 && y === 0 && largura === this.canvas.width && altura === this.canvas.height && this.fillStyle === FUNDO_DO_QUADRO;
-      if (eFundo) {
+  const cobreOCanvas = (canvas, medidas) => medidas.join() === [0, 0, canvas.width, canvas.height].join();
+  const eFundoDoQuadro = (contexto, medidas) => (cobreOCanvas(contexto.canvas, medidas) ? !contexto.canvas.isConnected && contexto.fillStyle === FUNDO_DO_QUADRO : false);
+
+  const espiarOFundo = (proto) => {
+    const { fillRect } = proto;
+    proto.fillRect = function (x, y, largura, altura) {
+      if (eFundoDoQuadro(this, [x, y, largura, altura])) {
         quadros.saida += 1;
         quadros.ultimoInstante = performance.now();
         textos.length = 0;
       }
       return fillRect.call(this, x, y, largura, altura);
     };
-    contexto.fillText = function (texto, x, y) {
+  };
+
+  const espiarOTexto = (proto) => {
+    const { fillText } = proto;
+    proto.fillText = function (texto, x, y) {
       textos.push({ texto, x: arredondar(x), y: arredondar(y), fonte: this.font, alinhamento: this.textAlign });
       return fillText.call(this, texto, x, y);
     };
-    contexto.drawImage = function (origem, ...resto) {
+  };
+
+  const espiarAPrevia = (proto) => {
+    const { drawImage } = proto;
+    proto.drawImage = function (origem, ...resto) {
       if (this.canvas.isConnected && origem instanceof HTMLCanvasElement) quadros.previa += 1;
       return drawImage.call(this, origem, ...resto);
     };
+  };
+
+  const espiarOContexto = () => {
+    espiarOFundo(CanvasRenderingContext2D.prototype);
+    espiarOTexto(CanvasRenderingContext2D.prototype);
+    espiarAPrevia(CanvasRenderingContext2D.prototype);
   };
 
   const congelarOTexto = (hora) => {
