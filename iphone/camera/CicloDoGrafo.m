@@ -174,16 +174,6 @@ static void registrarExcecaoDoCommit(NSException *exception, id *error) {
         userInfo:@{NSLocalizedDescriptionKey:reason}];
 }
 
-static BOOL commitDoOriginal(id graph, SEL selector, long long configurationID, id *error, BOOL mapped) {
-    @try {
-        return g_originalGraphCommit(graph, selector, configurationID, error);
-    } @catch (NSException *exception) {
-        if (!mapped) @throw;
-        registrarExcecaoDoCommit(exception, error);
-        return NO;
-    }
-}
-
 static NSString *descricaoDaFalhaDoCommit(id *error) {
     if (error && *error) return [*error description];
     return g_lastCommitError.length ? g_lastCommitError : @"commit returned NO without error";
@@ -205,7 +195,13 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
     [g_lock unlock];
-    BOOL committed = commitDoOriginal(graph, selector, configurationID, error, mapped);
+    BOOL committed = NO;
+    @try {
+        committed = g_originalGraphCommit(graph, selector, configurationID, error);
+    } @catch (NSException *exception) {
+        if (!mapped) @throw;
+        registrarExcecaoDoCommit(exception, error);
+    }
     if (mapped) contarCommit(committed, error);
     return committed;
 }
@@ -244,8 +240,8 @@ static NSArray<NSValue *> *pararContextosDoGrafo(id graph) {
     return keys;
 }
 
-static BOOL pararGrafoOuPular(id graph, SEL selector, void *error, BOOL mapped, BOOL cameraGraph) {
-    if (!mapped || cameraGraph)
+static BOOL pararGrafoOuPular(id graph, SEL selector, void *error, BOOL pularOriginal) {
+    if (!pularOriginal)
         return g_originalGraphStop ? g_originalGraphStop(graph, selector, error) : NO;
     __atomic_add_fetch(&g_graphStopsSkipped, 1, __ATOMIC_RELAXED);
     return YES;
@@ -262,10 +258,10 @@ BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
     if (mapped) g_graphStops++;
-    BOOL cameraGraph = mapped && [getObject(graph, "applicationID") isEqual:kCameraApp];
+    BOOL pularOriginal = mapped && ![getObject(graph, "applicationID") isEqual:kCameraApp];
     NSArray<NSValue *> *keys = pararContextosDoGrafo(graph);
     [g_lock unlock];
-    BOOL stopped = pararGrafoOuPular(graph, selector, error, mapped, cameraGraph);
+    BOOL stopped = pararGrafoOuPular(graph, selector, error, pularOriginal);
     esquecerGrafo(graph, keys);
     return stopped;
 }
