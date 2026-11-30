@@ -65,6 +65,11 @@ function chromiumDaProva(pasta) {
   return rodar(process.execPath, ['-e', descobrir], { env, cwd: path.join(raizDoHead, 'app') });
 }
 
+function aquecerOChromium(chromium, pasta) {
+  const semCaixaDeAreia = process.platform === 'linux' ? ['--no-sandbox'] : [];
+  rodar(chromium, ['--headless=new', ...semCaixaDeAreia, '--no-first-run', `--user-data-dir=${path.join(pasta, 'aquecimento')}`, '--dump-dom', 'about:blank'], { timeout: 180000 });
+}
+
 function ffmpegDaProva() {
   const toolPaths = require(path.join(raizDoHead, 'app', 'electron', 'services', 'tool-paths'));
   return toolPaths.ffmpeg() || 'ffmpeg';
@@ -134,6 +139,7 @@ function principal() {
   const { pasta, criada } = pastaDeTrabalho();
   try {
     const recursos = { chromium: chromiumDaProva(pasta), clipe: clipeDaProva(pasta) };
+    aquecerOChromium(recursos.chromium, pasta);
     const main = verNaArvore('main', raizDaMain, pasta, recursos);
     const head = verNaArvore('head', raizDoHead, pasta, recursos);
     for (const [nome, cena] of Object.entries(head)) {

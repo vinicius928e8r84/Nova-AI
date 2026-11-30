@@ -248,6 +248,7 @@ async function rodarCena(Servico, cena, contexto) {
   pedidosAoProxy.length = 0;
   mensagens.length = 0;
   zerarODiario();
+  fixarOSorteio();
   const servico = new Servico(null, app, null);
   servico._findChrome = () => CHROMIUM;
   const retorno = await servico.startHijack(fs.readFileSync(CLIPE), cena.ajustes);
@@ -281,7 +282,6 @@ async function rodarCena(Servico, cena, contexto) {
 }
 
 async function conduzir() {
-  fixarOSorteio();
   abrirSemJanela();
   espiarOCdp();
   gravarMensagens();
