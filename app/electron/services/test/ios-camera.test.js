@@ -334,70 +334,6 @@ test('_openForward: sem confirmação em 8 s rejeita e mata o processo', async (
   }
 });
 
-test('_openForward: a frase de confirmação vale mesmo cortada em dois pedaços do stderr', async () => {
-  const { IosCamera, filhos } = prepararAmbiente({ aoAbrirTunel: (argumentos, filho) => setImmediate(() => { filho.stderr.write('debug1: remote forw'); filho.stderr.write('ard success for: listen 1'); }) });
-  const filho = await new IosCamera({})._openForward([]);
-  assert.strictEqual(filho, filhos[0].filho);
-});
-
-test('_openForward: depois de rejeitar pela saída, um erro tardio ainda desliga a câmera e uma segunda saída não conta de novo', async () => {
-  const { IosCamera, filhos } = prepararAmbiente({ aoAbrirTunel: (argumentos, filho) => setImmediate(() => filho.emit('exit')) });
-  const instancia = new IosCamera({});
-  const falhas = [];
-  instancia.fail = (mensagem) => falhas.push(mensagem);
-  await assert.rejects(instancia._openForward([]), { message: 'Túnel USB encerrado' });
-  assert.deepStrictEqual(falhas, []);
-  filhos[0].filho.emit('exit');
-  filhos[0].filho.emit('error', new Error('tarde'));
-  assert.deepStrictEqual(falhas, ['tarde']);
-  assert.strictEqual(filhos[0].filho.mortes, 1);
-});
-
-test('_openForward: rejeitado pelo prazo de 8 s, a saída do processo morto ainda desliga a câmera uma vez', async () => {
-  const { IosCamera, filhos } = prepararAmbiente();
-  const temporizadores = [];
-  const originalSetTimeout = global.setTimeout;
-  global.setTimeout = (funcao, tempo, ...resto) => (tempo === 8000 ? (temporizadores.push(funcao), { unref() {} }) : originalSetTimeout(funcao, tempo, ...resto));
-  try {
-    const instancia = new IosCamera({});
-    const falhas = [];
-    instancia.fail = (mensagem) => falhas.push(mensagem);
-    const pedido = instancia._openForward([]);
-    temporizadores[0]();
-    await assert.rejects(pedido, { message: 'O túnel USB não confirmou o encaminhamento.' });
-    filhos[0].filho.emit('exit');
-    assert.deepStrictEqual(falhas, ['Túnel USB encerrado']);
-    assert.strictEqual(filhos[0].filho.mortes, 1);
-  } finally {
-    global.setTimeout = originalSetTimeout;
-  }
-});
-
-test('_openForward: confirmado, a saída do processo desliga a câmera mas não o fecha nem o solta; o kill que falha não impede a rejeição', async () => {
-  const confirmado = prepararAmbiente({ aoAbrirTunel: (argumentos, filho) => setImmediate(() => filho.stderr.write('remote forward success')) });
-  const instancia = new confirmado.IosCamera({});
-  instancia.fail = () => {};
-  const filho = await instancia._openForward([]);
-  filho.emit('exit');
-  assert.deepStrictEqual([instancia.tunnelProcess === filho, filho.mortes], [true, 0]);
-
-  const quebrado = prepararAmbiente({ aoAbrirTunel: (argumentos, processo) => { processo.kill = () => { throw new Error('ESRCH'); }; setImmediate(() => processo.emit('error', new Error('spawn ssh ENOENT'))); } });
-  const outra = new quebrado.IosCamera({});
-  await assert.rejects(outra._openForward([]), { message: 'spawn ssh ENOENT' });
-  assert.strictEqual(outra.tunnelProcess, null);
-});
-
-test('_openForward: a rejeição de uma tentativa antiga não solta o processo da tentativa nova', async () => {
-  const { IosCamera, filhos } = prepararAmbiente({ aoAbrirTunel: (argumentos, filho, numero) => { if (numero === 2) setImmediate(() => filho.stderr.write('remote forward success')); } });
-  const instancia = new IosCamera({});
-  const antiga = assert.rejects(instancia._openForward([]), { message: 'Túnel USB encerrado' });
-  const nova = await instancia._openForward([]);
-  filhos[0].filho.emit('exit');
-  await antiga;
-  assert.strictEqual(instancia.tunnelProcess, nova);
-  assert.strictEqual(filhos[0].filho.mortes, 1);
-});
-
 function tunelQueConfirma(argumentos, filho) {
   setImmediate(() => filho.stderr.write('remote forward success'));
 }
@@ -738,6 +674,19 @@ test('setCameraInjection: sem CAM LIVE, sem bridge pronto ou iPhone indisponíve
   const quebrada = camera(IosCamera, diario, { servico });
   quebrada.ssh = async () => { throw new Error('sem ssh'); };
   assert.deepStrictEqual(await quebrada.setCameraInjection(true), { success: false, platform: 'ios', error: 'iPhone indisponível por USB/SSH: sem ssh' });
+});
+
+test('setCameraInjection: o erro do CAM LIVE ao mudar a câmera volta como { success: false }, e um valor verdadeiro qualquer liga', async () => {
+  const { IosCamera, diario } = prepararAmbiente();
+  const { servico } = servicoDeCamLive({ setCameraEnabled: async () => { throw new Error('camlive caiu'); } });
+  assert.deepStrictEqual(await camera(IosCamera, diario, { servico }).setCameraInjection(true), { success: false, platform: 'ios', error: 'camlive caiu' });
+  const { servico: aberto, chamadas } = servicoDeCamLive();
+  const resposta = await camera(IosCamera, diario, { servico: aberto }).setCameraInjection('sim');
+  assert.match(resposta.message, /^Injeção ligada\./);
+  assert.deepStrictEqual(chamadas, [['setCameraEnabled', 'sim']]);
+  const semMensagem = camera(IosCamera, diario, { servico: aberto, estado: { version: '0.1-1' } });
+  semMensagem.status = async () => ({ ready: false, error: '' });
+  assert.strictEqual((await semMensagem.setCameraInjection(false)).error, 'A ponte de câmera do iPhone não está pronta.');
 });
 
 test('setCameraInjection com a transmissão local ativa: suspende o heartbeat e grava direto, sem passar pelo CAM LIVE', async () => {

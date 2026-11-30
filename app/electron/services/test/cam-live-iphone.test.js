@@ -379,6 +379,17 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: true, stdout: '{quebrado' } : null) }), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
 });
 
+test('start: o status sem corpo, null ou sem resposta do SSH recusa com a frase de cada caso', async () => {
+  const erro = async (ssh) => (await montar({ ssh }).servico.start()).error;
+  const semSsh = 'iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.';
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: true } : null)), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: true, stdout: 'null' } : null)), 'A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.');
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: false, stdout: '{}' } : null)), semSsh);
+  const semResposta = montar();
+  semResposta.celular.iosSsh = async () => undefined;
+  assert.strictEqual((await semResposta.servico.start()).error, semSsh);
+});
+
 test('start: sem celular, com transmissão em curso e com preparação em andamento', async () => {
   const semCelular = new CamLiveIphone({ getMobileService: () => null, ffmpegPath: 'x' });
   assert.deepStrictEqual(await semCelular.start(), { ok: false, error: 'Abra PHONE CONTROL e conecte o iPhone antes de transmitir.' });
