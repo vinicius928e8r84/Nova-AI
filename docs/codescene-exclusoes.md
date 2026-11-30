@@ -57,3 +57,16 @@ Fora das exclusões, o painel guarda avisos suprimidos método por método (o li
 | `iphone/modelo/GanchosSysctl.m` | `ganchoSysctl` (6 argumentos) | Excess Number of Function Arguments | Mesma razão, para o `sysctl` da libc | dono, 28/11, PR #310 |
 
 Suprimir outro aviso é decisão do dono. Um gancho de função do sistema com a mesma razão entra nesta tabela na PR que o cria.
+
+O Suppress vale para o check da PR; a nota do arquivo na análise completa continua contando o aviso. Para a nota, vale a regra da seção seguinte.
+
+## Regras de nota guardadas no painel
+
+O Nova-AI não guarda `.codescene/` nem `@codescene` (regra L14). A exceção abaixo mora só no painel: um repositório git pequeno dentro do contêiner do painel, `nova-ai-regras`, sem remoto público, com um único arquivo, `.codescene/code-health-rules.json`. Ele é o segundo repositório do projeto 2 e está no campo "Repository with global code health rules" (aba Hotspots da configuração do projeto). O painel lê as regras na análise completa, e o check da PR (análise delta) usa as da última análise completa.
+
+| Arquivo (caminho exato, sem curinga) | Regra | Peso | Por quê | Decidido |
+| --- | --- | --- | --- | --- |
+| `iphone/modelo/GanchosSysctl.m` | Excess Number of Function Arguments | 0.0 | Os ganchos têm a assinatura do `sysctl`/`sysctlbyname` da libc (ABI), como na tabela acima | dono, 30/11 (L14/L18) |
+| `iphone/camera/Grafo.m` | Excess Number of Function Arguments | 0.0 | Mesma razão, para as funções da ponte da câmera; vale quando o arquivo entrar na `main` (#313) | dono, 30/11 (L14/L18) |
+
+Como desfazer, pela interface ou pela API REST do painel (versão 7.5.20): esvaziar o campo "Repository with global code health rules" (`PUT /api/v2/projects/2` com `global-code-health-custom-rules` vazio), tirar o repositório `nova-ai-regras` do projeto (`DELETE /api/v2/projects/2/repository/remove`) e rodar uma análise nova. Mudar ou acrescentar regra é decisão do dono e entra nesta tabela na mesma hora.
