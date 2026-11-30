@@ -1,5 +1,7 @@
 #import "Ponte.h"
 
+void MSHookMessageEx(Class classe, SEL seletor, IMP substituto, IMP *original) {}
+
 static NSMutableArray<NSString *> *diario;
 
 @interface BWNodeConnection : NSObject
@@ -98,6 +100,7 @@ static void preparar(void) {
     g_redirectedGraphs = [NSMutableSet new];
     g_enabled = YES;
     g_continuous = YES;
+    g_frameRate = 30;
     g_faulted = NO;
     g_lastCommitError = nil;
     g_suppressedStarts = g_graphStarts = g_graphStartFailures = g_graphStops = 0;
