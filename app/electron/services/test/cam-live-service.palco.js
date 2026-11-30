@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { mock } = require('node:test');
 const { CamLiveService } = require('../cam-live-service');
-const { limitarBanda } = require('../../../../test/cam-live/link-lento');
+const { limitarBanda } = require('../../../../test/cam-live/link-lento.palco');
 
 const setTimeoutReal = global.setTimeout;
 const esperarReal = (ms) => new Promise((resolve) => setTimeoutReal(resolve, ms));

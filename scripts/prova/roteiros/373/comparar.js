@@ -75,7 +75,7 @@ function conferirOApp(main, head) {
 
 function conferirOLinkLento(main, head) {
   console.log(`link lento (100 kbps, bitrate dinâmico) na main, com o throttleKbps do cliente: ${main.join(' | ')}`);
-  console.log(`link lento (100 kbps, bitrate dinâmico) no head, com o link-lento.js de fora: ${head.join(' | ')}`);
+  console.log(`link lento (100 kbps, bitrate dinâmico) no head, com o link-lento.palco.js de fora: ${head.join(' | ')}`);
   assert.ok(head.every(Boolean), 'o e2e do head não imprimiu as três linhas');
   assert.match(head[2], /^set-bitrate: \d+ → \d+/, 'o bitrate dinâmico não se mexeu no head');
   assert.deepStrictEqual(head, main);
