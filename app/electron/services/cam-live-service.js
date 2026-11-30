@@ -30,8 +30,8 @@ class CamLiveService {
     if (this.output) return { ok: false, error: 'já está transmitindo' };
     this.cfg = cfg; this.userStop = false; this.retries = 0; this.error = ''; this.lastBytes = 0;
     this.status = 'Conectando…'; this._emitStatus();
-    this._newOutput(); this.output.start();
     this.statsTimer = setInterval(() => this._stats(), INTERVALO_DAS_ESTATISTICAS_MS);
+    this._newOutput(); this.output.start();
     return { ok: true };
   }
 
