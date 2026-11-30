@@ -11,6 +11,11 @@ const { automatizarChromeDoAndroid } = require('./android-navegador');
 const { consultarCameraDoAndroid, instalarCameraDoAndroid, iniciarCameraDoAndroid, pararCameraDoAndroid } = require('./android-camera');
 const { iniciarTransmissaoMjpeg, enviarQuadroMjpeg, pararTransmissaoMjpeg } = require('./android-mjpeg');
 const { injetarFrida, conferirCelularNoAdb, iniciarProcessoDoFrida } = require('./android-frida');
+const {
+    NOMES_DAS_PROPRIEDADES_DO_IMEI, lerBancoDoSpoofer, listarModelosPorMarca, acharPerfilDoBanco, gerarImei, gerarHex, gerarMac, gerarSerial,
+    gerarAndroidId, gerarGaid, sortearIdentidadeBasica, completarIdentidade, propriedadesDoPerfil, propriedadesDaOperadora, configuracaoDoSpoof,
+} = require('./android-identidade');
+const { textosDoModuloMagisk, instalarModuloMagisk } = require('./android-magisk');
 const { executarNoIphone, lerFusoDoIphone, argumentosDoScp, copiarComScp, executarIdeviceinstaller } = require('./iphone-comando');
 const { rodarNovaproxy, traduzirErroDoNovaproxy, definirProxyDoIphone, limparProxyDoIphone, lerProxyDoIphone, conferirProxyDoIphone } = require('./iphone-proxy');
 const {
@@ -279,61 +284,35 @@ class PhysicalMobileService {
     }
 
     getSpooferDatabase() {
-        try {
-            const dbPath = path.join(__dirname, 'spooferDatabase.json');
-            return JSON.parse(fs.readFileSync(dbPath, 'utf8'));
-        } catch (e) {
-            console.error('[Spoofer] Failed to load database:', e);
-            return { brands: {} };
-        }
+        return lerBancoDoSpoofer();
     }
 
     getSpooferModels() {
-        const db = this.getSpooferDatabase();
-        const result = {};
-        for (const [brand, models] of Object.entries(db.brands)) {
-            result[brand] = models.map(m => ({ model: m.model, name: m.name }));
-        }
-        return { success: true, brands: result };
+        return listarModelosPorMarca(this.getSpooferDatabase());
     }
 
     generateIMEI(prefix) {
-        let tac = prefix || '35';
-        while (tac.length < 14) tac += Math.floor(Math.random() * 10);
-        let sum = 0;
-        for (let i = 0; i < 14; i++) {
-            let d = Number(tac[i]);
-            if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-            sum += d;
-        }
-        const checkDigit = (10 - (sum % 10)) % 10;
-        return tac + checkDigit;
+        return gerarImei(prefix);
     }
 
     randomHex(length) {
-        let result = '';
-        const chars = '0123456789abcdef';
-        for (let i = 0; i < length; i++) result += chars[Math.floor(Math.random() * 16)];
-        return result;
+        return gerarHex(length);
     }
 
     generateMAC() {
-        const hex = () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
-        return `02:${hex()}:${hex()}:${hex()}:${hex()}:${hex()}`;
+        return gerarMac();
     }
 
     generateSerial(prefix) {
-        const suffix = Math.random().toString(36).substring(2, 10).toUpperCase();
-        return (prefix || 'RND1') + suffix;
+        return gerarSerial(prefix);
     }
 
     generateAndroidId() {
-        return this.randomHex(16);
+        return gerarAndroidId();
     }
 
     generateGAID() {
-        const s4 = () => this.randomHex(4);
-        return `${s4()}${s4()}-${s4()}-${s4()}-${s4()}-${s4()}${s4()}${s4()}`;
+        return gerarGaid();
     }
 
     adbRootExec(deviceId, shellCmd) {
@@ -363,39 +342,12 @@ class PhysicalMobileService {
     async applySpoofProfile(deviceId, brandName, modelKey, customImei = null) {
         try {
             const db = this.getSpooferDatabase();
-            const brandKey = Object.keys(db.brands).find(
-                k => k.toLowerCase() === brandName.toLowerCase()
-            ) || brandName;
-            const brand = db.brands[brandKey];
-            if (!brand) return { success: false, error: `Brand "${brandName}" not found.` };
+            const achado = acharPerfilDoBanco(db, brandName, modelKey);
+            if (achado.erro) return { success: false, error: achado.erro };
+            const profile = achado.perfil;
 
-            const profile = brand.find(m => m.model === modelKey);
-            if (!profile) return { success: false, error: `Model "${modelKey}" not found.` };
-
-            const IMEI_TAC = {
-                'samsung':   ['35265210', '35386910', '35617210', '35913410', '35265211'],
-                'google':    ['35396210', '35396211', '35396212', '35396213', '35396214'],
-                'oneplus':   ['86882803', '86882804', '86882805', '86882806'],
-                'xiaomi':    ['86875203', '86875204', '86875205', '86875206'],
-                'oppo':      ['86855701', '86855702', '86855703', '86855704'],
-                'vivo':      ['86878001', '86878002', '86878003', '86878004'],
-                'huawei':    ['86798010', '86798011', '86798012', '86798013'],
-                'realme':    ['86888401', '86888402', '86888403', '86888404'],
-                'sony':      ['35332110', '35332111', '35332112', '35332113'],
-                'motorola':  ['35528010', '35528011', '35528012', '35528013'],
-                'nokia':     ['35900610', '35900611', '35900612', '35900613'],
-                'lg':        ['35268410', '35268411', '35268412', '35268413'],
-            };
-            const mfrKey = (profile.manufacturer || brandName).toLowerCase();
-            const tacPool = IMEI_TAC[mfrKey] || IMEI_TAC['samsung'];
-            const tac = tacPool[Math.floor(Math.random() * tacPool.length)];
-            const imei = customImei || this.generateIMEI(tac);
-
-            const serial   = this.generateSerial(profile.serial_prefix);
-            const androidId = this.generateAndroidId();
-            const mac      = this.generateMAC();
-            const gaid     = this.generateGAID();
-            const imsi     = '310150' + Math.floor(Math.random() * 9999999999).toString().padStart(10, '0');
+            const identidade = sortearIdentidadeBasica(profile, brandName, customImei);
+            const { imei, serial, androidId, mac, gaid, imsi } = identidade;
 
             const realReleaseRes = await this.adbRootExec(deviceId, 'getprop ro.build.version.release');
             const realSdkRes = await this.adbRootExec(deviceId, 'getprop ro.build.version.sdk');
@@ -409,61 +361,11 @@ class PhysicalMobileService {
             const incremental = (realIncrementalRes.output && realIncrementalRes.output.trim()) || 'RQ2A.210505.003';
             const bid = (realBuildIdRes.output && realBuildIdRes.output.trim()) || 'RQ2A.210505.003';
 
+            const sistema = { av, sdk, patch, incremental, bid };
+
             console.log(`[Spoofer] Applying profile: ${profile.name} | Preserving real OS: Android ${av} (SDK ${sdk}) | Patch: ${patch}`);
 
-            const props = [
-                ['ro.product.model',                    profile.model],
-                ['ro.product.name',                     profile.device],
-                ['ro.product.device',                   profile.device],
-                ['ro.product.brand',                    profile.manufacturer],
-                ['ro.product.manufacturer',             profile.manufacturer],
-                ['ro.build.product',                    profile.device],
-                ['ro.build.fingerprint',                profile.fingerprint],
-                ['ro.build.id',                         bid],
-                ['ro.build.display.id',                 bid],
-                ['ro.build.type',                       'user'],
-                ['ro.build.tags',                       'release-keys'],
-                ['ro.build.description',                `${profile.device}-user ${av} ${bid} release-keys`],
-                ['ro.build.version.security_patch',     patch],
-                ['ro.build.version.release',            av],
-                ['ro.build.version.release_or_codename',av],
-                ['ro.build.version.sdk',                sdk],
-                ['ro.build.version.preview_sdk',        '0'],
-                ['ro.build.version.incremental',        incremental],
-                ['ro.serialno',                         serial],
-                ['ro.boot.serialno',                    serial],
-                ['ro.product.vendor.model',             profile.model],
-                ['ro.product.vendor.brand',             profile.manufacturer],
-                ['ro.product.vendor.manufacturer',      profile.manufacturer],
-                ['ro.product.vendor.device',            profile.device],
-                ['ro.product.vendor.name',              profile.device],
-                ['ro.product.system.model',             profile.model],
-                ['ro.product.system.brand',             profile.manufacturer],
-                ['ro.product.system.manufacturer',      profile.manufacturer],
-                ['ro.product.system.device',            profile.device],
-                ['ro.product.system.name',              profile.device],
-                ['ro.product.odm.model',                profile.model],
-                ['ro.product.odm.brand',                profile.manufacturer],
-                ['ro.product.odm.manufacturer',         profile.manufacturer],
-                ['ro.product.odm.device',               profile.device],
-                ['ril.imei',                            imei],
-                ['ril.imei1',                           imei],
-                ['persist.radio.imei',                  imei],
-                ['persist.radio.imei1',                 imei],
-                ['vendor.ril.imei',                     imei],
-                ['vendor.ril.imei1',                    imei],
-                ['ro.debuggable',                       '0'],
-                ['ro.secure',                           '1'],
-                ['ro.adb.secure',                       '1'],
-                ['ro.build.type',                       'user'],
-                ['ro.build.tags',                       'release-keys'],
-                ['ro.boot.verifiedbootstate',           'green'],
-                ['ro.boot.flash.locked',                '1'],
-                ['ro.boot.warranty_bit',                '0'],
-                ['ro.warranty_bit',                     '0'],
-                ['sys.oem_unlock_allowed',              '0'],
-                ['ro.oem_unlock_supported',             '0'],
-            ];
+            const props = propriedadesDoPerfil(profile, identidade, sistema);
 
             for (const [key, val] of props) {
                 await this.adbRootExec(deviceId, `resetprop "${key}" "${val}" 2>/dev/null; true`);
@@ -471,14 +373,7 @@ class PhysicalMobileService {
 
             console.log(`[Spoofer] Deep IMEI inject: writing all prop paths (no ril restart)`);
 
-            const imeiProps = [
-                `ril.imei`, `ril.imei1`, `ril.imei2`,
-                `persist.radio.imei`, `persist.radio.imei1`,
-                `vendor.ril.imei`, `vendor.ril.imei1`,
-                `ro.ril.oem.imei`, `ril.gsm.imei`,
-                `gsm.current.phone-subid`,
-            ];
-            for (const p of imeiProps) {
+            for (const p of NOMES_DAS_PROPRIEDADES_DO_IMEI) {
                 await this.adbRootExec(deviceId, `resetprop -p "${p}" "${imei}" 2>/dev/null; true`);
                 await this.adbRootExec(deviceId, `resetprop "${p}" "${imei}" 2>/dev/null; true`);
             }
@@ -497,49 +392,10 @@ class PhysicalMobileService {
             await this.adbRootExec(deviceId, `service call phone 1 2>/dev/null; true`);
             console.log(`[Spoofer] ✅ IMEI props set + telephony refresh triggered (check *#06# after soft reboot)`);
 
-            const CARRIER_DB = {
-                'Samsung':  { name: 'T-Mobile US',  mcc: '310', mnc: '260', country: 'us', apn: 'fast.t-mobile.com' },
-                'Google':   { name: 'AT&T',          mcc: '310', mnc: '410', country: 'us', apn: 'phone' },
-                'OnePlus':  { name: 'Verizon',        mcc: '311', mnc: '480', country: 'us', apn: 'vzwinternet' },
-                'Realme':   { name: 'Airtel',         mcc: '404', mnc: '10',  country: 'in', apn: 'airtelgprs.com' },
-                'Xiaomi':   { name: 'T-Mobile US',   mcc: '310', mnc: '260', country: 'us', apn: 'fast.t-mobile.com' },
-                'OPPO':     { name: 'Vodafone UK',   mcc: '234', mnc: '15',  country: 'gb', apn: 'pp.vodafone.co.uk' },
-                'Vivo':     { name: 'O2 UK',          mcc: '234', mnc: '10',  country: 'gb', apn: 'mobile.o2.co.uk' },
-                'Huawei':   { name: 'EE UK',          mcc: '234', mnc: '30',  country: 'gb', apn: 'everywhere' },
-                'Sony':     { name: 'T-Mobile US',   mcc: '310', mnc: '260', country: 'us', apn: 'fast.t-mobile.com' },
-                'Motorola': { name: 'Verizon',        mcc: '311', mnc: '480', country: 'us', apn: 'vzwinternet' },
-                'LG':       { name: 'AT&T',           mcc: '310', mnc: '410', country: 'us', apn: 'phone' },
-                'Nokia':    { name: 'T-Mobile US',   mcc: '310', mnc: '260', country: 'us', apn: 'fast.t-mobile.com' },
-            };
-            const carrier = CARRIER_DB[profile.manufacturer] || CARRIER_DB['Samsung'];
-            const mcc = carrier.mcc;
-            const mnc = carrier.mnc;
-            const simOperatorName = carrier.name;
-            const simCountryIso = carrier.country;
+            const identidadeCompleta = completarIdentidade(profile, identidade);
+            const { wifiSsid, wifiBssid, bluetoothId, simSerial, mobileNumber, gsfIdValue, simOperatorName } = identidadeCompleta;
 
-            const wifiSsid  = profile.manufacturer + '_' + this.randomHex(4).toUpperCase();
-            const wifiBssid = this.generateMAC();
-            const bluetoothId = this.generateMAC();
-            const simSubId  = '8901' + mcc + mnc + Math.floor(Math.random() * 10000000000).toString().padStart(10, '0');
-            const simSerial = '8901' + mcc + mnc + Math.floor(Math.random() * 10000000000).toString().padStart(10, '0');
-            const mobileNumber = '5' + Math.floor(100000000 + Math.random() * 900000000).toString();
-            const hwSerial   = serial;
-            const gsfIdValue = this.randomHex(16);
-            const mediaDrmId = this.randomHex(32);
-
-
-            const spoofConfig = {
-                imei, imsi, serial, android_id: androidId, mac, gaid,
-                model: profile.name, brand: profile.manufacturer,
-                fingerprint: profile.fingerprint,
-                android_version: av, security_patch: patch,
-                wifi_ssid: wifiSsid, wifi_bssid: wifiBssid,
-                bluetooth_id: bluetoothId, sim_sub_id: simSubId,
-                sim_serial: simSerial, mobile_number: mobileNumber,
-                hw_serial: hwSerial, ads_id: gaid, gsf_id: gsfIdValue,
-                mediadrm_id: mediaDrmId, sim_operator: simOperatorName,
-                sim_country: simCountryIso, mcc, mnc
-            };
+            const spoofConfig = configuracaoDoSpoof(profile, sistema, identidadeCompleta);
 
             await this.adbRootExec(deviceId, `settings put secure android_id ${androidId}`);
             await this.adbRootExec(deviceId, `settings put secure bluetooth_address ${bluetoothId}`);
@@ -572,30 +428,7 @@ class PhysicalMobileService {
                 `sqlite3 /data/data/com.android.providers.telephony/databases/telephony.db "UPDATE siminfo SET icc_id='${simSerial}', number='${mobileNumber}', display_name='${simOperatorName}'" 2>/dev/null; true`
             );
 
-            props.push(
-                ['ro.boot.serialno',                    hwSerial],
-                ['ro.serialno',                         hwSerial],
-                ['ro.ril.oem.imei',                     imei],
-                ['gsm.sim.operator.numeric',            mcc + mnc],
-                ['gsm.sim.operator.alpha',              simOperatorName],
-                ['gsm.sim.operator.iso-country',        simCountryIso],
-                ['gsm.operator.numeric',                mcc + mnc],
-                ['gsm.operator.alpha',                  simOperatorName],
-                ['gsm.operator.iso-country',            simCountryIso],
-                ['gsm.sim.state',                       'LOADED'],
-                ['ro.boot.wifi.mac',                    mac],
-                ['ro.wifi.bssid',                       wifiBssid],
-                ['wifi.interface',                      'wlan0'],
-                ['ro.boot.btmacaddr',                   bluetoothId],
-                ['bluetooth.address',                   bluetoothId],
-                ['ro.carrier',                          simOperatorName.toLowerCase().replace(/ /g, '_')],
-                ['ro.com.google.clientidbase',          'android-' + profile.manufacturer.toLowerCase()],
-                ['net.hostname',                        profile.device.toLowerCase() + '-' + this.randomHex(4)],
-                ['media.drm.uuid',                      mediaDrmId],
-                ['ro.telephony.default_network',        '9'],
-                ['persist.radio.multisim.config',       'dsds'],
-                ['ro.build.expect.bootloader',          profile.device.toLowerCase()],
-            );
+            props.push(...propriedadesDaOperadora(profile, identidadeCompleta));
 
 
             this._lastAppliedProfile = {
@@ -607,133 +440,8 @@ class PhysicalMobileService {
                 android_version: av, security_patch: patch
             };
 
-            const moduleProp = [
-                `id=nova_spoof`,
-                `name=Nova Identity Spoof`,
-                `version=v${Date.now()}`,
-                `versionCode=${Date.now()}`,
-                `author=Nova`,
-                `description=Persistent device identity: ${profile.name} (Android ${av})`
-            ].join('\n');
-
-            const systemProp = props
-                .map(([k, v]) => `${k}=${v}`)
-                .join('\n') + '\n';
-
-            const serviceSh = `#!/system/bin/sh
-# Nova Identity Spoof — 15-Step Deep Spoof (Boot Service)
-# Runs at every boot AFTER Zygote starts — applies to all Java apps
-
-# ── Wait for system to be fully booted before applying ──
-SYS_BOOT=$(getprop sys.boot_completed)
-if [ "$SYS_BOOT" != "1" ]; then
-  sleep 5
-fi
-
-# Step 1-6: Model/Brand/Android already in system.prop (pre-Zygote)
-
-# Step 7-8: IMEI — persistent props (ALL known paths, NO ril-daemon restart)
-# This ensures *#06# reads spoofed IMEI after zygote restart
-for p in ril.imei ril.imei1 ril.imei2 persist.radio.imei persist.radio.imei1 vendor.ril.imei vendor.ril.imei1 ro.ril.oem.imei ril.gsm.imei; do
-  resetprop -p $p ${imei} 2>/dev/null
-  resetprop $p ${imei} 2>/dev/null
-done
-
-# Samsung EFS (full reboot IMEI)
-[ -d /efs/imei ] && printf '%s' '${imei}' > /efs/imei/nv_data.bin 2>/dev/null
-[ -f /efs/.nv_imei ] && printf '%s' '${imei}' > /efs/.nv_imei 2>/dev/null
-sync 2>/dev/null
-
-# Trigger safe telephony refresh to make *#06# show new IMEI
-am broadcast -a android.intent.action.SERVICE_STATE 2>/dev/null
-am broadcast -a android.telephony.action.SUBSCRIPTION_CARRIER_IDENTITY_CHANGED 2>/dev/null
-
-# Step 9: Secure Settings
-settings put secure android_id ${androidId} 2>/dev/null
-
-# Step 10: WiFi MAC
-ip link set wlan0 down 2>/dev/null
-ip link set wlan0 address ${mac} 2>/dev/null
-ip link set wlan0 up 2>/dev/null
-[ -f /efs/wifi/.mac.info ] && printf '%s' '${mac}' > /efs/wifi/.mac.info 2>/dev/null
-settings put secure wifi_ap_bssid ${wifiBssid} 2>/dev/null
-settings put secure wifi_ap_ssid ${wifiSsid} 2>/dev/null
-
-# Step 11: Bluetooth MAC
-printf '[Adapter]\nAddress = ${bluetoothId}\n' > /data/misc/bluedroid/bt_config.conf 2>/dev/null
-printf '[Adapter]\nAddress = ${bluetoothId}\n' > /data/misc/bluedroid/bt_config.bak 2>/dev/null
-chown bluetooth:bluetooth /data/misc/bluedroid/bt_config.conf 2>/dev/null
-chmod 660 /data/misc/bluedroid/bt_config.conf 2>/dev/null
-settings put secure bluetooth_address ${bluetoothId} 2>/dev/null
-
-# Step 12: SIM Carrier (matched to ${profile.manufacturer})
-resetprop gsm.sim.operator.alpha '${simOperatorName}' 2>/dev/null
-resetprop gsm.operator.alpha '${simOperatorName}' 2>/dev/null
-resetprop gsm.sim.operator.numeric '${mcc}${mnc}' 2>/dev/null
-resetprop gsm.operator.numeric '${mcc}${mnc}' 2>/dev/null
-resetprop gsm.sim.operator.iso-country '${simCountryIso}' 2>/dev/null
-
-# Step 13: GMS Advertising ID
-sqlite3 /data/data/com.google.android.gms/databases/databasemanager.db \
-  "UPDATE main SET value='${gaid}' WHERE key='advertising_id'" 2>/dev/null
-
-# Step 14: GSF / Play Store ID
-sqlite3 /data/data/com.google.android.gsf/databases/gservices.db \
-  "UPDATE main SET value='${gsfIdValue}' WHERE name='android_id'" 2>/dev/null
-
-# Step 15: Telephony DB (SIM info)
-sqlite3 /data/data/com.android.providers.telephony/databases/telephony.db \
-  "UPDATE siminfo SET icc_id='${simSerial}', number='${mobileNumber}', display_name='${simOperatorName}'" 2>/dev/null
-
-# Anti-detection flags
-resetprop ro.debuggable 0 2>/dev/null
-resetprop ro.secure 1 2>/dev/null
-resetprop ro.adb.secure 1 2>/dev/null
-resetprop ro.boot.verifiedbootstate green 2>/dev/null
-resetprop ro.boot.flash.locked 1 2>/dev/null
-resetprop sys.oem_unlock_allowed 0 2>/dev/null
-
-# Flush GMS cache
-am force-stop com.google.android.gms 2>/dev/null
-stop traced 2>/dev/null
-
-# ── NOVA CONFIRMATION: Show live toast on mobile screen ──
-# Visible confirmation that spoof is active — user can see it on phone/Scrcpy
-MODEL_NOW=\$(getprop ro.product.model)
-IMEI_NOW=\$(getprop ril.imei)
-am broadcast -a android.intent.action.BOOT_COMPLETED 2>/dev/null
-# Toast via ADB notification (visible in Scrcpy)
-cmd notification post -S bigtext -t 'NOVA Spoof Active' 'NovaSpoofTag' \"Model: $MODEL_NOW | IMEI: $IMEI_NOW\" 2>/dev/null
-
-exit 0
-`;
-            const localMod = path.join(this.baseDir, 'nova_magisk_module');
-            fs.mkdirSync(localMod, { recursive: true });
-            fs.writeFileSync(path.join(localMod, 'module.prop'),  moduleProp,  'utf8');
-            fs.writeFileSync(path.join(localMod, 'system.prop'),  systemProp,  'utf8');
-            fs.writeFileSync(path.join(localMod, 'service.sh'),   serviceSh,   'utf8');
-
-            await this.adbRootExec(deviceId, `mkdir -p /data/local/tmp/nova_magisk_module`);
-
-            await this.adbPush(deviceId, path.join(localMod, 'module.prop'), '/data/local/tmp/nova_magisk_module/module.prop');
-            await this.adbPush(deviceId, path.join(localMod, 'system.prop'), '/data/local/tmp/nova_magisk_module/system.prop');
-            await this.adbPush(deviceId, path.join(localMod, 'service.sh'),  '/data/local/tmp/nova_magisk_module/service.sh');
-
-            await this.adbRootExec(deviceId, `mkdir -p /data/adb/modules/nova_spoof`);
-            await this.adbRootExec(deviceId, `cp /data/local/tmp/nova_magisk_module/module.prop /data/adb/modules/nova_spoof/module.prop`);
-            await this.adbRootExec(deviceId, `cp /data/local/tmp/nova_magisk_module/system.prop /data/adb/modules/nova_spoof/system.prop`);
-            await this.adbRootExec(deviceId, `cp /data/local/tmp/nova_magisk_module/service.sh /data/adb/modules/nova_spoof/service.sh`);
-            
-            await this.adbRootExec(deviceId, `rm -rf /data/local/tmp/nova_magisk_module`);
-
-            await this.adbRootExec(deviceId, `chown -R root:root /data/adb/modules/nova_spoof`);
-            await this.adbRootExec(deviceId, `chmod 755 /data/adb/modules/nova_spoof`);
-            await this.adbRootExec(deviceId, `chmod 644 /data/adb/modules/nova_spoof/module.prop`);
-            await this.adbRootExec(deviceId, `chmod 644 /data/adb/modules/nova_spoof/system.prop`);
-            await this.adbRootExec(deviceId, `chmod 755 /data/adb/modules/nova_spoof/service.sh`);
-
-            await this.adbRootExec(deviceId, `rm -f /data/adb/modules/nova_spoof/skip /data/adb/modules/nova_spoof/disable 2>/dev/null; true`);
-            console.log(`[Spoofer] ✅ Magisk module installed: /data/adb/modules/nova_spoof/`);
+            const textos = textosDoModuloMagisk(profile, sistema, props, identidadeCompleta);
+            await instalarModuloMagisk(this, deviceId, textos);
 
             const tmpJsonPath = path.join(this.baseDir, 'nova_spoof.json');
             fs.writeFileSync(tmpJsonPath, JSON.stringify(spoofConfig, null, 2));
