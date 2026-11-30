@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const { provarOPcCam, provarOSpoofCam } = require('./paginas-de-video');
 const { acharOAndroid, conferir, doApp, esperar, executar, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
 const { abaDoEndereco, abrirNoChrome, adbDoAparelho, avaliar, esperarPor, fotografarOCelular, ipDoCelular, ipDoPcNaMesmaRede, lerJson, listarAbas, tocarNoBotaoQueLibera } = require('./chrome-celular');
 
@@ -94,6 +95,10 @@ async function provarOChrome(contexto) {
   try {
     await provarAPonteNoChrome(contexto);
     await provarORedirecionamento(contexto);
+    const pasta = path.dirname(process.env.NOVA_USER_DATA);
+    const completo = { ...contexto, porta: PORTA_DA_PONTE, depurador: PORTA_DO_DEPURADOR };
+    await provarOPcCam(completo, pasta);
+    await provarOSpoofCam(completo, pasta);
     await fecharAsAbasNovas(abertas);
   } finally {
     await contexto.ponte.stopServer();
