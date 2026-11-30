@@ -4,9 +4,10 @@
     "app/electron/main.arquivos.js": 14,
     "app/electron/main.atualizador.js": 4,
     "app/electron/main.celular.js": 56,
+    "app/electron/main.cofre-grafo.js": 1,
+    "app/electron/main.cofre.js": 10,
     "app/electron/main.config.js": 31,
     "app/electron/main.dados.js": 27,
-    "app/electron/main.js": 11,
     "app/electron/main.mensageria.js": 21,
     "app/electron/main.midia.js": 14,
     "app/electron/main.sistema.js": 16,
@@ -472,6 +473,21 @@
       "on live-cam-bridge:push-pc-frame",
       "on physical-mobile:push-live-frame"
     ],
+    "app/electron/main.cofre-grafo.js": [
+      "handle scan-vault-graph"
+    ],
+    "app/electron/main.cofre.js": [
+      "handle get-documents-path",
+      "handle get-notes-path",
+      "handle get-nova-data-path",
+      "handle initialize-vault",
+      "handle load-imported-folders",
+      "handle open-vault-folder",
+      "handle pick-folder",
+      "handle save-imported-folders",
+      "handle save-vault-md",
+      "handle search-vault-memory"
+    ],
     "app/electron/main.config.js": [
       "handle get-child-agent-key",
       "handle get-child-agent-model",
@@ -533,19 +549,6 @@
       "handle save-tasks",
       "handle save-user-profile",
       "handle sync-user-context"
-    ],
-    "app/electron/main.js": [
-      "handle get-documents-path",
-      "handle get-notes-path",
-      "handle get-nova-data-path",
-      "handle initialize-vault",
-      "handle load-imported-folders",
-      "handle open-vault-folder",
-      "handle pick-folder",
-      "handle save-imported-folders",
-      "handle save-vault-md",
-      "handle scan-vault-graph",
-      "handle search-vault-memory"
     ],
     "app/electron/main.mensageria.js": [
       "handle get-telegram-settings",
