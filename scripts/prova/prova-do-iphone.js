@@ -1,0 +1,150 @@
+'use strict';
+
+const PACOTES = require('./pacotes-do-iphone.json');
+const { DEVOLVER_A_CONFIGURACAO, GUARDAR, IMPRESSAO, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
+
+const TENTATIVAS_DO_RESPRING = 20;
+const ESPERA_DO_RESPRING = 3000;
+
+const pacotesTocados = arquivos => Object.keys(PACOTES).filter(nome => arquivos.some(arquivo => arquivo.startsWith(PACOTES[nome].pasta)));
+
+const item = (nome, estado, detalhe, extras = {}) => ({ nome, origem: 'comum', estado, detalhe, ...extras });
+
+const dormir = milissegundos => new Promise(resolve => setTimeout(resolve, milissegundos));
+
+async function preverificar(aparelho) {
+  const resposta = await aparelho.ssh(['uname', '-m'], { tempo: 30000 });
+  if (resposta.codigo !== 0) return { ok: false, detalhe: `o iPhone não respondeu ao ssh: ${resposta.erro.trim().slice(-200)}` };
+  await aparelho.ssh(['mkdir', '-p', aparelho.pasta]);
+  return { ok: true, detalhe: resposta.saida.trim() };
+}
+
+async function exigir(passo, resposta) {
+  if (resposta.codigo !== 0) throw new Error(`${passo} saiu com ${resposta.codigo}: ${resposta.erro.trim().slice(-300)}`);
+  return resposta;
+}
+
+const impressaoDe = async (aparelho, nome) => (await exigir(`impressão de ${nome}`, await aparelho.ssh(['sh', '-c', IMPRESSAO, 'sh', PACOTES[nome].pacote, PACOTES[nome].configuracao || ''], { sudo: true }))).saida;
+
+async function guardar(contexto, nome) {
+  const { aparelho, maquina, pasta } = contexto;
+  const { pacote, configuracao } = PACOTES[nome];
+  const impressao = await impressaoDe(aparelho, nome);
+  await exigir(`guardar ${nome}`, await aparelho.ssh(['sh', '-c', GUARDAR, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
+  const debNoAparelho = `${aparelho.pasta}/${pacote}-anterior.deb`;
+  const naMaquina = maquina.caminho.join(pasta, `${nome}-anterior.deb`);
+  await aparelho.ssh(['chmod', '644', debNoAparelho], { sudo: true });
+  await exigir(`copiar o ${nome} anterior`, await aparelho.doAparelho(debNoAparelho, naMaquina));
+  await contexto.evidencia.guardarArquivo(naMaquina, `iphone/${nome}-anterior.deb`);
+  return { nome, impressao, debNoAparelho };
+}
+
+async function instalar(contexto, nome, deb) {
+  const { aparelho } = contexto;
+  const remoto = `${aparelho.pasta}/${nome}-${deb.rotulo}.deb`;
+  await exigir(`copiar ${nome} (${deb.rotulo})`, await aparelho.paraOAparelho(deb.caminho, remoto));
+  return exigir(`instalar ${nome} (${deb.rotulo})`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', remoto], { sudo: true }));
+}
+
+async function devolverAConfiguracao(aparelho, nome) {
+  const { pacote, configuracao, reaplicar } = PACOTES[nome];
+  await exigir(`devolver a configuração de ${nome}`, await aparelho.ssh(['sh', '-c', DEVOLVER_A_CONFIGURACAO, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
+  if (reaplicar) await aparelho.ssh(reaplicar);
+}
+
+async function rodarComandos(aparelho, nome) {
+  const respostas = [];
+  for (const comando of PACOTES[nome].comandos) {
+    const { codigo, saida, erro } = await aparelho.ssh(comando, { tempo: 180000 });
+    respostas.push({ comando: comando.slice(0, 3).join(' '), codigo, saida: saida.trim(), erro: erro.trim() });
+  }
+  return respostas;
+}
+
+function diferencas(main, head) {
+  const quantidade = Math.max(main.length, head.length);
+  const achadas = [];
+  for (let i = 0; i < quantidade; i++) {
+    const igual = main[i] && head[i] && ['codigo', 'saida', 'erro'].every(campo => main[i][campo] === head[i][campo]);
+    if (!igual) achadas.push(`comando ${i + 1} (${(main[i] || head[i]).comando}) respondeu diferente`);
+  }
+  return achadas;
+}
+
+async function rodada(contexto, nome, deb) {
+  await instalar(contexto, nome, deb);
+  await devolverAConfiguracao(contexto.aparelho, nome);
+  return rodarComandos(contexto.aparelho, nome);
+}
+
+async function compararComAMain(contexto, nome) {
+  const { debs, maquina } = contexto;
+  const deDe = rotulo => ({ rotulo, caminho: maquina.caminho.join(debs[rotulo], `${nome}.deb`) });
+  const main = await rodada(contexto, nome, deDe('main'));
+  const head = await rodada(contexto, nome, deDe('head'));
+  const achadas = diferencas(main, head);
+  const texto = respostas => respostas.map(r => `$ ${r.comando} -> ${r.codigo}\n${r.saida}\n${r.erro}`).join('\n');
+  const detalhe = achadas.length ? achadas.join('; ') : `${main.length} comandos iguais à main`;
+  return item(`iPhone ${nome}: o pacote do head instala e os comandos respondem igual à main`, achadas.length ? 'falhou' : 'passou', detalhe, { main: texto(main), head: texto(head) });
+}
+
+async function pidDoSpringBoard(aparelho) {
+  const resposta = await aparelho.ssh(['sh', '-c', PID_DO_SPRINGBOARD]);
+  return resposta.saida.trim().split(/\s+/)[0] || '';
+}
+
+async function esperarOutroPid(aparelho, antes, espera) {
+  for (let tentativa = 0; tentativa < TENTATIVAS_DO_RESPRING; tentativa++) {
+    await dormir(espera);
+    const depois = await pidDoSpringBoard(aparelho);
+    if (depois && depois !== antes) return depois;
+  }
+  return '';
+}
+
+async function provarORespring(contexto) {
+  const nome = 'iPhone: o respring volta com o head instalado';
+  const antes = await pidDoSpringBoard(contexto.aparelho);
+  await contexto.aparelho.ssh(['killall', '-9', 'SpringBoard']);
+  const depois = await esperarOutroPid(contexto.aparelho, antes, contexto.espera === undefined ? ESPERA_DO_RESPRING : contexto.espera);
+  return depois ? item(nome, 'passou', `SpringBoard ${antes} -> ${depois}`) : item(nome, 'falhou', `o SpringBoard não voltou com outro pid (antes ${antes || 'sem pid'})`);
+}
+
+async function devolver(contexto, guardado) {
+  const { aparelho } = contexto;
+  const nome = `iPhone ${guardado.nome}: volta ao estado anterior`;
+  try {
+    await exigir(`devolver ${guardado.nome}`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', guardado.debNoAparelho], { sudo: true }));
+    await devolverAConfiguracao(aparelho, guardado.nome);
+    const depois = await impressaoDe(aparelho, guardado.nome);
+    return item(nome, depois === guardado.impressao ? 'passou' : 'falhou', depois === guardado.impressao ? 'versão, arquivos e configuração iguais aos de antes' : 'a impressão do pacote difere da de antes');
+  } catch (erro) {
+    return item(nome, 'falhou', erro.message);
+  }
+}
+
+async function provarOsPacotes(contexto, nomes) {
+  const itens = [];
+  for (const nome of nomes) itens.push(await compararComAMain(contexto, nome));
+  itens.push(await provarORespring(contexto));
+  return itens;
+}
+
+async function provarOIphone(contexto, nomes) {
+  const guardados = [];
+  const itens = [];
+  try {
+    for (const nome of nomes) guardados.push(await guardar(contexto, nome));
+    itens.push(...await provarOsPacotes(contexto, nomes));
+  } catch (erro) {
+    itens.push(item('iPhone: a prova parou antes do fim', 'falhou', erro.message));
+  }
+  for (const guardado of guardados) itens.push(await devolver(contexto, guardado));
+  return itens;
+}
+
+async function limparOAparelho(aparelho) {
+  await aparelho.ssh(['rm', '-rf', aparelho.pasta], { sudo: true });
+}
+
+module.exports = { diferencas, limparOAparelho, pacotesTocados, preverificar, provarOIphone };

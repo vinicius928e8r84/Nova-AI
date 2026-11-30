@@ -1,0 +1,121 @@
+'use strict';
+
+const path = require('path');
+const { usarOsArquivos } = require('./arquivos-da-maquina');
+const { criarAparelho } = require('./aparelho');
+const { criarEvidencia } = require('./evidencia');
+const { prepararANota } = require('./nota-da-prova');
+const { jaPassouNaPlataforma } = require('./pendentes');
+const { montarAMain, montarOHead } = require('./preparo');
+const { executarOuFalhar } = require('./processo');
+const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
+const { publicarAProva } = require('./publicar');
+const { abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
+const { rodarOsItensProprios } = require('./roteiro-proprio');
+
+const carimbo = agora => agora.toISOString().replace(/[-:T]/g, '').slice(0, 14).replace(/^(\d{8})(\d{6})$/, '$1-$2');
+
+async function repositorioDe(opcoes, gh) {
+  if (opcoes.repo) return opcoes.repo;
+  return JSON.parse(await gh(['repo', 'view', '--json', 'nameWithOwner'])).nameWithOwner;
+}
+
+async function abrirOAparelho(opcoes, maquina, home) {
+  if (opcoes.semIphone) return { motivo: 'a rodada foi feita com --sem-iphone' };
+  if (maquina.nome !== 'mac') return { motivo: 'o PC não monta os pacotes do iPhone (sem Theos): rode o lote no mac para esses itens' };
+  const aparelho = criarAparelho({ maquina, home, arquivoDaSenha: opcoes.senhaIphone });
+  const estado = await preverificar(aparelho);
+  return estado.ok ? { aparelho, modelo: estado.detalhe } : { motivo: estado.detalhe };
+}
+
+async function abrirAMesa(opcoes, dependencias, aProvar) {
+  const { maquina, agora, gh } = dependencias;
+  await maquina.travar();
+  try {
+    const data = carimbo(agora());
+    const raiz = maquina.caminho.join(maquina.pastaTemporaria, `nova-lote-${data}`);
+    const home = await maquina.home();
+    const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
+    const fumaca = await abrirSemMexerNosDadosDoDono(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
+    const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
+    const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
+    return { maquina, raiz, main, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };
+  } catch (erro) {
+    maquina.destravar();
+    throw erro;
+  }
+}
+
+async function fecharAMesa(mesa) {
+  const { maquina, iphone } = mesa;
+  try {
+    if (iphone.aparelho) await limparOAparelho(iphone.aparelho);
+    await usarOsArquivos(maquina).remover([mesa.raiz]);
+  } finally {
+    maquina.destravar();
+  }
+}
+
+async function montarPacotes(maquina, clone, saida) {
+  const script = maquina.caminho.join(clone, 'iphone', 'retrato', 'montar-pacotes.sh');
+  await executarOuFalhar(maquina, ['sh', script, clone, saida], { tempo: 2400000 });
+  return saida;
+}
+
+async function itensDoIphone({ mesa, pr, head, evidencia }) {
+  const nomes = pacotesTocados(pr.arquivos);
+  if (!nomes.length) return [];
+  if (!mesa.iphone.aparelho) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: mesa.iphone.motivo }];
+  const { maquina } = mesa;
+  mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(maquina, mesa.main.pasta, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
+  const debsDoHead = await montarPacotes(maquina, head.pasta, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
+  const contexto = { aparelho: mesa.iphone.aparelho, maquina, pasta: mesa.raiz, debs: { main: mesa.debsDaMain, head: debsDoHead }, evidencia };
+  return provarOIphone(contexto, nomes);
+}
+
+async function reunirOsItens(mesa, pr, evidencia) {
+  const { maquina } = mesa;
+  const pasta = maquina.caminho.join(mesa.raiz, `pr-${pr.numero}-dados`);
+  const head = await montarOHead(maquina, mesa.main, pr);
+  const abertura = await abrirSemMexerNosDadosDoDono(maquina, head, pasta);
+  await evidencia.guardarArquivo(mesa.fumaca.tela, 'tela-main.png');
+  await evidencia.guardarArquivo(abertura.tela, 'tela-head.png');
+  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado: maquina.ambienteIsolado(pasta), main: mesa.main, head };
+  return [
+    ...itensDoApp(mesa.fumaca, abertura),
+    ...await itensDoIphone({ mesa, pr, head, evidencia }),
+    ...await rodarOsItensProprios(maquina, pr.roteiro, pastas),
+  ];
+}
+
+const itensQueNaoRodaram = erro => [{ nome: 'A prova da PR', origem: 'comum', estado: 'falhou', detalhe: `parou antes do fim: ${erro.message}` }];
+
+async function itensDaPr(mesa, pr, evidencia) {
+  try {
+    return await reunirOsItens(mesa, pr, evidencia);
+  } catch (erro) {
+    return itensQueNaoRodaram(erro);
+  }
+}
+
+function linhaSemRodar(pr, plataforma, faltou) {
+  const estados = { mac: pr.anteriores.mac || 'NÃO RODOU', windows: pr.anteriores.windows || 'NÃO RODOU' };
+  return { numero: pr.numero, head: pr.head, estados, faltou, plataforma };
+}
+
+async function provarAPr(mesa, opcoes, dependencias, pr) {
+  if (!pr.deConfianca) return linhaSemRodar(pr, opcoes.plataforma, ['PR de fora do repositório: o roteiro dela não roda aqui']);
+  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, pr.plataformasPedidas.filter(nome => pr.anteriores[nome] !== 'PASSOU').map(nome => `plataforma ${nome}`));
+  const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
+  const itens = await itensDaPr(mesa, pr, evidencia);
+  evidencia.gravarItens(itens);
+  evidencia.gravarTexto('corpo-anterior.md', pr.corpo);
+  const preparada = prepararANota({ pr, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit });
+  evidencia.gravarTexto('nota.md', preparada.nota);
+  const publicacao = await publicarAProva({ pr, cobertura: preparada.cobertura, arquivoDaNota: path.join(evidencia.pasta, 'nota.md'), opcoes }, dependencias.rodarLocal);
+  evidencia.gravarTexto('publicacao.txt', publicacao.saida);
+  const faltou = [...preparada.faltou, ...(publicacao.publicada || !opcoes.publicar ? [] : [`não publicada: ${publicacao.detalhe}`])];
+  return { numero: pr.numero, head: pr.head, estados: preparada.estados, faltou, plataforma: opcoes.plataforma, cobertura: preparada.cobertura };
+}
+
+module.exports = { abrirAMesa, carimbo, fecharAMesa, provarAPr };
