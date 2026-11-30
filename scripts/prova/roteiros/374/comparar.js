@@ -63,7 +63,6 @@ const ARQUIVO_DO_SERVICO = path.join('app', 'electron', 'services', 'global-spoo
 const MARCA_DO_CHROME_DO_SPOOF = 'nova_webcam_hijack';
 const PORTA_DA_MAIN = 9770;
 const PORTA_DO_HEAD = 9780;
-const TEMPO_DO_AQUECIMENTO = 30000;
 const SONDAS = path.join(__dirname, 'sondas.js');
 const SEM_HANDLER = /No handler registered for 'virtual-cam:spoof-registry'/;
 
@@ -77,24 +76,11 @@ function chromesDoSpoofJaAbertos() {
   return String(achados.stdout || '').trim();
 }
 
-function chromiumDaProva(pasta) {
-  if (process.env.NOVA_PROVA_CHROMIUM) return process.env.NOVA_PROVA_CHROMIUM;
-  const env = { PLAYWRIGHT_BROWSERS_PATH: path.join(pasta, 'navegadores') };
-  rodar(process.execPath, [path.join(raizDoHead, 'app', 'node_modules', 'playwright-core', 'cli.js'), 'install', '--no-shell', 'chromium'], env);
-  return rodar(process.execPath, ['-e', "process.stdout.write(require('playwright-core').chromium.executablePath())"], { ...env, NODE_PATH: path.join(raizDoHead, 'app', 'node_modules') });
-}
-
-function aquecerOChromium(chromium, pasta) {
-  const semCaixaDeAreia = process.platform === 'linux' ? ['--no-sandbox'] : [];
-  const aquecido = spawnSync(chromium, ['--headless=new', ...semCaixaDeAreia, '--no-first-run', '--disable-background-networking', `--user-data-dir=${path.join(pasta, 'aquecimento')}`, '--dump-dom', 'about:blank'], { stdio: 'ignore', timeout: TEMPO_DO_AQUECIMENTO, windowsHide: true });
-  if (aquecido.error && aquecido.error.code !== 'ETIMEDOUT') throw new Error(`o Chromium não abriu: ${aquecido.error.message}`);
-}
-
-function verNoChrome({ lado, raiz, pasta, chromium, porta }) {
+function verNoChrome({ lado, raiz, pasta, porta }) {
   const dados = path.join(pasta, `${lado}-chrome`);
   const saida = `${dados}.json`;
   fs.mkdirSync(path.join(dados, 'tmp'), { recursive: true });
-  rodar(eletron(), [path.join(__dirname, 'chrome.js'), '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromium, '--dados', dados, '--porta', String(porta), '--use-mock-keychain'], { TMPDIR: path.join(dados, 'tmp'), TEMP: path.join(dados, 'tmp'), TMP: path.join(dados, 'tmp') });
+  rodar(eletron(), [path.join(__dirname, 'chrome.js'), '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--dados', dados, '--porta', String(porta), '--use-mock-keychain'], { TMPDIR: path.join(dados, 'tmp'), TEMP: path.join(dados, 'tmp'), TMP: path.join(dados, 'tmp') });
   return JSON.parse(fs.readFileSync(saida, 'utf8'));
 }
 
@@ -142,10 +128,9 @@ function principal() {
     const main = verNoApp({ lado: 'main', raiz: raizDaMain, pasta, sondas: SONDAS });
     const head = verNoApp({ lado: 'head', raiz: raizDoHead, pasta, sondas: SONDAS });
     conferirOApp(main, head);
-    const chromium = chromiumDaProva(pasta);
-    aquecerOChromium(chromium, pasta);
-    compararOChrome(verNoChrome({ lado: 'main', raiz: raizDaMain, pasta, chromium, porta: PORTA_DA_MAIN }), verNoChrome({ lado: 'head', raiz: raizDoHead, pasta, chromium, porta: PORTA_DO_HEAD }));
-    console.log(`PASSOU: no app inteiro (main.js real, dados temporários) a main (${raizDaMain}) e o head (${raizDoHead}) respondem igual pela interface, menos o que a PR tira; e o stopHijack mata o Chrome do spoof nos dois (${chromium})`);
+    const chrome = verNoChrome({ lado: 'head', raiz: raizDoHead, pasta, porta: PORTA_DO_HEAD });
+    compararOChrome(verNoChrome({ lado: 'main', raiz: raizDaMain, pasta, porta: PORTA_DA_MAIN }), chrome);
+    console.log(`PASSOU: no app inteiro (main.js real, dados temporários) a main (${raizDaMain}) e o head (${raizDoHead}) respondem igual pela interface, menos o que a PR tira; e o stopHijack mata o Chrome do spoof nos dois (${chrome.chrome})`);
   } finally {
     if (criada) fs.rmSync(criada, { recursive: true, force: true });
   }

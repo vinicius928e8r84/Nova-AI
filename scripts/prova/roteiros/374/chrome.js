@@ -13,10 +13,10 @@ const argumento = (nome) => {
 
 const SERVICO = argumento('servico');
 const SAIDA = argumento('saida');
-const CHROMIUM = argumento('chromium');
 const DADOS = argumento('dados');
 const PORTA = Number(argumento('porta'));
 const SEM_JANELA = process.platform === 'linux' ? ['--headless=new', '--no-sandbox'] : ['--headless=new'];
+const EH_O_CHROME = /chrome(\.exe)?$/i;
 const TENTATIVAS_DA_MORTE = 80;
 const PAUSA_EM_MS = 250;
 
@@ -37,7 +37,7 @@ const vivo = (pid) => {
 function abrirSemJanelaESemLimparOrfaos() {
   const processosReais = require('child_process');
   const carregarOriginal = Module._load;
-  const semJanela = (comando, args, opcoes) => processosReais.spawn(comando, comando === CHROMIUM ? [...SEM_JANELA, ...args] : args, opcoes);
+  const semJanela = (comando, args, opcoes) => processosReais.spawn(comando, EH_O_CHROME.test(comando) ? [...SEM_JANELA, ...args] : args, opcoes);
   Module._load = function (pedido, ...resto) {
     if (pedido !== 'child_process') return carregarOriginal.call(this, pedido, ...resto);
     return { ...processosReais, execSync: () => '', spawnSync: () => ({ status: 0 }), spawn: semJanela };
@@ -82,13 +82,12 @@ async function conduzir() {
   await new Promise((pronto) => servidor.listen(0, '127.0.0.1', pronto));
   const Servico = require(SERVICO);
   const servico = new Servico(null, app, null);
-  servico._findChrome = () => CHROMIUM;
   servico._generateY4M = async () => {};
   fs.mkdirSync(servico.tempDir, { recursive: true });
   gravarClipe(servico.y4mPath);
   const aberto = await abrirOSpoof(servico, `http://127.0.0.1:${servidor.address().port}/`);
   const pid = servico.chromePid;
-  const resultado = { aberto: aberto.success, erro: aberto.error || null, vivoDepoisDeAbrir: Boolean(pid) && vivo(pid), statusAberto: resumoDoStatus(servico.getStatus()) };
+  const resultado = { chrome: servico._findChrome(), aberto: aberto.success, erro: aberto.error || null, vivoDepoisDeAbrir: Boolean(pid) && vivo(pid), statusAberto: resumoDoStatus(servico.getStatus()) };
   const parada = await servico.stopHijack();
   Object.assign(resultado, { parou: parada.success, chromeMorreu: Boolean(pid) && await esperarMorrer(pid), statusDepois: resumoDoStatus(servico.getStatus()) });
   servidor.close();
