@@ -144,9 +144,11 @@ function abrirOApp(nome, raiz, { pasta, porta }) {
 
 const semNumeros = texto => texto.replace(/\d+([.,:]\d+)*/g, '#');
 
+const semALinhaCortada = texto => texto.split('\n').slice(0, -1).join('\n');
+
 function semOQueMudaComOTempo(fase) {
-  const fumaca = { ...fase.fumaca, text: semNumeros(fase.fumaca.text) };
-  const registro = fase.registro.map(linha => (linha.startsWith('[SMOKE-PASS]') ? semNumeros(linha) : linha));
+  const fumaca = { ...fase.fumaca, text: semALinhaCortada(semNumeros(fase.fumaca.text)) };
+  const registro = fase.registro.map(linha => (linha.startsWith('[SMOKE-PASS]') ? '[SMOKE-PASS] (o mesmo do result.json)' : linha));
   return { ...fase, fumaca, registro };
 }
 
