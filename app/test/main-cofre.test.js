@@ -96,6 +96,13 @@ async function comProcessoFalso(funcao) {
   }
 }
 
+function textoDoPedidoAoSistema(argumentos) {
+  const lista = argumentos[1] || [];
+  const posicao = lista.indexOf('-EncodedCommand');
+  const comandoDoPowershell = posicao < 0 ? '' : Buffer.from(lista[posicao + 1], 'base64').toString('utf16le');
+  return JSON.stringify(argumentos) + comandoDoPowershell;
+}
+
 function comSorteioFixo(t, valor) {
   t.mock.method(Math, 'random', () => valor);
 }
@@ -166,7 +173,8 @@ test('open-vault-folder entrega a pasta do cofre ao pacote open e devolve true',
   const { resultado, chamadas } = await comProcessoFalso(() => main.invocar('open-vault-folder', 'Chats'));
   assert.strictEqual(resultado, true);
   assert.strictEqual(chamadas.length, 1);
-  assert.ok(JSON.stringify(chamadas[0]).includes(JSON.stringify(path.join(cofre, 'Chats')).slice(1, -1)), JSON.stringify(chamadas[0]));
+  const pedido = textoDoPedidoAoSistema(chamadas[0]);
+  assert.ok(pedido.includes(JSON.stringify(path.join(cofre, 'Chats')).slice(1, -1)) || pedido.includes(path.join(cofre, 'Chats')), pedido);
 });
 
 test('open-vault-folder devolve false sem nome de pasta e não abre nada', async () => {
