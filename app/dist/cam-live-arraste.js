@@ -86,7 +86,7 @@
       return selecionado && comAlcas(selecionado) ? selecionado : null;
     }
 
-    const itemDeCimaEm = (ponto) => scene().items.findLast((item) => visivelComQuadro(item) && insideItem(item, ponto)) || null;
+    const itemDeCimaEm = (ponto) => [...scene().items].reverse().find((item) => visivelComQuadro(item) && insideItem(item, ponto)) || null;
 
     function alvoDoClique(ponto) {
       const selecionado = itemSelecionadoComAlcas();
