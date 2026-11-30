@@ -1,7 +1,6 @@
 'use strict';
 
-const { SCRIPT_FURTIVO } = require('./farm-scripts-da-pagina');
-const { escolherNavegador, novoLancamento, prepararAPasta, geografiaDoPerfil, lancarONavegador, tentarTresVezes } = require('./farm-lancador');
+const { escolherNavegador, novoLancamento, prepararAPasta, geografiaDoPerfil, lancarONavegador, injetarOsScriptsDeInicio, tentarTresVezes } = require('./farm-lancador');
 const { sessaoDoPerfil, criarAJanela, reinjetarOScriptFurtivo } = require('./farm-janela');
 const { vigiarOContexto, vigiarAJanela } = require('./farm-vigia-do-email');
 
@@ -48,11 +47,6 @@ function darFocoNaJanela(farm, perfilId) {
 
 async function jaEstaAberto(farm, perfilId) {
   return (await trazerOContextoParaAFrente(farm, perfilId)) || darFocoNaJanela(farm, perfilId);
-}
-
-async function injetarOsScriptsDeInicio(farm, perfil, contexto) {
-  await contexto.addInitScript(farm.getStealthSpoofScript(perfil)).catch(() => {});
-  await contexto.addInitScript(SCRIPT_FURTIVO).catch(() => {});
 }
 
 function encerrarOLoginNoNavegador(farm, perfilId, vigia) {
@@ -103,7 +97,7 @@ async function abrirNoNavegador(farm, perfil, navegador, plataforma) {
 async function abrirNaJanela(farm, perfil, plataforma) {
   const sessao = await sessaoDoPerfil(farm, perfil);
   const endereco = urlDoLogin(perfil, plataforma);
-  const janela = criarAJanela(farm, perfil, sessao, `Nova Farm Login — ${perfil.name}`);
+  const janela = criarAJanela(farm, perfil, sessao, { titulo: `Nova Farm Login — ${perfil.name}` });
   reinjetarOScriptFurtivo(janela);
   janela.loadURL(endereco);
   farm.profileWindows.set(perfil.id, janela);

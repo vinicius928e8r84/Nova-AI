@@ -429,6 +429,6 @@ async function encenar(cena) {
   return registro;
 }
 
-const rodarUmPerfilDaCorrida = (servico, perfil, { endereco, acao, atraso, comentario }, runId) => servico._runSingleProfile(perfil, endereco, acao, atraso, comentario, runId);
+const rodarUmPerfilDaCorrida = (servico, perfil, { endereco, acao, atraso, comentario }, runId) => servico._runSingleProfile(perfil, { targetUrl: endereco, action: acao, actionDelay: atraso, commentText: comentario }, runId);
 
 module.exports = { encenar, tratadoresDeLogin, rodarUmPerfilDaCorrida };
