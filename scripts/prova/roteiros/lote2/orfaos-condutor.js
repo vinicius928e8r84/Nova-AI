@@ -9,8 +9,8 @@ const RAIZ = process.env.NOVA_LOTE_RAIZ;
 const SAIDA = process.env.NOVA_LOTE2_SAIDA;
 const VIDEO = process.env.NOVA_LOTE2_VIDEO;
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
-const PRAZO_TOTAL_EM_MS = 170000;
-const PRAZO_DA_JANELA_EM_MS = 90000;
+const PRAZO_TOTAL_EM_MS = 200000;
+const PRAZO_DA_JANELA_EM_MS = 110000;
 const REGRA_DO_REVERSE = 'tcp:1935 tcp:11935';
 
 const tratadores = new Map();

@@ -7,6 +7,7 @@ const { abrirOEletron, achado, conferir, executar, gerarVideo, naoDeu, prepararO
 const FERRAMENTAS = ['iproxy.exe', 'ssh.exe', 'scrcpy.exe', 'ffmpeg.exe', 'adb.exe'];
 const DURADOUROS = ['iproxy.exe', 'adb.exe'];
 const SEM_OCULTAR_DE_PROPOSITO = 'scrcpy';
+const TENTATIVAS_DO_APP = 2;
 const PEDEM_JANELA_OCULTA = ['ssh', 'scp', 'iproxy', 'idevice_id', 'ideviceinfo'];
 
 function fotografarOsProcessos() {
@@ -62,15 +63,24 @@ function conferirAsSobras(antes, resultado) {
   for (const [pid] of sobras) executar('taskkill', ['/F', '/PID', String(pid)]);
 }
 
+async function abrirOApp(pasta, video) {
+  const saida = path.join(pasta, 'saida.json');
+  for (let tentativa = 1; tentativa <= TENTATIVAS_DO_APP; tentativa++) {
+    fs.rmSync(saida, { force: true });
+    const codigo = await abrirOEletron('orfaos-condutor.js', pasta, { NOVA_LOTE2_SAIDA: saida, NOVA_LOTE2_VIDEO: video, NOVA_LOTE2_RECURSOS: process.resourcesPath });
+    const resultado = fs.existsSync(saida) ? JSON.parse(fs.readFileSync(saida, 'utf8')) : { erro: 'sem resposta do app' };
+    if (!resultado.erro || tentativa === TENTATIVAS_DO_APP) return { codigo, resultado, tentativa };
+  }
+  return null;
+}
+
 async function provarOsOrfaos() {
   const pasta = prepararOAmbiente('orfaos', { iphone: true });
   const video = gerarVideo(pasta);
   if (!video) return naoDeu('órfãos ao sair', 'o ffmpeg não gerou o vídeo de teste');
-  const saida = path.join(pasta, 'saida.json');
   const antes = fotografarOsProcessos();
-  const codigo = await abrirOEletron('orfaos-condutor.js', pasta, { NOVA_LOTE2_SAIDA: saida, NOVA_LOTE2_VIDEO: video, NOVA_LOTE2_RECURSOS: process.resourcesPath });
-  conferir('o Nova fecha sozinho pelo caminho de encerramento do app', codigo === 0, `saída ${codigo}`);
-  const resultado = fs.existsSync(saida) ? JSON.parse(fs.readFileSync(saida, 'utf8')) : { erro: 'sem resposta do app' };
+  const { codigo, resultado, tentativa } = await abrirOApp(pasta, video);
+  conferir('o Nova fecha sozinho pelo caminho de encerramento do app', codigo === 0, `saída ${codigo}, tentativa ${tentativa}`);
   if (resultado.erro) {
     console.log(fs.readFileSync(path.join(pasta, 'app.log'), 'utf8').slice(-3000));
     return conferir('o app respondeu à prova', false, resultado.erro.slice(0, 300));

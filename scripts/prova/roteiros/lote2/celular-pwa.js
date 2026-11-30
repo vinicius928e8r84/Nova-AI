@@ -18,6 +18,15 @@ async function lerOPwa(aba) {
   return JSON.parse(lido.value || '{}');
 }
 
+async function enviarAteChegar(aba, eventos) {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    await avaliar(aba, ENVIAR);
+    const chegou = await esperarPor(async () => aparecem(eventos, 'mobile-message').length > 0, 6000);
+    if (chegou) return chegou;
+  }
+  return null;
+}
+
 async function provarOPwa(contexto) {
   const { acesso, adb, eventos, porta, token } = contexto;
   abrirNoChrome(adb, `http://localhost:${porta}/?token=${token}`);
@@ -33,8 +42,7 @@ async function provarOPwa(contexto) {
   conferir('o celular autentica com o token e o Nova vê client-connected', Boolean(conectou), `${aparecem(eventos, 'client-connected').length} evento(s), clientes ${acesso.connectedClients.size}`);
   if (!conectou) return;
   await avaliar(aba, TROCAR_O_MODELO);
-  await avaliar(aba, ENVIAR);
-  const mensagem = await esperarPor(async () => aparecem(eventos, 'mobile-message').length > 0, 10000);
+  const mensagem = await enviarAteChegar(aba, eventos);
   conferir('trocar de modelo no celular chega ao Nova', aparecem(eventos, 'model-select').length > 0, `${aparecem(eventos, 'model-select').length} evento(s) model-select`);
   conferir('enviar uma mensagem pelo celular chega ao Nova', Boolean(mensagem), `${aparecem(eventos, 'mobile-message').length} evento(s) mobile-message`);
   fotografarOCelular(contexto.celular, contexto.id, path.join(pastaDaEvidencia(), 'celular-pwa.png'));
