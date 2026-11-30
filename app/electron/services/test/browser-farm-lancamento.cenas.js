@@ -259,6 +259,7 @@ const CAMPOS_DO_LANCAMENTO = [
   ['com proxy comum', { proxy: 'proxy.test:8080' }],
   ['com proxy e senha', { proxy: 'usuario:senha@proxy.test:8080' }],
   ['com proxy só de espaços', { proxy: '   ' }],
+  ['com proxy que não é texto', { proxy: 8080 }],
 ];
 
 const cenasDeCampos = CAMPOS_DO_LANCAMENTO.flatMap(([nome, mudanca]) => [
