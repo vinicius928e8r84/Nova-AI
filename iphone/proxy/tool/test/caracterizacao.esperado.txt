@@ -229,3 +229,1877 @@ UPSTREAM ROTEIROS: TODOS OS TESTES PASSARAM
 == forwarder_test sem quebra
 saiu com 0
 FORWARDER: TODOS OS TESTES PASSARAM
+== config sem quebra
+configPath => /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+parse [] => erro: proxy vazio
+parse [   ] => erro: proxy vazio
+parse [""] => erro: proxy vazio
+parse [''] => erro: proxy vazio
+parse [``] => erro: proxy vazio
+parse ["] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse ["h.exemplo.com:1002"] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse ['h.exemplo.com:1002'] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse [`h.exemplo.com:1002`] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse ["h.exemplo.com:1002'] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [  " h.exemplo.com:1002 "  ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:1002///] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse [/] => erro: proxy vazio
+parse [//] => erro: proxy vazio
+parse [h.exemplo.com:1002/
+] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse [	socks5://h.exemplo.com:1002
+] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=0
+parse [://h.exemplo.com:1080] => erro: esquema não suportado:  (use socks5, socks4, http ou https)
+parse [http://] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [FTP://h.exemplo.com:1080] => erro: esquema não suportado: ftp (use socks5, socks4, http ou https)
+parse [socks6://h.exemplo.com:1080] => erro: esquema não suportado: socks6 (use socks5, socks4, http ou https)
+parse [SOCKS4A://h.exemplo.com:1080] => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+parse [Https://h.exemplo.com:443] => scheme=https host=h.exemplo.com port=443 user= pass= local=8899 adivinhado=0
+parse [socks5h://h.exemplo.com:1080] => scheme=socks5h host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+parse [socks5://socks5://h.exemplo.com:1080] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:1002:usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+parse [h.exemplo.com:1002:usr:a:b:c] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=a:b:c local=8899 adivinhado=1
+parse [h.exemplo.com:1002:usr:] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:1002::senha] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [usr:senha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+parse [usr:@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass= local=8899 adivinhado=1
+parse [usr:se:nha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=se:nha local=8899 adivinhado=1
+parse [h.exemplo.com:1002@usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+parse [h.exemplo.com:1002@usr:] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+parse [ab:1080] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [abc:1080] => scheme=socks5 host=abc port=1080 user= pass= local=8899 adivinhado=1
+parse [1.2.3.4:1] => scheme=socks5 host=1.2.3.4 port=1 user= pass= local=8899 adivinhado=1
+parse [h_x.com:1080] => scheme=socks5 host=h_x.com port=1080 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:0] => erro: porta fora da faixa 1-65535
+parse [h.exemplo.com:00001] => scheme=socks5 host=h.exemplo.com port=1 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:65535] => scheme=socks5 host=h.exemplo.com port=65535 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:65536] => erro: porta fora da faixa 1-65535
+parse [h.exemplo.com:99999] => erro: porta fora da faixa 1-65535
+parse [h.exemplo.com:100000] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:-1] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:12x] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:1000] => scheme=http host=h.exemplo.com port=1000 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:3128] => scheme=http host=h.exemplo.com port=3128 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:8080] => scheme=http host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:8888] => scheme=http host=h.exemplo.com port=8888 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:8000] => scheme=http host=h.exemplo.com port=8000 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:1001] => scheme=https host=h.exemplo.com port=1001 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:8001] => scheme=socks5 host=h.exemplo.com port=8001 user= pass= local=8899 adivinhado=1
+parse [h.exemplo.com:999] => scheme=socks5 host=h.exemplo.com port=999 user= pass= local=8899 adivinhado=1
+parse [http://h.exemplo.com:1002] => scheme=http host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=0
+parse [https://h.exemplo.com:1000] => scheme=https host=h.exemplo.com port=1000 user= pass= local=8899 adivinhado=0
+parse [socks4://h.exemplo.com:8080] => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+parse [h.exemplo.com] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h.exemplo.com:] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [:1002] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [usr@h.exemplo.com:1002] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [h ost.com:1002] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [usr:senha@h.exemplo.com] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+parse [a.exemplo.com:1@b.exemplo.com:2] => scheme=socks5 host=b.exemplo.com port=2 user=a.exemplo.com pass=1 local=8899 adivinhado=1
+parse [h.exemplo.com:1002:usr:senha com espaço] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha com espaço local=8899 adivinhado=1
+parse sem destino de erro => nil nil
+load arquivo ausente => nil
+load texto que não é json => nil
+load json que não é objeto => nil
+load objeto vazio => nil
+load só host e porta => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+load tudo preenchido => scheme=http host=h.exemplo.com port=8080 user=u pass=p local=9000 adivinhado=0
+load esquema em maiúsculas => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+load esquema que não existe => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+load esquema vazio => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+load esquema que não é texto => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+load esquema socks4a => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+load host vazio => nil
+load porta zero => nil
+load porta negativa => nil
+load porta em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+load porta com fração => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+load porta local zero => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+load porta local em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+save completo, pasta ausente => ok=1 erro=- modo=600 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+save completo, pasta ausente => caminhos /var/jb/var/mobile/Library/Preferences | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+save sem nenhum campo => ok=1 erro=- modo=600 json={"host":"","localPort":0,"pass":"","port":0,"scheme":"socks5","user":""}
+save sem nenhum campo => caminhos /var/jb/var/mobile/Library/Preferences | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+save sobre arquivo aberto a todos => ok=1 erro=- modo=600 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+save sobre arquivo aberto a todos => caminhos /var/jb/var/mobile/Library/Preferences | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json | /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+save relido => scheme=http host=h.exemplo.com port=8080 user=usr pass=senha local=9000 adivinhado=0
+save sem pasta gravável => ok=0 erro=não consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+== config quebra esquema-socks4a-some
+24c24
+< parse [SOCKS4A://h.exemplo.com:1080] => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> parse [SOCKS4A://h.exemplo.com:1080] => erro: esquema não suportado: socks4a (use socks5, socks4, http ou https)
+80c80
+< load esquema socks4a => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> load esquema socks4a => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+== config quebra porta-8888-vira-socks
+53c53
+< parse [h.exemplo.com:8888] => scheme=http host=h.exemplo.com port=8888 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:8888] => scheme=socks5 host=h.exemplo.com port=8888 user= pass= local=8899 adivinhado=1
+== config quebra porta-1001-vira-http
+55c55
+< parse [h.exemplo.com:1001] => scheme=https host=h.exemplo.com port=1001 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1001] => scheme=http host=h.exemplo.com port=1001 user= pass= local=8899 adivinhado=1
+== config quebra porta-comum-vira-socks4
+8,10c8,10
+< parse ["h.exemplo.com:1002"] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse ['h.exemplo.com:1002'] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse [`h.exemplo.com:1002`] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse ["h.exemplo.com:1002"] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+> parse ['h.exemplo.com:1002'] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+> parse [`h.exemplo.com:1002`] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+12,13c12,13
+< parse [  " h.exemplo.com:1002 "  ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:1002///] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [  " h.exemplo.com:1002 "  ] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+> parse [h.exemplo.com:1002///] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+17c17
+< ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> ] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+28,29c28,29
+< parse [h.exemplo.com:1002:usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+< parse [h.exemplo.com:1002:usr:a:b:c] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=a:b:c local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1002:usr:senha] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+> parse [h.exemplo.com:1002:usr:a:b:c] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=a:b:c local=8899 adivinhado=1
+32,35c32,35
+< parse [usr:senha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+< parse [usr:@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass= local=8899 adivinhado=1
+< parse [usr:se:nha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=se:nha local=8899 adivinhado=1
+< parse [h.exemplo.com:1002@usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+---
+> parse [usr:senha@h.exemplo.com:1002] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+> parse [usr:@h.exemplo.com:1002] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass= local=8899 adivinhado=1
+> parse [usr:se:nha@h.exemplo.com:1002] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=se:nha local=8899 adivinhado=1
+> parse [h.exemplo.com:1002@usr:senha] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+37c37
+< parse [h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1002] => scheme=socks4 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+39,41c39,41
+< parse [abc:1080] => scheme=socks5 host=abc port=1080 user= pass= local=8899 adivinhado=1
+< parse [1.2.3.4:1] => scheme=socks5 host=1.2.3.4 port=1 user= pass= local=8899 adivinhado=1
+< parse [h_x.com:1080] => scheme=socks5 host=h_x.com port=1080 user= pass= local=8899 adivinhado=1
+---
+> parse [abc:1080] => scheme=socks4 host=abc port=1080 user= pass= local=8899 adivinhado=1
+> parse [1.2.3.4:1] => scheme=socks4 host=1.2.3.4 port=1 user= pass= local=8899 adivinhado=1
+> parse [h_x.com:1080] => scheme=socks4 host=h_x.com port=1080 user= pass= local=8899 adivinhado=1
+43,44c43,44
+< parse [h.exemplo.com:00001] => scheme=socks5 host=h.exemplo.com port=1 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:65535] => scheme=socks5 host=h.exemplo.com port=65535 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:00001] => scheme=socks4 host=h.exemplo.com port=1 user= pass= local=8899 adivinhado=1
+> parse [h.exemplo.com:65535] => scheme=socks4 host=h.exemplo.com port=65535 user= pass= local=8899 adivinhado=1
+56,57c56,57
+< parse [h.exemplo.com:8001] => scheme=socks5 host=h.exemplo.com port=8001 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:999] => scheme=socks5 host=h.exemplo.com port=999 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:8001] => scheme=socks4 host=h.exemplo.com port=8001 user= pass= local=8899 adivinhado=1
+> parse [h.exemplo.com:999] => scheme=socks4 host=h.exemplo.com port=999 user= pass= local=8899 adivinhado=1
+67,68c67,68
+< parse [a.exemplo.com:1@b.exemplo.com:2] => scheme=socks5 host=b.exemplo.com port=2 user=a.exemplo.com pass=1 local=8899 adivinhado=1
+< parse [h.exemplo.com:1002:usr:senha com espaço] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha com espaço local=8899 adivinhado=1
+---
+> parse [a.exemplo.com:1@b.exemplo.com:2] => scheme=socks4 host=b.exemplo.com port=2 user=a.exemplo.com pass=1 local=8899 adivinhado=1
+> parse [h.exemplo.com:1002:usr:senha com espaço] => scheme=socks4 host=h.exemplo.com port=1002 user=usr pass=senha com espaço local=8899 adivinhado=1
+== config quebra porta-local-padrao-do-parse
+8,10c8,10
+< parse ["h.exemplo.com:1002"] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse ['h.exemplo.com:1002'] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse [`h.exemplo.com:1002`] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse ["h.exemplo.com:1002"] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+> parse ['h.exemplo.com:1002'] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+> parse [`h.exemplo.com:1002`] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+12,13c12,13
+< parse [  " h.exemplo.com:1002 "  ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:1002///] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [  " h.exemplo.com:1002 "  ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:1002///] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+17c17
+< ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+19c19
+< ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=0
+---
+> ] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=0
+24,26c24,26
+< parse [SOCKS4A://h.exemplo.com:1080] => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+< parse [Https://h.exemplo.com:443] => scheme=https host=h.exemplo.com port=443 user= pass= local=8899 adivinhado=0
+< parse [socks5h://h.exemplo.com:1080] => scheme=socks5h host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> parse [SOCKS4A://h.exemplo.com:1080] => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+> parse [Https://h.exemplo.com:443] => scheme=https host=h.exemplo.com port=443 user= pass= local=8898 adivinhado=0
+> parse [socks5h://h.exemplo.com:1080] => scheme=socks5h host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+28,29c28,29
+< parse [h.exemplo.com:1002:usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+< parse [h.exemplo.com:1002:usr:a:b:c] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=a:b:c local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1002:usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8898 adivinhado=1
+> parse [h.exemplo.com:1002:usr:a:b:c] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=a:b:c local=8898 adivinhado=1
+32,35c32,35
+< parse [usr:senha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+< parse [usr:@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass= local=8899 adivinhado=1
+< parse [usr:se:nha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=se:nha local=8899 adivinhado=1
+< parse [h.exemplo.com:1002@usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8899 adivinhado=1
+---
+> parse [usr:senha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8898 adivinhado=1
+> parse [usr:@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass= local=8898 adivinhado=1
+> parse [usr:se:nha@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=se:nha local=8898 adivinhado=1
+> parse [h.exemplo.com:1002@usr:senha] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha local=8898 adivinhado=1
+37c37
+< parse [h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=1
+39,41c39,41
+< parse [abc:1080] => scheme=socks5 host=abc port=1080 user= pass= local=8899 adivinhado=1
+< parse [1.2.3.4:1] => scheme=socks5 host=1.2.3.4 port=1 user= pass= local=8899 adivinhado=1
+< parse [h_x.com:1080] => scheme=socks5 host=h_x.com port=1080 user= pass= local=8899 adivinhado=1
+---
+> parse [abc:1080] => scheme=socks5 host=abc port=1080 user= pass= local=8898 adivinhado=1
+> parse [1.2.3.4:1] => scheme=socks5 host=1.2.3.4 port=1 user= pass= local=8898 adivinhado=1
+> parse [h_x.com:1080] => scheme=socks5 host=h_x.com port=1080 user= pass= local=8898 adivinhado=1
+43,44c43,44
+< parse [h.exemplo.com:00001] => scheme=socks5 host=h.exemplo.com port=1 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:65535] => scheme=socks5 host=h.exemplo.com port=65535 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:00001] => scheme=socks5 host=h.exemplo.com port=1 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:65535] => scheme=socks5 host=h.exemplo.com port=65535 user= pass= local=8898 adivinhado=1
+50,60c50,60
+< parse [h.exemplo.com:1000] => scheme=http host=h.exemplo.com port=1000 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:3128] => scheme=http host=h.exemplo.com port=3128 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:8080] => scheme=http host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:8888] => scheme=http host=h.exemplo.com port=8888 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:8000] => scheme=http host=h.exemplo.com port=8000 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:1001] => scheme=https host=h.exemplo.com port=1001 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:8001] => scheme=socks5 host=h.exemplo.com port=8001 user= pass= local=8899 adivinhado=1
+< parse [h.exemplo.com:999] => scheme=socks5 host=h.exemplo.com port=999 user= pass= local=8899 adivinhado=1
+< parse [http://h.exemplo.com:1002] => scheme=http host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=0
+< parse [https://h.exemplo.com:1000] => scheme=https host=h.exemplo.com port=1000 user= pass= local=8899 adivinhado=0
+< parse [socks4://h.exemplo.com:8080] => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+---
+> parse [h.exemplo.com:1000] => scheme=http host=h.exemplo.com port=1000 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:3128] => scheme=http host=h.exemplo.com port=3128 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:8080] => scheme=http host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:8888] => scheme=http host=h.exemplo.com port=8888 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:8000] => scheme=http host=h.exemplo.com port=8000 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:1001] => scheme=https host=h.exemplo.com port=1001 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:8001] => scheme=socks5 host=h.exemplo.com port=8001 user= pass= local=8898 adivinhado=1
+> parse [h.exemplo.com:999] => scheme=socks5 host=h.exemplo.com port=999 user= pass= local=8898 adivinhado=1
+> parse [http://h.exemplo.com:1002] => scheme=http host=h.exemplo.com port=1002 user= pass= local=8898 adivinhado=0
+> parse [https://h.exemplo.com:1000] => scheme=https host=h.exemplo.com port=1000 user= pass= local=8898 adivinhado=0
+> parse [socks4://h.exemplo.com:8080] => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=0
+67,68c67,68
+< parse [a.exemplo.com:1@b.exemplo.com:2] => scheme=socks5 host=b.exemplo.com port=2 user=a.exemplo.com pass=1 local=8899 adivinhado=1
+< parse [h.exemplo.com:1002:usr:senha com espaço] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha com espaço local=8899 adivinhado=1
+---
+> parse [a.exemplo.com:1@b.exemplo.com:2] => scheme=socks5 host=b.exemplo.com port=2 user=a.exemplo.com pass=1 local=8898 adivinhado=1
+> parse [h.exemplo.com:1002:usr:senha com espaço] => scheme=socks5 host=h.exemplo.com port=1002 user=usr pass=senha com espaço local=8898 adivinhado=1
+== config quebra porta-local-padrao-do-load
+74c74
+< load só host e porta => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> load só host e porta => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+76,80c76,80
+< load esquema em maiúsculas => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema que não existe => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema vazio => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema que não é texto => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema socks4a => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> load esquema em maiúsculas => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=0
+> load esquema que não existe => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=0
+> load esquema vazio => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=0
+> load esquema que não é texto => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8898 adivinhado=0
+> load esquema socks4a => scheme=socks4a host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+84,85c84,85
+< load porta em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+< load porta com fração => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> load porta em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+> load porta com fração => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8898 adivinhado=0
+== config quebra porta-zero-passa
+42c42
+< parse [h.exemplo.com:0] => erro: porta fora da faixa 1-65535
+---
+> parse [h.exemplo.com:0] => scheme=socks5 host=h.exemplo.com port=0 user= pass= local=8899 adivinhado=1
+== config quebra texto-da-faixa-de-porta
+42c42
+< parse [h.exemplo.com:0] => erro: porta fora da faixa 1-65535
+---
+> parse [h.exemplo.com:0] => erro: porta fora da faixa 1-65536
+45,46c45,46
+< parse [h.exemplo.com:65536] => erro: porta fora da faixa 1-65535
+< parse [h.exemplo.com:99999] => erro: porta fora da faixa 1-65535
+---
+> parse [h.exemplo.com:65536] => erro: porta fora da faixa 1-65536
+> parse [h.exemplo.com:99999] => erro: porta fora da faixa 1-65536
+== config quebra casamento-parcial
+11c11
+< parse ["h.exemplo.com:1002'] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse ["h.exemplo.com:1002'] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+27c27
+< parse [socks5://socks5://h.exemplo.com:1080] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [socks5://socks5://h.exemplo.com:1080] => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+30,31c30,31
+< parse [h.exemplo.com:1002:usr:] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+< parse [h.exemplo.com:1002::senha] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [h.exemplo.com:1002:usr:] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+> parse [h.exemplo.com:1002::senha] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+36c36
+< parse [h.exemplo.com:1002@usr:] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [h.exemplo.com:1002@usr:] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+47c47
+< parse [h.exemplo.com:100000] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [h.exemplo.com:100000] => scheme=socks5 host=h.exemplo.com port=10000 user= pass= local=8899 adivinhado=1
+49c49
+< parse [h.exemplo.com:12x] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [h.exemplo.com:12x] => scheme=socks5 host=h.exemplo.com port=12 user= pass= local=8899 adivinhado=1
+64,65c64,65
+< parse [usr@h.exemplo.com:1002] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+< parse [h ost.com:1002] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+---
+> parse [usr@h.exemplo.com:1002] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+> parse [h ost.com:1002] => scheme=socks5 host=ost.com port=1002 user= pass= local=8899 adivinhado=1
+== config quebra crase-nao-fecha
+6c6
+< parse [``] => erro: proxy vazio
+---
+> parse [``] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+10c10
+< parse [`h.exemplo.com:1002`] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [`h.exemplo.com:1002`] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+== config quebra barras-no-fim
+13c13
+< parse [h.exemplo.com:1002///] => scheme=socks5 host=h.exemplo.com port=1002 user= pass= local=8899 adivinhado=1
+---
+> parse [h.exemplo.com:1002///] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+15c15
+< parse [//] => erro: proxy vazio
+---
+> parse [//] => erro: não achei host e porta nesta string: use host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha ou host:porta (a porta só tem números)
+== config quebra load-aceita-porta-zero
+82c82
+< load porta zero => nil
+---
+> load porta zero => scheme=socks5 host=h.exemplo.com port=0 user= pass= local=8899 adivinhado=0
+== config quebra load-esquema-invalido-vira-socks4
+74c74
+< load só host e porta => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+---
+> load só host e porta => scheme=socks4 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+76,79c76,79
+< load esquema em maiúsculas => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema que não existe => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema vazio => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+< load esquema que não é texto => scheme=socks5 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+---
+> load esquema em maiúsculas => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+> load esquema que não existe => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+> load esquema vazio => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+> load esquema que não é texto => scheme=socks4 host=h.exemplo.com port=8080 user= pass= local=8899 adivinhado=0
+84,87c84,87
+< load porta em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+< load porta com fração => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+< load porta local zero => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+< load porta local em texto => scheme=socks5 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+---
+> load porta em texto => scheme=socks4 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+> load porta com fração => scheme=socks4 host=h.exemplo.com port=1080 user= pass= local=8899 adivinhado=0
+> load porta local zero => scheme=socks4 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+> load porta local em texto => scheme=socks4 host=h.exemplo.com port=1080 user= pass= local=0 adivinhado=0
+== config quebra save-modo-aberto
+88c88
+< save completo, pasta ausente => ok=1 erro=- modo=600 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+---
+> save completo, pasta ausente => ok=1 erro=- modo=644 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+90c90
+< save sem nenhum campo => ok=1 erro=- modo=600 json={"host":"","localPort":0,"pass":"","port":0,"scheme":"socks5","user":""}
+---
+> save sem nenhum campo => ok=1 erro=- modo=644 json={"host":"","localPort":0,"pass":"","port":0,"scheme":"socks5","user":""}
+92c92
+< save sobre arquivo aberto a todos => ok=1 erro=- modo=600 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+---
+> save sobre arquivo aberto a todos => ok=1 erro=- modo=644 json={"host":"h.exemplo.com","localPort":9000,"pass":"senha","port":8080,"scheme":"http","user":"usr"}
+== config quebra save-sem-esquema-vira-socks4
+90c90
+< save sem nenhum campo => ok=1 erro=- modo=600 json={"host":"","localPort":0,"pass":"","port":0,"scheme":"socks5","user":""}
+---
+> save sem nenhum campo => ok=1 erro=- modo=600 json={"host":"","localPort":0,"pass":"","port":0,"scheme":"socks4","user":""}
+== config quebra save-erro-sem-caminho
+95c95
+< save sem pasta gravável => ok=0 erro=não consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+---
+> save sem pasta gravável => ok=0 erro=nao consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+== sysproxy sem quebra
+cena wifi pelo nome
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena wifi pelo tipo
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Type":"IEEE80211"}}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena wifi pelo hardware
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"}}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena wifi pelo nome da interface
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"}}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena só cabo
+  apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena cabo e wifi com proxies antigos
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1},"UserDefinedName":"Wi-Fi"}}
+  current => {"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":0,"SOCKSEnable":1,"SOCKSPort":1080,"SOCKSProxy":"antigo.exemplo.com"}
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena proxies que não são dicionário
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":"texto","UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena dois wifi
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"}}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena serviço que não é dicionário
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":"texto","B":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena nenhum serviço
+  apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena sem a chave de serviços
+  apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena serviços que não são dicionário
+  apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena o sistema não cria as preferências
+  apply => ok=0 erro=SCPreferencesCreate falhou
+  chamadas: Create com.aquiles.novaproxy sem-id
+  gravado: nil
+  clear => ok=0 erro=SCPreferencesCreate falhou
+  chamadas: Create com.aquiles.novaproxy sem-id
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id
+cena o sistema não dá o lock
+  apply => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena o sistema não grava o valor
+  apply => ok=0 erro=SCPreferencesSetValue falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, Unlock
+  gravado: nil
+  clear => ok=0 erro=SCPreferencesSetValue falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, Unlock
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena o sistema não confirma
+  apply => ok=0 erro=SCPreferencesCommitChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=0 erro=SCPreferencesCommitChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, Unlock
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena o sistema não aplica
+  apply => ok=0 erro=SCPreferencesApplyChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=0 erro=SCPreferencesApplyChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena sem lock e sem confirmar
+  apply => ok=0 erro=SCPreferencesCommitChanges falhou (lock também falhou)
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=0 erro=SCPreferencesCommitChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena sem lock e sem gravar
+  apply => ok=0 erro=SCPreferencesSetValue falhou (lock também falhou)
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices
+  gravado: nil
+  clear => ok=0 erro=SCPreferencesSetValue falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices
+  gravado: nil
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+cena sem lock e sem aplicar
+  apply => ok=0 erro=SCPreferencesApplyChanges falhou (lock também falhou)
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+  clear => ok=0 erro=SCPreferencesApplyChanges falhou
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+  gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+  current => nil
+  chamadas: Create com.aquiles.novaproxy sem-id, GetValue NetworkServices
+sem destino de erro => apply=0 clear=0
+sem destino de erro e sem sistema => apply=0 clear=0
+  apply em outro destino => ok=1 erro=-
+  chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+  gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra porta-do-proxy
+4c4
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+13c13
+<   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+22c22
+<   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+31c31
+<   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+49c49
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+58c58
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+67c67
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+76c76
+<   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+121c121
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+139c139
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+148c148
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+157c157
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+175c175
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8900,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+185c185
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1235,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra https-desligado
+4c4
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+13c13
+<   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+22c22
+<   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+31c31
+<   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+49c49
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+58c58
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+67c67
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+76c76
+<   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+121c121
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+139c139
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+148c148
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+157c157
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+175c175
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":0,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+185c185
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":0,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra socks-nao-sai-do-apply
+49c49
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1","SOCKSPort":1080},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra excecoes-sem-rede-local
+4c4
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+13c13
+<   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+22c22
+<   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+31c31
+<   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Interface":{"UserDefinedName":"Wi-Fi"},"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+58c58
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+67c67
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+76c76
+<   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+121c121
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+139c139
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+148c148
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+157c157
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+175c175
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+185c185
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra excecoes-sempre-trocadas
+49c49
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra clear-deixa-socks
+52c52
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1},"UserDefinedName":"Wi-Fi"}}
+---
+>   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"SOCKSPort":1080},"UserDefinedName":"Wi-Fi"}}
+== sysproxy quebra tipo-do-wifi
+11,16c11,16
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Type":"IEEE80211"}}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+67c67
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"}}}
+== sysproxy quebra hardware-do-wifi
+20,25c20,25
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Hardware":"AirPort","Type":"Ethernet"}}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+== sysproxy quebra nome-do-wifi
+2,7c2,7
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+47,53c47,53
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Interface":{"Hardware":"Ethernet","Type":"Ethernet"},"Proxies":{"HTTPEnable":1,"HTTPPort":3128,"HTTPProxy":"cabo.exemplo.com"},"UserDefinedName":"Ethernet"},"B":{"Proxies":{"ExceptionsList":["*.exemplo.com"],"FTPEnable":1},"UserDefinedName":"Wi-Fi"}}
+<   current => {"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":0,"SOCKSEnable":1,"SOCKSPort":1080,"SOCKSProxy":"antigo.exemplo.com"}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   current => nil
+56,61c56,61
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Proxies":"texto","UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+67c67
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+---
+>   gravado: {"A":{"UserDefinedName":"Wi-Fi"},"B":{"Interface":{"Type":"IEEE80211"},"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"}}}
+74,79c74,79
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":"texto","B":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":"texto","B":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+119,124c119,124
+<   apply => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+128,129c128,129
+<   apply => ok=0 erro=SCPreferencesSetValue falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, Unlock
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+131,132c131,132
+<   clear => ok=0 erro=SCPreferencesSetValue falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, Unlock
+---
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+137,142c137,142
+<   apply => ok=0 erro=SCPreferencesCommitChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, Unlock
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=0 erro=SCPreferencesCommitChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, Unlock
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+146,151c146,151
+<   apply => ok=0 erro=SCPreferencesApplyChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=0 erro=SCPreferencesApplyChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+155,160c155,160
+<   apply => ok=0 erro=SCPreferencesCommitChanges falhou (lock também falhou)
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=0 erro=SCPreferencesCommitChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+164,165c164,165
+<   apply => ok=0 erro=SCPreferencesSetValue falhou (lock também falhou)
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+167,168c167,168
+<   clear => ok=0 erro=SCPreferencesSetValue falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices
+---
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+173,178c173,178
+<   apply => ok=0 erro=SCPreferencesApplyChanges falhou (lock também falhou)
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"},"UserDefinedName":"Wi-Fi"}}
+<   clear => ok=0 erro=SCPreferencesApplyChanges falhou
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges
+<   gravado: {"A":{"UserDefinedName":"Wi-Fi"}}
+---
+>   apply => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+>   clear => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices
+>   gravado: nil
+183,185c183,185
+<   apply em outro destino => ok=1 erro=-
+<   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, SetValue NetworkServices, CommitChanges, ApplyChanges, Unlock
+<   gravado: {"A":{"Proxies":{"ExceptionsList":["*.local","169.254\/16"],"HTTPEnable":1,"HTTPPort":1234,"HTTPProxy":"192.0.2.7","HTTPSEnable":1,"HTTPSPort":1234,"HTTPSProxy":"192.0.2.7"},"UserDefinedName":"Wi-Fi"}}
+---
+>   apply em outro destino => ok=0 erro=serviço Wi-Fi não encontrado no sistema
+>   chamadas: Create com.aquiles.novaproxy sem-id, Lock espera=1, GetValue NetworkServices, Unlock
+>   gravado: nil
+== sysproxy quebra aviso-do-lock
+155c155
+<   apply => ok=0 erro=SCPreferencesCommitChanges falhou (lock também falhou)
+---
+>   apply => ok=0 erro=SCPreferencesCommitChanges falhou (sem lock)
+164c164
+<   apply => ok=0 erro=SCPreferencesSetValue falhou (lock também falhou)
+---
+>   apply => ok=0 erro=SCPreferencesSetValue falhou (sem lock)
+173c173
+<   apply => ok=0 erro=SCPreferencesApplyChanges falhou (lock também falhou)
+---
+>   apply => ok=0 erro=SCPreferencesApplyChanges falhou (sem lock)
+== sysproxy quebra texto-do-apply
+146c146
+<   apply => ok=0 erro=SCPreferencesApplyChanges falhou
+---
+>   apply => ok=0 erro=SCPreferencesApplyChanges quebrou
+149c149
+<   clear => ok=0 erro=SCPreferencesApplyChanges falhou
+---
+>   clear => ok=0 erro=SCPreferencesApplyChanges quebrou
+173c173
+<   apply => ok=0 erro=SCPreferencesApplyChanges falhou (lock também falhou)
+---
+>   apply => ok=0 erro=SCPreferencesApplyChanges quebrou (lock também falhou)
+176c176
+<   clear => ok=0 erro=SCPreferencesApplyChanges falhou
+---
+>   clear => ok=0 erro=SCPreferencesApplyChanges quebrou
+== sysproxy quebra current-devolve-vazio
+53c53
+<   current => {"ExceptionsList":["*.exemplo.com"],"FTPEnable":1,"HTTPEnable":0,"SOCKSEnable":1,"SOCKSPort":1080,"SOCKSProxy":"antigo.exemplo.com"}
+---
+>   current => {}
+== comandos sem quebra
+== cena sem argumentos
+saiu com 1
+-- stdout
+-- stderr
+uso:
+  novaproxy proxy set <string do proxy>
+      aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+      host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+  novaproxy proxy clear
+  novaproxy proxy reapply     (reaplica a configuracao salva)
+  novaproxy proxy status
+  novaproxy proxy check [system]
+  novaproxy proxyd            (daemon, roda pelo launchd)
+== cena só proxy
+saiu com 1
+-- stdout
+-- stderr
+uso:
+  novaproxy proxy set <string do proxy>
+      aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+      host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+  novaproxy proxy clear
+  novaproxy proxy reapply     (reaplica a configuracao salva)
+  novaproxy proxy status
+  novaproxy proxy check [system]
+  novaproxy proxyd            (daemon, roda pelo launchd)
+== cena subcomando que não existe
+saiu com 1
+-- stdout
+-- stderr
+uso:
+  novaproxy proxy set <string do proxy>
+      aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+      host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+  novaproxy proxy clear
+  novaproxy proxy reapply     (reaplica a configuracao salva)
+  novaproxy proxy status
+  novaproxy proxy check [system]
+  novaproxy proxyd            (daemon, roda pelo launchd)
+== cena set sem a string
+saiu com 1
+-- stdout
+-- stderr
+uso:
+  novaproxy proxy set <string do proxy>
+      aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+      host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+  novaproxy proxy clear
+  novaproxy proxy reapply     (reaplica a configuracao salva)
+  novaproxy proxy status
+  novaproxy proxy check [system]
+  novaproxy proxyd            (daemon, roda pelo launchd)
+== cena primeiro argumento que não existe
+saiu com 1
+-- stdout
+-- stderr
+uso:
+  novaproxy proxy set <string do proxy>
+      aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+      host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+  novaproxy proxy clear
+  novaproxy proxy reapply     (reaplica a configuracao salva)
+  novaproxy proxy status
+  novaproxy proxy check [system]
+  novaproxy proxyd            (daemon, roda pelo launchd)
+== cena proxyd sem configuração
+saiu com 9
+-- stdout
+-- stderr
+[novaproxy] aguardando configuração...
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[palco] sleep 5
+[novaproxy] aguardando configuração...
+[palco] sleep 5
+[palco] parou depois de 13 sonos
+== cena proxyd com configuração
+saiu com 7
+-- stdout
+[palco] run_forwarder socks5://h.exemplo.com:1002 local=8899
+-- stderr
+== cena proxyd com outra configuração
+saiu com 7
+-- stdout
+[palco] run_forwarder http://h.exemplo.com:8080 local=9000
+-- stderr
+== cena status sem nada
+saiu com 0
+-- stdout
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+off local=8899 upstream=- daemon=stopped wifi=unknown uid=N
+-- stderr
+== cena status com configuração e daemon parado
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena status com tudo ligado
+saiu com 0
+-- stdout
+[palco] connect 8899 aberta
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+on 127.0.0.1:8899 local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=on uid=N
+-- stderr
+== cena status na porta local da configuração
+saiu com 0
+-- stdout
+[palco] connect 9000 aberta
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=9000 upstream=http://h.exemplo.com:8080 daemon=running wifi=on uid=N
+-- stderr
+== cena status com o wifi sem cliente
+saiu com 0
+-- stdout
+[palco] connect 9000 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown uid=N
+-- stderr
+== cena status com o wifi sem funções
+saiu com 0
+-- stdout
+[palco] connect 9000 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown uid=N
+-- stderr
+== cena status com o wifi sem agenda
+saiu com 0
+-- stdout
+[palco] connect 9000 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo com o proxy desligado
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo sem a porta
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+on 127.0.0.1:? local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo com o host vazio
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo com o host que não é texto
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo sem o host
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo sem o campo de ligado
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena rótulo que não é dicionário
+saiu com 0
+-- stdout
+[palco] connect 8899 fechada
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+-- stderr
+== cena set com string inválida
+saiu com 2
+-- stdout
+-- stderr
+erro: esquema não suportado: ftp (use socks5, socks4, http ou https)
+== cena set com string vazia
+saiu com 2
+-- stdout
+-- stderr
+erro: proxy vazio
+== cena set sem lugar para gravar
+saiu com 2
+-- stdout
+-- stderr
+erro: não consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+== cena set com o daemon que sobe no kickstart
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=on
+-- stderr
+== cena status depois do set
+saiu com 0
+-- stdout
+[palco] connect 8899 aberta
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=unknown uid=N
+-- stderr
+== cena set com o daemon que sobe no bootstrap
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] spawn /var/jb/usr/bin/launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.aquiles.novaproxy.plist
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+ok http://h.exemplo.com:3128 via 127.0.0.1:8899 wifi=off
+-- stderr
+aviso: Wi-Fi desligado no momento
+== cena set com o daemon que não sobe
+saiu com 3
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] spawn /var/jb/usr/bin/launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.aquiles.novaproxy.plist
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+[palco] connect 8899 fechada
+-- stderr
+erro: o proxy local não subiu em 127.0.0.1:8899 (veja /var/jb/var/log/novaproxy.log)
+== cena set com o daemon já no ar
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+ok socks4a://h.exemplo.com:1080 via 127.0.0.1:8899 wifi=unknown
+-- stderr
+== cena set que o sistema recusa
+saiu com 4
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+-- stderr
+erro ao aplicar no Wi-Fi: o sistema recusou (palco)
+== cena set sem esquema na porta de http
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+ok http://h.exemplo.com:8080 via 127.0.0.1:8899 wifi=on
+-- stderr
+aviso: a string não dizia o esquema; usei http pela porta 8080 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+== cena set sem esquema na porta de https
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+ok https://h.exemplo.com:1001 via 127.0.0.1:8899 wifi=off
+-- stderr
+aviso: a string não dizia o esquema; usei https pela porta 1001 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+aviso: Wi-Fi desligado no momento
+== cena set sem esquema na porta de socks
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=unknown
+-- stderr
+aviso: a string não dizia o esquema; usei socks5 pela porta 1002 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+== cena set com o launchctl que falha
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+[palco] dlopen /System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi
+[palco] agendou o cliente de wifi
+ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=off
+-- stderr
+aviso: Wi-Fi desligado no momento
+== cena reapply sem configuração
+saiu com 0
+-- stdout
+sem proxy configurado
+-- stderr
+== cena reapply com o daemon que sobe
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+ok reaplicado socks5://h.exemplo.com:1002 via 127.0.0.1:8899
+-- stderr
+== cena reapply que o sistema recusa
+saiu com 4
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 8899 aberta
+[palco] connect 8899 aberta
+[palco] SysProxyApply 127.0.0.1 8899
+-- stderr
+erro ao reaplicar no Wi-Fi: o sistema recusou (palco)
+== cena reapply na porta local da configuração
+saiu com 0
+-- stdout
+[palco] spawn /var/jb/usr/bin/launchctl kickstart -k system/com.aquiles.novaproxy
+[palco] connect 9000 aberta
+[palco] connect 9000 aberta
+[palco] SysProxyApply 127.0.0.1 9000
+ok reaplicado http://h.exemplo.com:8080 via 127.0.0.1:9000
+-- stderr
+== cena clear
+saiu com 0
+-- stdout
+[palco] SysProxyClear
+ok cleared
+-- stderr
+== cena clear que o sistema recusa
+saiu com 4
+-- stdout
+[palco] SysProxyClear
+-- stderr
+erro: o sistema recusou limpar (palco)
+== cena check sem o daemon
+saiu com 3
+-- stdout
+[palco] connect 8899 fechada
+-- stderr
+erro: proxy local não está escutando em 127.0.0.1:8899
+== cena check do sistema sem o daemon
+saiu com 3
+-- stdout
+[palco] connect 8899 fechada
+-- stderr
+erro: proxy local não está escutando em 127.0.0.1:8899
+== cena check com o ip
+saiu com 0
+-- stdout
+[palco] connect 8899 aberta
+[palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+203.0.113.7
+-- stderr
+== cena check do sistema com o ip
+saiu com 0
+-- stdout
+[palco] connect 8899 aberta
+[palco] sessao proxies=nil pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+203.0.113.9
+-- stderr
+== cena check com outro argumento
+saiu com 0
+-- stdout
+[palco] connect 8899 aberta
+[palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+203.0.113.9
+-- stderr
+== cena check sem resposta
+saiu com 5
+-- stdout
+[palco] connect 8899 aberta
+[palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+-- stderr
+erro: sem resposta
+== cena check com erro de rede
+saiu com 5
+-- stdout
+[palco] connect 8899 aberta
+[palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+-- stderr
+erro: o tempo acabou (palco)
+== cena check na porta local da configuração
+saiu com 0
+-- stdout
+[palco] connect 9000 aberta
+[palco] sessao proxies={"HTTPEnable":1,"HTTPPort":9000,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":9000,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+[palco] GET https://api.ipify.org
+203.0.113.7
+-- stderr
+== comandos quebra usage-sem-set
+6c6
+<   novaproxy proxy set <string do proxy>
+---
+>   novaproxy proxy definir <string do proxy>
+19c19
+<   novaproxy proxy set <string do proxy>
+---
+>   novaproxy proxy definir <string do proxy>
+32c32
+<   novaproxy proxy set <string do proxy>
+---
+>   novaproxy proxy definir <string do proxy>
+45c45
+<   novaproxy proxy set <string do proxy>
+---
+>   novaproxy proxy definir <string do proxy>
+58c58
+<   novaproxy proxy set <string do proxy>
+---
+>   novaproxy proxy definir <string do proxy>
+== comandos quebra subcomando-proxyd
+67c67
+< saiu com 9
+---
+> saiu com 1
+70,89c70,81
+< [novaproxy] aguardando configuração...
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [novaproxy] aguardando configuração...
+< [palco] sleep 5
+< [palco] parou depois de 13 sonos
+< == cena proxyd com configuração
+< saiu com 7
+< -- stdout
+< [palco] run_forwarder socks5://h.exemplo.com:1002 local=8899
+---
+> uso:
+>   novaproxy proxy set <string do proxy>
+>       aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+>       host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+>   novaproxy proxy clear
+>   novaproxy proxy reapply     (reaplica a configuracao salva)
+>   novaproxy proxy status
+>   novaproxy proxy check [system]
+>   novaproxy proxyd            (daemon, roda pelo launchd)
+> == cena proxyd com configuração
+> saiu com 1
+> -- stdout
+90a83,91
+> uso:
+>   novaproxy proxy set <string do proxy>
+>       aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+>       host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+>   novaproxy proxy clear
+>   novaproxy proxy reapply     (reaplica a configuracao salva)
+>   novaproxy proxy status
+>   novaproxy proxy check [system]
+>   novaproxy proxyd            (daemon, roda pelo launchd)
+92c93
+< saiu com 7
+---
+> saiu com 1
+94d94
+< [palco] run_forwarder http://h.exemplo.com:8080 local=9000
+95a96,104
+> uso:
+>   novaproxy proxy set <string do proxy>
+>       aceita socks5://, socks4://, http:// ou https:// em qualquer ordem:
+>       host:porta:usuario:senha, usuario:senha@host:porta, host:porta@usuario:senha, host:porta
+>   novaproxy proxy clear
+>   novaproxy proxy reapply     (reaplica a configuracao salva)
+>   novaproxy proxy status
+>   novaproxy proxy check [system]
+>   novaproxy proxyd            (daemon, roda pelo launchd)
+== comandos quebra status-com-uid-renomeado
+100c100
+< off local=8899 upstream=- daemon=stopped wifi=unknown uid=N
+---
+> off local=8899 upstream=- daemon=stopped wifi=unknown euid=N
+108c108
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+116c116
+< on 127.0.0.1:8899 local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=on uid=N
+---
+> on 127.0.0.1:8899 local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=on euid=N
+124c124
+< off local=9000 upstream=http://h.exemplo.com:8080 daemon=running wifi=on uid=N
+---
+> off local=9000 upstream=http://h.exemplo.com:8080 daemon=running wifi=on euid=N
+131c131
+< off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown uid=N
+---
+> off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown euid=N
+138c138
+< off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown uid=N
+---
+> off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=unknown euid=N
+145c145
+< off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=off uid=N
+---
+> off local=9000 upstream=http://h.exemplo.com:8080 daemon=stopped wifi=off euid=N
+153c153
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+161c161
+< on 127.0.0.1:? local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> on 127.0.0.1:? local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+169c169
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+177c177
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+185c185
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+193c193
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+201c201
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off euid=N
+235c235
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=unknown uid=N
+---
+> off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=running wifi=unknown euid=N
+== comandos quebra rotulo-sem-porta
+161c161
+< on 127.0.0.1:? local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> on 127.0.0.1:- local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+== comandos quebra rotulo-ignora-desligado
+153c153
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> on 127.0.0.1:8899 local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+193c193
+< off local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+---
+> on 127.0.0.1:8899 local=8899 upstream=socks5://h.exemplo.com:1002 daemon=stopped wifi=off uid=N
+== comandos quebra set-erro-de-gravacao-vira-aviso
+217c217
+< erro: não consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+---
+> aviso: não consegui gravar /var/jb/var/mobile/Library/Preferences/com.aquiles.novaproxy.json
+== comandos quebra set-daemon-nao-sobe-vira-outro-codigo
+282c282
+< saiu com 3
+---
+> saiu com 30
+== comandos quebra set-aviso-de-esquema
+383c383
+< aviso: a string não dizia o esquema; usei http pela porta 8080 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+---
+> aviso: a string nao dizia o esquema; usei http pela porta 8080 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+396c396
+< aviso: a string não dizia o esquema; usei https pela porta 1001 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+---
+> aviso: a string nao dizia o esquema; usei https pela porta 1001 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+409c409
+< aviso: a string não dizia o esquema; usei socks5 pela porta 1002 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+---
+> aviso: a string nao dizia o esquema; usei socks5 pela porta 1002 (para escolher, use socks5://, socks4://, http:// ou https:// na frente)
+== comandos quebra set-wifi-desligado-sem-aviso
+280d279
+< aviso: Wi-Fi desligado no momento
+397d395
+< aviso: Wi-Fi desligado no momento
+422d419
+< aviso: Wi-Fi desligado no momento
+== comandos quebra set-ok-sem-porta-local
+228c228
+< ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=on
+---
+> ok socks5://h.exemplo.com:1002 via 127.0.0.2:8899 wifi=on
+278c278
+< ok http://h.exemplo.com:3128 via 127.0.0.1:8899 wifi=off
+---
+> ok http://h.exemplo.com:3128 via 127.0.0.2:8899 wifi=off
+359c359
+< ok socks4a://h.exemplo.com:1080 via 127.0.0.1:8899 wifi=unknown
+---
+> ok socks4a://h.exemplo.com:1080 via 127.0.0.2:8899 wifi=unknown
+381c381
+< ok http://h.exemplo.com:8080 via 127.0.0.1:8899 wifi=on
+---
+> ok http://h.exemplo.com:8080 via 127.0.0.2:8899 wifi=on
+394c394
+< ok https://h.exemplo.com:1001 via 127.0.0.1:8899 wifi=off
+---
+> ok https://h.exemplo.com:1001 via 127.0.0.2:8899 wifi=off
+407c407
+< ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=unknown
+---
+> ok socks5://h.exemplo.com:1002 via 127.0.0.2:8899 wifi=unknown
+420c420
+< ok socks5://h.exemplo.com:1002 via 127.0.0.1:8899 wifi=off
+---
+> ok socks5://h.exemplo.com:1002 via 127.0.0.2:8899 wifi=off
+== comandos quebra reapply-sem-configuracao
+426c426
+< sem proxy configurado
+---
+> sem configuracao
+== comandos quebra reapply-erro
+445c445
+< erro ao reaplicar no Wi-Fi: o sistema recusou (palco)
+---
+> erro ao reaplicar: o sistema recusou (palco)
+== comandos quebra clear-ok
+459c459
+< ok cleared
+---
+> ok limpo
+== comandos quebra check-sem-daemon
+472c472
+< erro: proxy local não está escutando em 127.0.0.1:8899
+---
+> erro: proxy local nao esta escutando em 127.0.0.1:8899
+478c478
+< erro: proxy local não está escutando em 127.0.0.1:8899
+---
+> erro: proxy local nao esta escutando em 127.0.0.1:8899
+== comandos quebra check-pelo-sistema
+491c491
+< [palco] sessao proxies=nil pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+== comandos quebra check-limite-de-resposta
+483c483
+< [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=26
+491c491
+< [palco] sessao proxies=nil pedido=20 recurso=25
+---
+> [palco] sessao proxies=nil pedido=20 recurso=26
+499c499
+< [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=26
+507c507
+< [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=26
+515c515
+< [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":8899,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":8899,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=26
+523c523
+< [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":9000,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":9000,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=25
+---
+> [palco] sessao proxies={"HTTPEnable":1,"HTTPPort":9000,"HTTPProxy":"127.0.0.1","HTTPSEnable":1,"HTTPSPort":9000,"HTTPSProxy":"127.0.0.1"} pedido=20 recurso=26
+== comandos quebra check-sem-resposta
+510c510
+< erro: sem resposta
+---
+> erro: sem retorno
+== comandos quebra check-sem-limpar-espacos
+485a486
+> 
+== comandos quebra proxyd-mensagem
+70c70
+< [novaproxy] aguardando configuração...
+---
+> [novaproxy] aguardando a configuração...
+83c83
+< [novaproxy] aguardando configuração...
+---
+> [novaproxy] aguardando a configuração...
+== comandos quebra proxyd-aviso-a-cada-doze
+71d70
+< [palco] sleep 5
+84a84
+> [palco] sleep 5
+== comandos quebra proxyd-espera-cinco
+71,82c71,82
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+< [palco] sleep 5
+---
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+> [palco] sleep 6
+84c84
+< [palco] sleep 5
+---
+> [palco] sleep 6
