@@ -25,24 +25,59 @@ void (*g_originalOutputEmit)(id, SEL, CMSampleBufferRef);
 void (*g_originalCoordinatorRender)(id, SEL, CMSampleBufferRef, id);
 void (*g_originalGNRRender)(id, SEL, CMSampleBufferRef, id);
 
-void bridgeDevicePrepare(id device, SEL selector, id completion) {
-    BOOL bypass = NO;
+static BOOL amostraComConfiguracaoDeFoto(CMSampleBufferRef amostra) {
+    return amostra && CMGetAttachment(amostra, CFSTR("BWStillImageCaptureSettings"), NULL);
+}
+
+static id configuracaoDeFotoDaAmostra(CMSampleBufferRef amostra) {
+    return (__bridge id)CMGetAttachment(amostra, CFSTR("BWStillImageCaptureSettings"), NULL);
+}
+
+static NSString *nomeDaClasseOuNulo(id objeto) {
+    return objeto ? NSStringFromClass(object_getClass(objeto)) : @"<nil>";
+}
+
+static BOOL concessaoVigente(void) {
     [g_lock lock];
-    if (g_photoPrepareBypass && leaseValid() && completion) {
-        Class source = g_physicalClass;
-        Ivar field = source ? class_getInstanceVariable(source, "_captureDevice") : NULL;
-        if (field && ivar_getOffset(field) == 96) {
-            for (OBSBridgeContext *ctx in g_contexts.allValues) {
-                if (ctx.running && ctx.physical && object_getIvar(ctx.physical, field) == device) {
-                    bypass = YES;
-                    g_photoPrepareBypasses++;
-                    break;
-                }
-            }
-        }
+    BOOL vigente = leaseValid();
+    [g_lock unlock];
+    return vigente;
+}
+
+static BOOL pedidoDeFotoAtivo(id configuracao) {
+    if (!configuracao) return NO;
+    return g_photoPrepareBypass && leaseValid();
+}
+
+static Ivar campoDoDispositivoDeCaptura(void) {
+    if (!g_physicalClass) return NULL;
+    Ivar campo = class_getInstanceVariable(g_physicalClass, "_captureDevice");
+    if (!campo) return NULL;
+    return ivar_getOffset(campo) == 96 ? campo : NULL;
+}
+
+static BOOL algumContextoRodandoUsaODispositivo(Ivar campo, id dispositivo) {
+    for (OBSBridgeContext *contexto in g_contexts.allValues) {
+        if (!contexto.running || !contexto.physical) continue;
+        if (object_getIvar(contexto.physical, campo) == dispositivo) return YES;
+    }
+    return NO;
+}
+
+static BOOL reservarPreparoDoDispositivo(id dispositivo, id conclusao) {
+    [g_lock lock];
+    BOOL reservado = NO;
+    Ivar campo = pedidoDeFotoAtivo(conclusao) ? campoDoDispositivoDeCaptura() : NULL;
+    if (campo && algumContextoRodandoUsaODispositivo(campo, dispositivo)) {
+        g_photoPrepareBypasses++;
+        reservado = YES;
     }
     [g_lock unlock];
-    if (!bypass) {
+    return reservado;
+}
+
+void bridgeDevicePrepare(id device, SEL selector, id completion) {
+    if (!reservarPreparoDoDispositivo(device, completion)) {
         g_originalDevicePrepare(device, selector, completion);
         return;
     }
@@ -52,95 +87,122 @@ void bridgeDevicePrepare(id device, SEL selector, id completion) {
     });
 }
 
+static NSDictionary *resumoDoFluxoDaConfiguracao(id fluxo) {
+    return @{
+        @"portType":getObject(fluxo, "portType") ?: @"<nil>",
+        @"expectedFrameCaptureCount":numericGetter(fluxo, "expectedFrameCaptureCount"),
+        @"expectedTimeMachineFrameCaptureCount":numericGetter(fluxo, "expectedTimeMachineFrameCaptureCount"),
+        @"timeMachineFrameCount":numericGetter(fluxo, "timeMachineFrameCount")
+    };
+}
+
+static NSArray *resumoDosFluxosDaConfiguracao(id configuracao) {
+    NSMutableArray *resumos = [NSMutableArray array];
+    id fluxos = getObject(configuracao, "captureStreamSettings");
+    if (![fluxos isKindOfClass:[NSArray class]]) return resumos;
+    for (id fluxo in (NSArray *)fluxos) {
+        if (resumos.count >= 4) break;
+        [resumos addObject:resumoDoFluxoDaConfiguracao(fluxo)];
+    }
+    return resumos;
+}
+
+static void gravarConfiguracoesDoFluxo(id configuracao) {
+    if (!pedidoDeFotoAtivo(configuracao)) return;
+    NSArray *fluxos = resumoDosFluxosDaConfiguracao(configuracao);
+    g_lastPhotoStreamSettings = @{
+        @"settingsID":numericGetter(configuracao, "settingsID"),
+        @"captureFlags":numericGetter(configuracao, "captureFlags"),
+        @"captureType":numericGetter(configuracao, "captureType"),
+        @"streams":fluxos
+    };
+}
+
+static id grafoDoFluxo(id fluxo) {
+    for (OBSBridgeContext *contexto in g_contexts.allValues) {
+        if (!contexto.running) continue;
+        if (getObject(contexto.physical, "captureStream") == fluxo) return contexto.graph;
+    }
+    return nil;
+}
+
+static BOOL contextoMestreRodandoDoGrafo(OBSBridgeContext *contexto, id grafo) {
+    if (contexto.graph != grafo) return NO;
+    return contexto.masterSource && contexto.running;
+}
+
+static BOOL guardarPedidoDeFoto(id fluxo, id configuracao) {
+    if (!pedidoDeFotoAtivo(configuracao)) return NO;
+    id grafo = grafoDoFluxo(fluxo);
+    if (!grafo) return NO;
+    for (OBSBridgeContext *contexto in g_contexts.allValues) {
+        if (!contextoMestreRodandoDoGrafo(contexto, grafo)) continue;
+        contexto.pendingPhotoSettings = configuracao;
+        contexto.pendingPhotoStream = fluxo;
+        g_photoStillRequests++;
+        return YES;
+    }
+    return NO;
+}
+
+static void avisarCapturaDeFoto(id fluxo) {
+    if (!hasABI(object_getClass(fluxo), "willCaptureStillImageFromFirmware", "v16@0:8")) return;
+    ((void (*)(id, SEL))objc_msgSend)(fluxo, sel_registerName("willCaptureStillImageFromFirmware"));
+    __atomic_add_fetch(&g_photoSyntheticWillCaptures, 1, __ATOMIC_RELAXED);
+}
+
 void bridgeStreamPrepareStill(id stream, SEL selector, id settings) {
     g_originalStreamPrepareStill(stream, selector, settings);
-    BOOL sendWillCapture = NO;
     [g_lock lock];
-    if (g_photoPrepareBypass && leaseValid() && settings) {
-        NSMutableArray *streams = [NSMutableArray array];
-        id values = getObject(settings, "captureStreamSettings");
-        if ([values isKindOfClass:[NSArray class]]) {
-            for (id value in (NSArray *)values) {
-                if (streams.count >= 4) break;
-                [streams addObject:@{
-                    @"portType":getObject(value, "portType") ?: @"<nil>",
-                    @"expectedFrameCaptureCount":numericGetter(value, "expectedFrameCaptureCount"),
-                    @"expectedTimeMachineFrameCaptureCount":numericGetter(value, "expectedTimeMachineFrameCaptureCount"),
-                    @"timeMachineFrameCount":numericGetter(value, "timeMachineFrameCount")
-                }];
-            }
-        }
-        g_lastPhotoStreamSettings = @{
-            @"settingsID":numericGetter(settings, "settingsID"),
-            @"captureFlags":numericGetter(settings, "captureFlags"),
-            @"captureType":numericGetter(settings, "captureType"),
-            @"streams":streams
-        };
-    }
-    if (g_photoPrepareBypass && leaseValid() && settings) {
-        id graph = nil;
-        for (OBSBridgeContext *ctx in g_contexts.allValues) {
-            if (ctx.running && getObject(ctx.physical, "captureStream") == stream) {
-                graph = ctx.graph;
-                break;
-            }
-        }
-        if (graph) {
-            for (OBSBridgeContext *ctx in g_contexts.allValues) {
-                if (ctx.graph == graph && ctx.masterSource && ctx.running) {
-                    ctx.pendingPhotoSettings = settings;
-                    ctx.pendingPhotoStream = stream;
-                    g_photoStillRequests++;
-                    sendWillCapture = YES;
-                    break;
-                }
-            }
-        }
-    }
+    gravarConfiguracoesDoFluxo(settings);
+    BOOL avisar = guardarPedidoDeFoto(stream, settings);
     [g_lock unlock];
-    if (sendWillCapture && hasABI(object_getClass(stream),
-        "willCaptureStillImageFromFirmware", "v16@0:8")) {
-        ((void (*)(id, SEL))objc_msgSend)(stream,
-            sel_registerName("willCaptureStillImageFromFirmware"));
-        __atomic_add_fetch(&g_photoSyntheticWillCaptures, 1, __ATOMIC_RELAXED);
-    }
+    if (avisar) avisarCapturaDeFoto(stream);
+}
+
+static NSDictionary *metadadosDoPedidoDaPonte(CMSampleBufferRef amostra) {
+    if (!amostraComConfiguracaoDeFoto(amostra)) return nil;
+    id metadados = (__bridge id)CMGetAttachment(amostra, CFSTR("MetadataDictionary"), NULL);
+    if (![metadados isKindOfClass:[NSDictionary class]]) return nil;
+    return [metadados[@"PortType"] isEqual:@"OBSBridgeStill"] ? metadados : nil;
+}
+
+static id saidaDoNoPorPorta(id no, NSString *porta) {
+    return ((id (*)(id, SEL, id))objc_msgSend)(no, sel_registerName("outputForPortType:"), porta);
+}
+
+static void gravarQuadroDaMaquinaDeTempoRemapeado(id no, CMSampleBufferRef amostra) {
+    id saidaTraseira = saidaDoNoPorPorta(no, @"PortTypeBack");
+    id saidaDaPonte = saidaDoNoPorPorta(no, @"OBSBridgeStill");
+    [g_lock lock];
+    g_lastTimeMachineFrame = @{
+        @"backOutput":@(saidaTraseira != nil),
+        @"bridgeOutput":@(saidaDaPonte != nil),
+        @"hasImage":@(CMSampleBufferGetImageBuffer(amostra) != NULL),
+        @"settingsID":numericGetter(configuracaoDeFotoDaAmostra(amostra), "settingsID")
+    };
+    [g_lock unlock];
+}
+
+static void trocarPortaDoPedidoPelaTraseira(CMSampleBufferRef amostra, NSDictionary *metadados) {
+    NSMutableDictionary *reescritos = [metadados mutableCopy];
+    reescritos[@"PortType"] = @"PortTypeBack";
+    CMSetAttachment(amostra, CFSTR("MetadataDictionary"),
+        (__bridge CFTypeRef)reescritos, kCMAttachmentMode_ShouldPropagate);
+    __atomic_add_fetch(&g_photoPortRemaps, 1, __ATOMIC_RELAXED);
 }
 
 void bridgeTimeMachineRender(id node, SEL selector, CMSampleBufferRef sample, id input) {
-    if (sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL)) {
-        NSDictionary *metadata = (__bridge NSDictionary *)CMGetAttachment(sample, CFSTR("MetadataDictionary"), NULL);
-        if ([metadata isKindOfClass:[NSDictionary class]] &&
-            [metadata[@"PortType"] isEqual:@"OBSBridgeStill"]) {
-            [g_lock lock];
-            BOOL active = leaseValid();
-            [g_lock unlock];
-            if (active) {
-                id backOutput = ((id (*)(id, SEL, id))objc_msgSend)(node,
-                    sel_registerName("outputForPortType:"), @"PortTypeBack");
-                id bridgeOutput = ((id (*)(id, SEL, id))objc_msgSend)(node,
-                    sel_registerName("outputForPortType:"), @"OBSBridgeStill");
-                [g_lock lock];
-                g_lastTimeMachineFrame = @{
-                    @"backOutput":@(backOutput != nil),
-                    @"bridgeOutput":@(bridgeOutput != nil),
-                    @"hasImage":@(CMSampleBufferGetImageBuffer(sample) != NULL),
-                    @"settingsID":numericGetter((__bridge id)CMGetAttachment(sample,
-                        CFSTR("BWStillImageCaptureSettings"), NULL), "settingsID")
-                };
-                [g_lock unlock];
-                NSMutableDictionary *rewritten = [metadata mutableCopy];
-                rewritten[@"PortType"] = @"PortTypeBack";
-                CMSetAttachment(sample, CFSTR("MetadataDictionary"),
-                    (__bridge CFTypeRef)rewritten, kCMAttachmentMode_ShouldPropagate);
-                __atomic_add_fetch(&g_photoPortRemaps, 1, __ATOMIC_RELAXED);
-            }
-        }
+    NSDictionary *metadados = metadadosDoPedidoDaPonte(sample);
+    if (metadados && concessaoVigente()) {
+        gravarQuadroDaMaquinaDeTempoRemapeado(node, sample);
+        trocarPortaDoPedidoPelaTraseira(sample, metadados);
     }
     g_originalTimeMachineRender(node, selector, sample, input);
 }
 
 void bridgeTimeMachineHandle(id node, SEL selector, CMSampleBufferRef sample) {
-    if (sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL))
+    if (amostraComConfiguracaoDeFoto(sample))
         __atomic_add_fetch(&g_photoTimeMachineHandles, 1, __ATOMIC_RELAXED);
     g_originalTimeMachineHandle(node, selector, sample);
 }
@@ -152,131 +214,215 @@ BOOL bridgeTimeMachineComplete(id node, SEL selector) {
     return complete;
 }
 
+typedef struct {
+    BOOL suspensa;
+    BOOL soDeEventos;
+} EstadoDaConexao;
+
+static EstadoDaConexao estadoDaConexao(id conexao) {
+    const uint8_t *bytes = conexao ? (const uint8_t *)(__bridge const void *)conexao : NULL;
+    return (EstadoDaConexao){bytes && bytes[0x28] != 0, bytes && bytes[0x2c] != 0};
+}
+
+static size_t larguraDaAmostra(CMSampleBufferRef amostra) {
+    CVImageBufferRef imagem = amostra ? CMSampleBufferGetImageBuffer(amostra) : NULL;
+    return imagem ? CVPixelBufferGetWidth(imagem) : 0;
+}
+
+static BOOL pedidoDeFotoEmAndamento(void) {
+    [g_lock lock];
+    BOOL emAndamento = g_photoStillRequests > 0 && leaseValid();
+    [g_lock unlock];
+    return emAndamento;
+}
+
+static BOOL amostraComCaraDeFoto(CMSampleBufferRef amostra) {
+    if (amostraComConfiguracaoDeFoto(amostra)) return YES;
+    return larguraDaAmostra(amostra) >= 3000;
+}
+
+static id noDeDestinoDaConexao(id conexao) {
+    return getObject(getObject(conexao, "input"), "node");
+}
+
+static NSDictionary *entradaDaRotaDaFoto(id saida, id dono, CMSampleBufferRef amostra) {
+    id conexao = getObject(saida, "connection");
+    id destino = noDeDestinoDaConexao(conexao);
+    EstadoDaConexao estado = estadoDaConexao(conexao);
+    return @{
+        @"source":NSStringFromClass(object_getClass(dono)),
+        @"destination":nomeDaClasseOuNulo(destino),
+        @"width":@(larguraDaAmostra(amostra)),
+        @"hasSettings":@(amostraComConfiguracaoDeFoto(amostra)),
+        @"hasConnection":@(conexao != nil),
+        @"suspended":@(estado.suspensa),
+        @"eventsOnly":@(estado.soDeEventos)
+    };
+}
+
+static void registrarRotaDaFoto(id saida, id dono, CMSampleBufferRef amostra) {
+    if (!dono || !amostra) return;
+    if (!amostraComCaraDeFoto(amostra)) return;
+    if (!pedidoDeFotoEmAndamento()) return;
+    NSDictionary *entrada = entradaDaRotaDaFoto(saida, dono, amostra);
+    [g_lock lock];
+    if (g_photoRoute.count < 64) [g_photoRoute addObject:entrada];
+    [g_lock unlock];
+}
+
+static void contarEmissaoDoCoordenador(id dono, CMSampleBufferRef amostra) {
+    if (!dono || !amostra) return;
+    if (![dono isKindOfClass:objc_getClass("BWStillImageCoordinatorNode")]) return;
+    __atomic_add_fetch(&g_photoCoordinatorOutputEmits, 1, __ATOMIC_RELAXED);
+}
+
+static NSDictionary *quadroEmitidoPelaMaquinaDeTempo(id destino, id conexao, EstadoDaConexao estado, CMSampleBufferRef amostra) {
+    return @{
+        @"backOutput":@YES,
+        @"destination":nomeDaClasseOuNulo(destino),
+        @"hasConnection":@(conexao != nil),
+        @"suspendedBeforeEmit":@(estado.suspensa),
+        @"eventsOnlyBeforeEmit":@(estado.soDeEventos),
+        @"hasImage":@(CMSampleBufferGetImageBuffer(amostra) != NULL),
+        @"settingsID":numericGetter(configuracaoDeFotoDaAmostra(amostra), "settingsID")
+    };
+}
+
+static void retomarConexaoDaMaquinaDeTempo(id conexao, EstadoDaConexao estado) {
+    if (!conexao) return;
+    if (!estado.suspensa && !estado.soDeEventos) return;
+    if (!hasABI(object_getClass(conexao), "resumeForEventsOnly:", "v20@0:8B16")) return;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(conexao, sel_registerName("resumeForEventsOnly:"), NO);
+    __atomic_add_fetch(&g_photoTimeMachineConnectionsResumed, 1, __ATOMIC_RELAXED);
+}
+
+static void tratarEmissaoDaMaquinaDeTempo(id saida, id dono, CMSampleBufferRef amostra) {
+    if (!dono || !amostra) return;
+    if (![dono isKindOfClass:objc_getClass("BWStillImageTimeMachineFrameCoordinatorNode")]) return;
+    if (!amostraComConfiguracaoDeFoto(amostra)) return;
+    __atomic_add_fetch(&g_photoTimeMachineOutputEmits, 1, __ATOMIC_RELAXED);
+    id conexao = getObject(saida, "connection");
+    id destino = noDeDestinoDaConexao(conexao);
+    EstadoDaConexao estado = estadoDaConexao(conexao);
+    [g_lock lock];
+    BOOL ativa = leaseValid();
+    g_lastTimeMachineFrame = quadroEmitidoPelaMaquinaDeTempo(destino, conexao, estado, amostra);
+    [g_lock unlock];
+    if (ativa) retomarConexaoDaMaquinaDeTempo(conexao, estado);
+}
+
 void bridgeOutputEmit(id output, SEL selector, CMSampleBufferRef sample) {
     id owner = getObject(output, "node");
-    CVImageBufferRef image = sample ? CMSampleBufferGetImageBuffer(sample) : NULL;
-    BOOL tagged = sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL);
-    size_t width = image ? CVPixelBufferGetWidth(image) : 0;
-    [g_lock lock];
-    BOOL photoRequested = g_photoStillRequests > 0 && leaseValid();
-    [g_lock unlock];
-    if (owner && sample && (tagged || width >= 3000) &&
-        photoRequested) {
-        id connection = getObject(output, "connection");
-        id destination = getObject(getObject(connection, "input"), "node");
-        const uint8_t *bytes = connection ? (const uint8_t *)(__bridge const void *)connection : NULL;
-        NSDictionary *entry = @{
-            @"source":NSStringFromClass(object_getClass(owner)),
-            @"destination":destination ? NSStringFromClass(object_getClass(destination)) : @"<nil>",
-            @"width":@(width),
-            @"hasSettings":@(tagged),
-            @"hasConnection":@(connection != nil),
-            @"suspended":@(bytes && bytes[0x28] != 0),
-            @"eventsOnly":@(bytes && bytes[0x2c] != 0)
-        };
-        [g_lock lock];
-        if (g_photoRoute.count < 64) [g_photoRoute addObject:entry];
-        [g_lock unlock];
-    }
-    if (owner && [owner isKindOfClass:objc_getClass("BWStillImageCoordinatorNode")] && sample)
-        __atomic_add_fetch(&g_photoCoordinatorOutputEmits, 1, __ATOMIC_RELAXED);
-    if (owner && [owner isKindOfClass:objc_getClass("BWStillImageTimeMachineFrameCoordinatorNode")] &&
-        sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL)) {
-        __atomic_add_fetch(&g_photoTimeMachineOutputEmits, 1, __ATOMIC_RELAXED);
-        id connection = getObject(output, "connection");
-        id input = getObject(connection, "input");
-        id destination = getObject(input, "node");
-        const uint8_t *bytes = connection ? (const uint8_t *)(__bridge const void *)connection : NULL;
-        BOOL suspended = bytes && bytes[0x28] != 0;
-        BOOL eventsOnly = bytes && bytes[0x2c] != 0;
-        [g_lock lock];
-        BOOL active = leaseValid();
-        g_lastTimeMachineFrame = @{
-            @"backOutput":@YES,
-            @"destination":destination ? NSStringFromClass(object_getClass(destination)) : @"<nil>",
-            @"hasConnection":@(connection != nil),
-            @"suspendedBeforeEmit":@(suspended),
-            @"eventsOnlyBeforeEmit":@(eventsOnly),
-            @"hasImage":@(CMSampleBufferGetImageBuffer(sample) != NULL),
-            @"settingsID":numericGetter((__bridge id)CMGetAttachment(sample,
-                CFSTR("BWStillImageCaptureSettings"), NULL), "settingsID")
-        };
-        [g_lock unlock];
-        if (active && connection && (suspended || eventsOnly) &&
-            hasABI(object_getClass(connection), "resumeForEventsOnly:", "v20@0:8B16")) {
-            ((void (*)(id, SEL, BOOL))objc_msgSend)(connection,
-                sel_registerName("resumeForEventsOnly:"), NO);
-            __atomic_add_fetch(&g_photoTimeMachineConnectionsResumed, 1, __ATOMIC_RELAXED);
-        }
-    }
+    registrarRotaDaFoto(output, owner, sample);
+    contarEmissaoDoCoordenador(owner, sample);
+    tratarEmissaoDaMaquinaDeTempo(output, owner, sample);
     g_originalOutputEmit(output, selector, sample);
 }
 
+static NSDictionary *retratoDoCoordenador(id no) {
+    id resolvida = ivarObject(no, "_currentResolvedStillImageCaptureSettings");
+    id recebidas = ivarObject(no, "_receivedImagesOrErrorsForRequestByPortType");
+    return @{
+        @"active":ivarNumber(no, "_active"),
+        @"clientExpected":ivarNumber(no, "_clientExpectedImagesOrErrorsForRequest"),
+        @"clientReceived":ivarNumber(no, "_clientReceivedImagesOrErrorsForRequest"),
+        @"resolvedSettingsID":numericGetter(resolvida, "settingsID"),
+        @"receivedByPort":recebidas ? [recebidas description] : @"<nil>",
+        @"coordinatorOutputEmits":@(__atomic_load_n(&g_photoCoordinatorOutputEmits, __ATOMIC_RELAXED))
+    };
+}
+
+static void gravarRetratoDoCoordenadorDepois(id no) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC * 250), g_controlQueue, ^{
+        NSDictionary *retrato = retratoDoCoordenador(no);
+        [g_lock lock];
+        g_lastCoordinatorState = retrato;
+        [g_lock unlock];
+    });
+}
+
 void bridgeCoordinatorRender(id node, SEL selector, CMSampleBufferRef sample, id input) {
-    BOOL tagged = sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL);
+    BOOL tagged = amostraComConfiguracaoDeFoto(sample);
     if (tagged)
         __atomic_add_fetch(&g_photoCoordinatorRenders, 1, __ATOMIC_RELAXED);
     g_originalCoordinatorRender(node, selector, sample, input);
-    if (tagged) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC * 250), g_controlQueue, ^{
-            id resolved = ivarObject(node, "_currentResolvedStillImageCaptureSettings");
-            id received = ivarObject(node, "_receivedImagesOrErrorsForRequestByPortType");
-            NSDictionary *snapshot = @{
-                @"active":ivarNumber(node, "_active"),
-                @"clientExpected":ivarNumber(node, "_clientExpectedImagesOrErrorsForRequest"),
-                @"clientReceived":ivarNumber(node, "_clientReceivedImagesOrErrorsForRequest"),
-                @"resolvedSettingsID":numericGetter(resolved, "settingsID"),
-                @"receivedByPort":received ? [received description] : @"<nil>",
-                @"coordinatorOutputEmits":@(__atomic_load_n(&g_photoCoordinatorOutputEmits, __ATOMIC_RELAXED))
-            };
-            [g_lock lock];
-            g_lastCoordinatorState = snapshot;
-            [g_lock unlock];
-        });
+    if (tagged) gravarRetratoDoCoordenadorDepois(node);
+}
+
+static BOOL desvioDoGNRAtivo(CMSampleBufferRef amostra) {
+    if (!amostraComConfiguracaoDeFoto(amostra)) return NO;
+    return concessaoVigente();
+}
+
+static NSArray *saidasConectadas(id no) {
+    NSMutableArray *conectadas = [NSMutableArray array];
+    id saidas = getObject(no, "outputs");
+    if (![saidas isKindOfClass:[NSArray class]]) return conectadas;
+    for (id saida in (NSArray *)saidas) {
+        if (getObject(saida, "connection")) [conectadas addObject:saida];
     }
+    return conectadas;
+}
+
+static id saidaUnica(NSArray *conectadas) {
+    return conectadas.count == 1 ? conectadas.firstObject : nil;
+}
+
+static NSString *descricaoDoFormatoAoVivo(id objeto) {
+    return [getObject(objeto, "liveFormat") description] ?: @"<nil>";
+}
+
+static NSString *dimensaoDaImagem(CVImageBufferRef imagem) {
+    size_t largura = imagem ? CVPixelBufferGetWidth(imagem) : 0;
+    size_t altura = imagem ? CVPixelBufferGetHeight(imagem) : 0;
+    return [NSString stringWithFormat:@"%zu x %zu", largura, altura];
+}
+
+static NSString *codigoDoPixelDaImagem(CVImageBufferRef imagem) {
+    OSType pixel = imagem ? CVPixelBufferGetPixelFormatType(imagem) : 0;
+    char codigo[5] = {(char)(pixel >> 24), (char)(pixel >> 16),
+                      (char)(pixel >> 8), (char)pixel, 0};
+    return [NSString stringWithUTF8String:codigo] ?: @"<invalid>";
+}
+
+static BOOL formatoAceitaImagem(NSString *formato, CVImageBufferRef imagem) {
+    if (!imagem) return NO;
+    if (![formato containsString:dimensaoDaImagem(imagem)]) return NO;
+    return [formato containsString:codigoDoPixelDaImagem(imagem)];
+}
+
+static NSDictionary *retratoDoQuadroDoGNR(NSArray *conectadas, id entrada, NSString *formatoDaSaida, CVImageBufferRef imagem) {
+    return @{
+        @"connectedOutputs":@(conectadas.count),
+        @"inputFormat":descricaoDoFormatoAoVivo(entrada),
+        @"outputFormat":formatoDaSaida,
+        @"sampleDimensions":dimensaoDaImagem(imagem),
+        @"samplePixelFormat":codigoDoPixelDaImagem(imagem),
+        @"compatible":@(formatoAceitaImagem(formatoDaSaida, imagem))
+    };
+}
+
+static void emitirNaSaidaDoGNR(id saida, CMSampleBufferRef amostra) {
+    ((void (*)(id, SEL, CMSampleBufferRef))objc_msgSend)(saida,
+        sel_registerName("emitSampleBuffer:"), amostra);
+    __atomic_add_fetch(&g_photoGNRBypasses, 1, __ATOMIC_RELAXED);
 }
 
 void bridgeGNRRender(id node, SEL selector, CMSampleBufferRef sample, id input) {
-    BOOL tagged = sample && CMGetAttachment(sample, CFSTR("BWStillImageCaptureSettings"), NULL);
-    [g_lock lock];
-    BOOL active = tagged && leaseValid();
-    [g_lock unlock];
-    if (!active) {
+    if (!desvioDoGNRAtivo(sample)) {
         g_originalGNRRender(node, selector, sample, input);
         return;
     }
-    CVImageBufferRef image = CMSampleBufferGetImageBuffer(sample);
-    size_t width = image ? CVPixelBufferGetWidth(image) : 0;
-    size_t height = image ? CVPixelBufferGetHeight(image) : 0;
-    OSType pixel = image ? CVPixelBufferGetPixelFormatType(image) : 0;
-    char code[5] = {(char)(pixel >> 24), (char)(pixel >> 16),
-                    (char)(pixel >> 8), (char)pixel, 0};
-    NSMutableArray *connected = [NSMutableArray array];
-    id outputs = getObject(node, "outputs");
-    if ([outputs isKindOfClass:[NSArray class]]) {
-        for (id output in (NSArray *)outputs) {
-            if (getObject(output, "connection")) [connected addObject:output];
-        }
-    }
-    id output = connected.count == 1 ? connected.firstObject : nil;
-    NSString *inputFormat = [getObject(input, "liveFormat") description] ?: @"<nil>";
-    NSString *outputFormat = [getObject(output, "liveFormat") description] ?: @"<nil>";
-    NSString *dimension = [NSString stringWithFormat:@"%zu x %zu", width, height];
-    NSString *pixelCode = [NSString stringWithUTF8String:code] ?: @"<invalid>";
-    BOOL compatible = image && output &&
-        [outputFormat containsString:dimension] && [outputFormat containsString:pixelCode];
+    CVImageBufferRef imagem = CMSampleBufferGetImageBuffer(sample);
+    NSArray *conectadas = saidasConectadas(node);
+    id saida = saidaUnica(conectadas);
+    NSString *formatoDaSaida = descricaoDoFormatoAoVivo(saida);
+    NSDictionary *retrato = retratoDoQuadroDoGNR(conectadas, input, formatoDaSaida, imagem);
     [g_lock lock];
-    g_lastGNRFrame = @{
-        @"connectedOutputs":@(connected.count), @"inputFormat":inputFormat,
-        @"outputFormat":outputFormat, @"sampleDimensions":dimension,
-        @"samplePixelFormat":pixelCode, @"compatible":@(compatible)
-    };
+    g_lastGNRFrame = retrato;
     [g_lock unlock];
-    if (compatible) {
-        ((void (*)(id, SEL, CMSampleBufferRef))objc_msgSend)(output,
-            sel_registerName("emitSampleBuffer:"), sample);
-        __atomic_add_fetch(&g_photoGNRBypasses, 1, __ATOMIC_RELAXED);
-    } else {
+    if (formatoAceitaImagem(formatoDaSaida, imagem))
+        emitirNaSaidaDoGNR(saida, sample);
+    else
         g_originalGNRRender(node, selector, sample, input);
-    }
 }
