@@ -1,0 +1,48 @@
+# A prova em lote
+
+`node scripts/prova/lote.js <mac|windows> [--pr N]... [--publicar] [--sem-iphone] [--refazer] [--repo dono/repo] [--senha-iphone arquivo]`
+
+Prova de uma vez todas as PRs abertas, fora de rascunho e para a `main`, cujo head não tem prova válida. A regra de "prova válida" é a do check "Registro da PR" (`faltaDaProva`, de `scripts/regras/registro-da-pr.js`), e quem grava a prova na PR é o `scripts/regras/registrar-na-pr.js prova`, no head exato: se o head mudou durante a rodada, o registro recusa e só aquela PR fica sem prova. Sem `--publicar` a rodada é um ensaio: roda tudo e não grava nada na PR.
+
+Uma plataforma por vez:
+
+- `mac`: roda do lugar onde o comando é chamado, por `ssh fm-mac`, e segura o `lockf -t 600 /tmp/fm-mac.lock` uma vez para o lote todo. Usa o iPhone 8 Plus pelo `iproxy` 2222 do Mac.
+- `windows`: rode no PC, numa sessão de usuário (não pela Sessão 0 do SSH). Usa o iPhone 8 por USB, em `127.0.0.1:2223`. O PC não monta pacotes do iPhone (não tem Theos), então os itens do iPhone ficam como não rodados.
+
+A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.
+
+## O roteiro comum
+
+1. A main e cada head são montados uma vez (`git clone` e um `git worktree` por head; o `node_modules` da main é reaproveitado quando o `package-lock.json` não mudou).
+2. O app abre com `NOVA_SMOKE_TEST=1`, pasta de dados, `HOME` e `TMPDIR` temporários. Passa quando a janela carrega e a pasta de dados do dono não muda.
+3. A tela principal carrega com o mesmo menu da main.
+4. Quando a PR toca `iphone/proxy`, `iphone/idioma`, `iphone/modelo` ou `iphone/camera`, para cada pacote tocado: guarda o pacote instalado (`.deb` remontado do aparelho, em `iphone/` da evidência) e a configuração; instala o pacote da main e depois o do head, rodando os comandos de `pacotes-do-iphone.json` (status, set, check e clear, onde o pacote os tem) e exigindo respostas iguais e o código de saída previsto (0, ou o `saiCom` do comando: o `check` do proxy sai com 5, porque o upstream da prova não existe); faz respring e espera o SpringBoard voltar com outro pid; devolve o pacote anterior e confere a versão, os arquivos, a configuração, as chaves autorizadas e o helper de idioma. Se a restauração falhar, a reserva permanece no iPhone e o lote não volta a mexer no aparelho.
+
+## O bloco versionado: "Roteiro de prova"
+
+Crie `scripts/prova/roteiros/<número-da-PR>.md` no commit da PR. O lote lê o arquivo do head exato; comandos no corpo da PR são ignorados. Revise o head antes de rodar o lote: a lista de programas não isola o código da conta que o executa.
+
+```
+## Roteiro de prova
+
+Plataformas: mac, windows
+
+- Cartão do iPhone mostra Abrir controle: `node --test interface/controle-do-celular/iphone/test/botao.test.cjs`
+- Tela de câmera abre sem erro: `node --test test/cam-live/harness.test.js`
+```
+
+- `Plataformas:` indica onde se pretende rodar (`mac` e `windows`); a execução usa a plataforma passada na linha de comando. A cobertura só é `total` quando todos os itens do Mac, incluindo o iPhone quando aplicável, passam. O resultado do Windows é registrado e nunca bloqueia.
+- Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
+- Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
+
+## O que fica registrado
+
+Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de itens do Mac e o que faltou para o merge. Os detalhes do Windows ficam na evidência local. Para registrar as duas plataformas pelo lote na mesma PR, rode Windows primeiro: a rodada do Mac fecha a cobertura e o lote não seleciona uma PR que já tem prova válida. Uma prova parcial que um revisor escreveu à mão para o mesmo head continua na seção, em citação.
+
+Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.json`, `itens/NN-nome.main.txt` e `.head.txt`, `tela-main.png`, `tela-head.png`, `nota.md`, `publicacao.txt`, o `corpo-anterior.md` da PR e, no iPhone, o `.deb` anterior de cada pacote.
+
+No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote.
+
+## Testes
+
+`node --test scripts/prova/test/*.test.js`: usam máquina, `gh` e aparelho de mentira, sem ssh e sem iPhone.
