@@ -42,8 +42,9 @@
     contexto.fillStyle = '#f60';
     contexto.fillRect(5, 5, 150, 40);
     contexto.fillStyle = '#069';
-    contexto.font = '16px Arial';
-    contexto.fillText('Nova prova 328', 10, 30);
+    contexto.fillRect(20, 12, 60, 20);
+    contexto.fillStyle = 'rgba(102, 204, 0, 0.5)';
+    contexto.fillRect(60, 20, 80, 30);
     const imagem = contexto.getImageData(0, 0, 8, 1);
     return { dataUrl: await resumo(tela.toDataURL()), imagem: Array.from(imagem.data).join(',') };
   });
