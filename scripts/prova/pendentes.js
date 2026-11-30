@@ -1,7 +1,7 @@
 'use strict';
 
 const { faltaDaProva } = require('../regras/registro-da-pr');
-const { lerRoteiro, plataformasJaProvadas } = require('./roteiro-da-pr');
+const { plataformasJaProvadas } = require('./roteiro-da-pr');
 
 const CAMPOS = 'number,title,headRefOid,body,isDraft,isCrossRepository,baseRefName';
 
@@ -17,15 +17,12 @@ async function arquivosDa(gh, numero) {
 }
 
 function descrever(pr, arquivos) {
-  const roteiro = lerRoteiro(pr.body);
   return {
     numero: pr.number,
     titulo: pr.title,
     head: pr.headRefOid,
     corpo: pr.body || '',
-    roteiro,
     arquivos,
-    plataformasPedidas: roteiro ? roteiro.plataformas : ['mac'],
     anteriores: plataformasJaProvadas(pr.body, pr.headRefOid),
     deConfianca: ehDeConfianca(pr),
   };

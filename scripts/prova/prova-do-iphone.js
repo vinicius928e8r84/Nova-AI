@@ -15,7 +15,8 @@ const dormir = milissegundos => new Promise(resolve => setTimeout(resolve, milis
 async function preverificar(aparelho) {
   const resposta = await aparelho.ssh(['uname', '-m'], { tempo: 30000 });
   if (resposta.codigo !== 0) return { ok: false, detalhe: `o iPhone não respondeu ao ssh: ${resposta.erro.trim().slice(-200)}` };
-  await aparelho.ssh(['mkdir', '-p', aparelho.pasta]);
+  const reserva = await aparelho.ssh(['mkdir', aparelho.pasta]);
+  if (reserva.codigo !== 0) return { ok: false, detalhe: 'não foi possível criar uma reserva nova no iPhone; nenhuma reserva existente foi alterada' };
   return { ok: true, detalhe: resposta.saida.trim() };
 }
 
@@ -33,7 +34,7 @@ async function guardar(contexto, nome) {
   await exigir(`guardar ${nome}`, await aparelho.ssh(['sh', '-c', GUARDAR, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
   const debNoAparelho = `${aparelho.pasta}/${pacote}-anterior.deb`;
   const naMaquina = maquina.caminho.join(pasta, `${nome}-anterior.deb`);
-  await aparelho.ssh(['chmod', '644', debNoAparelho], { sudo: true });
+  await exigir(`liberar leitura de ${nome}`, await aparelho.ssh(['chmod', '644', debNoAparelho], { sudo: true }));
   await exigir(`copiar o ${nome} anterior`, await aparelho.doAparelho(debNoAparelho, naMaquina));
   await contexto.evidencia.guardarArquivo(naMaquina, `iphone/${nome}-anterior.deb`);
   return { nome, impressao, debNoAparelho };
@@ -58,7 +59,7 @@ async function instalar(contexto, nome, deb) {
 async function devolverAConfiguracao(aparelho, nome) {
   const { pacote, configuracao, reaplicar } = PACOTES[nome];
   await exigir(`devolver a configuração de ${nome}`, await aparelho.ssh(['sh', '-c', DEVOLVER_A_CONFIGURACAO, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
-  if (reaplicar) await aparelho.ssh(reaplicar);
+  if (reaplicar) await exigir(`reaplicar a configuração de ${nome}`, await aparelho.ssh(reaplicar));
 }
 
 async function rodarComandos(aparelho, nome) {
@@ -75,7 +76,9 @@ function diferencas(main, head) {
   const achadas = [];
   for (let i = 0; i < quantidade; i++) {
     const igual = main[i] && head[i] && ['codigo', 'saida', 'erro'].every(campo => main[i][campo] === head[i][campo]);
-    if (!igual) achadas.push(`comando ${i + 1} (${(main[i] || head[i]).comando}) respondeu diferente`);
+    const rotulo = `comando ${i + 1} (${(main[i] || head[i]).comando})`;
+    if (!igual) achadas.push(`${rotulo} respondeu diferente`);
+    else if (head[i].codigo !== 0) achadas.push(`${rotulo} falhou na main e no head (saída ${head[i].codigo})`);
   }
   return achadas;
 }
@@ -126,9 +129,10 @@ async function devolver(contexto, guardado) {
     await exigir(`devolver ${guardado.nome}`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', guardado.debNoAparelho], { sudo: true }));
     await devolverAConfiguracao(aparelho, guardado.nome);
     const depois = await impressaoDe(aparelho, guardado.nome);
-    return item(nome, depois === guardado.impressao ? 'passou' : 'falhou', depois === guardado.impressao ? 'versão, arquivos e configuração iguais aos de antes' : 'a impressão do pacote difere da de antes');
+    if (depois !== guardado.impressao) throw new Error('a impressão do pacote difere da de antes');
+    return item(nome, 'passou', 'versão, arquivos, configuração, chaves autorizadas e helper iguais aos de antes');
   } catch (erro) {
-    return item(nome, 'falhou', erro.message);
+    return item(nome, 'falhou', `${erro.message}; reserva mantida no iPhone`, { reservaPendente: true });
   }
 }
 

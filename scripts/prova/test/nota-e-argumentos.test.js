@@ -11,7 +11,7 @@ const passou = nome => ({ nome, origem: 'comum', estado: 'passou', detalhe: 'ok'
 const prDe = (corpo, extras = {}) => ({ numero: 7, head: sha('b'), corpo, roteiro: null, plataformasPedidas: ['mac'], anteriores: {}, ...extras });
 const comRoteiro = (plataformas, anteriores = {}) => prDe(corpoComRoteiro([['A', 'node --version']], plataformas.join(', ')), { roteiro: { plataformas, itens: [] }, plataformasPedidas: plataformas, anteriores });
 
-test('prepararANota: total só quando todos os itens passaram em todas as plataformas pedidas, e o check aceita a nota', () => {
+test('prepararANota: o Mac passando dá cobertura total e o check aceita a nota', () => {
   const pr = comRoteiro(['mac']);
   const resultado = prepararANota({ pr, plataforma: 'mac', itens: [passou('A'), passou('B')], data: '20261130', main: sha('a') });
   assert.equal(resultado.cobertura, 'total');
@@ -19,18 +19,17 @@ test('prepararANota: total só quando todos os itens passaram em todas as plataf
   assert.equal(faltaDaProva(corpo, pr.head), null);
 });
 
-test('prepararANota: windows pedido e não rodou deixa a cobertura parcial; com o windows já provado fecha total', () => {
+test('prepararANota: Windows passando sozinho não substitui o Mac, mesmo quando for a única plataforma listada', () => {
   const itens = [passou('A')];
-  const sozinha = prepararANota({ pr: comRoteiro(['mac', 'windows']), plataforma: 'mac', itens, data: '20261130', main: sha('a') });
-  assert.equal(sozinha.cobertura, 'parcial');
-  assert.deepEqual(sozinha.faltou, ['plataforma windows (não rodou)']);
-  const junto = prepararANota({ pr: comRoteiro(['mac', 'windows'], { windows: 'PASSOU' }), plataforma: 'mac', itens, data: '20261130', main: sha('a') });
-  assert.equal(junto.cobertura, 'total');
-  assert.match(junto.nota, /Plataforma windows: PASSOU/);
+  const resultado = prepararANota({ pr: comRoteiro(['windows']), plataforma: 'windows', itens, data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'parcial');
+  assert.deepEqual(resultado.faltou, ['plataforma mac (não rodou)']);
+  assert.match(resultado.nota, /Plataforma windows: PASSOU/);
 });
 
-test('prepararANota: windows rodado sem ser pedido é registrado e não bloqueia', () => {
-  const resultado = prepararANota({ pr: comRoteiro(['mac'], { mac: 'PASSOU' }), plataforma: 'windows', itens: [{ ...passou('A'), estado: 'falhou' }], data: '20261130', main: sha('a') });
+test('prepararANota: Windows pedido é registrado e nunca bloqueia, mesmo em caso de falha', () => {
+  const itens = [{ ...passou('A'), estado: 'falhou', detalhe: 'operação BLOQUEADA' }];
+  const resultado = prepararANota({ pr: comRoteiro(['mac', 'windows'], { mac: 'PASSOU' }), plataforma: 'windows', itens, data: '20261130', main: sha('a') });
   assert.match(resultado.nota, /Plataforma windows: FALHOU/);
   assert.equal(resultado.cobertura, 'total');
 });
@@ -41,7 +40,7 @@ test('prepararANota: item que falhou ou foi pulado, ou PR sem o bloco, deixa a c
   assert.deepEqual(falhou.faltou, ['A: saiu com 1', 'plataforma mac (falhou)']);
   const semBloco = prepararANota({ pr: prDe(corpoSemRoteiro), plataforma: 'mac', itens: [passou('A')], data: '20261130', main: sha('a') });
   assert.equal(semBloco.cobertura, 'parcial');
-  assert.match(semBloco.faltou[0], /não tem a seção "Roteiro de prova"/);
+  assert.match(semBloco.faltou[0], /não tem o arquivo do roteiro de prova/);
 });
 
 test('prepararANota: a nota que cita NÃO COBERTO ou BLOQUEADA não sai como total', () => {

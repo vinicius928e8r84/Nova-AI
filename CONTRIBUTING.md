@@ -86,7 +86,7 @@ Uma exceção, conferida por máquina: um arquivo `.js`, `.mjs`, `.cjs` ou `.py`
 
 ## A prova real vem do lote
 
-O revisor faz a revisão de código e os testes. A prova real, no app e no aparelho, vem do lote: `node scripts/prova/lote.js mac` (ou `windows`) prova de uma vez as PRs abertas sem prova válida e a posta no head exato; o formato está em [`scripts/prova/README.md`](scripts/prova/README.md). Paridade Windows: até o dono decidir, a prova do Windows é registrada, mas só bloqueia quando a PR pede (`Plataformas: mac, windows`).
+O revisor faz a revisão de código e os testes. A prova real, no app e no aparelho, vem do lote: `node scripts/prova/lote.js mac` (ou `windows`) prova de uma vez as PRs abertas sem prova válida e a posta no head exato; o formato está em [`scripts/prova/README.md`](scripts/prova/README.md). A prova do Windows é registrada e nunca bloqueia o merge; só a prova no Mac e no iPhone, quando aplicável, bloqueia.
 
 ## Proteção da branch `main` (para quem administra o repositório)
 

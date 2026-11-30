@@ -16,9 +16,11 @@ A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.co
 1. A main e cada head são montados uma vez (`git clone` e um `git worktree` por head; o `node_modules` da main é reaproveitado quando o `package-lock.json` não mudou).
 2. O app abre com `NOVA_SMOKE_TEST=1`, pasta de dados, `HOME` e `TMPDIR` temporários. Passa quando a janela carrega e a pasta de dados do dono não muda.
 3. A tela principal carrega com o mesmo menu da main.
-4. Quando a PR toca `iphone/proxy`, `iphone/idioma`, `iphone/modelo` ou `iphone/camera`, para cada pacote tocado: guarda o pacote instalado (`.deb` remontado do aparelho, em `iphone/` da evidência) e a configuração; instala o pacote da main e depois o do head, rodando os comandos de `pacotes-do-iphone.json` (status, set, check e clear, onde o pacote os tem) e exigindo respostas iguais; faz respring e espera o SpringBoard voltar com outro pid; devolve o pacote anterior e confere que versão, arquivos e configuração voltaram iguais.
+4. Quando a PR toca `iphone/proxy`, `iphone/idioma`, `iphone/modelo` ou `iphone/camera`, para cada pacote tocado: guarda o pacote instalado (`.deb` remontado do aparelho, em `iphone/` da evidência) e a configuração; instala o pacote da main e depois o do head, rodando os comandos de `pacotes-do-iphone.json` (status, set, check e clear, onde o pacote os tem) e exigindo respostas iguais; faz respring e espera o SpringBoard voltar com outro pid; devolve o pacote anterior e confere a versão, os arquivos, a configuração, as chaves autorizadas e o helper de idioma. Se a restauração falhar, a reserva permanece no iPhone e o lote não volta a mexer no aparelho.
 
-## O bloco da PR: "Roteiro de prova"
+## O bloco versionado: "Roteiro de prova"
+
+Crie `scripts/prova/roteiros/<número-da-PR>.md` no commit da PR. O lote lê o arquivo do head exato; comandos no corpo da PR são ignorados. Revise o head antes de rodar o lote: a lista de programas não isola o código da conta que o executa.
 
 ```
 ## Roteiro de prova
@@ -29,13 +31,13 @@ Plataformas: mac, windows
 - Tela de câmera abre sem erro: `node --test test/cam-live/harness.test.js`
 ```
 
-- `Plataformas:` diz onde a prova é pedida (`mac` e `windows`; sem a linha, só `mac`). A cobertura só é `total` quando todos os itens passaram em todas as plataformas pedidas; a plataforma que não é pedida é registrada, mas não bloqueia.
+- `Plataformas:` indica onde se pretende rodar (`mac` e `windows`); a execução usa a plataforma passada na linha de comando. A cobertura só é `total` quando todos os itens do Mac, incluindo o iPhone quando aplicável, passam. O resultado do Windows é registrado e nunca bloqueia.
 - Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
-- Sem o bloco, roda só o comum e a cobertura sai `parcial`. PR de fora do repositório (fork) não tem o roteiro executado.
+- Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
 
 ## O que fica registrado
 
-Na PR, a seção "Prova real" leva `Plataforma mac: PASSOU`, `Plataforma windows: NÃO RODOU`, a tabela de itens e o que faltou. Um lote do windows lê o estado do mac nessa mesma seção, no mesmo head, e fecha a cobertura. Uma prova parcial que um revisor escreveu à mão para o mesmo head continua na seção, em citação.
+Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de itens do Mac e o que faltou para o merge. Os detalhes do Windows ficam na evidência local. Para registrar as duas plataformas pelo lote na mesma PR, rode Windows primeiro: a rodada do Mac fecha a cobertura e o lote não seleciona uma PR que já tem prova válida. Uma prova parcial que um revisor escreveu à mão para o mesmo head continua na seção, em citação.
 
 Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.json`, `itens/NN-nome.main.txt` e `.head.txt`, `tela-main.png`, `tela-head.png`, `nota.md`, `publicacao.txt`, o `corpo-anterior.md` da PR e, no iPhone, o `.deb` anterior de cada pacote.
 

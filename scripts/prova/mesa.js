@@ -11,7 +11,7 @@ const { executarOuFalhar } = require('./processo');
 const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
 const { abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
-const { rodarOsItensProprios } = require('./roteiro-proprio');
+const { rodarOsItensProprios, roteiroDoHead } = require('./roteiro-proprio');
 
 const carimbo = agora => agora.toISOString().replace(/[-:T]/g, '').slice(0, 14).replace(/^(\d{8})(\d{6})$/, '$1-$2');
 
@@ -49,7 +49,7 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
 async function fecharAMesa(mesa) {
   const { maquina, iphone } = mesa;
   try {
-    if (iphone.aparelho) await limparOAparelho(iphone.aparelho);
+    if (iphone.aparelho && !iphone.reservaPendente) await limparOAparelho(iphone.aparelho);
     await usarOsArquivos(maquina).remover([mesa.raiz]);
   } finally {
     maquina.destravar();
@@ -65,27 +65,34 @@ async function montarPacotes(maquina, clone, saida) {
 async function itensDoIphone({ mesa, pr, head, evidencia }) {
   const nomes = pacotesTocados(pr.arquivos);
   if (!nomes.length) return [];
-  if (!mesa.iphone.aparelho) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: mesa.iphone.motivo }];
+  const { iphone } = mesa;
+  const motivo = iphone.reservaPendente ? 'existe uma restauração do iPhone pendente' : iphone.motivo;
+  if (motivo) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: motivo }];
   const { maquina } = mesa;
   mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(maquina, mesa.main.pasta, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
   const debsDoHead = await montarPacotes(maquina, head.pasta, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
-  const contexto = { aparelho: mesa.iphone.aparelho, maquina, pasta: mesa.raiz, debs: { main: mesa.debsDaMain, head: debsDoHead }, evidencia };
-  return provarOIphone(contexto, nomes);
+  const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs: { main: mesa.debsDaMain, head: debsDoHead }, evidencia };
+  iphone.reservaPendente = true;
+  const itens = await provarOIphone(contexto, nomes);
+  iphone.reservaPendente = itens.some(item => item.reservaPendente);
+  return itens;
 }
 
 async function reunirOsItens(mesa, pr, evidencia) {
   const { maquina } = mesa;
   const pasta = maquina.caminho.join(mesa.raiz, `pr-${pr.numero}-dados`);
   const head = await montarOHead(maquina, mesa.main, pr);
+  const roteiro = await roteiroDoHead(maquina, head, pr.numero);
   const abertura = await abrirSemMexerNosDadosDoDono(maquina, head, pasta);
   await evidencia.guardarArquivo(mesa.fumaca.tela, 'tela-main.png');
   await evidencia.guardarArquivo(abertura.tela, 'tela-head.png');
   const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado: maquina.ambienteIsolado(pasta), main: mesa.main, head };
-  return [
+  const itens = [
     ...itensDoApp(mesa.fumaca, abertura),
     ...await itensDoIphone({ mesa, pr, head, evidencia }),
-    ...await rodarOsItensProprios(maquina, pr.roteiro, pastas),
+    ...await rodarOsItensProprios(maquina, roteiro, pastas),
   ];
+  return { itens, roteiro };
 }
 
 const itensQueNaoRodaram = erro => [{ nome: 'A prova da PR', origem: 'comum', estado: 'falhou', detalhe: `parou antes do fim: ${erro.message}` }];
@@ -94,7 +101,7 @@ async function itensDaPr(mesa, pr, evidencia) {
   try {
     return await reunirOsItens(mesa, pr, evidencia);
   } catch (erro) {
-    return itensQueNaoRodaram(erro);
+    return { itens: itensQueNaoRodaram(erro), roteiro: null };
   }
 }
 
@@ -105,12 +112,12 @@ function linhaSemRodar(pr, plataforma, faltou) {
 
 async function provarAPr(mesa, opcoes, dependencias, pr) {
   if (!pr.deConfianca) return linhaSemRodar(pr, opcoes.plataforma, ['PR de fora do repositório: o roteiro dela não roda aqui']);
-  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, pr.plataformasPedidas.filter(nome => pr.anteriores[nome] !== 'PASSOU').map(nome => `plataforma ${nome}`));
+  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, pr.anteriores.mac === 'PASSOU' ? [] : ['plataforma mac']);
   const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
-  const itens = await itensDaPr(mesa, pr, evidencia);
+  const { itens, roteiro } = await itensDaPr(mesa, pr, evidencia);
   evidencia.gravarItens(itens);
   evidencia.gravarTexto('corpo-anterior.md', pr.corpo);
-  const preparada = prepararANota({ pr, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit });
+  const preparada = prepararANota({ pr: { ...pr, roteiro }, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit });
   evidencia.gravarTexto('nota.md', preparada.nota);
   const publicacao = await publicarAProva({ pr, cobertura: preparada.cobertura, arquivoDaNota: path.join(evidencia.pasta, 'nota.md'), opcoes }, dependencias.rodarLocal);
   evidencia.gravarTexto('publicacao.txt', publicacao.saida);

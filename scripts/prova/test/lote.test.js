@@ -5,16 +5,18 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { executarOLote } = require('../lote');
+const { fecharAMesa } = require('../mesa');
 const { imprimirATabela } = require('../tabela');
 const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, falhaDoApp = [], falhaDoItem = [] }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [] }) {
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
   const maquina = criarMaquinaFalsa({
     commitDe: pasta => cabecas[numeroDoCaminho(pasta)] || sha('0'),
+    roteiroDe: pasta => roteiros[numeroDoCaminho(pasta)] || '',
     appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
   });
@@ -45,29 +47,32 @@ test('o lote pega o lock uma vez, monta a main uma vez e cada head uma vez, e n�
   assert.equal(heads.length, 2);
 });
 
-test('PR sem o bloco Roteiro de prova roda o comum e sai como parcial', async () => {
-  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+test('PR sem roteiro versionado roda só o comum, mesmo se o corpo pedir um comando', async () => {
+  const corpo = corpoComRoteiro([['Só no corpo', 'node --version']]);
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpo)] });
   const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
   assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
   assert.equal(argumentoDe(registros[0], '--head'), sha('b'));
   assert.ok(registros[0].args.includes('--publicar'));
-  assert.match(linhas[0].faltou.join(' '), /Roteiro de prova/);
+  assert.match(linhas[0].faltou.join(' '), /arquivo do roteiro de prova/);
+  assert.ok(!maquina.chamadas.some(chamada => chamada.argv.includes('--version')));
 });
 
-test('PR com o bloco e todos os itens passando só é total quando as plataformas pedidas passaram', async () => {
-  const soMac = prAberta(11, 'b', corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']]));
-  const comWindows = prAberta(12, 'c', corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'mac, windows'));
-  const { dependencias, registros } = montarAmbiente({ prs: [soMac, comWindows] });
+test('PR com roteiro no head e Mac passando tem cobertura total, mesmo com Windows pedido', async () => {
+  const pr = prAberta(12, 'c', corpoSemRoteiro);
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'mac, windows');
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [pr], roteiros: { 12: roteiro } });
   const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
-  assert.deepEqual(registros.map(registro => argumentoDe(registro, '--cobertura')), ['total', 'parcial']);
-  assert.deepEqual(linhas[1].faltou, ['plataforma windows (não rodou)']);
-  assert.equal(linhas[0].estados.mac, 'PASSOU');
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.deepEqual(linhas[0].faltou, []);
+  assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
+  assert.ok(maquina.chamadas.some(({ argv }) => argv.includes(`${sha('c')}:scripts/prova/roteiros/12.md`)));
 });
 
 test('falha numa PR não para o lote: as outras seguem e a tabela diz o que faltou', async () => {
   const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']]);
   const prs = [prAberta(11, 'b', roteiro), prAberta(12, 'c', roteiro), prAberta(13, 'd', roteiro)];
-  const { dependencias, registros } = montarAmbiente({ prs, falhaDoApp: [12], falhaDoItem: [13] });
+  const { dependencias, registros } = montarAmbiente({ prs, roteiros: { 11: roteiro, 12: roteiro, 13: roteiro }, falhaDoApp: [12], falhaDoItem: [13] });
   const resultado = await executarOLote(opcoesDoMac(), dependencias);
   assert.deepEqual(resultado.linhas.map(linha => linha.estados.mac), ['PASSOU', 'FALHOU', 'FALHOU']);
   assert.deepEqual(registros.map(registro => argumentoDe(registro, '--cobertura')), ['total', 'parcial', 'parcial']);
@@ -113,7 +118,7 @@ test('PR de fora do repositório não roda o roteiro dela', async () => {
 
 test('item do roteiro com programa fora da lista não roda e reprova', async () => {
   const roteiro = corpoComRoteiro([['Baixa e roda', 'curl http://exemplo.invalido']]);
-  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', roteiro)] });
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], roteiros: { 11: roteiro } });
   const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
   assert.match(linhas[0].faltou[0], /o programa "curl" não está entre/);
   assert.ok(!maquina.chamadas.some(chamada => chamada.argv[0] === 'curl'));
@@ -125,6 +130,18 @@ test('a pasta temporária da rodada é apagada no fim, e só ela', async () => {
   const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
   assert.equal(remocoes.length, 1);
   assert.deepEqual(remocoes[0].argv.slice(3), ['/tmp/nova-lote-20261130-120000']);
+});
+
+test('fecharAMesa: uma restauração pendente preserva a reserva remota', async () => {
+  const maquina = criarMaquinaFalsa();
+  const removidos = [];
+  const aparelho = { pasta: '/var/mobile/.nova-lote', ssh: async argv => removidos.push(argv) };
+  const raiz = '/tmp/nova-lote-teste';
+  await fecharAMesa({ iphone: { aparelho, reservaPendente: true }, maquina, raiz });
+  assert.deepEqual(removidos, []);
+  await fecharAMesa({ iphone: { aparelho, reservaPendente: false }, maquina, raiz });
+  assert.deepEqual(removidos, [['rm', '-rf', aparelho.pasta]]);
+  assert.equal(maquina.travas.destravou, 2);
 });
 
 test('a tabela final traz PR, head, mac, windows e o que faltou', () => {

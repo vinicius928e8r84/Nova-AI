@@ -64,6 +64,9 @@ test('diferencas: compara código de saída, saída e erro comando a comando', (
   const igual = { comando: 'a b c', codigo: 0, saida: 'x', erro: '' };
   assert.deepEqual(diferencas([igual], [{ ...igual }]), []);
   assert.deepEqual(diferencas([igual], [{ ...igual, saida: 'y' }]), ['comando 1 (a b c) respondeu diferente']);
+  assert.deepEqual(diferencas([igual], [{ ...igual, codigo: 1 }]), ['comando 1 (a b c) respondeu diferente']);
+  const falhou = { ...igual, codigo: 1, erro: 'sem conexão' };
+  assert.deepEqual(diferencas([falhou], [falhou]), ['comando 1 (a b c) falhou na main e no head (saída 1)']);
   assert.deepEqual(diferencas([igual], []), ['comando 1 (a b c) respondeu diferente']);
 });
 
@@ -72,6 +75,8 @@ test('preverificar: o iPhone que não responde ao ssh vira motivo, sem exceção
   assert.deepEqual(await preverificar(mudo), { ok: false, detalhe: 'o iPhone não respondeu ao ssh: Connection refused' });
   const vivo = { ssh: async () => ({ codigo: 0, saida: 'iPhone10,2\n', erro: '' }), pasta: '/x' };
   assert.deepEqual(await preverificar(vivo), { ok: true, detalhe: 'iPhone10,2' });
+  const ocupado = { ...vivo, ssh: async argv => (argv[0] === 'mkdir' ? { ...pronto, codigo: 1 } : pronto) };
+  assert.match((await preverificar(ocupado)).detalhe, /nenhuma reserva existente foi alterada/);
 });
 
 test('provarOIphone: instala a main e o head, compara, respring e devolve o estado anterior (impressão igual)', async () => {
@@ -129,6 +134,7 @@ test('provarOIphone: o aparelho que não volta igual é reprovado em "volta ao e
   const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
   assert.equal(itens.at(-1).estado, 'falhou');
   assert.match(itens.at(-1).detalhe, /difere da de antes/);
+  assert.equal(itens.at(-1).reservaPendente, true);
   assert.equal(estado.versao, 'antes');
 });
 

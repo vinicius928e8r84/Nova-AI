@@ -16,11 +16,11 @@ function plataformasDaRodada(pr, plataforma, itens) {
   return { ...doLote, [plataforma]: itens.length ? estadoDaPlataforma(itens) : doLote[plataforma] };
 }
 
-function oQueFaltou(pr, estados, itens) {
-  const faltas = itens.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`);
-  const semBloco = pr.roteiro ? [] : ['a PR não tem a seção "Roteiro de prova": só o roteiro comum rodou'];
-  const plataformas = pr.plataformasPedidas.filter(nome => estados[nome] !== 'PASSOU').map(nome => `plataforma ${nome} (${estados[nome].toLowerCase()})`);
-  return [...faltas, ...semBloco, ...plataformas];
+function oQueFaltou(pr, estados, itensDoMac) {
+  const faltas = itensDoMac.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`);
+  const semBloco = pr.roteiro ? [] : ['o head não tem o arquivo do roteiro de prova: só o roteiro comum rodou'];
+  const mac = estados.mac === 'PASSOU' ? [] : [`plataforma mac (${estados.mac.toLowerCase()})`];
+  return [...faltas, ...semBloco, ...mac];
 }
 
 const celula = texto => String(texto).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
@@ -42,16 +42,17 @@ function registroAnterior(corpo, head) {
 }
 
 function montarANota({ pr, plataforma, itens, data, main, estados }) {
-  const faltou = oQueFaltou(pr, estados, itens);
+  const itensDoMac = plataforma === 'mac' ? itens : [];
+  const faltou = oQueFaltou(pr, estados, itensDoMac);
   const anterior = registroAnterior(pr.corpo, pr.head);
   return [
     `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}.`,
     '',
     ...PLATAFORMAS.map(nome => `Plataforma ${nome}: ${estados[nome]}`),
     '',
-    tabelaDeItens(itens),
+    plataforma === 'mac' ? tabelaDeItens(itens) : 'O resultado do Windows é informativo; os detalhes estão na evidência local.',
     '',
-    faltou.length ? `O que faltou: ${faltou.join('; ')}.` : 'O que faltou: nada, todos os itens passaram nas plataformas pedidas.',
+    faltou.length ? `O que faltou: ${faltou.join('; ')}.` : 'O que faltou para o merge: nada; o Mac passou.',
     `A evidência (main e head, item a item) está em ~/Nova-AI-reservas/${data}-lote/${pr.numero}/ na máquina que rodou o lote.`,
     ...(anterior ? ['', 'Registro anterior desta seção (mantido):', ...anterior.split('\n').map(linha => `> ${linha}`)] : []),
   ].join('\n');
@@ -59,8 +60,7 @@ function montarANota({ pr, plataforma, itens, data, main, estados }) {
 
 function decidirACobertura(pr, estados, itens) {
   if (!pr.roteiro) return 'parcial';
-  const todasPassaram = pr.plataformasPedidas.every(nome => estados[nome] === 'PASSOU');
-  return todasPassaram && itens.length > 0 ? 'total' : 'parcial';
+  return estados.mac === 'PASSOU' && itens.length > 0 ? 'total' : 'parcial';
 }
 
 function prepararANota(entrada) {
@@ -70,7 +70,8 @@ function prepararANota(entrada) {
   const nota = montarANota(dados);
   const marca = total && marcaDeProvaParcial(nota);
   const aviso = marca ? `\n\nA nota cita "${marca}", e isso é cobertura parcial.` : '';
-  return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou: oQueFaltou(entrada.pr, estados, entrada.itens) };
+  const itensDoMac = entrada.plataforma === 'mac' ? entrada.itens : [];
+  return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou: oQueFaltou(entrada.pr, estados, itensDoMac) };
 }
 
 module.exports = { MARCA_DO_LOTE, estadoDaPlataforma, prepararANota };

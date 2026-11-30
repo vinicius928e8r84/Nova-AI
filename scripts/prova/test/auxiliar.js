@@ -41,7 +41,16 @@ const ehNode = (argv, segundo) => argv[0] === 'node' && argv[1] === segundo;
 
 const PRONTO = { codigo: 0, saida: '', erro: '' };
 
-const respostasDoGit = (argv, _, configuracao) => (argv.includes('rev-parse') ? { ...PRONTO, saida: `${configuracao.commitDe(argv[2])}\n` } : null);
+const RESPOSTAS_DO_GIT = {
+  'rev-parse': (argv, configuracao) => `${configuracao.commitDe(argv[2])}\n`,
+  'ls-tree': (argv, configuracao) => configuracao.roteiroDe(argv[2]) ? `${argv.at(-1)}\n` : '',
+  show: (argv, configuracao) => configuracao.roteiroDe(argv[2]),
+};
+
+function respostasDoGit(argv, _, configuracao) {
+  const responder = argv[0] === 'git' ? RESPOSTAS_DO_GIT[argv[3]] : null;
+  return responder ? { ...PRONTO, saida: responder(argv, configuracao) } : null;
+}
 
 const respostasDoNodeComScript = (argv, opcoes, configuracao) => (ehNode(argv, '-e') ? respostaDoNode(argv, opcoes, configuracao) : null);
 
@@ -59,7 +68,7 @@ function responder(argv, opcoes, configuracao) {
 function criarMaquinaFalsa(configuracao = {}) {
   const chamadas = [];
   const travas = { travou: 0, destravou: 0 };
-  const completa = { commitDe: () => sha('0'), semResultado: () => false, appFalha: () => false, itemFalha: () => false, ...configuracao };
+  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, appFalha: () => false, itemFalha: () => false, ...configuracao };
   const maquina = {
     nome: 'mac',
     caminho: path.posix,

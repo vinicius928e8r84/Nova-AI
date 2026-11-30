@@ -1,6 +1,18 @@
 'use strict';
 
+const { git } = require('./arquivos-da-maquina');
+const { lerRoteiro } = require('./roteiro-da-pr');
+
 const TEMPO_DO_ITEM = 900000;
+async function roteiroDoHead(maquina, head, numero) {
+  const caminho = `scripts/prova/roteiros/${numero}.md`;
+  const arquivo = await git(maquina, head.pasta, ['ls-tree', '--name-only', head.commit, '--', caminho]);
+  if (!arquivo.saida.trim()) return null;
+  const conteudo = await git(maquina, head.pasta, ['show', `${head.commit}:${caminho}`]);
+  const roteiro = lerRoteiro(conteudo.saida);
+  if (!roteiro || !roteiro.itens.length) throw new Error(`roteiro vazio ou inválido em ${caminho}`);
+  return roteiro;
+}
 
 async function rodarNoCheckout(maquina, argv, ambiente) {
   const resposta = await maquina.executar(argv, { cwd: ambiente.pasta, env: ambiente.env, tempo: TEMPO_DO_ITEM });
@@ -25,4 +37,4 @@ async function rodarOsItensProprios(maquina, roteiro, pastas) {
   return itens;
 }
 
-module.exports = { rodarOsItensProprios };
+module.exports = { rodarOsItensProprios, roteiroDoHead };
