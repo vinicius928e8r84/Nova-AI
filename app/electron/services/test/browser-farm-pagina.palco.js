@@ -42,16 +42,27 @@ function responderALeituraDoEmail(ambiente) {
   return ambiente.cena.email;
 }
 
+function responderAosAvisos(ambiente) {
+  if (ambiente.cena.avisosLancam) throw new Error(ambiente.cena.avisosLancam);
+  return false;
+}
+
+function responderAARolagem(ambiente) {
+  if (ambiente.cena.rolagemLanca) throw new Error(ambiente.cena.rolagemLanca);
+  return undefined;
+}
+
 const RESPOSTAS_POR_TIPO = {
   'detectar-email': responderALeituraDoEmail,
-  'fechar-avisos': () => false,
+  'fechar-avisos': responderAosAvisos,
+  rolagem: responderAARolagem,
   acao: responderAAcao,
 };
 
 function rodarScript(ambiente, origem, argumento) {
   if (typeof argumento === 'function') {
     ambiente.anotar(origem, '<função>');
-    return undefined;
+    return responderAARolagem(ambiente);
   }
   const tipo = tipoDoScript(argumento);
   ambiente.anotar(origem, tipo, tipo === 'rolagem' ? argumento : resumoDoTexto(argumento));
@@ -91,6 +102,7 @@ function contextoFalso(ambiente) {
     on: (evento, funcao) => { ambiente.anotar('contexto.on', evento); ouvintes[evento] = funcao; },
     close: async () => {
       ambiente.anotar('contexto.close');
+      if (ambiente.cena.fecharContextoFalha) throw new Error(ambiente.cena.fecharContextoFalha);
       if (ouvintes.close) ouvintes.close();
     },
   };
@@ -177,7 +189,10 @@ function conteudoDaJanelaFalso(ambiente) {
     on: (evento, funcao) => { ambiente.anotar('webContents.on', evento); guardar(evento, funcao); },
     once: (evento, funcao) => { ambiente.anotar('webContents.once', evento); guardar(evento, funcao); },
     executeJavaScript: async texto => rodarScript(ambiente, 'webContents.executeJavaScript', texto),
-    stop: () => { ambiente.anotar('webContents.stop'); },
+    stop: () => {
+      ambiente.anotar('webContents.stop');
+      if (ambiente.cena.pararCargaFalha) throw new Error(ambiente.cena.pararCargaFalha);
+    },
   };
 }
 
@@ -188,8 +203,21 @@ function classeDaJanela(ambiente) {
       ambiente.anotar('BrowserWindow', { ...opcoes, webPreferences: { ...opcoes.webPreferences, session: '<sessão>' } });
       this.ouvintes = {};
       this.destruida = false;
-      this.webContents = conteudoDaJanelaFalso(ambiente);
+      this.guardarOConteudo(conteudoDaJanelaFalso(ambiente));
       ambiente.janelas.push(this);
+    }
+
+    guardarOConteudo(conteudo) {
+      if (!ambiente.cena.conteudoDaJanelaDestruidaLanca) {
+        this.webContents = conteudo;
+        return;
+      }
+      Object.defineProperty(this, 'webContents', {
+        get: () => {
+          if (this.destruida) throw new Error('Object has been destroyed');
+          return conteudo;
+        },
+      });
     }
 
     on(evento, funcao) { this.ouvintes[evento] = funcao; }
@@ -309,19 +337,45 @@ function relogioFalso(ambiente) {
   return () => desfazer.reverse().forEach(refazer => refazer());
 }
 
+function datasFalsas(ambiente) {
+  const DataReal = Date;
+  return class DataFalsa extends DataReal {
+    toLocaleString() {
+      ambiente.datas += 1;
+      return `<data ${ambiente.datas}>`;
+    }
+
+    toLocaleTimeString() {
+      return '<hora>';
+    }
+  };
+}
+
 function ajustarOProcesso(ambiente) {
   const desfazer = [
     substituir(Math, 'random', () => { ambiente.sorteios += 1; return ambiente.sortear(); }),
     substituir(crypto, 'randomBytes', tamanho => Buffer.alloc(tamanho, 7)),
     relogioFalso(ambiente),
   ];
+  if (ambiente.cena.datasFalsas) desfazer.push(substituir(global, 'Date', datasFalsas(ambiente)));
   return () => desfazer.reverse().forEach(refazer => refazer());
+}
+
+function dispararOsGatilhos(ambiente, partes) {
+  (ambiente.cena.gatilhos || []).forEach((gatilho, posicao) => {
+    if (ambiente.gatilhosUsados.has(posicao) || !gatilho.quando(partes)) return;
+    ambiente.gatilhosUsados.add(posicao);
+    gatilho.fazer(ambiente);
+  });
 }
 
 function criarAmbiente(cena) {
   const pastaDeDados = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-farm-pagina-'));
-  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], contextos: [], canais: {}, lancamentos: 0, sessoes: {}, sorteios: 0, sortear: semente() };
-  ambiente.anotar = (...partes) => ambiente.chamadas.push(partes);
+  const ambiente = { cena, pastaDeDados, chamadas: [], janelas: [], contextos: [], canais: {}, lancamentos: 0, sessoes: {}, sorteios: 0, datas: 0, gatilhosUsados: new Set(), sortear: semente() };
+  ambiente.anotar = (...partes) => {
+    ambiente.chamadas.push(partes);
+    dispararOsGatilhos(ambiente, partes);
+  };
   return ambiente;
 }
 
@@ -360,6 +414,7 @@ async function encenar(cena) {
     esquecerOsModulosDoFarm();
     const Servico = require('../browserFarmService');
     const servico = new Servico(null);
+    ambiente.servico = servico;
     servico.profiles = JSON.parse(JSON.stringify(cena.perfis));
     resultado = await cena.roteiro({ servico, ambiente });
     perfis = situacaoDosPerfis(servico);
@@ -374,4 +429,6 @@ async function encenar(cena) {
   return registro;
 }
 
-module.exports = { encenar, tratadoresDeLogin };
+const rodarUmPerfilDaCorrida = (servico, perfil, { endereco, acao, atraso, comentario }, runId) => servico._runSingleProfile(perfil, endereco, acao, atraso, comentario, runId);
+
+module.exports = { encenar, tratadoresDeLogin, rodarUmPerfilDaCorrida };
