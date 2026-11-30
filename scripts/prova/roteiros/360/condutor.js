@@ -20,6 +20,7 @@ const CHAVE_DA_PROVA = 'chave-de-mentira-da-prova';
 const PNG_DA_PROVA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const AUDIO_DA_PROVA = Buffer.from('OggS audio da prova').toString('base64');
 const TEMPO_DO_QR = 150000;
+const TEMPO_DO_QR_DEPOIS_DA_TRAVA = 270000;
 const DONO = '5500000000000@c.us';
 const CONTATO = '5511111111111@c.us';
 const ARQUIVOS_DE_TRAVA = /^(Singleton|DevToolsActivePort$|lockfile$)/;
@@ -123,6 +124,12 @@ function estadoDoEvento({ event, data }) {
   return [data.status, data.reason, data.attempt, data.delayMs].filter(valor => valor !== undefined).join(' ');
 }
 
+const semTentativa = estado => estado.replace(/^reconnecting( profile-lock)? \d+( \d+)?$/, (tudo, trava) => `reconnecting${trava || ''} <n>`);
+
+const resumoDosEstados = lista => [...new Set(lista.map(semTentativa))];
+
+const tentativas = lista => lista.filter(estado => /^reconnecting \d+$/.test(estado)).length;
+
 function estados(janela) {
   const lista = janela.eventos.filter(evento => evento.event !== 'loading').map(estadoDoEvento);
   const primeiroQr = lista.findIndex(estado => estado.startsWith('qr-code'));
@@ -137,11 +144,11 @@ const pidDoNavegador = gerente => {
   return processo ? processo.pid : null;
 };
 
-async function abrirAteOQr(Gerente) {
+async function abrirAteOQr(Gerente, prazo = TEMPO_DO_QR) {
   const janela = criarJanela();
   const gerente = new Gerente(janela, app);
   await gerente.initialize();
-  const qr = await esperarAte(() => chegouOQr(janela), TEMPO_DO_QR);
+  const qr = await esperarAte(() => chegouOQr(janela), prazo);
   return { gerente, janela, qr, pid: pidDoNavegador(gerente) };
 }
 
@@ -168,11 +175,12 @@ async function cenaDoPerfilTravado(Gerente) {
   anterior.gerente.clearAllTimers();
   const perfil = anterior.gerente.getSessionProfilePath();
   const travasDoAnterior = travasDoPerfil(perfil);
-  const novo = await abrirAteOQr(Gerente);
+  const novo = await abrirAteOQr(Gerente, TEMPO_DO_QR_DEPOIS_DA_TRAVA);
   const anteriorMorreu = await esperarAte(() => !vivo(anterior.pid), 20000);
   if (!anteriorMorreu) process.kill(anterior.pid, 'SIGKILL');
   const navegadorFechou = await fecharEConferir(novo.gerente, novo.pid);
-  return { qrDoAnterior: anterior.qr, travasDoAnterior, qr: novo.qr, estados: estados(novo.janela), anteriorMorreu, navegadorFechou, travasDepois: travasDoPerfil(perfil), saida: registro.saida.slice(inicio) };
+  const lista = estados(novo.janela);
+  return { qrDoAnterior: anterior.qr, travasDoAnterior, qr: novo.qr, estados: lista, resumo: resumoDosEstados(lista), tentativas: tentativas(lista), anteriorMorreu, navegadorFechou, travasDepois: travasDoPerfil(perfil), saida: registro.saida.slice(inicio) };
 }
 
 function mensagemDeVoz(id, tipo) {

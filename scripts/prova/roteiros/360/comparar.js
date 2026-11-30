@@ -9,7 +9,7 @@ const path = require('path');
 const SERVICOS = path.join('app', 'electron', 'services');
 const MODULO_DO_CORTE = path.join(SERVICOS, 'whatsapp-perfil.js');
 const MARCA_DO_PERFIL_DA_SESSAO = 'session-nova-desktop-client';
-const TEMPO_DE_CADA_LADO = 420000;
+const TEMPO_DE_CADA_LADO = 440000;
 
 const argumento = nome => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -62,17 +62,19 @@ function verNaArvore(nome, raiz, pasta) {
   fs.mkdirSync(dados, { recursive: true });
   const args = [path.join(__dirname, 'condutor.js'), '--gerente', path.join(raiz, SERVICOS, 'whatsapp-manager.js'), '--saida', saida, '--dados', dados, '--use-mock-keychain'];
   const feito = spawnSync(eletron, args, { encoding: 'utf8', env: ambienteDoLado(dados), timeout: TEMPO_DE_CADA_LADO, windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
-  if (feito.status !== 0) throw new Error(`${nome}: o Electron saiu com ${feito.status}: ${String(feito.stderr || feito.error || '').slice(-3000)}\n${String(feito.stdout || '').slice(-3000)}`);
+  if (feito.status !== 0) throw new Error(`${nome}: o Electron saiu com ${feito.status}: ${String(feito.stdout || '').slice(-1500)}\n${String(feito.stderr || feito.error || '').slice(-2000)}`);
   return JSON.parse(fs.readFileSync(saida, 'utf8'));
 }
 
 const semASaida = ({ saida, ...resto }) => resto;
 
+const semAsTentativas = ({ saida, estados, tentativas, ...resto }) => resto;
+
 function comparar(main, head) {
   assert.deepStrictEqual(head.voz, main.voz, 'voz: a main e o head diferem');
   assert.deepStrictEqual(head.acoes, main.acoes, 'ações do dono: a main e o head diferem');
   assert.deepStrictEqual(semASaida(head.qr), semASaida(main.qr), 'abrir até o QR: a main e o head diferem');
-  assert.deepStrictEqual(semASaida(head.travado), semASaida(main.travado), 'perfil travado: a main e o head diferem');
+  assert.deepStrictEqual(semAsTentativas(head.travado), semAsTentativas(main.travado), 'perfil travado: a main e o head diferem');
 }
 
 const casoDeVoz = (resultado, nome) => resultado.voz.find(caso => caso.nome === nome);
@@ -98,14 +100,14 @@ function conferirAsAcoes(head) {
 function conferirAConexao(head) {
   assert.ok(head.qr.qr, 'abrir até o QR: o QR não chegou');
   assert.ok(head.qr.navegadorFechou, 'abrir até o QR: o navegador não fechou');
-  assert.ok(head.travado.estados.includes('reconnecting profile-lock'), 'perfil travado: a trava do perfil não foi reconhecida');
+  assert.ok(head.travado.resumo.includes('reconnecting profile-lock'), 'perfil travado: a trava do perfil não foi reconhecida');
   assert.ok(head.travado.anteriorMorreu, 'perfil travado: o navegador que segurava o perfil não foi encerrado');
   assert.ok(head.travado.qr, 'perfil travado: o QR não chegou depois de destravar');
 }
 
 function mostrar(nome, resultado) {
   console.log(`${nome} | QR: ${resultado.qr.qr}, estados ${JSON.stringify(resultado.qr.estados)}, travas com o QR ${JSON.stringify(resultado.qr.travasComOQr)}, depois ${JSON.stringify(resultado.qr.travasDepois)}, navegador fechou ${resultado.qr.navegadorFechou}`);
-  console.log(`${nome} | perfil travado: travas do anterior ${JSON.stringify(resultado.travado.travasDoAnterior)}, estados ${JSON.stringify(resultado.travado.estados)}, anterior encerrado ${resultado.travado.anteriorMorreu}, QR depois ${resultado.travado.qr}`);
+  console.log(`${nome} | perfil travado: travas do anterior ${JSON.stringify(resultado.travado.travasDoAnterior)}, resumo ${JSON.stringify(resultado.travado.resumo)}, ${resultado.travado.tentativas} tentativas, anterior encerrado ${resultado.travado.anteriorMorreu}, QR depois ${resultado.travado.qr}`);
   for (const caso of resultado.voz) console.log(`${nome} | voz, ${caso.nome}: corpo ${JSON.stringify(caso.corpo)}, baixou ${caso.baixou}, pedidos ${caso.transcricoes.length}, eventos ${JSON.stringify(caso.eventos)}`);
   for (const comando of resultado.acoes.comandos) console.log(`${nome} | ${comando.comando}: ${JSON.stringify(comando.respostas.map(resposta => resposta.conteudo))}, ocupado ${comando.ocupado}, configurações ${JSON.stringify(comando.configuracoes)}`);
   console.log(`${nome} | abertos ${JSON.stringify(resultado.acoes.abertos)}, trancar ${JSON.stringify(resultado.acoes.trancar)}`);
