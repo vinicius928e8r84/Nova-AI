@@ -6,6 +6,7 @@ const { app } = require('electron');
 const { chromium, firefox } = require('playwright');
 const { ehCelular } = require('./farm-perfil');
 const { parseProxy } = require('./farm-rede');
+const { SCRIPT_FURTIVO } = require('./farm-scripts-da-pagina');
 
 const METODO_DO_EXECUTAVEL = {
   chrome: 'getChromeExecutablePath',
@@ -144,6 +145,11 @@ function lancarONavegador(lancamento, geografia) {
   return navegador.lancador.launchPersistentContext(pasta, opcoesDoLancamento(lancamento, { tamanho, geografia, proxy }));
 }
 
+async function injetarOsScriptsDeInicio(farm, perfil, contexto) {
+  await contexto.addInitScript(farm.getStealthSpoofScript(perfil)).catch(() => {});
+  await contexto.addInitScript(SCRIPT_FURTIVO).catch(() => {});
+}
+
 async function tentarTresVezes(farm, perfilId, tentar) {
   let ultimoErro = null;
   for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
@@ -157,4 +163,4 @@ async function tentarTresVezes(farm, perfilId, tentar) {
   return { valor: null, ultimoErro };
 }
 
-module.exports = { escolherNavegador, novoLancamento, prepararAPasta, geografiaDoPerfil, lancarONavegador, tentarTresVezes };
+module.exports = { escolherNavegador, novoLancamento, prepararAPasta, geografiaDoPerfil, lancarONavegador, injetarOsScriptsDeInicio, tentarTresVezes };

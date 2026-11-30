@@ -1,4 +1,5 @@
 'use strict';
+const { rodarUmPerfilDaCorrida } = require('./browser-farm-pagina.palco');
 
 const PERFIL_NO_PLAYWRIGHT = { id: 'profile_01', name: 'Profile 01', platform: 'windows', browser: 'chrome', ua: 'UA-DE-TESTE', screenResolution: '800x600', windowMode: 'custom' };
 const PERFIL_NA_JANELA = { ...PERFIL_NO_PLAYWRIGHT, browser: 'aloha' };
@@ -26,7 +27,7 @@ const preparar = servico => {
 
 const correr = ({ endereco = ENDERECOS[0], acao = 'like', atraso = 3, comentario }) => async ({ servico }) => {
   preparar(servico);
-  return servico._runSingleProfile(servico.profiles[0], endereco, acao, atraso, comentario, 'corrida-1');
+  return rodarUmPerfilDaCorrida(servico, servico.profiles[0], { endereco, acao, atraso, comentario }, 'corrida-1');
 };
 
 const cenaDaCorrida = (caminho, { nome, argumentos = {}, mudancaDoPerfil = {}, ...extras }) => ({
