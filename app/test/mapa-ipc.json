@@ -17,9 +17,9 @@
     "app/electron/services/browser-manager.js": 46,
     "app/electron/services/browserFarmService.js": 10,
     "app/electron/services/cam-live-service.js": 11,
-    "app/electron/services/idioma-ipc.js": 6,
+    "app/electron/services/idioma-ipc.js": 5,
     "app/electron/services/inventory-manager.js": 33,
-    "total": 343
+    "total": 342
   },
   "canais": [
     "handle antigravity:cancel",
@@ -309,7 +309,6 @@
     "handle spoofer:respring-iphone",
     "handle spoofer:revert-language",
     "handle spoofer:revert-locale",
-    "handle spoofer:set-language",
     "handle spoofer:set-location",
     "handle spoofer:stop-gps",
     "handle spoofer:verify-profile",
@@ -710,8 +709,7 @@
       "handle spoofer:get-language",
       "handle spoofer:list-language-apps",
       "handle spoofer:respring-iphone",
-      "handle spoofer:revert-language",
-      "handle spoofer:set-language"
+      "handle spoofer:revert-language"
     ],
     "app/electron/services/inventory-manager.js": [
       "handle inventory:activate-cloud",
@@ -1104,7 +1102,6 @@
     "spoofer:generate-random",
     "spoofer:list-language-apps",
     "spoofer:respring-iphone",
-    "spoofer:set-language",
     "start-autonomous-download",
     "studio:boot-engine",
     "studio:execute-edit",

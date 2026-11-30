@@ -201,6 +201,7 @@ test('applyLanguage: recusas na ordem tag, domínio, confirmação, helper e loc
   const erroDaTag = { success: false, error: 'idioma inválido: informe algo como pt-BR ou en-US' };
   assert.deepStrictEqual(await a.h.applyLanguage(), erroDaTag);
   assert.deepStrictEqual(await a.h.applyLanguage({ language: 'p' }), erroDaTag);
+  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true }), erroDaTag);
   assert.deepStrictEqual(await a.h.applyLanguage({ language: 'pt-BR', domain: 'z' }), { success: false, error: 'domínio inválido' });
   assert.deepStrictEqual(await a.h.applyLanguage({ language: 'pt-BR', confirmGlobal: 'sim' }), {
     success: false, precisaConfirmar: true, avisos: [AVISO_GLOBAL, AVISO_RESPRING], error: 'confirmar antes de aplicar no aparelho inteiro',

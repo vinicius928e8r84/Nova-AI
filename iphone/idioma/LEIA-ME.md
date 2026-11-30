@@ -97,9 +97,8 @@ Códigos de saída: `0` ok · `2` uso/argumento · `3` `novalanguage` não insta
 Registrados por `app/electron/services/idioma-ipc.js`, que o `main.js` do app já carrega:
 
 - `spoofer:get-language({ domain })` → `{ success, domain, language, nome, locale, override, disco, discoCombina, avisos[] }`
-- `spoofer:apply-language({ tag, domain, respring, locale, confirmGlobal })` → `{ success, aplicado, confirmed, respring, avisos[], error }`
+- `spoofer:apply-language({ language, domain, respring, locale, confirmGlobal })` → `{ success, aplicado, confirmed, respring, avisos[], error }`
   - **domínio `global` exige `confirmGlobal: true`**; sem isso devolve `{ success:false, precisaConfirmar:true, avisos:[...] }` e **não executa nada**.
-- `spoofer:set-language` → alias do `apply-language` (o Frontend tinha pedido esse nome).
 - `spoofer:revert-language({ domain, respring })`
 - `spoofer:respring-iphone()`
 
