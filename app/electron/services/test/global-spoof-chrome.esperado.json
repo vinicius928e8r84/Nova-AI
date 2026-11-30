@@ -69,8 +69,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -266,8 +265,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -463,8 +461,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -664,8 +661,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -865,8 +861,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1066,8 +1061,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1283,8 +1277,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1500,8 +1493,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1646,8 +1638,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1692,8 +1683,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -1801,8 +1791,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -2078,8 +2067,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -2355,8 +2343,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -2632,8 +2619,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -2909,8 +2895,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -3186,8 +3171,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -3463,8 +3447,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -3681,8 +3664,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -3792,8 +3774,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -3903,8 +3884,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -4014,8 +3994,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -4188,8 +4167,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -4468,8 +4446,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -4724,8 +4701,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -4941,8 +4917,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -5134,8 +5109,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -5331,8 +5305,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -5504,8 +5477,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -5697,8 +5669,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -5890,8 +5861,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -6062,8 +6032,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -6236,8 +6205,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -6431,8 +6399,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -6646,8 +6613,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -6841,8 +6807,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -7057,8 +7022,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -7272,8 +7236,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -7488,8 +7451,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -7704,8 +7666,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -7920,8 +7881,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -8136,8 +8096,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -8357,8 +8316,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -8579,8 +8537,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -8796,8 +8753,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -8992,8 +8948,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9207,8 +9162,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9365,8 +9319,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9410,8 +9363,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9513,8 +9465,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9730,8 +9681,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -9947,8 +9897,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {
@@ -10164,8 +10113,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "chrome": {

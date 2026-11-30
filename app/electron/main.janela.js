@@ -8,7 +8,7 @@ const YtDlpManager = require('./services/ytdlp-manager');
 const AgentSwarmController = require('./services/agent-swarm-controller');
 const NovaHumanController = require('./services/nova-human-controller');
 const AntigravityController = require('./services/antigravity-controller');
-const VirtualCamInjector = require('./services/virtual-cam-injector');
+const GlobalSpoofService = require('./services/global-spoof-service');
 const NovaStudioController = require('./services/nova-studio-controller');
 const { menuTemplate } = require('./services/nova-desktop-parity');
 const { getSecretKeyPath, getWhatsAppSettingsPath, ensureNovaDirectories } = require('./main.caminhos');
@@ -26,7 +26,7 @@ const TAMANHO_DO_ICONE_DA_BANDEJA = { width: 18, height: 18 };
 
 const CONTROLADORES = [
   { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', Classe: YtDlpManager, extras: () => [] },
-  { chave: 'cameraVirtual', nomeNoApp: 'virtualCamInjector', Classe: VirtualCamInjector, extras: () => [estado.farm] },
+  { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', Classe: GlobalSpoofService, extras: () => [estado.farm] },
   { chave: 'enxame', nomeNoApp: 'agentSwarmController', Classe: AgentSwarmController, extras: () => [] },
   { chave: 'humano', nomeNoApp: 'novaHumanController', Classe: NovaHumanController, extras: () => [] },
   { chave: 'antigravity', nomeNoApp: 'antigravityController', Classe: AntigravityController, extras: () => [] },

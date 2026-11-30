@@ -44,10 +44,10 @@ test('get-webview-bridge-path e get-stealth-preload-path respondem o caminho dos
   assert.ok(fs.existsSync(main.emitir('get-stealth-preload-path').returnValue));
 });
 
-test('a midia e a voz registram os 14 canais de midia e o de voz, cada um do tipo de hoje', () => {
+test('a midia e a voz registram os 12 canais de midia e o de voz, cada um do tipo de hoje', () => {
   const main = carregarMain();
-  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'virtual-cam:spoof-registry', 'take-screenshot', 'get-screen-sources', 'preview-voice'];
-  const on = ['get-webview-bridge-path', 'get-stealth-preload-path', 'rtmp:video-chunk', 'virtual-cam:stream-chunk'];
+  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'take-screenshot', 'get-screen-sources', 'preview-voice'];
+  const on = ['get-webview-bridge-path', 'get-stealth-preload-path', 'rtmp:video-chunk'];
   for (const canal of handle) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of on) assert.ok(main.canais.on.has(canal), `on ${canal}`);
   for (const canal of handle) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
@@ -162,10 +162,10 @@ test('screen-recorder:save com erro antes de escolher o destino apaga o temporar
   assert.strictEqual(fs.existsSync(temporarioDe(main)), false);
 });
 
-class InjetorFalso {
+class ServicoFalso {
   constructor(janela, app, farm) {
-    Object.assign(this, { janela, app, farm, chamadas: [], respostas: {}, falhas: {}, globalSpoof: {}, chunks: [] });
-    InjetorFalso.criados.push(this);
+    Object.assign(this, { janela, app, farm, chamadas: [], respostas: {}, falhas: {} });
+    ServicoFalso.criados.push(this);
     const registrar = (nome, resposta) => async (...argumentos) => {
       this.chamadas.push([nome, ...argumentos]);
       if (this.falhas[nome]) throw this.falhas[nome];
@@ -174,42 +174,33 @@ class InjetorFalso {
     this.detectDriver = registrar('detectDriver', { installed: true });
     this.startHijack = registrar('startHijack', { started: true });
     this.stopHijack = registrar('stopHijack', { stopped: true });
-    this.installDriver = registrar('installDriver', { installed: true });
+    this.updateRegional = registrar('updateRegional', { success: true });
     this.getStatus = (...argumentos) => { this.chamadas.push(['getStatus', ...argumentos]); return { status: 'ocioso' }; };
-    this.globalSpoof.listProfiles = (...argumentos) => { this.chamadas.push(['listProfiles', ...argumentos]); return ['perfil-a', 'perfil-b']; };
-    this.globalSpoof.updateRegional = registrar('updateRegional', { success: true });
-    this.globalSpoof.spoofRegistryName = registrar('spoofRegistryName', { success: true, nome: 'Camera Nova' });
-    this.globalSpoof.broadcastTransform = (...argumentos) => {
-      this.chamadas.push(['broadcastTransform', ...argumentos]);
-      if (this.falhas.broadcastTransform) throw this.falhas.broadcastTransform;
-    };
-    this.writeChunk = (pedaco) => this.chunks.push(pedaco);
+    this.listProfiles = (...argumentos) => { this.chamadas.push(['listProfiles', ...argumentos]); return ['perfil-a', 'perfil-b']; };
   }
 }
-InjetorFalso.criados = [];
+ServicoFalso.criados = [];
 
 function cameraVirtual({ navegador } = {}) {
-  InjetorFalso.criados = [];
+  ServicoFalso.criados = [];
   const abertos = [];
   const shell = { openExternal: (url) => { abertos.push(url); } };
-  const modulos = { './services/virtual-cam-injector': InjetorFalso };
+  const modulos = { './services/global-spoof-service': ServicoFalso };
   if (navegador) modulos['./services/browser-manager'] = { registerBrowserHandlers: () => {}, browserService: navegador };
   const { main } = carregarComArranqueCompleto({ electron: { shell }, modulos });
-  return { main, injetor: InjetorFalso.criados[0], abertos };
+  return { main, servico: ServicoFalso.criados[0], abertos };
 }
 
-test('virtual-cam:* sem o servico iniciado responde que nao esta inicializado, e o stream-chunk nao faz nada', async () => {
+test('virtual-cam:* sem o servico iniciado responde que nao esta inicializado', async () => {
   const main = carregarMain();
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'detect' }), { error: 'Virtual Camera Service not initialized' });
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-regional', { pais: 'BR' }), { success: false, error: 'Service not initialized' });
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-transform', { zoom: 1, rotate: 0, mirror: false }), { success: false });
-  assert.deepStrictEqual(await main.invocar('virtual-cam:spoof-registry'), { success: false, error: 'Service not initialized' });
-  assert.strictEqual(main.emitir('virtual-cam:stream-chunk', new ArrayBuffer(2)).returnValue, undefined);
 });
 
-test('virtual-cam:control repassa cada acao ao injetor, abre o guia do driver e recusa acao desconhecida', async () => {
-  const { main, injetor, abertos } = cameraVirtual();
-  assert.ok(injetor, 'o injetor nasce com a janela');
+test('virtual-cam:control repassa cada acao ao servico, abre o guia do driver e recusa acao desconhecida', async () => {
+  const { main, servico, abertos } = cameraVirtual();
+  assert.ok(servico, 'o servico nasce com a janela');
   const buffer = Buffer.from([7, 7]);
   const configuracoes = { fps: 30 };
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'detect' }), { installed: true });
@@ -217,66 +208,49 @@ test('virtual-cam:control repassa cada acao ao injetor, abre o guia do driver e 
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'hijack', buffer, settings: configuracoes }), { started: true });
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'restore' }), { stopped: true });
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'status' }), { status: 'ocioso' });
-  assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'install-driver' }), { installed: true });
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'install-guide' }), { success: true });
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'voar' }), { error: 'Unsupported action: voar' });
   assert.deepStrictEqual(await main.invocar('virtual-cam:control', {}), { error: 'Unsupported action: undefined' });
-  assert.deepStrictEqual(injetor.chamadas, [['detectDriver'], ['listProfiles'], ['startHijack', buffer, configuracoes], ['stopHijack'], ['getStatus'], ['installDriver']]);
+  assert.deepStrictEqual(servico.chamadas, [['detectDriver'], ['listProfiles'], ['startHijack', buffer, configuracoes], ['stopHijack'], ['getStatus']]);
   assert.deepStrictEqual(abertos, ['https://github.com/CatxFish/obs-virtual-cam/releases/tag/2.0.4']);
 });
 
-test('virtual-cam:control devolve o erro do injetor, e o aviso de driver ausente sem o prefixo e com noDriver', async () => {
-  const { main, injetor } = cameraVirtual();
-  injetor.falhas.detectDriver = new Error('falhou de vez');
+test('virtual-cam:control devolve o erro do servico, e o aviso de driver ausente sem o prefixo e com noDriver', async () => {
+  const { main, servico } = cameraVirtual();
+  servico.falhas.detectDriver = new Error('falhou de vez');
   assert.deepStrictEqual(await semRuido(() => main.invocar('virtual-cam:control', { action: 'detect' })), { error: 'falhou de vez', noDriver: false });
-  injetor.falhas.startHijack = new Error('NO_DRIVER: Instale o driver da camera virtual');
+  servico.falhas.startHijack = new Error('NO_DRIVER: Instale o driver da camera virtual');
   assert.deepStrictEqual(await semRuido(() => main.invocar('virtual-cam:control', { action: 'hijack' })), { error: 'Instale o driver da camera virtual', noDriver: true });
-  injetor.falhas.stopHijack = new Error('depois NO_DRIVER: no meio');
+  servico.falhas.stopHijack = new Error('depois NO_DRIVER: no meio');
   assert.deepStrictEqual(await semRuido(() => main.invocar('virtual-cam:control', { action: 'restore' })), { error: 'depois NO_DRIVER: no meio', noDriver: false });
 });
 
-test('virtual-cam:update-regional atualiza o injetor e tambem o servico do navegador, e segue se o navegador falhar', async () => {
+test('virtual-cam:update-regional atualiza o servico e tambem o servico do navegador, e segue se o navegador falhar', async () => {
   const atualizacoes = [];
   const navegador = { updateRegional: async (regional) => { atualizacoes.push(regional); } };
-  const { main, injetor } = cameraVirtual({ navegador });
+  const { main, servico } = cameraVirtual({ navegador });
   const regional = { pais: 'BR', fuso: 'America/Recife' };
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-regional', regional), { success: true });
-  assert.deepStrictEqual([injetor.chamadas, atualizacoes], [[['updateRegional', regional]], [regional]]);
+  assert.deepStrictEqual([servico.chamadas, atualizacoes], [[['updateRegional', regional]], [regional]]);
   navegador.updateRegional = async () => { throw new Error('navegador caiu'); };
   assert.deepStrictEqual(await semRuido(() => main.invocar('virtual-cam:update-regional', regional)), { success: true });
   delete navegador.updateRegional;
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-regional', regional), { success: true });
-  injetor.falhas.updateRegional = new Error('regional recusada');
+  servico.falhas.updateRegional = new Error('regional recusada');
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-regional', regional), { success: false, error: 'regional recusada' });
 });
 
-test('virtual-cam:update-transform manda zoom, rotacao e espelho ao injetor e devolve o erro em texto', async () => {
-  const { main, injetor } = cameraVirtual();
+test('virtual-cam:update-transform responde sucesso com o servico iniciado, sem chamar nada nele', async () => {
+  const { main, servico } = cameraVirtual();
   assert.deepStrictEqual(await main.invocar('virtual-cam:update-transform', { zoom: 1.5, rotate: 90, mirror: true, extra: 'ignorado' }), { success: true });
-  assert.deepStrictEqual(injetor.chamadas, [['broadcastTransform', 1.5, 90, true]]);
-  injetor.falhas.broadcastTransform = new Error('transformacao recusada');
-  assert.deepStrictEqual(await main.invocar('virtual-cam:update-transform', { zoom: 1, rotate: 0, mirror: false }), { success: false, error: 'transformacao recusada' });
+  assert.deepStrictEqual(servico.chamadas, []);
 });
 
-test('virtual-cam:spoof-registry marca o registro como disfarcado so quando da certo, e devolve o erro em texto', async () => {
-  const { main, injetor } = cameraVirtual();
-  assert.deepStrictEqual(await main.invocar('virtual-cam:spoof-registry'), { success: true, nome: 'Camera Nova' });
-  assert.strictEqual(injetor.globalSpoof.registrySpoofed, true);
-  injetor.globalSpoof.registrySpoofed = false;
-  injetor.respostas.spoofRegistryName = { success: false };
-  assert.deepStrictEqual(await main.invocar('virtual-cam:spoof-registry'), { success: false });
-  assert.strictEqual(injetor.globalSpoof.registrySpoofed, false);
-  injetor.falhas.spoofRegistryName = new Error('registro protegido');
-  assert.deepStrictEqual(await main.invocar('virtual-cam:spoof-registry'), { success: false, error: 'registro protegido' });
-});
-
-test('virtual-cam:stream-chunk entrega ao injetor os mesmos bytes como Buffer e nao responde', () => {
-  const { main, injetor } = cameraVirtual();
-  const pedaco = new Uint8Array([5, 6, 7]).buffer;
-  assert.strictEqual(main.emitir('virtual-cam:stream-chunk', pedaco).returnValue, undefined);
-  assert.strictEqual(injetor.chunks.length, 1);
-  assert.ok(Buffer.isBuffer(injetor.chunks[0]));
-  assert.deepStrictEqual([...injetor.chunks[0]], [5, 6, 7]);
+test('o preload e o main nao tem mais os canais virtual-cam:spoof-registry, virtual-cam:stream-chunk e a acao install-driver', async () => {
+  const { main } = cameraVirtual();
+  assert.ok(!main.canais.handle.has('virtual-cam:spoof-registry'));
+  assert.ok(!main.canais.on.has('virtual-cam:stream-chunk'));
+  assert.deepStrictEqual(await main.invocar('virtual-cam:control', { action: 'install-driver' }), { error: 'Unsupported action: install-driver' });
 });
 
 const VTT = [

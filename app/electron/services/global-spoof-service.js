@@ -66,9 +66,6 @@ class GlobalSpoofService {
         this.ffmpegProcess  = null;
         this.ffplayProcess  = null;
 
-        this.registrySpoofed     = false;
-        this.isInstallingDriver  = false;
-
         this.currentDevice   = null;
         this.currentRegional = null;
         this.activeSessions  = new Set();
@@ -207,24 +204,9 @@ class GlobalSpoofService {
         return acharNavegador(this, browserChoice);
     }
 
-    async spoofRegistryName() {
-        return { success: true, message: 'Falsificação de registro não necessária no modo Y4M do Chrome.' };
-    }
-
-    async revertRegistryName() { }
-    async installOBSVirtualCam() {
-        return { success: false, message: 'Driver OBS não necessário. Usando modo Y4M do Chrome.' };
-    }
-
-    async broadcastTransform(zoom, rotate, mirror) {
-    }
-
     async updateRegional(regional) {
         this.currentRegional = regional;
         return { success: true };
-    }
-
-    writeChunk(buffer) {
     }
 
     _emitStatus() {
@@ -254,7 +236,6 @@ class GlobalSpoofService {
             mode:               this.activeMode,
             deviceName:         this.activeDeviceName,
             pid:                this.chromePid,
-            isInstallingDriver: this.isInstallingDriver,
         };
     }
 }

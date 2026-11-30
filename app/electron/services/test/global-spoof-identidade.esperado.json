@@ -129,8 +129,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -268,8 +267,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -407,8 +405,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -546,8 +543,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -685,8 +681,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -821,8 +816,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -957,8 +951,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -1090,8 +1083,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -1229,8 +1221,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -1249,8 +1240,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -1386,8 +1376,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -1522,8 +1511,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -1654,8 +1642,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -1786,8 +1773,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -1918,8 +1904,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2049,8 +2034,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2182,8 +2166,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2313,8 +2296,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2445,8 +2427,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2577,8 +2558,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2708,8 +2688,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2839,8 +2818,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -2971,8 +2949,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -3103,8 +3080,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -3235,8 +3211,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -3371,8 +3346,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -3511,8 +3485,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
@@ -3647,8 +3620,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -3780,8 +3752,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -3911,8 +3882,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4042,8 +4012,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4174,8 +4143,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4332,8 +4300,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4466,8 +4433,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4624,8 +4590,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4782,8 +4747,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -4939,8 +4903,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5097,8 +5060,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5231,8 +5193,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5365,8 +5326,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5499,8 +5459,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5633,8 +5592,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5791,8 +5749,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -5924,8 +5881,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6057,8 +6013,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6190,8 +6145,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6322,8 +6276,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6454,8 +6407,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6587,8 +6539,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6720,8 +6671,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6852,8 +6802,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -6984,8 +6933,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7116,8 +7064,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7248,8 +7195,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7380,8 +7326,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7512,8 +7457,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7645,8 +7589,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7778,8 +7721,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -7910,8 +7852,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8060,8 +8001,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8210,8 +8150,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8360,8 +8299,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8492,8 +8430,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8643,8 +8580,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8819,8 +8755,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -8953,8 +8888,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -9103,8 +9037,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -9253,8 +9186,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -9404,8 +9336,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -9536,8 +9467,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     }
   },
@@ -9715,8 +9645,7 @@
         "isActive": false,
         "mode": null,
         "deviceName": null,
-        "pid": null,
-        "isInstallingDriver": false
+        "pid": null
       }
     },
     "farm": {
