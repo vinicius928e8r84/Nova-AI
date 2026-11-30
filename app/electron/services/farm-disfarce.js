@@ -340,7 +340,7 @@ const SECOES = [
   secaoDasVozes,
   secaoDoHardware,
   secaoDoNaoRastrear,
-  secaoDaProtecaoDePortas
+  secaoDaProtecaoDePortas,
 ];
 
 function montarScript(valores) {
@@ -348,11 +348,9 @@ function montarScript(valores) {
 }
 
 function scriptDeDisfarce(perfil) {
-  const aparelho = aparelhoDoPerfil(perfil);
-  const ruidos = ruidosDoPerfil(perfil);
-  const ajustes = ajustesDoPerfil(perfil);
+  const valoresLidosAntesDeCompletar = { ...aparelhoDoPerfil(perfil), ...ruidosDoPerfil(perfil), ...ajustesDoPerfil(perfil) };
   completarEspecificacoes(perfil);
-  return montarScript({ ...aparelho, ...ruidos, ...ajustes, ...sementesEDispositivosDoPerfil(perfil) });
+  return montarScript({ ...valoresLidosAntesDeCompletar, ...sementesEDispositivosDoPerfil(perfil) });
 }
 
 module.exports = { scriptDeDisfarce };
