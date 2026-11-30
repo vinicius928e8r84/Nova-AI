@@ -131,4 +131,4 @@ async function consultarGeoOtimo(perfil) {
   return pedirOGeo(ses);
 }
 
-module.exports = { parseProxy, verificarProxy, consultarGeoOtimo };
+module.exports = { parseProxy, responderAoLoginDoProxy, verificarProxy, consultarGeoOtimo };
