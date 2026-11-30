@@ -68,6 +68,7 @@ static void concessao(void) {
 #include "cenas_do_controle.h"
 
 #include "contratos.h"
+#include "audio.h"
 #include "estado_valores.h"
 
 int main(int argc, const char *argv[]) {
@@ -80,6 +81,7 @@ int main(int argc, const char *argv[]) {
         contratoDoEstado(argc == 2 ? @(argv[1]) : nil);
         contratoDosValoresDoEstado(argc == 2 ? @(argv[1]) : nil);
         contratoDosGanchos();
+        contratoDoAudio();
     }
     printf(falhas ? "PONTE: %d FALHAS\n" : "PONTE: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
