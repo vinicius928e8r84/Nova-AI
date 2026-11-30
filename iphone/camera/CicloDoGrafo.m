@@ -253,7 +253,7 @@ static BOOL pararGrafoOuPular(id graph, SEL selector, void *error, BOOL mapped, 
 
 static void esquecerGrafo(id graph, NSArray<NSValue *> *keys) {
     [g_lock lock];
-    [g_contexts removeObjectsForKeys:keys];
+    for (NSValue *key in keys) [g_contexts removeObjectForKey:key];
     [g_redirectedGraphs removeObject:chaveDe(graph)];
     [g_lock unlock];
 }
