@@ -139,13 +139,20 @@ function pararQuandoOChromeDesconectar(servico, cliente) {
   });
 }
 
+const ehDesafioDoProxy = (params) => Boolean(params.authChallenge && params.authChallenge.source === 'Proxy');
+
+function respostaAoDesafio(params, proxy) {
+  if (!ehDesafioDoProxy(params)) return { response: 'Default' };
+  return { response: 'ProvideCredentials', username: proxy.usuario, password: proxy.senha };
+}
+
 function responderAutenticacao(cliente, proxy) {
   return async (params, sessionId) => {
     console.info('[GlobalSpoof] Proxy Auth required for session:', sessionId);
     try {
       await cliente.send('Fetch.continueWithAuth', {
         requestId: params.requestId,
-        authChallengeResponse: { response: 'ProvideCredentials', username: proxy.usuario, password: proxy.senha },
+        authChallengeResponse: respostaAoDesafio(params, proxy),
       }, sessionId);
     } catch (erro) {
       console.error('[GlobalSpoof] Fetch.continueWithAuth error:', erro.message);
