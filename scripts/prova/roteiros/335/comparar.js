@@ -42,15 +42,20 @@ function ambienteDoApp(dados, saida) {
   return env;
 }
 
+const PACOTE_DO_ELETRON = path.join(raizDoHead, 'app', 'node_modules', 'electron');
+
+const comoOSistemaVe = (caminho, marca) => [[fs.realpathSync(caminho), marca], [caminho, marca]];
+
 function abrirOApp(nome, raiz, pasta) {
-  const eletron = require(path.join(raizDoHead, 'app', 'node_modules', 'electron'));
+  const eletron = require(PACOTE_DO_ELETRON);
   const dados = path.join(pasta, nome);
   const saida = path.join(pasta, `${nome}.json`);
   fs.mkdirSync(dados, { recursive: true });
   const args = ['--require', path.join(__dirname, 'condutor.js'), '.', '--use-mock-keychain'];
   const feito = spawnSync(eletron, args, { cwd: path.join(raiz, 'app'), env: ambienteDoApp(dados, saida), encoding: 'utf8', timeout: PRAZO_DO_APP_EM_MS });
   if (!fs.existsSync(saida)) throw new Error(`o app da ${nome} saiu com ${feito.status} sem responder aos canais: ${String(feito.stderr || feito.error || '').slice(-2000)}`);
-  return trocarOsCaminhos(JSON.parse(fs.readFileSync(saida, 'utf8')), [[dados, '<dados>'], [raiz, '<raiz>']]);
+  const trocas = [...comoOSistemaVe(PACOTE_DO_ELETRON, '<eletron>'), ...comoOSistemaVe(dados, '<dados>'), ...comoOSistemaVe(raiz, '<raiz>')];
+  return trocarOsCaminhos(JSON.parse(fs.readFileSync(saida, 'utf8')), trocas);
 }
 
 function trocarOsCaminhos(valor, trocas) {
