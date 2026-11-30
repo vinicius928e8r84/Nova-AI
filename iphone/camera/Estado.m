@@ -16,7 +16,7 @@ static NSArray *estadoDasSessoes(void) {
 
 static NSDictionary *estadoDaIdentidade(void) {
     return @{
-        @"version":@"0.1-40", @"pid":@([NSProcessInfo processInfo].processIdentifier),
+        @"version":@"0.1-41", @"pid":@([NSProcessInfo processInfo].processIdentifier),
         @"timestamp":@([[NSDate date] timeIntervalSince1970]),
         @"observedAppIDs":g_observedAppIDs.allObjects,
         @"allowedAppIDs":g_allowedAppIDs.allObjects,
