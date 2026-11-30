@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('events');
 const { criarAparelho, mascarar } = require('../aparelho');
-const { comandoRemoto, criarMaquina } = require('../maquina');
+const { comandoRemoto, criarMaquina, programaNoWindows } = require('../maquina');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
@@ -66,6 +66,13 @@ test('windows: executar roda local com o ambiente isolado por cima do atual, e a
   assert.equal(chamadas[0][2].env.APPDATA, 'C:\\dono');
   assert.equal(maquina.dadosDoDono(), 'C:\\dono\\nova_dsktp');
   assert.throws(() => criarMaquina('linux'), /plataforma desconhecida/);
+});
+
+test('windows: npm e npx rodam pelo node, porque o spawn sem shell não acha o npm.cmd', () => {
+  const node = 'C:\\Program Files\\nodejs\\node.exe';
+  assert.deepEqual(programaNoWindows(['npm', 'ci'], node), [node, 'C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js', 'ci']);
+  assert.deepEqual(programaNoWindows(['npx', 'x'], node)[1], 'C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npx-cli.js');
+  assert.deepEqual(programaNoWindows(['node', '-v'], node), ['node', '-v']);
 });
 
 test('mascarar tira a senha, o upstream e a URL do proxy do que sai do aparelho', () => {

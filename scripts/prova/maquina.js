@@ -68,6 +68,19 @@ function travarNoPc(arquivo, espera) {
   }
 }
 
+const CLIS_DO_NPM = { npm: 'npm-cli.js', npx: 'npx-cli.js' };
+
+function programaNoWindows(argv, node = process.execPath) {
+  const cli = CLIS_DO_NPM[argv[0]];
+  if (!cli) return argv;
+  return [node, path.win32.join(path.win32.dirname(node), 'node_modules', 'npm', 'bin', cli), ...argv.slice(1)];
+}
+
+function rodarNoWindows(rodarProcesso, ambiente, argv, opcoes) {
+  const [programa, ...args] = programaNoWindows(argv);
+  return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo });
+}
+
 function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env }) {
   const arquivoDaTrava = path.join(os.tmpdir(), 'iphone8-pc.lock');
   let descritor = null;
@@ -75,7 +88,7 @@ function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, 
     nome: 'windows',
     caminho: path.win32,
     pastaTemporaria: os.tmpdir(),
-    executar: (argv, opcoes = {}) => rodarProcesso(argv[0], argv.slice(1), { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo }),
+    executar: (argv, opcoes = {}) => rodarNoWindows(rodarProcesso, ambiente, argv, opcoes),
     home: async () => os.homedir(),
     baixar: async (remoto, local) => fs.copyFileSync(remoto, local),
     async travar() {
@@ -99,4 +112,4 @@ function criarMaquina(plataforma, dependencias = {}) {
   throw new Error(`plataforma desconhecida: ${plataforma} (use mac ou windows)`);
 }
 
-module.exports = { comandoRemoto, criarMaquina };
+module.exports = { comandoRemoto, criarMaquina, programaNoWindows };
