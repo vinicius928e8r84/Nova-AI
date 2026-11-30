@@ -110,7 +110,7 @@ test('os testes que passam e ninguém rodava estão num grupo', () => {
   assert.deepEqual(queNinguemRodava.filter(arquivo => !rodados.has(arquivo)), []);
 });
 
-test('os cinco que falham no Windows ficam em fora, cada um com motivo e issue', () => {
+test('os cinco que dependiam do app instalado rodam num grupo e não estão em fora', () => {
   const cinco = [
     'test/cam-live/iphone-media.cjs',
     'test/iphone/relay.cjs',
@@ -118,12 +118,10 @@ test('os cinco que falham no Windows ficam em fora, cada um com motivo e issue',
     'test/foto-em-video/teste-movimento.cjs',
     'test/navegador/navegador.cjs',
   ];
-  for (const arquivo of cinco) {
-    const entrada = lista.fora.find(item => item.arquivos.includes(arquivo));
-    assert.ok(entrada, `${arquivo} precisa estar em fora`);
-    assert.ok(Number.isInteger(entrada.issue) && entrada.issue > 0, `${arquivo} precisa da issue que diz se pede um Mac ou está quebrado`);
-    assert.ok(entrada.motivo.trim().length >= 20, `${arquivo} precisa de motivo escrito`);
-  }
+  const rodados = new Set(lista.grupos.flatMap(grupo => portao.arquivosDoGrupo(grupo, versionados)));
+  const fora = new Set(lista.fora.flatMap(entrada => entrada.arquivos));
+  assert.deepEqual(cinco.filter(arquivo => !rodados.has(arquivo)), []);
+  assert.deepEqual(cinco.filter(arquivo => fora.has(arquivo)), []);
 });
 
 test('o workflow lê os grupos da lista e não repete nome de teste', () => {
