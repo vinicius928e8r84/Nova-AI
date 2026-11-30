@@ -42,67 +42,137 @@ static NSArray<NSString *> *Match(NSString *pattern, NSString *s) {
     return g;
 }
 
-+ (instancetype)parse:(NSString *)raw error:(NSString **)error {
-    NSString *s = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (s.length == 0) { if (error) *error = @"proxy vazio"; return nil; }
+#define PADRAO_HOST @"([A-Za-z0-9._-]{3,})"
+#define PADRAO_USUARIO @"([^:@\\s]+)"
 
-    if (s.length >= 2) {
-        unichar a = [s characterAtIndex:0], b = [s characterAtIndex:s.length - 1];
-        if ((a == '"' && b == '"') || (a == '\'' && b == '\'') || (a == '`' && b == '`')) {
-            s = [[s substringWithRange:NSMakeRange(1, s.length - 2)] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-        }
+typedef struct {
+    __unsafe_unretained NSString *formato;
+    __unsafe_unretained NSString *primeiro;
+    __unsafe_unretained NSString *segundo;
+    int host;
+    int porta;
+    int usuario;
+    int senha;
+} FormatoDeProxy;
+
+static const FormatoDeProxy kFormatos[] = {
+    { @"%@:(\\d{1,5}):%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, 0, 1, 2, 3 },
+    { @"%@:(.*)@%@:(\\d{1,5})", PADRAO_USUARIO, PADRAO_HOST, 2, 3, 0, 1 },
+    { @"%@:(\\d{1,5})@%@:(.+)", PADRAO_HOST, PADRAO_USUARIO, 0, 1, 2, 3 },
+    { @"%@:(\\d{1,5})", PADRAO_HOST, PADRAO_USUARIO, 0, 1, -1, -1 },
+};
+
+static NSMutableArray<NSString *> *PartesDoFormato(FormatoDeProxy formato, NSArray<NSString *> *grupos) {
+    NSMutableArray<NSString *> *partes = [NSMutableArray array];
+    const int ordem[] = { formato.host, formato.porta, formato.usuario, formato.senha };
+    for (size_t i = 0; i < sizeof(ordem) / sizeof(ordem[0]); i++) {
+        [partes addObject:ordem[i] < 0 ? @"" : grupos[ordem[i]]];
     }
+    return partes;
+}
+
+static NSArray<NSString *> *PartesDe(NSString *s) {
+    for (size_t i = 0; i < sizeof(kFormatos) / sizeof(kFormatos[0]); i++) {
+        NSString *padrao = [NSString stringWithFormat:kFormatos[i].formato, kFormatos[i].primeiro, kFormatos[i].segundo];
+        NSArray<NSString *> *grupos = Match(padrao, s);
+        if (grupos) return PartesDoFormato(kFormatos[i], grupos);
+    }
+    return nil;
+}
+
+static NSString *Aparado(NSString *s) {
+    return [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+}
+
+static BOOL EhAspas(unichar c) {
+    switch (c) {
+        case '"':
+        case '\'':
+        case '`':
+            return YES;
+        default:
+            return NO;
+    }
+}
+
+static BOOL EntreAspas(NSString *s) {
+    if (s.length < 2) return NO;
+    unichar inicio = [s characterAtIndex:0];
+    unichar fim = [s characterAtIndex:s.length - 1];
+    return inicio == fim && EhAspas(inicio);
+}
+
+static NSString *SemAspas(NSString *s) {
+    return EntreAspas(s) ? Aparado([s substringWithRange:NSMakeRange(1, s.length - 2)]) : Aparado(s);
+}
+
+static NSString *SemBarrasNoFim(NSString *s) {
     while ([s hasSuffix:@"/"]) s = [s substringToIndex:s.length - 1];
-    if (s.length == 0) { if (error) *error = @"proxy vazio"; return nil; }
+    return [s substringToIndex:s.length];
+}
 
-    NSString *scheme = nil;
+static NSString *EsquemaDe(NSString *s) {
     NSRange sep = [s rangeOfString:@"://"];
-    if (sep.location != NSNotFound) {
-        scheme = [[s substringToIndex:sep.location] lowercaseString];
-        s = [s substringFromIndex:NSMaxRange(sep)];
-    }
-    if (scheme && !SchemeSupported(scheme)) {
-        if (error) *error = [NSString stringWithFormat:@"esquema não suportado: %@ (use socks5, socks4, http ou https)", scheme];
-        return nil;
-    }
+    return sep.location == NSNotFound ? nil : [[s substringToIndex:sep.location] lowercaseString];
+}
 
-    static NSString *const H = @"([A-Za-z0-9._-]{3,})";
-    static NSString *const U = @"([^:@\\s]+)";
-    NSString *host = nil, *portStr = nil, *user = @"", *pass = @"";
-    NSArray<NSString *> *g;
-    if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5}):%@:(.+)", H, U], s))) {
-        host = g[0]; portStr = g[1]; user = g[2]; pass = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(.*)@%@:(\\d{1,5})", U, H], s))) {
-        user = g[0]; pass = g[1]; host = g[2]; portStr = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5})@%@:(.+)", H, U], s))) {
-        host = g[0]; portStr = g[1]; user = g[2]; pass = g[3];
-    } else if ((g = Match([NSString stringWithFormat:@"%@:(\\d{1,5})", H], s))) {
-        host = g[0]; portStr = g[1];
-    } else {
-        if (error) *error = @"não achei host e porta nesta string: use "
-                            @"host:porta:usuario:senha, usuario:senha@host:porta, "
-                            @"host:porta@usuario:senha ou host:porta (a porta só tem números)";
-        return nil;
-    }
+static NSString *SemEsquema(NSString *s) {
+    NSRange sep = [s rangeOfString:@"://"];
+    return [s substringFromIndex:sep.location == NSNotFound ? 0 : NSMaxRange(sep)];
+}
 
-    int port = [portStr intValue];
-    if (port <= 0 || port > 65535) {
-        if (error) *error = @"porta fora da faixa 1-65535";
-        return nil;
-    }
+static NSString *RecusaDoEsquema(NSString *scheme) {
+    if (!scheme || SchemeSupported(scheme)) return nil;
+    return [NSString stringWithFormat:@"esquema não suportado: %@ (use socks5, socks4, http ou https)", scheme];
+}
 
-    BOOL guessed = NO;
-    if (!scheme) { scheme = SchemeForPort(port); guessed = YES; }
+static BOOL PortaForaDaFaixa(int port) {
+    return port <= 0 || port > 65535;
+}
+
+static id Recusar(NSString **error, NSString *motivo) {
+    if (error) *error = motivo;
+    return nil;
+}
+
++ (instancetype)parse:(NSString *)raw error:(NSString **)error {
+    NSString *s = SemBarrasNoFim(SemAspas(Aparado(raw)));
+    if (s.length == 0) return Recusar(error, @"proxy vazio");
+
+    NSString *scheme = EsquemaDe(s);
+    NSString *recusa = RecusaDoEsquema(scheme);
+    if (recusa) return Recusar(error, recusa);
+
+    NSArray<NSString *> *partes = PartesDe(SemEsquema(s));
+    if (!partes) return Recusar(error, @"não achei host e porta nesta string: use "
+                                       @"host:porta:usuario:senha, usuario:senha@host:porta, "
+                                       @"host:porta@usuario:senha ou host:porta (a porta só tem números)");
+
+    int port = [partes[1] intValue];
+    if (PortaForaDaFaixa(port)) return Recusar(error, @"porta fora da faixa 1-65535");
 
     ProxyConfig *c = [ProxyConfig new];
-    c.scheme = scheme;
-    c.host = host;
+    c.scheme = scheme ?: SchemeForPort(port);
+    c.host = partes[0];
     c.port = port;
-    c.user = user;
-    c.pass = pass;
+    c.user = partes[2];
+    c.pass = partes[3];
     c.localPort = 8899;
-    c.schemeGuessed = guessed;
+    c.schemeGuessed = scheme == nil;
     return c;
+}
+
+static void PreencherEndereco(ProxyConfig *c, NSDictionary *j) {
+    NSString *sch = [j[@"scheme"] isKindOfClass:[NSString class]] ? j[@"scheme"] : nil;
+    c.scheme = (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
+    c.host = j[@"host"] ?: @"";
+    c.port = [j[@"port"] intValue];
+}
+
+static void PreencherLogin(ProxyConfig *c, NSDictionary *j) {
+    c.user = j[@"user"] ?: @"";
+    c.pass = j[@"pass"] ?: @"";
+    c.localPort = j[@"localPort"] ? [j[@"localPort"] intValue] : 8899;
 }
 
 + (instancetype)load {
@@ -111,13 +181,8 @@ static NSArray<NSString *> *Match(NSString *pattern, NSString *s) {
     NSDictionary *j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
     if (![j isKindOfClass:[NSDictionary class]]) return nil;
     ProxyConfig *c = [ProxyConfig new];
-    NSString *sch = [j[@"scheme"] isKindOfClass:[NSString class]] ? j[@"scheme"] : nil;
-    c.scheme = (sch.length && SchemeSupported(sch)) ? sch : @"socks5";
-    c.host = j[@"host"] ?: @"";
-    c.port = [j[@"port"] intValue];
-    c.user = j[@"user"] ?: @"";
-    c.pass = j[@"pass"] ?: @"";
-    c.localPort = j[@"localPort"] ? [j[@"localPort"] intValue] : 8899;
+    PreencherEndereco(c, j);
+    PreencherLogin(c, j);
     if (c.host.length == 0 || c.port <= 0) return nil;
     return c;
 }

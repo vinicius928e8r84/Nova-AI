@@ -379,6 +379,17 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: true, stdout: '{quebrado' } : null) }), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
 });
 
+test('start: o status sem corpo, null ou sem resposta do SSH recusa com a frase de cada caso', async () => {
+  const erro = async (ssh) => (await montar({ ssh }).servico.start()).error;
+  const semSsh = 'iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.';
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: true } : null)), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: true, stdout: 'null' } : null)), 'A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.');
+  assert.strictEqual(await erro((comando) => (comando.startsWith('cat ') ? { ok: false, stdout: '{}' } : null)), semSsh);
+  const semResposta = montar();
+  semResposta.celular.iosSsh = async () => undefined;
+  assert.strictEqual((await semResposta.servico.start()).error, semSsh);
+});
+
 test('start: sem celular, com transmissão em curso e com preparação em andamento', async () => {
   const semCelular = new CamLiveIphone({ getMobileService: () => null, ffmpegPath: 'x' });
   assert.deepStrictEqual(await semCelular.start(), { ok: false, error: 'Abra PHONE CONTROL e conecte o iPhone antes de transmitir.' });
@@ -696,6 +707,105 @@ test('mediaEndpoint, stats e snapshot', async () => {
   } finally {
     await servico.stop();
   }
+});
+
+test('ensureTransport: sem câmera, ou com uma que só libera a porta, abre o transporte sem escrever nada', async () => {
+  const semCamera = montar();
+  await semCamera.servico.ensureTransport();
+  assert.notStrictEqual(semCamera.servico.media, null);
+  await semCamera.servico.closeTransport();
+
+  const soLibera = montar();
+  const chamadas = [];
+  soLibera.celular.iosCamera = () => ({ liberarPortaCamera: async () => chamadas.push('liberar') });
+  await soLibera.servico.ensureTransport();
+  assert.deepStrictEqual(chamadas, ['liberar']);
+  assert.notStrictEqual(soLibera.servico.media, null);
+  await soLibera.servico.closeTransport();
+});
+
+test('ensureTransport: a câmera que não libera a porta derruba a preparação antes de abrir qualquer transporte', async () => {
+  const { servico, celular, lancamentos } = montar();
+  celular.iosCamera = () => ({ liberarPortaCamera: async () => { throw new Error('porta presa'); } });
+  await assert.rejects(servico.ensureTransport(), { message: 'porta presa' });
+  assert.deepStrictEqual([servico.media, lancamentos.length], [undefined, 0]);
+  celular.iosCamera = () => ({});
+  await assert.rejects(servico.ensureTransport(), TypeError);
+  assert.deepStrictEqual([servico.media, lancamentos.length], [undefined, 0]);
+});
+
+test('stop: devolve a câmera ao modo observe uma vez, e a que falha, some ou nem responde não impede o encerramento', async () => {
+  const gravadora = montar();
+  const gravacoes = [];
+  gravadora.celular.iosCamera = () => ({ liberarPortaCamera: async () => {}, writeControl: async (config) => gravacoes.push(config) });
+  await gravadora.servico.start();
+  const antes = gravacoes.length;
+  assert.deepStrictEqual(await gravadora.servico.stop(), { ok: true });
+  assert.deepStrictEqual(gravacoes.slice(antes), [{ mode: 'observe' }]);
+
+  const cameras = [
+    () => ({ writeControl: async () => { throw new Error('ssh caiu'); } }),
+    () => ({}),
+    () => undefined,
+    () => null,
+  ];
+  for (const camera of cameras) {
+    const { servico, celular } = montar();
+    await servico.start();
+    celular.iosCamera = camera;
+    assert.deepStrictEqual(await servico.stop(), { ok: true });
+    assert.strictEqual(servico.status, 'Pronto');
+  }
+  const semCelular = montar();
+  await semCelular.servico.start();
+  semCelular.servico.getMobileService = () => { throw new Error('sem celular'); };
+  assert.deepStrictEqual(await semCelular.servico.stop(), { ok: true });
+  assert.strictEqual(semCelular.servico.media, null);
+});
+
+test('start: o aparelho vale por ios:true ou pelo prefixo ios- no id, e o id pedido só pesa quando vem preenchido', async () => {
+  const escolher = async (dispositivos, configuracao) => {
+    const { servico } = montar({ dispositivos });
+    const resposta = await servico.start(configuracao);
+    await servico.stop();
+    return resposta;
+  };
+  assert.deepStrictEqual(await escolher([{ id: 'qualquer', ios: true }]), { ok: true, deviceName: 'iPhone', sampleRate: 48000 });
+  assert.strictEqual((await escolher([{ id: 'ios-x', ios: false, name: '' }])).deviceName, 'iPhone');
+  assert.strictEqual((await escolher([{ id: 'ios-x', name: 'Meu iPhone' }], { deviceId: '' })).deviceName, 'Meu iPhone');
+  assert.strictEqual((await escolher([{ id: 'ios-x' }], { deviceId: 'ios-x' })).ok, true);
+  assert.strictEqual((await escolher([{ id: 'android-1', ios: false }, { id: 'ios-y' }])).ok, true);
+  const recusa = 'Conecte exatamente um iPhone por USB para transmitir.';
+  assert.strictEqual((await escolher([{ id: 'android-1', ios: false }])).error, recusa);
+  assert.strictEqual((await escolher([{ id: 12 }])).error, recusa);
+  assert.strictEqual((await escolher([{ id: 'ios-a' }, { id: 'qualquer', ios: true }])).error, recusa);
+  const semFonte = new CamLiveIphone({ ffmpegPath: 'x' });
+  assert.deepStrictEqual(await semFonte.start(), { ok: false, error: 'Abra PHONE CONTROL e conecte o iPhone antes de transmitir.' });
+});
+
+test('start: parar enquanto o celular lista os aparelhos cancela a preparação sem mexer no estado de quem parou', async () => {
+  const { servico, celular, eventos } = montar();
+  let liberarLista;
+  celular.getIosDevices = () => new Promise((resolve) => { liberarLista = () => resolve([{ id: 'ios-a', ios: true }]); });
+  const partida = servico.start();
+  await new Promise((resolve) => setImmediate(resolve));
+  const parada = servico.stop();
+  liberarLista();
+  assert.deepStrictEqual(await partida, { ok: false, error: 'Preparação do CAM LIVE cancelada.' });
+  assert.deepStrictEqual(await parada, { ok: true });
+  assert.deepStrictEqual([servico.running, servico.starting, servico.status, servico.error], [false, false, 'Pronto', '']);
+  assert.deepStrictEqual(eventos.map(([, dados]) => dados.status), ['Preparando iPhone por USB…']);
+});
+
+test('stats: a ordem dos campos, o que vem cru da mídia e os padrões sem fps, nome e túnel', async () => {
+  const { servico } = montar();
+  assert.deepStrictEqual(Object.keys(servico.stats()), ['destination', 'status', 'active', 'fps', 'queued', 'dropped', 'deviceName', 'frameFresh', 'audioFresh', 'transport']);
+  servico.media = { audio: [1, 2, 3], freshFrame: () => 'recente', freshAudio: () => 0 };
+  servico.transport = { type: 'tcp' };
+  servico.fps = 0;
+  servico.deviceName = undefined;
+  servico.droppedPcm = 4;
+  assert.deepStrictEqual(servico.stats(), { destination: 'iphone', status: 'Pronto', active: false, fps: 30, queued: 3, dropped: 4, deviceName: '', frameFresh: 'recente', audioFresh: 0, transport: 'tcp' });
 });
 
 test('só os últimos 4096 bytes do stderr do túnel e 2048 do encoder entram nas mensagens de erro', async () => {

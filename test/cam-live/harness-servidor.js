@@ -6,7 +6,7 @@ const childProcess = require('child_process');
 
 const DIST = path.join(__dirname, '../../app/dist');
 const TIPOS_DAS_FIXTURES = [['.png', 'image/png'], ['.mp4', 'video/mp4']];
-const MODULOS_DA_JANELA = /^\/cam-live(-dados|-modelo|-geometria)?\.js$/;
+const MODULOS_DA_JANELA = /^\/cam-live(-[a-z]+)?\.js$/;
 const ROTA_DO_IPC = /^\/ipc\/(invoke|send)\/(.+)$/;
 const ESPERA_DO_RESULTADO_MS = 1200;
 const CAMPOS_DO_FFPROBE = 'stream=codec_type,codec_name,profile,width,height,nb_read_frames,avg_frame_rate,channels,sample_rate';
@@ -109,7 +109,7 @@ function montarRotas({ pagina, extras, assinantes, ouvinte, dir }) {
         [igual('/'), (req, res) => { res.setHeader('content-type', 'text/html'); return res.end(pagina); }],
         [igual('/cam-live-audio.js'), (req, res) => servirAudio(res)],
         [comecaCom('/fixtures/'), (req, res, u) => servirFixture(res, u)],
-        [(u) => MODULOS_DA_JANELA.test(u), (req, res, u) => servirModulo(res, u)],
+        [(u) => MODULOS_DA_JANELA.test(u) && fs.existsSync(path.join(DIST, u)), (req, res, u) => servirModulo(res, u)],
         ...comoRotas,
         [igual('/events'), (req, res) => abrirEventos(req, res, assinantes)],
         [igual('/listen'), (req, res) => { ouvinte.parar('SIGKILL'); ouvinte.iniciar(); return res.end('listening'); }],
