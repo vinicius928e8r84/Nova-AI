@@ -44,188 +44,30 @@
   let enc = null, t0 = 0;
   const rt = new Map();
   const contexto = {
-    bridge, hasIpc, ipcLog, R, G, rt, scene, findItem, save, paint, paintDocks, toast, updateStatsDom, q,
+    bridge, hasIpc, ipcLog, audio, R, G, rt, scene, findItem, save, paint, paintDocks, paintFormat, toast, updateButton, updateStatusDom, updateStatsDom, q,
     get P() { return P; },
     set P(doc) { P = doc; },
     get shadow() { return shadow; },
     get enc() { return enc; },
+    set enc(codificador) { enc = codificador; },
     get t0() { return t0; },
+    set t0(instante) { t0 = instante; },
   };
   Object.assign(contexto, window.CamLiveDocumento(contexto));
   Object.assign(contexto, window.CamLiveFontes(contexto));
   Object.assign(contexto, window.CamLiveDesenho(contexto));
+  Object.assign(contexto, window.CamLiveCodificadores(contexto));
+  Object.assign(contexto, window.CamLiveTransmissao(contexto));
   const { load, fitItem, captureRel, trocarFormato } = contexto;
   const { applyAudio, playAll, pauseAll, unmount, mountFile, reconcile, addFiles, addSource, moveItem, removeItem, pickFiles, toggleVisible, toggleLock } = contexto;
-  const { renderFrame, ensureLoop, cacheMeters, limparMedidores, reiniciarRitmo, trocarPrevia } = contexto;
+  const { ensureLoop, cacheMeters, limparMedidores, trocarPrevia } = contexto;
+  const { startStreaming, stopStreaming } = contexto;
 
   function setFormat(patch) {
     if (R.streaming) { toast('Pare a transmissão para mudar o formato.'); return false; }
     trocarFormato(patch);
     save(); paintFormat(); paintDocks(); if (R.modal) paintModal();
     return true;
-  }
-
-  const LEVELS = [[0x1f, 3600, 108000], [0x20, 5120, 216000], [0x28, 8192, 245760], [0x2a, 8704, 522240], [0x32, 22080, 589824], [0x33, 36864, 983040], [0x34, 36864, 2073600]];
-  const levelFor = (w, h, fps) => { const mbs = Math.ceil(w / 16) * Math.ceil(h / 16); return (LEVELS.find((l) => mbs <= l[1] && mbs * fps <= l[2]) || LEVELS[LEVELS.length - 1])[0]; };
-  class Encoder {
-    constructor(cfg, onPacket, onDesc, onError) { this.cfg = cfg; this.onPacket = onPacket; this.onDesc = onDesc; this.onError = onError; this.enc = null; this.sinceKey = 1e9; this.frames = 0; this.sentDesc = false; this.forceKey = true; this.kbps = cfg.bitrate; }
-    async start() {
-      if (typeof VideoEncoder === 'undefined') throw new Error('WebCodecs (VideoEncoder) indisponível neste Electron');
-      const c = this.cfg, lv = levelFor(c.w, c.h, c.fps).toString(16).padStart(2, '0');
-      const base = { codec: `avc1.4d00${lv}`, width: c.w, height: c.h, bitrate: c.bitrate * 1000, framerate: c.fps, latencyMode: 'realtime', avc: { format: 'avc' }, bitrateMode: 'constant' };
-      let chosen = null;
-      for (const hw of ['prefer-hardware', 'prefer-software']) {
-        try { const s = await VideoEncoder.isConfigSupported({ ...base, hardwareAcceleration: hw }); if (s.supported) { chosen = s.config; break; } } catch (_) {}
-      }
-      if (!chosen) throw new Error('Este Electron não codifica H.264 (WebCodecs)');
-      this.chosen = chosen;
-      this.enc = new VideoEncoder({
-        output: (chunk, meta) => {
-          const buf = new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
-          if (!this.sentDesc && meta && meta.decoderConfig && meta.decoderConfig.description) { this.sentDesc = true; this.onDesc(new Uint8Array(meta.decoderConfig.description)); }
-          this.frames++; this.onPacket({ data: buf, ptsUs: chunk.timestamp, key: chunk.type === 'key' });
-        },
-        error: (e) => this.onError(e),
-      });
-      this.enc.configure(chosen);
-      ipcLog(`encoder H.264 pronto: ${chosen.codec} ${chosen.width}x${chosen.height} ${c.bitrate}kbps ${chosen.hardwareAcceleration}`);
-    }
-    push(canvas, tsUs) {
-      if (!this.enc || this.enc.state !== 'configured') return;
-      if (this.enc.encodeQueueSize > 4) { R.lagged++; return; }
-      const keyEvery = this.cfg.keyint * this.cfg.fps; let key = this.forceKey || this.sinceKey >= keyEvery;
-      const vf = new VideoFrame(canvas, { timestamp: tsUs });
-      try { this.enc.encode(vf, { keyFrame: key }); } finally { vf.close(); }
-      this.sinceKey = key ? 1 : this.sinceKey + 1; this.forceKey = false;
-    }
-    requestKey() { this.forceKey = true; }
-    updateBitrate(kbps) {
-      if (!this.enc || kbps === this.kbps) return; this.kbps = kbps;
-      try { this.enc.configure({ ...this.chosen, bitrate: kbps * 1000 }); } catch (e) { ipcLog('updateBitrate: ' + e.message); }
-    }
-    async stop() { if (!this.enc) return; try { await this.enc.flush(); } catch (_) {} try { this.enc.close(); } catch (_) {} this.enc = null; }
-  }
-  class JpegEncoder {
-    constructor(onError) { this.onError = onError; this.frames = 0; this.live = true; this.pending = false; }
-    async start() {}
-    push(canvas) {
-      if (!this.live || this.pending) return;
-      this.pending = true;
-      canvas.toBlob(async blob => {
-        try {
-          if (!this.live) return;
-          if (!blob || blob.size > 2 * 1024 * 1024) throw new Error('Quadro grande demais. Reduza a resolução do CAM LIVE.');
-          const data = new Uint8Array(await blob.arrayBuffer());
-          if (!this.live) return;
-          const result = await bridge.invoke('camlive:frame', data);
-          if (this.live && (!result || !result.ok)) throw new Error(result && result.error || 'Falha ao enviar a imagem pelo USB.');
-          this.frames++;
-        } catch (error) { if (this.live) this.onError(error); }
-        finally { this.pending = false; }
-      }, 'image/jpeg', 0.85);
-    }
-    requestKey() {}
-    async stop() { this.live = false; }
-  }
-  let pcmGeneration = 0, pcmQueue = [], pcmBytes = 0, pcmSending = false;
-  function resetPcm() { pcmGeneration++; pcmQueue = []; pcmBytes = 0; pcmSending = false; }
-  function queuePcm(packet) {
-    if (!R.streaming) return;
-    if (pcmBytes + packet.data.byteLength > 100 * 1024) { R.error = 'O áudio ficou atrasado. A transmissão foi interrompida para não enviar som fora de sincronia.'; stopStreaming(); return; }
-    pcmQueue.push(packet); pcmBytes += packet.data.byteLength;
-    pumpPcm(pcmGeneration);
-  }
-  async function pumpPcm(generation) {
-    if (pcmSending) return; pcmSending = true;
-    try {
-      while (generation === pcmGeneration && R.streaming && pcmQueue.length) {
-        const packet = pcmQueue[0], result = await bridge.invoke('camlive:pcm', packet);
-        if (generation !== pcmGeneration) return;
-        if (result && !result.ok && result.backpressure) { await new Promise(resolve => setTimeout(resolve, 15)); continue; }
-        if (!result || !result.ok) throw new Error(result && result.error || 'Falha no áudio USB.');
-        pcmQueue.shift(); pcmBytes -= packet.data.byteLength;
-      }
-    } catch (error) { if (generation === pcmGeneration) { R.error = error.message; stopStreaming(); } }
-    finally { if (generation === pcmGeneration) pcmSending = false; }
-  }
-  async function startUsbStreaming() {
-    if (R.streaming || R.starting || R.stopping) return;
-    R.starting = true; R.error = ''; R.status = 'Preparando iPhone por USB…'; paint();
-    try {
-      const result = await bridge.invoke('camlive:start', { target: 'iphone', fps: Math.min(30, P.video.fps), sampleRate: 48000 });
-      if (!result || !result.ok) throw new Error(result && result.error || 'Não foi possível preparar o iPhone.');
-      const A = audio(); if (!A) throw new Error('O mixer de áudio do CAM LIVE não foi carregado.');
-      resetPcm(); R.streaming = true; R.status = 'Aguardando fonte'; R.stats = { fps: 0, kbps: 0, dropped: 0, cong: 0, lagged: 0, bitrate: 0 }; R.lagged = 0; R.lastFrames = 0; R.liveSince = 0;
-      enc = new JpegEncoder(error => { R.error = error.message; stopStreaming(); });
-      t0 = performance.now(); reiniciarRitmo(); playAll(); renderFrame();
-      const capture = await A.startCapture({ rawPcm: true, t0Ms: t0, onPcm: queuePcm, onError: message => { R.error = message; stopStreaming(); } });
-      if (!capture || !capture.ok) throw new Error(capture && capture.error || 'Não foi possível preparar o áudio.');
-      R.audioCap = true; ensureLoop(); save();
-    } catch (error) {
-      R.error = error.message;
-      try { await bridge.invoke('camlive:stop'); } catch (_) {}
-      await finishLocal();
-    } finally { R.starting = false; paint(); updateButton(); }
-  }
-
-  const u8 = (d) => (d instanceof Uint8Array ? d : new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d));
-  async function startStreaming() {
-    if (R.streaming || R.starting || R.stopping) return;
-    if (!hasIpc) { toast('Transmitir só funciona dentro do app Nova (sem IPC aqui).'); return; }
-    if (!R.loaded) { try { await load(); } catch (_) {} }
-    if (P.stream.target !== 'rtmp') return startUsbStreaming();
-    R.error = ''; R.stats = { fps: 0, kbps: 0, dropped: 0, cong: 0, lagged: 0, bitrate: 0 }; R.lagged = 0; R.encFrames = 0; R.lastFrames = 0;
-    const s = P.stream, v = P.video;
-    let audioOk = false; const A = audio();
-    if (A) { try { audioOk = !!(await A.supported()); } catch (_) {} }
-    renderFrame();
-    enc = new Encoder({ w: v.w, h: v.h, fps: v.fps, bitrate: s.bitrate, keyint: s.keyint },
-      (p) => bridge.send('camlive:packet', p), (d) => bridge.send('camlive:avcc', d),
-      (e) => { ipcLog('encoder: ' + e.message); R.error = 'Erro no encoder: ' + e.message; stopStreaming(); });
-    try { await enc.start(); } catch (e) { enc = null; R.error = e.message; R.status = 'Erro no encoder'; paint(); toast(e.message); updateButton(); return; }
-    R.streaming = true; R.status = 'Conectando…'; t0 = performance.now(); R.liveSince = 0; reiniciarRitmo();
-    playAll(); paintFormat();
-    if (audioOk) {
-      try {
-        await A.resume();
-        const r = await A.startCapture({
-          t0Ms: t0, bitrateKbps: 128,
-          onError: (msg) => { ipcLog('audio: ' + msg); toast('Erro no áudio: ' + msg); },
-          onAsc: (asc) => bridge.send('camlive:aasc', u8(asc)),
-          onPacket: (p) => bridge.send('camlive:apacket', { data: u8(p.data), ptsUs: p.ptsUs }),
-        });
-        if (r && r.ok) R.audioCap = true; else { audioOk = false; ipcLog('audio.startCapture: ' + (r && r.error)); toast('Áudio indisponível (' + ((r && r.error) || 'erro') + '): transmitindo só vídeo.'); }
-      } catch (e) { audioOk = false; ipcLog('audio.startCapture: ' + e.message); toast('Áudio indisponível: transmitindo só vídeo.'); }
-    } else toast('Este Electron não codifica áudio AAC (WebCodecs): transmitindo só vídeo.');
-    const r = await bridge.invoke('camlive:start', { target: 'rtmp', url: s.url, key: s.key, dropMs: s.drop, pframeDropMs: s.pdrop, dyn: s.dyn, bitrate: s.bitrate, audio: audioOk ? 128 : 0, width: v.w, height: v.h, fps: v.fps, retryDelaySec: s.retryDelay, maxRetries: s.maxRetries });
-    if (!r || !r.ok) { R.error = (r && r.error) || 'falha ao iniciar'; await finishLocal(); return; }
-    ensureLoop(); paint(); updateButton(); save();
-  }
-  async function stopStreaming() {
-    if (!R.streaming || R.stopping) return;
-    R.stopping = true; R.streaming = false;
-    R.status = 'Parando…'; updateStatusDom();
-    try { await bridge.invoke('camlive:stop'); } catch (_) {}
-    await finishLocal(); R.stopping = false;
-  }
-  async function finishLocal() {
-    R.streaming = false; resetPcm(); R.status = 'Pronto'; R.liveSince = 0;
-    const e = enc; enc = null; if (e) await e.stop();
-    if (R.audioCap) { R.audioCap = false; try { const a = audio(); a && (await a.stopCapture()); } catch (_) {} }
-    if (!R.open) pauseAll();
-    paint(); updateButton(); if (R.error) toast(R.error);
-  }
-  if (hasIpc) {
-    bridge.on('camlive:status', (s) => {
-      if (!R.streaming) return;
-      R.status = s.status; if (s.error) R.error = s.error;
-      if ((s.status === 'AO VIVO' || s.status === 'ATIVO') && !R.liveSince) { R.liveSince = Date.now(); if (enc) enc.requestKey(); }
-      if (s.finished) { finishLocal(); return; }
-      updateButton(); updateStatusDom();
-    });
-    bridge.on('camlive:stats', (s) => { R.stats.kbps = s.sentKbps; R.stats.dropped = s.dropped; R.stats.cong = s.congestion; R.stats.bitrate = s.bitrate; });
-    bridge.on('camlive:set-bitrate', (b) => { if (enc) enc.updateBitrate(b.kbps); });
-    bridge.on('camlive:keyframe', () => { if (enc) enc.requestKey(); });
   }
 
   function ensureHost() {
