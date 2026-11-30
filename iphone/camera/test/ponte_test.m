@@ -66,6 +66,7 @@ static void concessao(void) {
 }
 
 #include "contratos.h"
+#include "contrato_do_grafo.h"
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
@@ -75,6 +76,7 @@ int main(int argc, const char *argv[]) {
         contratoDoControle();
         contratoDoEstado(argc == 2 ? @(argv[1]) : nil);
         contratoDosGanchos();
+        contratoDoGrafo();
     }
     printf(falhas ? "PONTE: %d FALHAS\n" : "PONTE: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
