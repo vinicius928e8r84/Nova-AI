@@ -33,7 +33,7 @@ async function provarOShim(pasta, recursos) {
   }
   conferir('o cdp-shim responde antes do navegador abrir', /not started/.test(resultado.antes), resultado.antes);
   achado('Playwright com connectOverCDP("http://127.0.0.1:9333") não conecta pelo shim', `${JSON.stringify(resultado.peloHttp)}`);
-  conferir('o Playwright conecta pelo endereço ws do shim e o browser-manager real abre o Chromium', resultado.titulo === 'prova do lote 2', `título ${resultado.titulo}; navegador ${resultado.versaoDoNavegador}`);
+  conferir('o Playwright conecta pelo endereço ws do shim e o browser-manager real abre o Chromium', resultado.titulo === 'prova do lote 2', `título ${resultado.titulo}; navegador ${resultado.versaoDoNavegador}; ${resultado.tentativas} tentativa(s)`);
   conferir('o shim repassa o /json/version do Chromium depois de aberto', Boolean(resultado.depois) && !/not started/.test(resultado.depois), String(resultado.depois));
   conferir('o Chromium aberto pelo app é o embutido (chrome.exe da pasta de recursos)', resultado.executaveis > 0, `${resultado.executaveis} processo(s) chrome.exe da pasta de recursos; app saiu com ${codigo}`);
   const sobraram = processosDoChrome(recursos) - antes;

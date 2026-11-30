@@ -52,18 +52,32 @@ async function tentarPeloEnderecoHttp(chromium) {
   }
 }
 
+async function conectarPeloWs(chromium, endereco) {
+  let ultimoErro = null;
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      const navegador = await chromium.connectOverCDP(endereco, { timeout: 90000 });
+      return { navegador, tentativas: tentativa };
+    } catch (erro) {
+      ultimoErro = erro;
+      await esperar(3000);
+    }
+  }
+  throw ultimoErro;
+}
+
 async function usarOShim() {
   const { chromium } = require(path.join(process.env.NOVA_LOTE_RAIZ, 'app', 'node_modules', 'playwright-core'));
   const antes = await esperarOShim();
   const peloHttp = await tentarPeloEnderecoHttp(chromium);
-  const navegador = await chromium.connectOverCDP(antes.webSocketDebuggerUrl, { timeout: 90000 });
+  const { navegador, tentativas } = await conectarPeloWs(chromium, antes.webSocketDebuggerUrl);
   const contexto = navegador.contexts()[0] || await navegador.newContext();
   const pagina = contexto.pages()[0] || await contexto.newPage();
   await pagina.goto('data:text/html,<title>prova do lote 2</title>');
   const titulo = await pagina.title();
   const depois = await lerOShim();
   const executaveis = executaveisDoChrome();
-  return { executaveis, peloHttp, antes: antes.Browser, depois: depois && depois.Browser, titulo, versaoDoNavegador: navegador.version() };
+  return { tentativas, executaveis, peloHttp, antes: antes.Browser, depois: depois && depois.Browser, titulo, versaoDoNavegador: navegador.version() };
 }
 
 function terminar(codigo) {

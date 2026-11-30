@@ -11,6 +11,7 @@ const CASA = os.homedir();
 const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstaller'];
 const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU', achado: 'ACHADO' };
 const PRAZO_DO_ELETRON_EM_MS = 240000;
+const TENTATIVAS_DO_ANDROID = 20;
 const resultados = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
@@ -116,9 +117,18 @@ function processosPorNome(nome) {
   return saida.split(/\r?\n/).filter(linha => linha.startsWith('"')).map(linha => Number(linha.split('","')[1]));
 }
 
+async function androidsProntos(celular) {
+  for (let tentativa = 0; tentativa < TENTATIVAS_DO_ANDROID; tentativa++) {
+    const estado = await celular.getStatus();
+    const prontos = estado.devices.filter(aparelho => !aparelho.ios && aparelho.status === 'device');
+    if (prontos.length === 1) return prontos;
+    await esperar(1000);
+  }
+  return [];
+}
+
 async function acharOAndroid(celular) {
-  const estado = await celular.getStatus();
-  const aparelhos = estado.devices.filter(aparelho => !aparelho.ios && aparelho.status === 'device');
+  const aparelhos = await androidsProntos(celular);
   conferir('o Android aparece na lista do app', aparelhos.length === 1, `${aparelhos.length} Android(s): ${aparelhos.map(a => a.name).join(', ')}`);
   return aparelhos[0] || null;
 }
