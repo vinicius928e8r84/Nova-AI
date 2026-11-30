@@ -169,7 +169,7 @@ const LINHA_DA_IDENTIDADE = /^var _(t(?!IP\b)[A-Z]\w*|w|h|cW|cH|m) = /;
 
 async function anotarDaIdentidade(diario, farm) {
   const fonte = palco.cliente.enviados.find((e) => e.metodo === 'Page.addScriptToEvaluateOnNewDocument').params.source;
-  if (palco.cliente.autenticar) await palco.cliente.autenticar({ requestId: 'pedido-1' }, 'aba-1');
+  if (palco.cliente.autenticar) await palco.cliente.autenticar({ requestId: 'pedido-1', authChallenge: { source: 'Proxy' } }, 'aba-1');
   diario.identidadeNoScript = fonte.split('\n').filter((linha) => LINHA_DA_IDENTIDADE.test(linha));
   diario.clipe = palco.clipes;
   diario.envioDoCdp = JSON.parse(JSON.stringify(palco.cliente.enviados.filter((e) => METODOS_DA_IDENTIDADE.includes(e.metodo))));
