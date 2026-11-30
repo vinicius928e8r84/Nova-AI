@@ -1,0 +1,529 @@
+{
+  "chrome: nada existe, na pasta de desenvolvimento": {
+    "resultado": null,
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome empacotado: acha na pasta de navegadores do app": {
+    "resultado": "/recursos/browsers/chrome/chrome.exe",
+    "arquivosConsultados": [
+      "/recursos/browsers",
+      "/recursos/browsers/chrome/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome: acha em Arquivos de Programas": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome: acha em Arquivos de Programas (x86)": {
+    "resultado": "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome: acha na pasta do usuário": {
+    "resultado": "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome: o primeiro da lista que existe vence": {
+    "resultado": "/projeto/browsers/chrome/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "chrome sem escolha usa o chrome": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "sem app, a pasta de navegadores é a do diretório atual": {
+    "resultado": "/projeto/browsers/chrome/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "brave pedido e só o brave existe": {
+    "resultado": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "brave pedido: acha na pasta do usuário": {
+    "resultado": "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "brave pedido: acha em Arquivos de Programas (x86)": {
+    "resultado": "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "brave pedido, só o chrome existe: cai no chrome": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "brave pedido, só o vivaldi e o firefox existem: o vivaldi vem antes": {
+    "resultado": "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "vivaldi pedido: a pasta do usuário vem antes de Arquivos de Programas": {
+    "resultado": "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "vivaldi pedido: acha em Arquivos de Programas (x86)": {
+    "resultado": "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "vivaldi pedido: acha na pasta de navegadores do app": {
+    "resultado": "/recursos/browsers/vivaldi/vivaldi.exe",
+    "arquivosConsultados": [
+      "/recursos/browsers/vivaldi/vivaldi.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "firefox pedido: acha em Arquivos de Programas": {
+    "resultado": "C:/Program Files/Mozilla Firefox/firefox.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "firefox pedido: acha na pasta do usuário": {
+    "resultado": "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "firefox pedido e só o brave existe: cai no brave": {
+    "resultado": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "firefox pedido e nada existe": {
+    "resultado": null,
+    "arquivosConsultados": [
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "navegador desconhecido cai no chrome": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "navegador desconhecido e nada existe": {
+    "resultado": null,
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "farm: o chrome do farm existe e as pastas nem são olhadas": {
+    "resultado": "/farm/chrome.exe",
+    "arquivosConsultados": [
+      "/farm/chrome.exe"
+    ],
+    "consultasAoFarm": [
+      "getChromeExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: o caminho do farm não existe e cai nas pastas": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/farm/chrome.exe",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [
+      "getChromeExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm sem caminho cai nas pastas": {
+    "resultado": "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [
+      "getChromeExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: o brave do farm vence as pastas": {
+    "resultado": "/farm/brave.exe",
+    "arquivosConsultados": [
+      "/farm/brave.exe"
+    ],
+    "consultasAoFarm": [
+      "getBraveExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: o brave pedido falta no farm e nas pastas, o chrome do farm existe": {
+    "resultado": "/farm/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/farm/chrome.exe"
+    ],
+    "consultasAoFarm": [
+      "getBraveExecutablePath",
+      "getChromeExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: o brave das pastas vem antes do chrome do farm": {
+    "resultado": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
+    ],
+    "consultasAoFarm": [
+      "getBraveExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm com todos os caminhos e nenhum existe": {
+    "resultado": null,
+    "arquivosConsultados": [
+      "/farm/v",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+      "/farm/c",
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/farm/b",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/farm/f",
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [
+      "getVivaldiExecutablePath",
+      "getChromeExecutablePath",
+      "getBraveExecutablePath",
+      "getFirefoxExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: navegador desconhecido não consulta o farm para o pedido": {
+    "resultado": "/farm/chrome.exe",
+    "arquivosConsultados": [
+      "/farm/chrome.exe"
+    ],
+    "consultasAoFarm": [
+      "getChromeExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "farm: o firefox do farm é o último da reserva": {
+    "resultado": "/farm/firefox.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+      "/farm/firefox.exe"
+    ],
+    "consultasAoFarm": [
+      "getChromeExecutablePath",
+      "getBraveExecutablePath",
+      "getVivaldiExecutablePath",
+      "getFirefoxExecutablePath"
+    ],
+    "consultasAoMac": []
+  },
+  "linux usa as listas do Windows": {
+    "resultado": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "mac delega ao mac-native com o chrome": {
+    "resultado": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "chrome"
+    ]
+  },
+  "mac delega ao mac-native com o brave": {
+    "resultado": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "brave"
+    ]
+  },
+  "mac sem escolha pede o chrome": {
+    "resultado": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "chrome"
+    ]
+  },
+  "mac sem navegador devolve null": {
+    "resultado": null,
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "chrome"
+    ]
+  },
+  "mac não consulta o farm nem as pastas do Windows": {
+    "resultado": "/mac/chrome",
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "chrome"
+    ]
+  },
+  "detectDriver acha o chrome": {
+    "resultado": {
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "vcamExePath": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    },
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "detectDriver sem navegador": {
+    "resultado": {
+      "mode": "none",
+      "deviceName": null,
+      "vcamExePath": null
+    },
+    "arquivosConsultados": [
+      "/projeto/browsers",
+      "/projeto/browsers/chrome/chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/casa/usuario/AppData/Local/Google/Chrome/Application/chrome.exe",
+      "/projeto/browsers/brave/brave.exe",
+      "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "C:/Program Files (x86)/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/casa/usuario/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "/projeto/browsers/vivaldi/vivaldi.exe",
+      "/casa/usuario/AppData/Local/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files/Vivaldi/Application/vivaldi.exe",
+      "C:/Program Files (x86)/Vivaldi/Application/vivaldi.exe",
+      "/projeto/browsers/firefox/firefox.exe",
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/casa/usuario/AppData/Local/Mozilla Firefox/firefox.exe"
+    ],
+    "consultasAoFarm": [],
+    "consultasAoMac": []
+  },
+  "detectDriver no mac": {
+    "resultado": {
+      "mode": "chrome-y4m",
+      "deviceName": "Chrome Y4M Injector",
+      "vcamExePath": "/mac/chrome"
+    },
+    "arquivosConsultados": [],
+    "consultasAoFarm": [],
+    "consultasAoMac": [
+      "chrome"
+    ]
+  }
+}
