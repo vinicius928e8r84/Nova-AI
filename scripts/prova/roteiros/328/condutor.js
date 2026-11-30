@@ -55,12 +55,14 @@ const PERFIS = [
     ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
 ];
 
+const WEBGL_POR_SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
 const PAGINA = fs.readFileSync(path.join(__dirname, 'pagina.html'), 'utf8');
 
 function forcarSemJanelaEPaginaLocal(chromium, visitas) {
   const original = chromium.launchPersistentContext.bind(chromium);
   chromium.launchPersistentContext = async (pasta, opcoes) => {
-    const contexto = await original(pasta, { ...opcoes, headless: true, slowMo: 0 });
+    const contexto = await original(pasta, { ...opcoes, headless: true, slowMo: 0, args: [...(opcoes.args || []), ...WEBGL_POR_SOFTWARE] });
     await contexto.route('**/*', rota => {
       visitas.push(rota.request().url());
       return rota.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGINA });
