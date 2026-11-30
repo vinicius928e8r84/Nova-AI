@@ -17,17 +17,19 @@ const argumento = nome => {
 
 const raiz = path.resolve(argumento('arvore') || process.env.NOVA_LOTE_RAIZ || process.cwd());
 
-function chromiumDaProva() {
+function chromiumDaProva(pasta) {
   if (process.env.NOVA_PROVA_CHROMIUM) return process.env.NOVA_PROVA_CHROMIUM;
+  const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: path.join(pasta, 'navegadores') };
+  const cli = path.join(raiz, 'app', 'node_modules', 'playwright-core', 'cli.js');
+  spawnSync(process.execPath, [cli, 'install', '--no-shell', 'chromium'], { env, stdio: 'ignore' });
   const descobrir = "process.stdout.write(require('playwright-core').chromium.executablePath())";
-  const feito = spawnSync(process.execPath, ['-e', descobrir], { encoding: 'utf8', cwd: path.join(raiz, 'app') });
-  return feito.stdout;
+  return spawnSync(process.execPath, ['-e', descobrir], { env, encoding: 'utf8', cwd: path.join(raiz, 'app') }).stdout;
 }
 
 function conduzir(pasta) {
   const eletron = require(path.join(raiz, 'app', 'node_modules', 'electron'));
   const saida = path.join(pasta, 'saida.json');
-  const args = [CONDUTOR, '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromiumDaProva(), '--dados', path.join(pasta, 'dados')];
+  const args = [CONDUTOR, '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromiumDaProva(pasta), '--dados', path.join(pasta, 'dados')];
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
   const feito = spawnSync(eletron, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, timeout: ESPERA_DO_ELECTRON_EM_MS });

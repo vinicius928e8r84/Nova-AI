@@ -80,57 +80,43 @@ function entregarOGeo(requisicao) {
   dados.end();
 }
 
-test('Testar proxy: a requisição do Electron não tem setTimeout e mesmo assim a checagem responde', async () => {
-  const { verificarProxy } = prepararARede(responder(204));
-  assert.deepStrictEqual(await verificarProxy(PROXY_SEM_SENHA), { ok: true });
-});
+const PRAZOS = [
+  { nome: 'sem resposta em 5 s aborta a requisição e avisa o tempo esgotado', roteiro: undefined, esperado: { ok: false, error: 'Connection timeout' }, abortada: true, ciclos: 1 },
+  { nome: 'resposta dentro do prazo não deixa o aviso de tempo esgotado para depois', roteiro: responder(204), esperado: { ok: true }, abortada: false, ciclos: 2 },
+];
 
-test('Testar proxy: sem resposta em 5 s aborta a requisição e avisa o tempo esgotado', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { verificarProxy, fabrica } = prepararARede();
-  const andamento = verificarProxy(PROXY_SEM_SENHA);
-  await proximoCiclo();
-  t.mock.timers.tick(5000);
-  assert.deepStrictEqual(await andamento, { ok: false, error: 'Connection timeout' });
-  assert.strictEqual(fabrica.requisicoes[0].abortada, true);
-});
-
-test('Testar proxy: resposta dentro do prazo não deixa o aviso de tempo esgotado para depois', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { verificarProxy, fabrica } = prepararARede(responder(204));
-  const andamento = verificarProxy(PROXY_SEM_SENHA);
-  await proximoCiclo();
-  await proximoCiclo();
-  t.mock.timers.tick(5000);
-  assert.deepStrictEqual(await andamento, { ok: true });
-  assert.strictEqual(fabrica.requisicoes[0].abortada, false);
-});
-
-test('Testar proxy: o usuário e a senha saem pelo login da requisição, só quando o pedido vem do proxy', async () => {
-  const respostas = { proxy: [], outro: [] };
-  const { verificarProxy, sessao } = prepararARede((requisicao) => {
-    pedirOLoginDoProxy(requisicao, respostas);
-    responder(204)(requisicao);
+for (const { nome, roteiro, esperado, abortada, ciclos } of PRAZOS) {
+  test(`Testar proxy: ${nome}`, async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { verificarProxy, fabrica } = prepararARede(roteiro);
+    const andamento = verificarProxy(PROXY_SEM_SENHA);
+    for (let ciclo = 0; ciclo < ciclos; ciclo++) await proximoCiclo();
+    t.mock.timers.tick(5000);
+    assert.deepStrictEqual(await andamento, esperado);
+    assert.strictEqual(fabrica.requisicoes[0].abortada, abortada);
   });
-  assert.deepStrictEqual(await verificarProxy(PROXY_COM_SENHA), { ok: true });
-  assert.deepStrictEqual(respostas, { proxy: [['usuario', 'senha']], outro: [] });
-  assert.strictEqual(sessao.listenerCount('login'), 0);
-});
+}
 
-test('Testar proxy: proxy sem usuário não responde ao login', async () => {
+test('Testar proxy: a requisição do Electron não tem setTimeout e proxy sem usuário não responde ao login', async () => {
   const { verificarProxy, fabrica } = prepararARede(responder(204));
-  await verificarProxy(PROXY_SEM_SENHA);
+  assert.deepStrictEqual(await verificarProxy(PROXY_SEM_SENHA), { ok: true });
   assert.strictEqual(fabrica.requisicoes[0].listenerCount('login'), 0);
 });
 
-test('geolocalização: o usuário e a senha do proxy chegam ao proxy pelo login da requisição', async () => {
-  const respostas = { proxy: [], outro: [] };
-  const { consultarGeoOtimo, sessao } = prepararARede((requisicao) => {
-    pedirOLoginDoProxy(requisicao, respostas);
-    entregarOGeo(requisicao);
+const CONSULTAS_COM_SENHA = [
+  { nome: 'Testar proxy', responder: responder(204), consultar: (rede) => rede.verificarProxy(PROXY_COM_SENHA), confere: (resultado) => assert.deepStrictEqual(resultado, { ok: true }) },
+  { nome: 'geolocalização', responder: entregarOGeo, consultar: (rede) => rede.consultarGeoOtimo(PROXY_COM_SENHA), confere: (resultado) => assert.strictEqual(resultado.country, 'BR') },
+];
+
+for (const { nome, responder: entregar, consultar, confere } of CONSULTAS_COM_SENHA) {
+  test(`${nome}: o usuário e a senha saem pelo login da requisição, só quando o pedido vem do proxy`, async () => {
+    const respostas = { proxy: [], outro: [] };
+    const rede = prepararARede((requisicao) => {
+      pedirOLoginDoProxy(requisicao, respostas);
+      entregar(requisicao);
+    });
+    confere(await consultar(rede));
+    assert.deepStrictEqual(respostas, { proxy: [['usuario', 'senha']], outro: [] });
+    assert.strictEqual(rede.sessao.listenerCount('login'), 0);
   });
-  const geo = await consultarGeoOtimo(PROXY_COM_SENHA);
-  assert.strictEqual(geo.country, 'BR');
-  assert.deepStrictEqual(respostas, { proxy: [['usuario', 'senha']], outro: [] });
-  assert.strictEqual(sessao.listenerCount('login'), 0);
-});
+}
