@@ -490,6 +490,21 @@ test('select-spoof-video responde canceled tambem quando a lista vem vazia, e re
   assert.deepStrictEqual(vazia.app.liveCamBridgeService.chamadas, []);
 });
 
+test('select-spoof-video responde canceled sem avisar a ponte quando a escolha foi cancelada, mesmo com arquivo na lista', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-celular-'));
+  try {
+    const arquivo = path.join(pasta, 'falso.mp4');
+    fs.writeFileSync(arquivo, 'conteudo de teste');
+    const main = carregar({ electron: { dialog: janelaDeEscolha({ canceled: true, filePaths: [arquivo] }).dialog } });
+    const ponte = servicoFalso();
+    main.app.liveCamBridgeService = ponte;
+    assert.deepStrictEqual(await main.invocar('live-cam-bridge:select-spoof-video'), { canceled: true });
+    assert.deepStrictEqual(ponte.chamadas, []);
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+});
+
 test('select-spoof-video entrega a primeira escolha a ponte com nome, tamanho e data, e responde o arquivo', async () => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-celular-'));
   try {
