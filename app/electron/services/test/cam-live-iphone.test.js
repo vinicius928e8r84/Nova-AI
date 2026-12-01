@@ -369,7 +369,7 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   assert.strictEqual(await erro({ dispositivos: [{ id: 'ios-a' }, { id: 'ios-b' }] }), 'Conecte exatamente um iPhone por USB para transmitir.');
   assert.strictEqual(await erro({}, { deviceId: 'ios-outro' }), 'O iPhone selecionado não corresponde ao único dispositivo conectado.');
   const exigeBridge = 'A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.';
-  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }]) {
+  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }, { ...PRONTO, faulted: true, photoStillHookReady: false }]) {
     assert.strictEqual(await erro({ estado }), exigeBridge, JSON.stringify(estado));
   }
   const nova = montar({ estado: { ...PRONTO, version: '0.1-120' } });

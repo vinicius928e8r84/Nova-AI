@@ -26,7 +26,7 @@ function ready(state) {
 const FALHA_DA_PONTE = 'A ponte do iPhone marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo; não precisa reiniciar o serviço de mídia.';
 
 function ponteComMarcaDeFalha(state) {
-  return ponteNaVersaoDoTransporte(state) && !!state.faulted && !!state.hooksReady;
+  return ponteNaVersaoDoTransporte(state) && !!state.faulted && CAMPOS_DA_PONTE.every((campo) => state[campo]);
 }
 
 function quadrosPorSegundo(valor) {
