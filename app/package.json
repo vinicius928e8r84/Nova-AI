@@ -24,8 +24,6 @@
     "@mediapipe/face_detection": "^0.4.1646425229",
     "@mediapipe/face_mesh": "^0.4.1633559619",
     "@novnc/novnc": "^1.7.0",
-    "@picovoice/porcupine-node": "^4.0.1",
-    "@picovoice/pvrecorder-node": "^1.2.8",
     "@supabase/supabase-js": "^2.106.2",
     "@vladmandic/face-api": "^1.7.15",
     "axios": "^1.13.2",
@@ -47,7 +45,6 @@
     "mermaid": "^11.12.2",
     "mime-types": "^3.0.2",
     "node-media-server": "^4.2.8",
-    "node-record-lpcm16": "^1.0.1",
     "nodemailer": "^8.0.9",
     "open": "^11.0.0",
     "pdf-parse": "^2.4.5",
@@ -137,10 +134,6 @@
       {
         "from": "public",
         "to": "public"
-      },
-      {
-        "from": "wake_word_bg.py",
-        "to": "wake_word_bg.py"
       }
     ],
     "mac": {

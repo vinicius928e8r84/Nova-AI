@@ -12,11 +12,10 @@ const PASTA_REAL_DO_YOUTUBE = path.join(PASTA_DO_ELECTRON, '..', 'youtube_auto')
 const AGORA = 1790000000000;
 
 const CANAIS_HANDLE = [
-  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm', 'fetch-youtube-url', 'direct-nova-download',
+  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm', 'fetch-youtube-url',
   'save-youtube-settings', 'get-youtube-settings', 'get-exported-files', 'kling:save-video', 'kling:convert-picture-to-video',
   'run-youtube-pipeline', 'start-manual-download', 'cancel-manual-download', 'open-downloader-folder',
 ];
-const CANAIS_ON = ['retry-human-download'];
 
 function silenciando(funcao) {
   const antes = { log: console.log, info: console.info, warn: console.warn, error: console.error };
@@ -99,12 +98,10 @@ function chamar(main, canal, evento, ...argumentos) {
   return silenciando(() => main.canais.handle.get(canal)(evento, ...argumentos));
 }
 
-test('o YouTube e o Kling registram os 14 canais handle e o canal on de hoje', () => {
+test('o YouTube e o Kling registram os 13 canais handle de hoje', () => {
   const { main } = cenario();
   for (const canal of CANAIS_HANDLE) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
-  for (const canal of CANAIS_ON) assert.ok(main.canais.on.has(canal), `on ${canal}`);
   for (const canal of CANAIS_HANDLE) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
-  for (const canal of CANAIS_ON) assert.ok(!main.canais.handle.has(canal), `${canal} nao e handle`);
 });
 
 test('get-ytdl-stats responde zero downloads', async () => {
@@ -141,29 +138,6 @@ test('fetch-youtube-url devolve o que o controlador do enxame acha, ou null sem 
   assert.deepStrictEqual(consultas, ['musica calma']);
   main.app.agentSwarmController = null;
   assert.strictEqual(await main.invocar('fetch-youtube-url', 'x'), null);
-});
-
-test('direct-nova-download usa a tentativa 1 por padrao, repassa a tentativa pedida e avisa quando nao ha controlador', async () => {
-  const { main } = cenario();
-  const chamadas = [];
-  main.app.novaHumanController = { executeHumanDownload: async (...argumentos) => { chamadas.push(argumentos); return { success: true }; } };
-  assert.deepStrictEqual(await main.invocar('direct-nova-download', { query: 'a' }), { success: true });
-  assert.deepStrictEqual(await main.invocar('direct-nova-download', { query: 'b', attempt: 3 }), { success: true });
-  assert.deepStrictEqual(chamadas, [['a', 1], ['b', 3]]);
-  main.app.novaHumanController = null;
-  assert.deepStrictEqual(await main.invocar('direct-nova-download', { query: 'c' }), { success: false, error: 'Controller not initialized' });
-});
-
-test('retry-human-download tenta de novo na tentativa 2 e nao faz nada sem controlador', async () => {
-  const { main } = cenario();
-  const chamadas = [];
-  main.app.novaHumanController = { executeHumanDownload: async (...argumentos) => { chamadas.push(argumentos); } };
-  main.emitir('retry-human-download', 'musica');
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepStrictEqual(chamadas, [['musica', 2]]);
-  main.app.novaHumanController = null;
-  assert.strictEqual(main.emitir('retry-human-download', 'musica').returnValue, undefined);
-  assert.deepStrictEqual(chamadas, [['musica', 2]]);
 });
 
 test('start-manual-download repassa url, formato e tipo e responde true; cancel-manual-download devolve o do gerente; sem gerente os dois dao false', async () => {

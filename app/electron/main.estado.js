@@ -5,7 +5,6 @@ const estado = {
   ytdlp: null,
   cameraVirtual: null,
   enxame: null,
-  humano: null,
   antigravity: null,
   estudio: null,
   farm: null,

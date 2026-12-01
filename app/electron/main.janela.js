@@ -4,7 +4,6 @@ const { app, BrowserWindow, nativeImage, Tray, Menu } = require('electron');
 const toolPaths = require('./services/tool-paths');
 const YtDlpManager = require('./services/ytdlp-manager');
 const AgentSwarmController = require('./services/agent-swarm-controller');
-const NovaHumanController = require('./services/nova-human-controller');
 const AntigravityController = require('./services/antigravity-controller');
 const GlobalSpoofService = require('./services/global-spoof-service');
 const NovaStudioController = require('./services/nova-studio-controller');
@@ -24,7 +23,6 @@ const CONTROLADORES = [
   { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', Classe: YtDlpManager, extras: () => [] },
   { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', Classe: GlobalSpoofService, extras: () => [estado.farm] },
   { chave: 'enxame', nomeNoApp: 'agentSwarmController', Classe: AgentSwarmController, extras: () => [] },
-  { chave: 'humano', nomeNoApp: 'novaHumanController', Classe: NovaHumanController, extras: () => [] },
   { chave: 'antigravity', nomeNoApp: 'antigravityController', Classe: AntigravityController, extras: () => [] },
   { chave: 'estudio', nomeNoApp: 'novaStudioController', Classe: NovaStudioController, extras: () => [] },
 ];

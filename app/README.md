@@ -6,7 +6,7 @@ Código-fonte do app **Nova AI** (Electron 34, versão 1.1.15), comum a Mac e Wi
 - **Base:** o app instalado no Mac (`Nova AI Mac.app`), comparado em 15/11/2026 arquivo por arquivo com o pacote `Nova-AI-Mac-AppleSilicon-2026-11-10.dmg`.
 - **`dist/`** = bundle compilado da interface (não há fonte React neste repositório)
 - **`electron/`** = processo principal e serviços (iPhone/GPS/idioma/proxy/câmera)
-- **`public/`, `audio/`, `youtube_auto/`, `physical_mobile/`, `wake_word_bg.py`** = assets e módulos auxiliares
+- **`public/`, `audio/`, `youtube_auto/`, `physical_mobile/`** = assets e módulos auxiliares
 - **`scripts/`** = utilitários de build/instalação (ver abaixo)
 
 ## Requisitos
@@ -55,8 +55,7 @@ Usam `electron-builder` (configuração no campo `build` do `package.json`). `as
 o app executa Python, ffmpeg e outros arquivos de dentro da própria pasta. O `.dmg` identifica-se como
 `local.nova.ai.mac` / "Nova AI Mac", o mesmo do app instalado, para o macOS manter as permissões já concedidas.
 
-- Só entra no instalador o que estiver nas pastas `resources/` e `browsers/` (ambas fora do git) mais `public/` e
-  `wake_word_bg.py`. Sem elas o instalador sai pequeno (~350 MB no Mac) e o app depende do que houver no sistema.
+- Só entra no instalador o que estiver nas pastas `resources/` e `browsers/` (ambas fora do git) mais `public/`. Sem elas o instalador sai pequeno (~350 MB no Mac) e o app depende do que houver no sistema.
 - O instalador do Windows não pode ser gerado no Mac: os módulos nativos precisam ser compilados no próprio Windows.
 - Primeira abertura no Mac (app sem notarização Apple): botão direito > Abrir, ou
   `xattr -dr com.apple.quarantine "/Applications/Nova AI Mac.app"`.
