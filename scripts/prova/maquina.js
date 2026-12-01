@@ -11,6 +11,10 @@ const TRAVA_DO_MAC = '/tmp/fm-mac.lock';
 const SERVIDOR_DA_TRAVA_DO_IPHONE8 = 'vps';
 const TRAVA_DO_IPHONE8 = '/tmp/iphone8-pc.lock';
 const ESPERA_DA_TRAVA = 3600;
+const MARGEM_PARA_CONECTAR = 30;
+const COMANDO_QUE_ESPERA = "sh -c 'echo TRAVADO; cat >/dev/null'";
+const COMANDO_QUE_SEGURA_ATE_O_SSH_FECHAR = "sh -c 'echo TRAVADO; while echo .; do sleep 1; done'";
+const OPCOES_DO_SSH_DA_TRAVA = { stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true };
 
 function comandoRemoto(argv, { cwd, env = {} }) {
   const atribuicoes = Object.entries(env).map(([nome, valor]) => {
@@ -21,36 +25,40 @@ function comandoRemoto(argv, { cwd, env = {} }) {
   return `export PATH=/opt/homebrew/bin:$PATH; ${entrar}${['env', ...atribuicoes, ...argv.map(aspas)].join(' ')}`;
 }
 
-function segurarATrava(filho, semTrava, espera) {
+function segurarATrava(filho, semTrava, { espera, margem }) {
   return new Promise((resolve, reject) => {
     let lido = '';
+    const limite = setTimeout(() => {
+      filho.kill();
+      reject(new Error(`${semTrava}: nada chegou em ${espera + margem}s (${espera}s de espera mais ${margem}s para conectar)`));
+    }, (espera + margem) * 1000);
+    const encerrar = (decidir, valor) => {
+      clearTimeout(limite);
+      decidir(valor);
+    };
     filho.stdout.on('data', pedaco => {
       lido += pedaco;
-      if (lido.includes('TRAVADO')) resolve(filho);
+      if (lido.includes('TRAVADO')) encerrar(resolve, filho);
     });
-    filho.on('error', erro => reject(new Error(`${semTrava}: ${erro.message}`)));
-    filho.on('close', codigo => reject(new Error(`${semTrava} em ${espera}s (saída ${codigo})`)));
+    filho.on('error', erro => encerrar(reject, new Error(`${semTrava}: ${erro.message}`)));
+    filho.on('close', codigo => encerrar(reject, new Error(`${semTrava} em ${espera}s (saída ${codigo})`)));
   });
 }
 
-const COMANDO_QUE_ESPERA = "sh -c 'echo TRAVADO; cat >/dev/null'";
-
-async function travarNoMac(executarRemoto, espera) {
-  const filho = executarRemoto(`lockf -t ${espera} ${TRAVA_DO_MAC} ${COMANDO_QUE_ESPERA}`);
-  await segurarATrava(filho, `o lock ${TRAVA_DO_MAC} do Mac não foi obtido`, espera);
+async function travarNoMac(executarRemoto, tempos) {
+  const filho = executarRemoto(`lockf -t ${tempos.espera} ${TRAVA_DO_MAC} ${COMANDO_QUE_ESPERA}`);
+  await segurarATrava(filho, `o lock ${TRAVA_DO_MAC} do Mac não foi obtido`, tempos);
   return () => filho.stdin.end();
 }
 
-async function travarNaVps(iniciar, espera) {
-  const filho = iniciar('ssh', [SERVIDOR_DA_TRAVA_DO_IPHONE8, `flock -w ${espera} ${TRAVA_DO_IPHONE8} ${COMANDO_QUE_ESPERA}`]);
-  await segurarATrava(filho, `a trava ${TRAVA_DO_IPHONE8} da VPS não foi obtida`, espera);
-  return () => {
-    filho.stdin.end();
-    filho.kill();
-  };
+async function travarNaVps(iniciar, tempos) {
+  const comando = `flock -w ${tempos.espera} ${TRAVA_DO_IPHONE8} ${COMANDO_QUE_SEGURA_ATE_O_SSH_FECHAR}`;
+  const filho = iniciar('ssh', [SERVIDOR_DA_TRAVA_DO_IPHONE8, comando], OPCOES_DO_SSH_DA_TRAVA);
+  await segurarATrava(filho, `a trava ${TRAVA_DO_IPHONE8} da VPS não foi obtida`, tempos);
+  return () => filho.kill();
 }
 
-function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA }) {
+function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, margem = MARGEM_PARA_CONECTAR }) {
   let destravar = null;
   const executar = (argv, opcoes = {}) => rodarProcesso('ssh', [SERVIDOR_DO_MAC, comandoRemoto(argv, opcoes)], { entrada: opcoes.entrada, tempo: opcoes.tempo });
   return {
@@ -63,7 +71,7 @@ function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TR
     },
     baixar: (remoto, local) => rodarProcesso('scp', ['-q', `${SERVIDOR_DO_MAC}:${remoto}`, local]),
     async travar() {
-      destravar = await travarNoMac(comando => iniciar('ssh', [SERVIDOR_DO_MAC, comando]), espera);
+      destravar = await travarNoMac(comando => iniciar('ssh', [SERVIDOR_DO_MAC, comando]), { espera, margem });
     },
     destravar() {
       if (destravar) destravar();
@@ -88,7 +96,7 @@ function rodarNoWindows(rodarProcesso, ambiente, argv, opcoes) {
   return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo });
 }
 
-function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env, perfilDoUsuario = () => os.userInfo().homedir }) {
+function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, margem = MARGEM_PARA_CONECTAR, ambiente = process.env, perfilDoUsuario = () => os.userInfo().homedir }) {
   let destravar = null;
   return {
     nome: 'windows',
@@ -98,7 +106,7 @@ function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_D
     home: async () => os.homedir(),
     baixar: async (remoto, local) => fs.copyFileSync(remoto, local),
     async travar() {
-      destravar = await travarNaVps(iniciar, espera);
+      destravar = await travarNaVps(iniciar, { espera, margem });
     },
     destravar() {
       if (destravar) destravar();

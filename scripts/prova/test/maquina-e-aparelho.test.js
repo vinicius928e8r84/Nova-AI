@@ -26,8 +26,9 @@ test('mac: executar roda por ssh no fm-mac com o comando quoteado e a entrada pe
 
 function iniciarFalso(linhas) {
   const filhos = [];
-  const iniciar = (comando, args) => {
+  const iniciar = (comando, args, opcoes) => {
     const filho = new EventEmitter();
+    filho.opcoes = opcoes;
     filho.stdout = new EventEmitter();
     filho.stdin = { fechado: false, end() { this.fechado = true; } };
     filho.morto = false;
@@ -59,17 +60,57 @@ test('mac: se o lockf desiste antes de travar, travar falha dizendo qual lock', 
   await assert.rejects(espera, /lock \/tmp\/fm-mac\.lock do Mac não foi obtido em 1s/);
 });
 
-test('windows: travar pega a trava da VPS por ssh, só segue depois do TRAVADO, e destravar mata a sessão', async () => {
+test('windows: travar pega a trava da VPS por ssh sem entrada em pipe, só segue depois do TRAVADO, e destravar mata a sessão', async () => {
   const { filhos, iniciar } = iniciarFalso(['TRAVA', 'DO\n']);
   const maquina = criarMaquina('windows', { iniciar, rodarProcesso: async () => pronto });
   await maquina.travar();
   assert.equal(filhos.length, 1);
   assert.deepEqual(filhos[0].args.slice(0, 2), ['ssh', 'vps']);
-  assert.match(filhos[0].args[2], /^flock -w \d+ \/tmp\/iphone8-pc\.lock sh -c /);
+  assert.match(filhos[0].args[2], /^flock -w 3600 \/tmp\/iphone8-pc\.lock sh -c /);
+  assert.equal(filhos[0].opcoes.stdio[0], 'ignore');
   assert.equal(filhos[0].morto, false);
   maquina.destravar();
   assert.equal(filhos[0].morto, true);
-  assert.equal(filhos[0].stdin.fechado, true);
+});
+
+function sshDoWindowsFalso() {
+  const filhos = [];
+  const iniciar = (comando, args, opcoes = {}) => {
+    const filho = new EventEmitter();
+    filho.stdout = new EventEmitter();
+    filho.kill = () => { filho.morto = true; };
+    filho.remotoSolto = false;
+    filhos.push(filho);
+    const entradaEmPipe = (opcoes.stdio || [])[0] !== 'ignore';
+    const remotoEsperaOFimDaEntrada = args[1].includes('cat >/dev/null');
+    setImmediate(() => {
+      if (entradaEmPipe) return;
+      filho.stdout.emit('data', 'TRAVADO\n');
+      filho.remotoSolto = remotoEsperaOFimDaEntrada;
+    });
+    return filho;
+  };
+  return { filhos, iniciar };
+}
+
+test('windows: com o ssh do Windows (sem saída se a entrada é pipe) e o remoto que solta a trava no fim da entrada, a trava vem e segue presa até destravar', async () => {
+  const { filhos, iniciar } = sshDoWindowsFalso();
+  const maquina = criarMaquina('windows', { iniciar, rodarProcesso: async () => pronto, margem: 0.2 });
+  await maquina.travar();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(filhos[0].remotoSolto, false);
+  maquina.destravar();
+  assert.equal(filhos[0].morto, true);
+});
+
+test('windows: se o ssh não diz nada dentro do tempo limite, travar mata o ssh e falha em português dizendo o tempo', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { filhos, iniciar } = iniciarFalso([]);
+  const maquina = criarMaquina('windows', { iniciar, rodarProcesso: async () => pronto });
+  const espera = maquina.travar();
+  t.mock.timers.tick(3630 * 1000);
+  await assert.rejects(espera, /trava \/tmp\/iphone8-pc\.lock da VPS não foi obtida: nada chegou em 3630s \(3600s de espera mais 30s para conectar\)/);
+  assert.equal(filhos[0].morto, true);
 });
 
 test('windows: se o flock desiste antes de travar, travar falha dizendo qual trava, e destravar sem trava não faz nada', async () => {
