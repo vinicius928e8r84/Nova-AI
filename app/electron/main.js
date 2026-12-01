@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const screenshot = require('screenshot-desktop');
-const { registrarSistema, iniciarPalavraDeAtivacao } = require('./main.sistema');
+const { registrarSistema } = require('./main.sistema');
 const { registrarTeclado } = require('./main.teclado');
 const { estado } = require('./main.estado');
 const { prepararTesteDeFumaca } = require('./main.fumaca');
@@ -143,8 +143,7 @@ function registrarCanalDeIdioma() {
 function aoAtivar() {
   if (estado.desligando()) return;
   if (BrowserWindow.getAllWindows().length !== 0) return;
-  const janela = criarJanela();
-  iniciarPalavraDeAtivacao(janela, estado.desligando);
+  criarJanela();
 }
 
 function aoFicarPronto() {
@@ -160,7 +159,6 @@ function aoFicarPronto() {
 
   registrarCanalDeIdioma();
   ligarAtualizador(janelaCriada);
-  if (janelaCriada) iniciarPalavraDeAtivacao(janelaCriada, estado.desligando);
   app.on('activate', aoAtivar);
 }
 

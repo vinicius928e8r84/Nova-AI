@@ -263,7 +263,6 @@ const CONTROLADORES = [
   ['ytdlp', 'ytdlpManager'],
   ['camera-virtual', 'globalSpoofService'],
   ['enxame', 'agentSwarmController'],
-  ['humano', 'novaHumanController'],
   ['antigravity', 'antigravityController'],
   ['estudio', 'novaStudioController'],
   ['celular-fisico', 'physicalMobileService'],

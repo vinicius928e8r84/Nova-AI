@@ -18,8 +18,6 @@ const ERRO_NO_JSON_DO_CLIENT_SECRET = 'Invalid JSON format in client_secret.json
 const ERRO_AO_GRAVAR_O_CLIENT_SECRET = 'Failed to write client_secret.json. Permission denied.';
 const ERRO_SEM_PIPELINE = 'The original installer does not include youtube_auto/pipeline.py.';
 const ERRO_SEM_ORIGEM_DO_KLING = 'Arquivo de origem não encontrado.';
-const ERRO_SEM_CONTROLADOR_HUMANO = 'Controller not initialized';
-const TENTATIVA_DO_REENVIO = 2;
 const MARCA_DE_METADADOS = '[[METADATA_JSON]]';
 const MARCA_DO_VIDEO = '[[VIDEO_PATH]]';
 const CANAL_DE_STATUS_DO_PIPELINE = 'youtube-pipeline-status';
@@ -45,16 +43,6 @@ async function confirmarDownloadInteligente(evento, mensagem) {
 async function buscarUrlNoYoutube(evento, consulta) {
   if (!app.agentSwarmController) return null;
   return await app.agentSwarmController.executeVisibleYouTubeDownload(consulta);
-}
-
-async function baixarComNovaHuman(evento, { query, attempt = 1 }) {
-  if (!app.novaHumanController) return falha(ERRO_SEM_CONTROLADOR_HUMANO);
-  return await app.novaHumanController.executeHumanDownload(query, attempt);
-}
-
-async function tentarDeNovoComNovaHuman(evento, query) {
-  if (!app.novaHumanController) return;
-  await app.novaHumanController.executeHumanDownload(query, TENTATIVA_DO_REENVIO);
 }
 
 async function iniciarDownloadManual(evento, { url, format, type }) {
@@ -360,8 +348,6 @@ function registrarYoutube() {
   ipcMain.handle('start-autonomous-download', baixarAutomaticamente);
   ipcMain.handle('smart-ytdl-check-confirm', confirmarDownloadInteligente);
   ipcMain.handle('fetch-youtube-url', buscarUrlNoYoutube);
-  ipcMain.handle('direct-nova-download', baixarComNovaHuman);
-  ipcMain.on('retry-human-download', tentarDeNovoComNovaHuman);
   ipcMain.handle('save-youtube-settings', salvarConfiguracaoDoYoutube);
   ipcMain.handle('get-youtube-settings', lerConfiguracaoDoYoutube);
   ipcMain.handle('get-exported-files', listarArquivosExportados);

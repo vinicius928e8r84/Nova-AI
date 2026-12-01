@@ -1,13 +1,10 @@
-const { app, BrowserWindow, ipcMain, clipboard, Notification, nativeImage } = require('electron');
-const { spawn, exec } = require('child_process');
+const { BrowserWindow, ipcMain, clipboard, Notification, nativeImage } = require('electron');
+const { exec } = require('child_process');
 const os = require('os');
-const path = require('path');
 const axios = require('axios');
 const si = require('systeminformation');
-const pythonRuntime = require('./services/python-runtime');
 
 let contexto = null;
-let processoDaPalavra = null;
 let ultimasLeiturasDaCpu = null;
 
 function janelaViva() {
@@ -208,81 +205,10 @@ async function abrirEnderecoExterno(evento, url) {
   }
 }
 
-function caminhoDoScriptDaPalavra() {
-  const emDesenvolvimento = process.env.NODE_ENV === 'development' || !app.isPackaged;
-  return emDesenvolvimento
-    ? path.join(__dirname, '../wake_word_bg.py')
-    : path.join(process.resourcesPath, 'wake_word_bg.py');
-}
-
-function repassarDeteccoes(janela, dados) {
-  try {
-    const linhas = dados.toString().trim().split('\n');
-    for (const linha of linhas) {
-      if (!linha.trim()) continue;
-      janela.webContents.send('wake-word-detected', JSON.parse(linha));
-    }
-  } catch (e) {
-    console.error('Error parsing wake word output:', e);
-  }
-}
-
-function aoFalharProcessoDaPalavra(error) {
-  console.error('[WakeWord]', error.message);
-  processoDaPalavra = null;
-}
-
-function aoFecharProcessoDaPalavra(code) {
-  console.info(`Wake word process exited with code ${code}`);
-  processoDaPalavra = null;
-}
-
-const palavraNaoDeveSubir = (desligando) => desligando() || process.env.NOVA_SMOKE_TEST === '1';
-
-function iniciarPalavraDeAtivacao(janela, desligando) {
-  if (processoDaPalavra || palavraNaoDeveSubir(desligando)) return;
-
-  const scriptPath = caminhoDoScriptDaPalavra();
-  console.info(`Starting Wake Word Detector (Python) from: ${scriptPath}`);
-  processoDaPalavra = spawn(pythonRuntime.python(), [scriptPath], { windowsHide: true });
-  processoDaPalavra.on('error', aoFalharProcessoDaPalavra);
-  processoDaPalavra.stdout.on('data', (dados) => repassarDeteccoes(janela, dados));
-  processoDaPalavra.stderr.on('data', (data) => console.error(`Wake Word Error: ${data}`));
-  processoDaPalavra.on('close', aoFecharProcessoDaPalavra);
-}
-
-function encerrarPalavraDeAtivacao() {
-  if (!processoDaPalavra) return;
-  processoDaPalavra.kill();
-  processoDaPalavra = null;
-}
-
-async function ligarPalavraDeAtivacao() {
-  try {
-    console.info('[IPC] Starting Wake Word Detector via IPC request...');
-    iniciarPalavraDeAtivacao(contexto.janela(), contexto.desligando);
-    return { success: true };
-  } catch (e) {
-    return { success: false, error: e.message };
-  }
-}
-
-async function desligarPalavraDeAtivacao() {
-  try {
-    console.info('[IPC] Stopping Wake Word Detector via IPC request...');
-    encerrarPalavraDeAtivacao();
-    return { success: true };
-  } catch (e) {
-    return { success: false, error: e.message };
-  }
-}
-
 function registrarSistema(contextoDoMain) {
   contexto = contextoDoMain;
   ultimasLeiturasDaCpu = os.cpus();
 
-  ipcMain.handle('wakeword:start', ligarPalavraDeAtivacao);
-  ipcMain.handle('wakeword:stop', desligarPalavraDeAtivacao);
   ipcMain.handle('set-clipboard', definirAreaDeTransferencia);
   ipcMain.handle('system-exec-command', executarComando);
   ipcMain.handle('clipboard-read', lerAreaDeTransferencia);
@@ -299,4 +225,4 @@ function registrarSistema(contextoDoMain) {
   ipcMain.handle('open-external-url', abrirEnderecoExterno);
 }
 
-module.exports = { registrarSistema, iniciarPalavraDeAtivacao, encerrarPalavraDeAtivacao };
+module.exports = { registrarSistema };

@@ -2,7 +2,6 @@ const path = require('path');
 const { app } = require('electron');
 const RtmpServerService = require('./services/rtmp-server');
 const { extraShutdownTasks, runShutdownTasks, guardBeforeQuit } = require('./services/nova-desktop-parity');
-const { encerrarPalavraDeAtivacao } = require('./main.sistema');
 const { estado } = require('./main.estado');
 
 function pararOServidorLocal() {
@@ -20,7 +19,6 @@ function registrarRejeicoes(resultados) {
 function pararServicosDaJanela() {
   const pendentes = [];
   pararOServidorLocal();
-  encerrarPalavraDeAtivacao();
   return Promise.allSettled(pendentes).then(registrarRejeicoes);
 }
 

@@ -195,12 +195,10 @@ test('as respostas de http ganham a politica de conteudo aberta e as de arquivo 
   assert.deepStrictEqual(Object.keys(original), ['X-Outro', 'Content-Security-Policy', 'content-security-policy']);
 });
 
-test('ao ficar pronto o app sobe o RTMP, a ponte do iOS e so entao a janela, e a palavra de ativacao', (t) => {
+test('ao ficar pronto o app sobe o RTMP, a ponte do iOS e so entao a janela', (t) => {
   const { estado } = carregarCompleto(t);
   const marcos = ['rtmp.start', 'ios-bridge.start', 'ytdlp.novo'];
   assert.deepStrictEqual(estado.eventos.filter((evento) => marcos.includes(evento)), marcos);
-  assert.strictEqual(estado.processosDaPalavra.length, 1);
-  assert.strictEqual(estado.processosDaPalavra[0].comando, 'python-teste');
 });
 
 test('um servico que falha ao subir nao impede a janela de abrir', (t) => {
@@ -237,14 +235,11 @@ test('sem o travamento de instancia unica o app pede para sair e nao abre janela
   assert.deepStrictEqual(estado.eventos, ['farm.novo', 'farm.loadProfiles']);
 });
 
-test('activate sem janela recria a janela e sobe a palavra de ativacao', async (t) => {
-  const { main, estado } = carregarCompleto(t, { ambiente: { NODE_ENV: 'development' } });
+test('activate sem janela recria a janela', async (t) => {
+  const { main } = carregarCompleto(t, { ambiente: { NODE_ENV: 'development' } });
   await passar(t, 6000);
-  assert.strictEqual(estado.processosDaPalavra.length, 1);
-  await main.invocar('wakeword:stop');
   recriarJanela(main);
   assert.strictEqual(main.janelas.length, 1);
-  assert.strictEqual(estado.processosDaPalavra.length, 2);
 });
 
 test('activate com janela aberta ou durante o desligamento nao recria nada', (t) => {
@@ -290,12 +285,11 @@ async function carregarComTudoLigado(t, opcoes = {}) {
   return carregado;
 }
 
-test('o desligamento fecha servidor e palavra e depois os extras, nessa ordem', async (t) => {
+test('o desligamento fecha o servidor e depois os extras, nessa ordem', async (t) => {
   const { estado } = await carregarComTudoLigado(t);
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'palavra.kill', ...EXTRAS_DO_DESLIGAMENTO]);
-  assert.strictEqual(estado.processosDaPalavra[0].processo.mortes, 1);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', ...EXTRAS_DO_DESLIGAMENTO]);
 });
 
 test('um segundo desligamento so repete os extras', async (t) => {
@@ -304,7 +298,6 @@ test('um segundo desligamento so repete os extras', async (t) => {
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
   assert.deepStrictEqual(eventosDepois(estado, inicio), EXTRAS_DO_DESLIGAMENTO);
-  assert.strictEqual(estado.processosDaPalavra[0].processo.mortes, 1);
 });
 
 test('uma etapa do desligamento que falha vai para o log e as outras seguem', async (t) => {
@@ -315,7 +308,7 @@ test('uma etapa do desligamento que falha vai para o log e as outras seguem', as
   estado.falhas['rtmp.stopRtmpServer'] = erroDoRtmp;
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'palavra.kill', ...EXTRAS_DO_DESLIGAMENTO]);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', ...EXTRAS_DO_DESLIGAMENTO]);
   assert.deepStrictEqual(estado.erros, [['[Shutdown]', erroDaPonte], ['[Shutdown]', erroDoRtmp]]);
 });
 
@@ -374,11 +367,10 @@ function carregarFumaca(t) {
   return { ...carregado, pasta };
 }
 
-test('no teste de fumaca o app usa uma pasta de rascunho, nao sobe RTMP nem palavra de ativacao', (t) => {
+test('no teste de fumaca o app usa uma pasta de rascunho, nao sobe RTMP', (t) => {
   const { main, estado, pasta } = carregarFumaca(t);
   assert.deepStrictEqual(main.chamadasDoApp, [['setPath', 'userData', pasta], ['setPath', 'documents', pasta], ['setPath', 'downloads', pasta]]);
   assert.strictEqual(estado.eventos.includes('rtmp.start'), false);
-  assert.deepStrictEqual(estado.processosDaPalavra, []);
 });
 
 test('no teste de fumaca, 8 s depois de a janela carregar o app grava a tela e o resultado e sai com 0', async (t) => {

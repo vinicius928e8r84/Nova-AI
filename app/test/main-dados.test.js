@@ -5,7 +5,6 @@ const fs = require('fs');
 const path = require('path');
 const { carregarMain } = require('./ajuda/carregar-main');
 
-const AUSENTE = Symbol('sem arquivo');
 const PADRAO_DO_PAINEL = { interests: ['Tech', 'Pakistan', 'Global Economy'], refreshInterval: 3600 };
 const PADRAO_DO_PAINEL_COM_FALHA = { interests: [], refreshInterval: 3600 };
 const PADRAO_DO_HISTORICO = { maxContextMessages: 20, storeHistory: true };
@@ -29,20 +28,6 @@ function gravar(arquivo, conteudo) {
 const caminhoDe = (main, arquivo) => path.join(main.pasta('userData'), arquivo);
 const textoGravado = (main, arquivo) => fs.readFileSync(caminhoDe(main, arquivo), 'utf8');
 const bloquear = (main, arquivo) => fs.mkdirSync(caminhoDe(main, arquivo), { recursive: true });
-
-function chamarDireto(main, canal, ...argumentos) {
-  return Promise.resolve(main.canais.handle.get(canal)({ sender: {} }, ...argumentos));
-}
-
-const NIVEL_ANOTADO = { log: 'log', info: 'log', error: 'error' };
-
-function anotandoConsole(niveis, funcao) {
-  const antes = niveis.map((nome) => console[nome]);
-  const chamadas = [];
-  for (const nome of niveis) console[nome] = (...partes) => chamadas.push([NIVEL_ANOTADO[nome], ...partes]);
-  const restaurar = () => niveis.forEach((nome, indice) => { console[nome] = antes[indice]; });
-  return Promise.resolve().then(funcao).then((resultado) => ({ resultado, chamadas })).finally(restaurar);
-}
 
 function comChaveDoGemini(valor, funcao) {
   const antes = process.env.GEMINI_API_KEY;
@@ -133,122 +118,15 @@ test('load-chats: lê chats.json; sem ele, devolve o histórico antigo como um c
   assert.deepStrictEqual(await quebrado.invocar('load-chats'), []);
 });
 
-function usuarioFalso() {
-  const chamadas = { analisar: [], contexto: 0 };
-  const analise = { resultado: { grafo: true }, erro: null };
-  return {
-    chamadas,
-    analise,
-    modulo: {
-      analyzeUserGraph: (apiKey, chats) => {
-        chamadas.analisar.push([apiKey, chats]);
-        return analise.erro ? Promise.reject(analise.erro) : Promise.resolve(analise.resultado);
-      },
-      getUserContext: () => { chamadas.contexto++; return { contexto: 'do usuário' }; },
-    },
-  };
-}
-
-const DEZ = Array.from({ length: 10 }, (_, i) => i + 1);
-
-async function gravarDezConversas(main, chats, invocar = (canal, ...argumentos) => main.invocar(canal, ...argumentos)) {
-  let ultimo;
-  for (let gravacao = 0; gravacao < DEZ.length; gravacao++) ultimo = await invocar('save-chats', chats);
-  return ultimo;
-}
-
-test('save-chats grava chats.json e a cada décima gravação da sessão pede a análise do perfil com a chave do secret_key.json', async () => {
-  const usuario = usuarioFalso();
-  const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-  gravar(caminhoDe(main, 'secret_key.json'), JSON.stringify({ apiKey: 'a', geminiKey: 'g' }));
+test('save-chats grava chats.json e devolve true; sem poder gravar devolve false', async () => {
+  const main = carregarMain();
   const chats = [{ id: 'c1' }];
-  for (const n of DEZ) {
-    assert.strictEqual(await main.invocar('save-chats', chats), true);
-    assert.strictEqual(usuario.chamadas.analisar.length, n === 10 ? 1 : 0, `depois da gravação ${n}`);
-  }
-  assert.deepStrictEqual(usuario.chamadas.analisar, [['a', chats]]);
+  assert.strictEqual(await main.invocar('save-chats', chats), true);
   assert.strictEqual(textoGravado(main, 'chats.json'), JSON.stringify(chats, null, 2));
-  await gravarDezConversas(main, chats);
-  assert.strictEqual(usuario.chamadas.analisar.length, 2);
-});
 
-test('save-chats na décima gravação: usa geminiKey sem apiKey, o ambiente sem as duas, e nada sem chave ou sem arquivo', async () => {
-  const cenas = [
-    [AUSENTE, 'do-ambiente', []],
-    ['{"geminiKey":"g"}', 'do-ambiente', ['g']],
-    ['{}', 'do-ambiente', ['do-ambiente']],
-    ['{}', undefined, []],
-    ['{"apiKey":"a"}', undefined, ['a']],
-  ];
-  for (const [conteudo, ambiente, esperado] of cenas) {
-    const usuario = usuarioFalso();
-    const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-    if (conteudo !== AUSENTE) gravar(caminhoDe(main, 'secret_key.json'), conteudo);
-    assert.strictEqual(await comChaveDoGemini(ambiente, () => gravarDezConversas(main, [])), true);
-    assert.deepStrictEqual(usuario.chamadas.analisar.map(([chave]) => chave), esperado, `${conteudo.toString()} / ${ambiente}`);
-  }
-});
-
-test('save-chats na décima gravação com secret_key.json quebrado: chats.json já foi gravado e o canal devolve false', async () => {
-  const usuario = usuarioFalso();
-  const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-  gravar(caminhoDe(main, 'secret_key.json'), '{quebrado');
-  for (const n of DEZ.slice(0, 9)) assert.strictEqual(await main.invocar('save-chats', [n]), true);
-  assert.strictEqual(await main.invocar('save-chats', [10]), false);
-  assert.strictEqual(textoGravado(main, 'chats.json'), JSON.stringify([10], null, 2));
-  assert.deepStrictEqual(usuario.chamadas.analisar, []);
-});
-
-test('save-chats: a falha da análise do perfil só vai para o console e a gravação continua devolvendo true', async () => {
-  const usuario = usuarioFalso();
-  usuario.analise.erro = new Error('sem rede');
-  const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-  gravar(caminhoDe(main, 'secret_key.json'), '{"apiKey":"a"}');
-  const { resultado, chamadas } = await anotandoConsole(['error'], async () => {
-    const ultimo = await gravarDezConversas(main, [], (canal, ...argumentos) => chamarDireto(main, canal, ...argumentos));
-    await new Promise((resolve) => setImmediate(resolve));
-    return ultimo;
-  });
-  assert.strictEqual(resultado, true);
-  assert.deepStrictEqual(chamadas, [['error', '[Continuous Learning] Sync error:', usuario.analise.erro]]);
-});
-
-test('get-user-context devolve o que o gerenciador de perfil devolve, a cada chamada', async () => {
-  const usuario = usuarioFalso();
-  const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-  assert.deepStrictEqual(await main.invocar('get-user-context'), { contexto: 'do usuário' });
-  assert.deepStrictEqual(await main.invocar('get-user-context'), { contexto: 'do usuário' });
-  assert.strictEqual(usuario.chamadas.contexto, 2);
-});
-
-test('sync-user-context: usa apiKey, depois geminiKey, depois o ambiente; devolve a análise e null quando ela falha', async () => {
-  const cenas = [
-    [AUSENTE, 'do-ambiente', 'do-ambiente'],
-    [AUSENTE, undefined, undefined],
-    ['{"apiKey":"a","geminiKey":"g"}', 'do-ambiente', 'a'],
-    ['{"geminiKey":"g"}', 'do-ambiente', 'g'],
-    ['{}', 'do-ambiente', 'do-ambiente'],
-  ];
-  for (const [conteudo, ambiente, chaveEsperada] of cenas) {
-    const usuario = usuarioFalso();
-    const main = carregarMain({ modulos: { './services/user-profile-manager': usuario.modulo } });
-    if (conteudo !== AUSENTE) gravar(caminhoDe(main, 'secret_key.json'), conteudo);
-    const chats = [{ id: 'c' }];
-    const resposta = await comChaveDoGemini(ambiente, () => main.invocar('sync-user-context', chats));
-    assert.deepStrictEqual(resposta, { grafo: true });
-    assert.deepStrictEqual(usuario.chamadas.analisar, [[chaveEsperada, chats]], `${conteudo.toString()} / ${ambiente}`);
-  }
-
-  const falha = usuarioFalso();
-  falha.analise.erro = new Error('quebrou');
-  const comErro = carregarMain({ modulos: { './services/user-profile-manager': falha.modulo } });
-  assert.strictEqual(await comErro.invocar('sync-user-context', []), null);
-
-  const quebrado = usuarioFalso();
-  const comArquivoQuebrado = carregarMain({ modulos: { './services/user-profile-manager': quebrado.modulo } });
-  gravar(caminhoDe(comArquivoQuebrado, 'secret_key.json'), '{quebrado');
-  assert.strictEqual(await comArquivoQuebrado.invocar('sync-user-context', []), null);
-  assert.deepStrictEqual(quebrado.chamadas.analisar, []);
+  const bloqueado = carregarMain();
+  bloquear(bloqueado, 'chats.json');
+  assert.strictEqual(await bloqueado.invocar('save-chats', chats), false);
 });
 
 test('chat:get-recall-summary: sem histórico, as últimas mensagens (5 por padrão) com User e Nova, e a mensagem de erro quando quebra', async () => {
@@ -327,13 +205,13 @@ test('fetch-dashboard-data: erro do Gemini, JSON inválido no texto e interesses
   assert.deepStrictEqual(semInteresses.weather, { today: 'Error ⚠️' });
 });
 
-test('os vinte e seis canais dos dados estão registrados como handle', () => {
+test('os vinte e quatro canais dos dados estão registrados como handle', () => {
   const main = carregarMain();
   const canais = [
     ...PARES.flatMap(({ ler, gravar: canal }) => [ler, canal]),
-    'clear-history', 'load-chats', 'save-chats', 'get-user-context', 'sync-user-context',
+    'clear-history', 'load-chats', 'save-chats', 
     'ltm:save-insight', 'ltm:get-insights', 'ltm:clear-all', 'chat:get-recall-summary', 'fetch-dashboard-data',
   ];
-  assert.strictEqual(canais.length, 26);
+  assert.strictEqual(canais.length, 24);
   for (const canal of canais) assert.ok(main.canais.handle.has(canal), canal);
 });

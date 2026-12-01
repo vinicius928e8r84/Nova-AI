@@ -1,7 +1,6 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { EventEmitter } = require('events');
 const { carregarMain, comPlataforma } = require('./carregar-main');
 
 const PASTA_DO_MAIN = path.join(__dirname, '..', '..', 'electron');
@@ -31,7 +30,6 @@ function novoEstado() {
     desligando: false,
     iosDisponivel: true,
     servidores: [],
-    processosDaPalavra: [],
   };
 }
 
@@ -58,15 +56,6 @@ function classeFalsa(nome, metodos, estado) {
     };
   }
   return Falsa;
-}
-
-function processoFalso(estado) {
-  const processo = new EventEmitter();
-  processo.stdout = new EventEmitter();
-  processo.stderr = new EventEmitter();
-  processo.mortes = 0;
-  processo.kill = () => { processo.mortes++; registrarEvento(estado, 'palavra.kill'); };
-  return processo;
 }
 
 function servidorFalso(estado, tratador) {
@@ -98,17 +87,9 @@ function servicosFalsos(estado) {
   const evento = (nome) => () => registrarEvento(estado, nome);
   return {
     http: { createServer: (tratador) => servidorFalso(estado, tratador) },
-    child_process: {
-      spawn: (comando, argumentos, opcoes) => {
-        const processo = processoFalso(estado);
-        estado.processosDaPalavra.push({ comando, argumentos, opcoes, processo });
-        return processo;
-      },
-    },
     './services/ytdlp-manager': classe('ytdlp'),
     './services/global-spoof-service': classe('camera-virtual'),
     './services/agent-swarm-controller': classe('enxame'),
-    './services/nova-human-controller': classe('humano'),
     './services/antigravity-controller': classe('antigravity'),
     './services/nova-studio-controller': classe('estudio'),
     './services/physicalMobileService': classe('celular-fisico'),
