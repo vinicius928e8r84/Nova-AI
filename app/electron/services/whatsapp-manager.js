@@ -1,21 +1,11 @@
-const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
+const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
-const { MAC_BROWSER_KILL_PATTERN } = require('./paridade-utils');
 const { avisarFalhaRepetida } = require('./whatsapp-aviso');
-const { spawnSync } = require('child_process');
-const axios = require('axios');
-const FormData = require('form-data');
-const screenshot = require('screenshot-desktop');
 const {
-    ASSINATURA_DO_ROBO,
-    ehMensagemDeVoz,
     descreverMensagem,
     dadosDaMensagemRecebida,
-    textoDaTranscricao,
-    motivoDaFalhaNaTranscricao,
     mensagemDoErro,
     deveDescartar,
     motivoDoAlertaDeGrupo,
@@ -26,7 +16,11 @@ const {
     envioInvalido,
     comAssinatura
 } = require('./whatsapp-mensagem');
-const { reconhecerComandoDoDono, enderecoCompleto, relatorioDoSistema } = require('./whatsapp-comandos');
+const { reconhecerComandoDoDono } = require('./whatsapp-comandos');
+const { ACOES_DO_DONO, enviarCapturaDeTela } = require('./whatsapp-acoes-do-dono');
+const { resolverNavegador } = require('./whatsapp-navegador');
+const { ehPerfilTravado, limparTravasDoPerfil, encerrarNavegadoresDaSessao } = require('./whatsapp-perfil');
+const { transcreverMensagemDeVoz } = require('./whatsapp-voz');
 
 const ARGUMENTOS_DO_NAVEGADOR = [
     '--no-sandbox',
@@ -38,39 +32,7 @@ const ARGUMENTOS_DO_NAVEGADOR = [
     '--disable-gpu'
 ];
 
-const TRECHOS_DE_PERFIL_TRAVADO = ['already running for', 'SingletonLock', 'userDataDir'];
-
-const NAVEGADORES_INSTALADOS_NO_WINDOWS = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-];
-
 const esperar = milissegundos => new Promise(resolver => setTimeout(resolver, milissegundos));
-
-const ehPerfilTravado = mensagem => TRECHOS_DE_PERFIL_TRAVADO.some(trecho => mensagem.includes(trecho));
-
-function primeiroNavegadorQueExiste(candidatos) {
-    const encontrado = candidatos.find(candidato => candidato && fs.existsSync(candidato));
-    if (encontrado) {
-        console.info('[WhatsApp] Browser executable:', encontrado);
-        return encontrado;
-    }
-
-    console.warn('[WhatsApp] No explicit browser executable found. Puppeteer default resolution will be used.');
-    return null;
-}
-
-function formularioDeAudio(base64Data) {
-    const form = new FormData();
-    form.append('file', Buffer.from(base64Data, 'base64'), {
-        filename: 'audio.ogg',
-        contentType: 'audio/ogg'
-    });
-    form.append('model', 'whisper-large-v3');
-    form.append('response_format', 'json');
-    return form;
-}
 
 function soltarOuvintes(client) {
     try {
@@ -100,11 +62,6 @@ async function encerrarCliente(client, preserveSession) {
     soltarOuvintes(client);
     await sairDaSessao(client, preserveSession);
     await fecharNavegador(client);
-}
-
-function navegadorDoAmbienteSeExistir() {
-    const doAmbiente = process.env.PUPPETEER_EXECUTABLE_PATH;
-    return doAmbiente && fs.existsSync(doAmbiente) ? doAmbiente : null;
 }
 
 class WhatsAppManager {
@@ -171,64 +128,11 @@ class WhatsAppManager {
         return path.join(this.sessionPath, 'session-nova-desktop-client');
     }
 
-    clearSessionProfileLocks() {
-        const profilePath = this.getSessionProfilePath();
-        const lockFiles = [
-            'SingletonLock',
-            'SingletonCookie',
-            'SingletonSocket',
-            'DevToolsActivePort'
-        ];
-
-        for (const fileName of lockFiles) {
-            const filePath = path.join(profilePath, fileName);
-            try {
-                if (fs.existsSync(filePath)) {
-                    fs.unlinkSync(filePath);
-                }
-            } catch (error) {
-                console.warn('[WhatsApp] Failed removing lock file:', filePath, error.message || error);
-            }
-        }
-    }
-
-    killSessionBrowserProcesses() {
-        if (process.platform === 'darwin') {
-            try {
-                spawnSync('pkill', ['-f', '--', MAC_BROWSER_KILL_PATTERN], { timeout: 12000, encoding: 'utf8' });
-            } catch (error) {
-                console.warn('[WhatsApp] Failed to terminate stale browser process:', error.message || error);
-            }
-            return;
-        }
-        if (process.platform !== 'win32') return;
-
-        const psCommand = [
-            "$ErrorActionPreference='SilentlyContinue'",
-            "Get-CimInstance Win32_Process",
-            "| Where-Object {",
-            "    ($_.Name -in @('chrome.exe','msedge.exe')) -and",
-            "    ($_.CommandLine -like '*session-nova-desktop-client*')",
-            "}",
-            "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
-        ].join(' ');
-
-        try {
-            spawnSync(
-                'powershell.exe',
-                ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psCommand],
-                { windowsHide: true, timeout: 12000, encoding: 'utf8' }
-            );
-        } catch (error) {
-            console.warn('[WhatsApp] Failed to terminate stale browser process:', error.message || error);
-        }
-    }
-
     async recoverFromProfileLock(errorMessage = '') {
         console.warn('[WhatsApp] Recovering from browser profile lock...', errorMessage);
         await this.destroyClient({ preserveSession: true });
-        this.killSessionBrowserProcesses();
-        this.clearSessionProfileLocks();
+        encerrarNavegadoresDaSessao();
+        limparTravasDoPerfil(this.getSessionProfilePath());
         await new Promise(resolve => setTimeout(resolve, 1200));
     }
 
@@ -297,59 +201,8 @@ class WhatsAppManager {
         }, delayMs);
     }
 
-    resolverNavegadorNoMac() {
-        const macNative = require('./mac-native');
-        return navegadorDoAmbienteSeExistir()
-            || this.chromiumBaixadoNoUserData()
-            || macNative.browser('chrome')
-            || macNative.browser('edge');
-    }
-
-    chromiumBaixadoNoUserData() {
-        return require('./platform-utils').findBundledChromiumExecutable([path.join(this.app.getPath('userData'), 'browsers')]);
-    }
-
     resolveBrowserExecutable() {
-        if (process.platform === "darwin") {
-            return this.resolverNavegadorNoMac();
-        }
-
-        const candidatos = [
-            ...[process.env.PUPPETEER_EXECUTABLE_PATH].filter(Boolean),
-            ...this.pastasDeNavegadores().flatMap(pasta => this.chromiumsDaPasta(pasta)),
-            ...NAVEGADORES_INSTALADOS_NO_WINDOWS
-        ];
-
-        return primeiroNavegadorQueExiste(candidatos);
-    }
-
-    pastasDeNavegadores() {
-        return [
-            process.resourcesPath ? path.join(process.resourcesPath, 'browsers') : null,
-            path.join(process.cwd(), 'browsers'),
-            path.join(this.app.getPath('userData'), 'browsers')
-        ].filter(Boolean);
-    }
-
-    chromiumsDaPasta(pasta) {
-        if (!fs.existsSync(pasta)) return [];
-
-        const candidatos = [path.join(pasta, 'chromium-1208', 'chrome-win64', 'chrome.exe')];
-
-        try {
-            const chromiumDirs = fs.readdirSync(pasta, { withFileTypes: true })
-                .filter(entry => entry.isDirectory() && entry.name.startsWith('chromium-'))
-                .map(entry => entry.name)
-                .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-
-            for (const dirName of chromiumDirs) {
-                candidatos.push(path.join(pasta, dirName, 'chrome-win64', 'chrome.exe'));
-            }
-        } catch (error) {
-            console.warn('[WhatsApp] Failed scanning browser directory:', pasta, error.message);
-        }
-
-        return candidatos;
+        return resolverNavegador(this.app.getPath('userData'));
     }
 
     async destroyClient({ preserveSession = true } = {}) {
@@ -568,32 +421,10 @@ class WhatsAppManager {
         return false;
     }
 
-    async transcreverMensagemDeVoz(msg) {
-        if (!ehMensagemDeVoz(msg)) return;
-
-        console.info('[WhatsApp] Voice message detected. Downloading media...');
-        try {
-            const media = await msg.downloadMedia();
-            if (!media?.data) return;
-
-            console.info('[WhatsApp] Voice buffer downloaded. Sending to Whisper...');
-            const transcript = await this.transcribeAudio(media.data);
-            if (!transcript) {
-                console.warn('[WhatsApp] Transcription failed or empty.');
-                return;
-            }
-
-            console.info(`[WhatsApp] Voice message transcribed: "${transcript}"`);
-            msg.body = transcript;
-        } catch (err) {
-            console.error('[WhatsApp] Voice processing error:', err.message);
-        }
-    }
-
     async handleIncomingMessage(msg) {
         if (!msg) return;
 
-        await this.transcreverMensagemDeVoz(msg);
+        await transcreverMensagemDeVoz(msg, this.app.getPath('userData'));
 
         const mensagem = descreverMensagem(msg);
         const { body, targetId, conversaComigo } = mensagem;
@@ -621,53 +452,8 @@ class WhatsAppManager {
         const comando = reconhecerComandoDoDono(body);
         if (!comando) return false;
 
-        await this[comando.metodo](targetId, comando.argumento);
+        await ACOES_DO_DONO[comando.metodo](this, targetId, comando.argumento);
         return true;
-    }
-
-    async trancarComputador(targetId) {
-        console.info('[ROOT_CMD] 🔒 Instant System Lock Triggered');
-        if (process.platform === 'darwin') require('./mac-native').run('/System/Library/CoreServices/Menu Extras/User.menu/Contents/Resources/CGSession',['-suspend']).catch(console.error); else require('child_process').exec('rundll32.exe user32.dll,LockWorkStation');
-        await this.sendReplyWithMimicry(targetId, '🔒 ✅ *[ROOT_CMD]* PC/Laptop instantly lock kar diya gaya hai Boss!', false);
-    }
-
-    async abrirNavegador(targetId, endereco) {
-        const fullUrl = enderecoCompleto(endereco);
-        console.info(`[ROOT_CMD] 🌐 Opening browser: ${fullUrl}`);
-        require('electron').shell.openExternal(fullUrl);
-        await this.sendReplyWithMimicry(targetId, `✅ *[ROOT_CMD]* Browser mein kholna shuru kar diya:\n${fullUrl}`, false);
-    }
-
-    async responderStatus(targetId) {
-        console.info('[ROOT_CMD] 📊 Status request');
-        const info = relatorioDoSistema({ os, nomeDoDono: this.bossName, ocupado: this.busyModeEnabled });
-        await this.sendReplyWithMimicry(targetId, info, false);
-    }
-
-    async ligarOcupado(targetId) {
-        this.busyModeEnabled = true;
-        this._saveBusySettings();
-        await this.sendReplyWithMimicry(targetId, '✅ *[ROOT_CMD]* Busy Mode *ACTIVE*. Guests ko auto-reply milega.', false);
-    }
-
-    async desligarOcupado(targetId) {
-        this.busyModeEnabled = false;
-        this._saveBusySettings();
-        await this.sendReplyWithMimicry(targetId, '✅ *[ROOT_CMD]* Busy Mode *DISABLED*.', false);
-    }
-
-    async definirOcupado(targetId, { texto, rotulo }) {
-        this.busyModeEnabled = true;
-        this.busyStatusText = texto;
-        this._saveBusySettings();
-        await this.sendReplyWithMimicry(targetId, `✅ *[ROOT_CMD]* ${rotulo} set: "${texto}"`, false);
-    }
-
-    capturarTela(targetId) {
-        console.info('[ROOT_CMD] 📸 Screenshot command');
-        this.handleScreenshotCommand(targetId).catch(err =>
-            console.error('[WA-Intelligence] handleScreenshotCommand failed:', err.message)
-        );
     }
 
     alertarSobreGrupo({ body, targetId, fromId }) {
@@ -710,83 +496,8 @@ class WhatsAppManager {
         } catch (e) { console.error('Notification error', e); }
     }
 
-    async handleScreenshotCommand(targetChatId) {
-        if (!this.client || !this.isReady) {
-            console.warn('[WA-Screenshot] Client not ready — cannot send screenshot.');
-            return;
-        }
-
-        try {
-            console.log('[WA-Screenshot] Capturing primary screen...');
-
-            const imgBuffer = await screenshot({ format: 'png' });
-
-            const media = new MessageMedia(
-                'image/png',
-                imgBuffer.toString('base64'),
-                'nova_screenshot.png'
-            );
-
-            const sentMsg = await this.client.sendMessage(targetChatId, media, {
-                caption: '🖥️ Here is your current PC screen'
-            });
-
-            const sentId = sentMsg?.id?._serialized;
-            if (sentId) this.lembrarPorUmTempo(sentId, 120000);
-
-            console.log('[WA-Screenshot] ✅ Screenshot sent to self-chat');
-
-        } catch (err) {
-            console.error('[WA-Screenshot] Capture/send error:', err.message);
-            try {
-                await this.client.sendMessage(
-                    targetChatId,
-                    `❌ Screenshot failed: ${err.message}\n\n_${ASSINATURA_DO_ROBO}_`
-                );
-            } catch (_) { }
-        }
-    }
-
-    chaveDaGroq() {
-        let apiKey = process.env.GROQ_API_KEY;
-        const keyPath = path.join(this.app.getPath('userData'), 'groq_key.json');
-
-        if (fs.existsSync(keyPath)) {
-            const data = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
-            if (data.apiKey) apiKey = data.apiKey;
-        }
-
-        return apiKey;
-    }
-
-    async transcribeAudio(base64Data) {
-        try {
-            const apiKey = this.chaveDaGroq();
-
-            if (!apiKey) {
-                console.error('[WhatsApp] Groq API key missing for transcription.');
-                return null;
-            }
-
-            const form = formularioDeAudio(base64Data);
-            const response = await axios.post(
-                'https://api.groq.com/openai/v1/audio/transcriptions',
-                form,
-                {
-                    headers: {
-                        ...form.getHeaders(),
-                        Authorization: `Bearer ${apiKey}`
-                    },
-                    timeout: 45000,
-                    maxBodyLength: Infinity
-                }
-            );
-
-            return textoDaTranscricao(response);
-        } catch (error) {
-            console.error('[WhatsApp] Transcription error:', motivoDaFalhaNaTranscricao(error));
-            return null;
-        }
+    handleScreenshotCommand(targetChatId) {
+        return enviarCapturaDeTela(this, targetChatId);
     }
 
     async enviarELembrar(chatId, texto) {
@@ -831,30 +542,6 @@ class WhatsAppManager {
         } catch (error) {
             console.error('[WhatsApp] sendToOwner error:', error.message || error);
             return false;
-        }
-    }
-
-    _saveBusySettings() {
-        try {
-            const settingsPath = require('path').join(this.app.getPath('userData'), 'whatsapp_settings.json');
-            const fs = require('fs');
-            const current = fs.existsSync(settingsPath)
-                ? JSON.parse(fs.readFileSync(settingsPath, 'utf8'))
-                : {};
-            const updated = {
-                ...current,
-                busyStatus: this.busyStatusText,
-                busyPreset: 'custom'
-            };
-            fs.writeFileSync(settingsPath, JSON.stringify(updated, null, 2));
-            if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-                this.mainWindow.webContents.send('whatsapp-busy-status-updated', {
-                    busyStatus: this.busyStatusText
-                });
-            }
-            console.log('[WA-Busy] Settings saved:', this.busyStatusText);
-        } catch (e) {
-            console.error('[WA-Busy] Failed to save settings:', e.message);
         }
     }
 

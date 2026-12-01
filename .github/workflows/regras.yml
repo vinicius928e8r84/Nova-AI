@@ -112,5 +112,7 @@ jobs:
       - name: Instalar as dependências de app/ (sem scripts de instalação)
         working-directory: app
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Instalar o ffmpeg (os testes do CAM LIVE e do Kling geram mídia de verdade)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Grupos de teste do portão
         run: node scripts/ci/portao-dos-testes.js --job testes

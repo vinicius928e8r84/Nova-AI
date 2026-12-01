@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { acharPendentes } = require('../pendentes');
+const { MARCA_DO_LOTE } = require('../nota-da-prova');
 const { lerRoteiro, plataformasJaProvadas, separarPalavras } = require('../roteiro-da-pr');
 const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, prAberta, sha } = require('./auxiliar');
 
@@ -57,4 +58,25 @@ test('acharPendentes: a prova parcial (BLOQUEADA) não conta como prova válida,
   const soUma = await acharPendentes(gh, { so: [3] });
   assert.deepEqual(soUma.pendentes.map(pr => pr.numero), [3]);
   assert.deepEqual((await acharPendentes(gh)).pendentes[0].anteriores, { mac: 'PASSOU' });
+});
+
+const corpoComProvaDoLote = head => corpoComProva(head).replace('PROVADO 100% REAL', `PROVADO 100% REAL\n${MARCA_DO_LOTE}, plataforma mac, rodada de 20261130.`);
+
+test('acharPendentes com --refazer: a PR pedida em --pr entra mesmo com prova válida escrita à mão', async () => {
+  const { gh } = criarGhFalso([prAberta(1, 'a', corpoComProva(sha('a'))), prAberta(2, 'b', corpoComProva(sha('b')))]);
+  const refeita = await acharPendentes(gh, { so: [1], refazer: true });
+  assert.deepEqual(refeita.pendentes.map(pr => pr.numero), [1]);
+  assert.deepEqual(refeita.comProva, []);
+  const semRefazer = await acharPendentes(gh, { so: [1] });
+  assert.deepEqual(semRefazer.pendentes, []);
+});
+
+test('acharPendentes com --refazer: prova que não veio do lote não vale, a do lote só entra quando a PR é pedida', async () => {
+  const { gh } = criarGhFalso([prAberta(1, 'a', corpoComProva(sha('a'))), prAberta(2, 'b', corpoComProvaDoLote(sha('b'))), prAberta(3, 'c', corpoComProvaDoLote(sha('c')))]);
+  const todas = await acharPendentes(gh, { refazer: true });
+  assert.deepEqual(todas.pendentes.map(pr => pr.numero), [1]);
+  assert.deepEqual(todas.comProva, [2, 3]);
+  const pedida = await acharPendentes(gh, { so: [3], refazer: true });
+  assert.deepEqual(pedida.pendentes.map(pr => pr.numero), [3]);
+  assert.deepEqual((await acharPendentes(gh)).comProva, [1, 2, 3]);
 });

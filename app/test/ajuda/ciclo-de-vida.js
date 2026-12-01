@@ -106,7 +106,7 @@ function servicosFalsos(estado) {
       },
     },
     './services/ytdlp-manager': classe('ytdlp'),
-    './services/virtual-cam-injector': classe('camera-virtual'),
+    './services/global-spoof-service': classe('camera-virtual'),
     './services/agent-swarm-controller': classe('enxame'),
     './services/nova-human-controller': classe('humano'),
     './services/antigravity-controller': classe('antigravity'),

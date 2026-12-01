@@ -64,7 +64,8 @@ test('instalacaoPorSistema: Mac traz hdiutil/ditto/installer e Windows traz /S e
   assert.ok(mac.includes('hdiutil attach') && mac.includes('ditto') && mac.includes('installer -pkg') && mac.includes('administrator privileges'));
   assert.ok(!mac.includes('msiexec'));
   const win = instalacaoPorSistema('win32');
-  assert.ok(win.includes('"ARQ" /S') && win.includes('msiexec /i "ARQ" /qn /norestart'));
+  assert.ok(win.includes('"ARQ" /S') && win.includes('msiexec /i "ARQ" /qb! /norestart'));
+  assert.ok(!win.includes('msiexec /i "ARQ" /qn'));
   assert.ok(!win.includes('hdiutil'));
 });
 
