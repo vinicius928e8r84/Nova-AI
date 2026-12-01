@@ -5,7 +5,9 @@ import struct
 import subprocess
 import sys
 import time
+from collections import namedtuple
 
+import humanizacao
 
 LOOPBACK = 'localhost'
 
@@ -43,10 +45,16 @@ def iniciar_rfb(conexao):
     return largura, altura
 
 
-def converter(ponto, quadro):
+Operador = namedtuple('Operador', 'mao abrir_camera')
+
+
+def base_da_captura(quadro):
     base = (medida('IPHONE_SHOT_LARGURA', 1242), medida('IPHONE_SHOT_ALTURA', 2208))
-    if quadro[0] > quadro[1]:
-        base = base[::-1]
+    return base[::-1] if quadro[0] > quadro[1] else base
+
+
+def converter(ponto, quadro):
+    base = base_da_captura(quadro)
     if any(not 0 <= eixo < limite for eixo, limite in zip(ponto, base)):
         raise ValueError(f'Coordenada fora da captura de {base[0]}×{base[1]}.')
     return tuple(eixo * pixels // limite for eixo, pixels, limite in zip(ponto, quadro, base))
@@ -56,7 +64,29 @@ def ponteiro(conexao, botao, ponto):
     conexao.sendall(struct.pack('!BBHH', 5, botao, *ponto))
 
 
-def executar(conexao, quadro, argumentos):
+def toque_de_mao(conexao, quadro, ponto, mao):
+    inicio = converter(ponto, quadro)
+    fim = mao.deslocar(inicio, quadro)
+    metade = mao.duracao_do_toque() / 2000
+    ponteiro(conexao, 1, inicio)
+    time.sleep(metade)
+    ponteiro(conexao, 1, fim)
+    time.sleep(metade)
+    ponteiro(conexao, 0, fim)
+
+
+def fotografar(conexao, quadro, valores, operador):
+    if len(valores) != 4:
+        raise ValueError('O gesto camera pede x e y do foco e x e y do disparo.')
+    foco, disparo = tuple(map(int, valores[:2])), tuple(map(int, valores[2:]))
+    operador.abrir_camera()
+    time.sleep(operador.mao.intervalo('abrir_ate_o_foco') / 1000)
+    toque_de_mao(conexao, quadro, foco, operador.mao)
+    time.sleep(operador.mao.intervalo('espera_do_foco') / 1000)
+    toque_de_mao(conexao, quadro, disparo, operador.mao)
+
+
+def executar(conexao, quadro, argumentos, operador):
     modo, *valores = argumentos
     if modo == 'inicio':
         ponteiro(conexao, 4, (0, 0))
@@ -64,10 +94,10 @@ def executar(conexao, quadro, argumentos):
         ponteiro(conexao, 0, (0, 0))
         return
     if modo == 'tap':
-        ponto = converter(tuple(map(int, valores)), quadro)
-        ponteiro(conexao, 1, ponto)
-        time.sleep(0.12)
-        ponteiro(conexao, 0, ponto)
+        toque_de_mao(conexao, quadro, tuple(map(int, valores)), operador.mao)
+        return
+    if modo == 'camera':
+        fotografar(conexao, quadro, valores, operador)
         return
     arrastar(conexao, quadro, valores)
 
@@ -101,7 +131,17 @@ def encaminhar(porta_mac, ssh):
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 
 
+def abrir_a_camera(ssh):
+    comando = '/var/jb/usr/bin/uiopen --bundleid com.apple.camera'
+    resposta = subprocess.run([ssh[0], '-n', *ssh[1:], comando], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True)
+    if resposta.returncode != 0:
+        raise ValueError(f'O iPhone não abriu a Câmera.\n{resposta.stderr.strip()}')
+
+
 def tocar(ssh, argumentos):
+    arquivo = humanizacao.arquivo_do_ritmo()
+    operador = Operador(humanizacao.carregar(arquivo), lambda: abrir_a_camera(ssh))
     with socket.socket() as ouvinte:
         ouvinte.bind((LOOPBACK, 0))
         ouvinte.listen(1)
@@ -112,7 +152,7 @@ def tocar(ssh, argumentos):
             canal, _ = ouvinte.accept()
             with canal:
                 canal.settimeout(3)
-                executar(canal, iniciar_rfb(canal), argumentos)
+                executar(canal, iniciar_rfb(canal), argumentos, operador)
                 time.sleep(0.2)
         except (OSError, ValueError) as falha:
             erro = falha
@@ -121,6 +161,7 @@ def tocar(ssh, argumentos):
             _, diagnostico = tunel.communicate()
         if erro is not None:
             raise ValueError(f'{erro}\n{diagnostico.strip()}') from erro
+    humanizacao.guardar(arquivo, operador.mao)
 
 
 if __name__ == '__main__':
