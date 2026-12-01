@@ -2,6 +2,8 @@
 const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { coordenadasNoPais } = require('./pais-das-coordenadas');
+const { guardarFusoReal, devolverFusoReal } = require('./fuso-real-do-aparelho');
 
 const AVISO_SEM_PROXY = 'Sem proxy configurado. Salve a proxy primeiro.';
 const AVISO_SEM_IMAGEM_DE_DESENVOLVEDOR = 'O iPhone precisa da imagem de desenvolvedor montada. Instale pymobiledevice3 (pip install pymobiledevice3) e tente de novo.';
@@ -108,6 +110,25 @@ async function esperarOFusoMudar(servico, fusoAntes) {
   return fuso;
 }
 
+const textoDoAvisoDePais = (pais, codigo) => `As coordenadas simuladas não estão no país da saída da proxy (${[pais, codigo].filter(Boolean).join(', ')}). Confira a localização ou a proxy salva.`;
+
+async function avisoDeGpsForaDoPais(servico, deviceId, { latitude, longitude }) {
+  const ip = await ipDeSaidaDoIphone(servico, deviceId);
+  if (!ip) return null;
+  const saida = await localizarPeloIp(require('./geo-proxy'), ip);
+  if (!saida.success || coordenadasNoPais(latitude, longitude, saida.countryCode) !== false) return null;
+  return textoDoAvisoDePais(saida.country, saida.countryCode);
+}
+
+async function concluirGpsNoIphone(servico, deviceId, coordenadas, fusoAntes) {
+  const { latitude, longitude } = coordenadas;
+  guardarFusoReal(servico, deviceId, fusoAntes);
+  const timezone = await esperarOFusoMudar(servico, fusoAntes);
+  const aviso = await avisoDeGpsForaDoPais(servico, deviceId, coordenadas);
+  console.info(`[Geo] iPhone GPS aplicado: ${latitude}, ${longitude} (fuso ${timezone || '?'})`);
+  return { success: true, latitude, longitude, timezone, timezoneBefore: fusoAntes, ...(aviso ? { aviso } : {}) };
+}
+
 async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
   const udid = udidDoIphone(deviceId);
   const fusoAntes = await servico.iosDeviceTimeZone();
@@ -121,16 +142,14 @@ async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
     console.info(`[Geo] iPhone falhou: ${(r.err || '').slice(0, LIMITE_DO_ERRO_NO_LOG)}`);
     return { success: false, error: (r.err || AVISO_DE_FALHA_NO_IPHONE).slice(0, LIMITE_DO_ERRO_NA_RESPOSTA) };
   }
-  const timezone = await esperarOFusoMudar(servico, fusoAntes);
-  console.info(`[Geo] iPhone GPS aplicado: ${latitude}, ${longitude} (fuso ${timezone || '?'})`);
-  return { success: true, latitude, longitude, timezone, timezoneBefore: fusoAntes };
+  return concluirGpsNoIphone(servico, deviceId, { latitude, longitude }, fusoAntes);
 }
 
 async function removerGpsDoIphone(servico, deviceId) {
   const r = await servico.runIdevicesetlocation(udidDoIphone(deviceId), ['reset'], TEMPO_DE_RESETAR_MS);
-  if (!r.ok && IMAGEM_DE_DESENVOLVEDOR_AUSENTE.test(r.err)) return { success: true, note: NOTA_DA_IMAGEM_QUE_SAIU };
-  if (!r.ok) return { success: false, error: (r.err || '').slice(0, LIMITE_DO_ERRO_NA_RESPOSTA) };
-  return { success: true };
+  const imagemSaiu = !r.ok && IMAGEM_DE_DESENVOLVEDOR_AUSENTE.test(r.err);
+  if (!r.ok && !imagemSaiu) return { success: false, error: (r.err || '').slice(0, LIMITE_DO_ERRO_NA_RESPOSTA) };
+  return { success: true, ...(imagemSaiu ? { note: NOTA_DA_IMAGEM_QUE_SAIU } : {}), ...(await devolverFusoReal(servico, deviceId)) };
 }
 
 function scriptDoLacoDeGps(latitude, longitude) {
