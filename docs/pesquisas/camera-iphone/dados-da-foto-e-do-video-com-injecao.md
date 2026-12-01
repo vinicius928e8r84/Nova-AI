@@ -27,7 +27,7 @@ Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo n
 | `{GPS}` | 14 | 14 | igual (a localização vem do sistema) |
 | `{MakerApple}` | 34 | 16 | somem 18 chaves |
 | Imagem | 4032×3024, Display P3, 8 bits | igual | igual |
-| Horário | `DateTimeOriginal`, `OffsetTime` -03:00 (o fuso do aparelho), subsegundos | igual | igual |
+| Horário | `DateTimeOriginal`, `OffsetTime` com o fuso do aparelho, subsegundos | igual | igual |
 
 - No 2x, a foto desligada saiu com a mesma lente grande-angular e `DigitalZoomRatio` 2 (a causa provável é a sala escura: o sistema recortou a grande-angular). O `LensModel` do 2x ligado é o mesmo do 1x ligado. A foto da teleobjetiva real não foi vista.
 - **Frontal desligada** (único arquivo frontal): 3088×2320, `LensModel` "iPhone 8 Plus front camera 2.87mm f/2.2", `FocalLength` 2,87, `FNumber` 2,2 e os mesmos grupos de campos da traseira (30 chaves em `{Exif}`). Ligada: sem arquivo.
@@ -42,7 +42,7 @@ Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo n
 | Cor | `bt709`, `bt709`, `bt709`, faixa limitada | matriz `smpte170m`, primárias `smpte432` (P3), transferência `bt709` |
 | Som | AAC-LC, 44,1 kHz, mono, 89 a 95 kbps | AAC-LC, 44,1 kHz, mono, 9 a 16 kbps (o som injetado é quase silêncio entre os tons) |
 | Taxa de bits do vídeo | 7,7 a 7,8 Mbps | 0,26 a 0,30 Mbps (imagem parada, poucos quadros) |
-| Chaves `com.apple.quicktime` | `make` Apple, `model` iPhone 8 Plus, `software` 16.7.16, `creationdate` com `-0300`, posição e precisão horizontal | iguais |
+| Chaves `com.apple.quicktime` | `make` Apple, `model` iPhone 8 Plus, `software` 16.7.16, `creationdate` com o fuso do aparelho, posição e precisão horizontal | iguais |
 | Trilhas de metadados (`mebx`) | 3, uma com um item por quadro | 1 (sem a de quadros) |
 
 ## Com o GPS simulado pelo Nova
