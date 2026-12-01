@@ -179,14 +179,23 @@ static void buscaDeAudioComRespostaRuim(NSString *nome, BOOL peloSocket, NSData 
 
 static void filaDeAudioAparada(void) {
     prepararBusca(YES);
-    for (int i = 0; i < 11; i++) [g_audioPackets addObject:[NSData dataWithBytes:&i length:sizeof(i)]];
+    for (int i = 0; i < 3; i++) [g_audioPackets addObject:[NSData dataWithBytes:&i length:sizeof(i)]];
     struct QuadroDeAudio quadros[20];
     for (int i = 0; i < 20; i++) quadros[i] = (struct QuadroDeAudio){(unsigned long long)i + 1, 2, 2};
     respostaDoServidor = respostaHttp(200, corpoDeAudio(quadros, 20));
     buscarAudio(1);
-    conferir(@"áudio fila: aparada em 24 pacotes", g_audioPackets.count == 24, YES);
-    conferir(@"áudio fila: descarta os mais antigos", ((NSData *)g_audioPackets[3]).length == sizeof(int) && ((NSData *)g_audioPackets[4]).length == 2, YES);
+    conferir(@"áudio fila: aparada em 8 pacotes", g_audioPackets.count == 8, YES);
+    conferir(@"áudio fila: descarta os mais antigos", ((NSData *)g_audioPackets.firstObject).length == 2, YES);
     conferir(@"áudio fila: sequência vai a 20", g_audioSequence == 20, YES);
+}
+
+static void filaDeAudioComQuatroPedeMais(void) {
+    prepararBusca(YES);
+    g_audioPackets = [pacotesDeZeros(4, 2) mutableCopy];
+    struct QuadroDeAudio quadros[] = {{1, 4, 4}};
+    respostaDoServidor = respostaHttp(200, corpoDeAudio(quadros, 1));
+    buscarAudio(1);
+    conferir(@"áudio fila: com 4 pacotes busca mais um", totalDePedidos() == 1 && g_audioPackets.count == 5, YES);
 }
 
 static void semPedidoDeAudio(NSString *nome, void (^alterar)(void)) {
@@ -230,7 +239,8 @@ static void buscasDeAudio(void) {
     buscaDeAudioComRespostaRuim(@"áudio rede: status 500", NO, respostaHttp(500, magicaErrada));
     buscaDeAudioComRespostaRuim(@"áudio rede: assinatura errada", NO, respostaHttp(200, magicaErrada));
     filaDeAudioAparada();
-    semPedidoDeAudio(@"áudio: fila com 12 pacotes não busca", ^{ g_audioPackets = [pacotesDeZeros(12, 2) mutableCopy]; });
+    filaDeAudioComQuatroPedeMais();
+    semPedidoDeAudio(@"áudio: fila com 5 pacotes não busca", ^{ g_audioPackets = [pacotesDeZeros(5, 2) mutableCopy]; });
     semPedidoDeAudio(@"áudio: injeção desligada não busca", ^{ g_audioInjection = NO; });
     semPedidoDeAudio(@"áudio: concessão desligada não busca", ^{ g_enabled = NO; });
     injecaoDesligadaDuranteABusca();
