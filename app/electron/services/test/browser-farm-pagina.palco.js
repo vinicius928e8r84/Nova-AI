@@ -151,9 +151,9 @@ function sessaoFalsa(ambiente, nome) {
   };
 }
 
-function aplicarUmPasso(ouvintes, passo) {
+function aplicarUmPasso(ambiente, ouvintes, passo) {
   if (passo.erro !== undefined) return ouvintes.error(new Error(passo.erro));
-  if (passo.tempoEsgotado) return ouvintes.tempoEsgotado();
+  if (passo.pedeLogin) return ouvintes.login && ouvintes.login(passo.pedeLogin, (...credenciais) => ambiente.anotar('requisicao.login', ...credenciais));
   const dados = {};
   ouvintes.response({ statusCode: passo.resposta.status, on: (evento, funcao) => { dados[evento] = funcao; } });
   for (const pedaco of passo.resposta.corpo || []) dados.data(Buffer.from(pedaco));
@@ -168,13 +168,12 @@ function requisicaoFalsa(ambiente, opcoes) {
   const andar = () => {
     if (!passos.length) return;
     setImmediate(() => {
-      [].concat(passos.shift()).forEach(passo => aplicarUmPasso(ouvintes, passo));
+      [].concat(passos.shift()).forEach(passo => aplicarUmPasso(ambiente, ouvintes, passo));
       andar();
     });
   };
   return {
     on: (evento, funcao) => { ouvintes[evento] = funcao; },
-    setTimeout: (espera, funcao) => { ambiente.anotar('requisicao.setTimeout', espera); ouvintes.tempoEsgotado = funcao; },
     abort: () => { ambiente.anotar('requisicao.abort'); },
     end: () => { ambiente.anotar('requisicao.end'); andar(); },
   };

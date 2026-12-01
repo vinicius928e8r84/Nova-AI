@@ -61,6 +61,7 @@ class Bancada {
   }
 
   async abrirTunel(soquete, comportamento, inicio) {
+    soquete.pause();
     const porta = await this.destinoDaChecagem(comportamento.checagem);
     const destino = net.connect(porta, HOST, () => {
       if (inicio && inicio.length) destino.write(inicio);

@@ -17805,23 +17805,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -17871,10 +17855,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -18031,23 +18011,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -18097,10 +18061,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -18257,23 +18217,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -18323,10 +18267,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -18483,23 +18423,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -18549,10 +18473,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -18695,23 +18615,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -18761,10 +18665,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -19103,23 +19003,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -19169,10 +19053,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -19329,23 +19209,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -19395,10 +19259,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -19703,38 +19563,7 @@
         "pasta": null
       },
       "tratadores": {
-        "persist:farm_geo_profile_01": [
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          },
-          {
-            "comoProxy": {
-              "impedidos": 1,
-              "respostas": [
-                [
-                  "usuario",
-                  "senha"
-                ]
-              ]
-            },
-            "semSerProxy": {
-              "impedidos": 0,
-              "respostas": []
-            }
-          }
-        ]
+        "persist:farm_geo_profile_01": []
       }
     },
     "perfis": [
@@ -19784,10 +19613,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
@@ -19941,10 +19766,6 @@
         {
           "proxyRules": "http://proxy.test:80"
         }
-      ],
-      [
-        "session.on",
-        "login"
       ],
       [
         "net.request",
