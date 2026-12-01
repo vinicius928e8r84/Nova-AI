@@ -78,11 +78,18 @@ O código fonte fica neste repositório; o app instalado em
 - Depois de mexer em `main.js`/`preload.js`, valide com `node --check` e reinicie
   o Nova para carregar.
 - **Bundle da interface:** qualquer patch em `dist/assets/index-Dun7lr2S.js`
-  sobrescreve os anteriores. Depois de aplicar o seu, rode de novo
-  `python3 interface/controle-do-celular/iphone/aplicar-botao-iphone.py`
-  (idempotente) e copie o resultado para
-  `interface/dist/index-Dun7lr2S.patched.js`. Sem isso o
-  cartão do iPhone volta a mostrar "Parar transmissão" em vez de "Abrir controle".
+  sobrescreve os anteriores. Depois de aplicar o seu, rode o comando único
+  `python3 interface/aplicar-patches.py <bundle.js> <saida.js>`: ele roda os
+  scripts de remendo na ordem das dependências (sequestro de câmera, controle do
+  celular, localização pela proxy, botão do iPhone, tipo da proxy, idioma,
+  identidade, retirada do canal de instalação da câmera), pula a etapa que o bundle já tem e para dizendo a etapa e a âncora
+  quando alguma não é achada. Num bundle que já tem tudo, devolve o mesmo arquivo.
+  Copie a saída para o app instalado e para
+  `interface/dist/index-Dun7lr2S.patched.js`. Sem o botão do iPhone no bundle o
+  cartão volta a mostrar "Parar transmissão" em vez de "Abrir controle".
+  Patch novo entra como etapa nova em `interface/aplicar-patches.py`, com as
+  âncoras do que ele deixa no bundle; o teste `test/iphone/aplicar-patches.test.js`
+  roda no portão e falha se uma âncora some.
 - Recarregue a interface (Cmd+R) ou reinicie o Nova: o bundle é lido na abertura
   da janela.
 

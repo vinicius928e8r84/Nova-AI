@@ -163,11 +163,11 @@ async function provarOIdioma() {
   const inicial = await chamar('spoofer:get-language', { domain: 'global' });
   conferir('spoofer:get-language lê o idioma do aparelho', inicial.success === true && !!inicial.language, `${inicial.language} (${inicial.locale})`);
   if (!inicial.success || !inicial.language) return;
-  const aplicado = await chamar('spoofer:apply-language', { tag: IDIOMA_DA_PROVA, domain: 'global', confirmGlobal: true, limparApps: false });
+  const aplicado = await chamar('spoofer:apply-language', { language: IDIOMA_DA_PROVA, domain: 'global', confirmGlobal: true, limparApps: false });
   conferir('spoofer:apply-language sem respring confirma', aplicado.success === true && aplicado.aplicado === IDIOMA_DA_PROVA, `${aplicado.aplicado}, ${quantosAvisos(aplicado)}`);
   const lido = await chamar('spoofer:get-language', { domain: 'global' });
   conferir('spoofer:get-language lê o idioma aplicado', lido.language === IDIOMA_DA_PROVA, `${lido.language} (${lido.locale})`);
-  const devolvido = await chamar('spoofer:apply-language', { tag: inicial.language, locale: inicial.locale, domain: 'global', confirmGlobal: true, limparApps: false, respring: true });
+  const devolvido = await chamar('spoofer:apply-language', { language: inicial.language, locale: inicial.locale, domain: 'global', confirmGlobal: true, limparApps: false, respring: true });
   conferir('spoofer:apply-language com respring devolve o idioma de antes', devolvido.success === true && devolvido.aplicado === inicial.language, `${devolvido.aplicado} (${devolvido.locale}), ${quantosAvisos(devolvido)}`);
   await esperar(15000);
   const final = await chamar('spoofer:get-language', { domain: 'global' });

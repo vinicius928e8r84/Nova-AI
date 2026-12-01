@@ -96,6 +96,14 @@ function limparChromesOrfaos() {
   }
 }
 
+function encerrarChrome(spawn, pid) {
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/F', '/T', '/PID', String(pid)], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
+  } else {
+    process.kill(-pid);
+  }
+}
+
 function pastaDosNavegadores(app) {
   const empacotado = app ? app.isPackaged : false;
   return empacotado ? path.join(process.resourcesPath, 'browsers') : path.join(process.cwd(), 'browsers');
@@ -197,6 +205,6 @@ function abrirChrome(servico, caminho, argumentos) {
 }
 
 module.exports = {
-  limparChromesOrfaos, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
+  limparChromesOrfaos, encerrarChrome, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
   iniciarAudioFalso, portaDeDepuracao, abrirChrome,
 };

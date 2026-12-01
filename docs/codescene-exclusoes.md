@@ -45,7 +45,20 @@ A lista `ignorarCodigo` de `scripts/regras/configuracao.json` (o que as regras d
 2. todo arquivo de código que as regras isentam também sai da análise;
 3. toda linha desta lista ainda casa com algum arquivo.
 
-Mudar uma das duas listas é mudar a outra na mesma PR. Mudar `configuracao.json` é mudar as regras: PR própria, atenção ALTA, revisão do dono (`CONTRIBUTING.md`). O painel do CodeScene não se atualiza sozinho: depois do merge, alguém copia o bloco acima para o painel e roda uma análise nova.
+Mudar uma das duas listas é mudar a outra na mesma PR. Mudar `configuracao.json` é mudar as regras: PR própria, atenção ALTA, revisão do dono (`CONTRIBUTING.md`). O painel do CodeScene não se atualiza sozinho: depois do merge, alguém aplica o bloco acima no painel pela sequência da próxima seção e roda uma análise nova.
+
+## Aplicar e conferir no painel
+
+O endereço do painel vem da variável `$PAINEL` e o token de `~/.codescene/nova-ai-token`; nenhum dos dois se escreve neste repositório. O projeto do Nova-AI é o de número 2. Todas as chamadas levam o cabeçalho `Authorization: Bearer <token>`.
+
+1. Ler o que o painel guarda hoje: `GET $PAINEL/api/v2/projects/2/export/configuration/json`, campo `config.excludecontent`.
+2. Mandar o bloco acima com as linhas unidas por `;`: `PUT $PAINEL/api/v2/projects/2`, corpo `{"config":{"excludecontent":"<linhas unidas por ;>"}}`.
+3. Ler de novo (passo 1) e conferir que a string é igual ao bloco unido por `;`. Se não for, não siga.
+4. Disparar a análise: `POST $PAINEL/api/v2/projects/2/run-analysis`.
+
+Depois da análise, a conferência é na lista de `GET $PAINEL/api/v2/projects/2/analyses/latest/files`: nenhum caminho pode casar com as linhas do bloco.
+
+Sem o token à mão, a mesma lista se aplica pela tela: Configuração do projeto › Exclusions & Filters › "Exclude content", uma linha por entrada. A conferência da análise é a mesma.
 
 ## Avisos suprimidos um a um
 

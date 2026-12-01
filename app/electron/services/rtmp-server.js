@@ -7,6 +7,7 @@ const fs = require('fs');
 let nms = null;
 let ffmpegProcess = null;
 let videoStream = null;
+let portaEncaminhadaPor = null;
 
 const config = {
   bind: '127.0.0.1',
@@ -38,9 +39,23 @@ function stopRtmpServer() {
   }
 }
 
+const adbParaUsar = (adbPath) => (adbPath && fs.existsSync(adbPath) ? adbPath : 'adb');
+
 function encaminharPortaAdb(adbPath, executar = execFile) {
-    executar(adbPath && fs.existsSync(adbPath) ? adbPath : 'adb', ['reverse', 'tcp:1935', 'tcp:11935'], { windowsHide: true }, (err) => {
+    executar(adbParaUsar(adbPath), ['reverse', 'tcp:1935', 'tcp:11935'], { windowsHide: true }, (err) => {
         if (err) console.warn('[RTMP-ADB] adb reverse não feito (normal sem aparelho ou em Wi-Fi):', err.message);
+    });
+}
+
+function desfazerPortaAdb() {
+    if (!portaEncaminhadaPor) return Promise.resolve();
+    const { adbPath } = portaEncaminhadaPor;
+    portaEncaminhadaPor = null;
+    return new Promise((resolve) => {
+        execFile(adbParaUsar(adbPath), ['reverse', '--remove', 'tcp:1935'], { windowsHide: true, timeout: 5000 }, (err) => {
+            if (err) console.warn('[RTMP-ADB] adb reverse --remove não feito:', err.message);
+            resolve();
+        });
     });
 }
 
@@ -50,6 +65,7 @@ async function startBroadcast(adbPath) {
     }
     
     encaminharPortaAdb(adbPath);
+    portaEncaminhadaPor = { adbPath };
 
     videoStream = new PassThrough();
     
@@ -74,7 +90,7 @@ async function startBroadcast(adbPath) {
     ];
 
     console.log('[RTMP] Starting FFmpeg broadcaster stream to rtmp://127.0.0.1:11935/live/nova');
-    ffmpegProcess = spawn(ffmpegPath, args);
+    ffmpegProcess = spawn(ffmpegPath, args, { windowsHide: true });
 
     videoStream.pipe(ffmpegProcess.stdin);
 
@@ -125,15 +141,20 @@ function esperarFimDoFfmpeg(processo) {
     });
 }
 
-async function stopBroadcast() {
-    fecharEntradaDeVideo();
-    if (!ffmpegProcess) return true;
+async function encerrarTransmissaoDoFfmpeg() {
+    if (!ffmpegProcess) return;
     const pid = ffmpegProcess.pid;
     const terminou = esperarFimDoFfmpeg(ffmpegProcess);
     encerrarFfmpeg(pid);
     await terminou;
     ffmpegProcess = null;
     console.info('[RTMP] Stopped FFmpeg broadcaster stream');
+}
+
+async function stopBroadcast() {
+    fecharEntradaDeVideo();
+    await encerrarTransmissaoDoFfmpeg();
+    await desfazerPortaAdb();
     return true;
 }
 

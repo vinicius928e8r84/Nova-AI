@@ -45,6 +45,15 @@ async function abrirSemMexerNosDadosDoDono(maquina, checkout, pasta) {
   return { ...abertura, donoIntacto: antes === await arquivos.alterado(dono) };
 }
 
+const menuDaAbertura = abertura => menuDe(abertura.resultado && abertura.resultado.text);
+
+const abriuComMenu = abertura => carregou(abertura) && menuDaAbertura(abertura).length > 0;
+
+async function abrirAMain(maquina, main, pasta) {
+  const primeira = await abrirSemMexerNosDadosDoDono(maquina, main, pasta);
+  return abriuComMenu(primeira) ? primeira : abrirSemMexerNosDadosDoDono(maquina, main, `${pasta}-2`);
+}
+
 const aberturaCompleta = head => carregou(head) && head.donoIntacto;
 
 const detalheDaAbertura = head => (carregou(head) ? 'a pasta de dados do dono mudou durante a abertura (o Nova do dono pode estar aberto)' : `o app não carregou (saída ${head.codigo})`);
@@ -53,8 +62,6 @@ function itemDoApp(main, head) {
   const ok = aberturaCompleta(head);
   return { nome: NOME_DO_APP, origem: 'comum', estado: ok ? 'passou' : 'falhou', detalhe: ok ? head.resultado.title : detalheDaAbertura(head), main: textoDaAbertura(main), head: textoDaAbertura(head) };
 }
-
-const menuDaAbertura = abertura => menuDe(abertura.resultado && abertura.resultado.text);
 
 function itemDaTela(main, head) {
   const menuMain = menuDaAbertura(main);
@@ -66,4 +73,4 @@ function itemDaTela(main, head) {
 
 const itensDoApp = (main, head) => [itemDoApp(main, head), itemDaTela(main, head)];
 
-module.exports = { abrirSemMexerNosDadosDoDono, itensDoApp, menuDe };
+module.exports = { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp, menuDe };

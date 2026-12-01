@@ -164,6 +164,27 @@ test('iosSetLocation: a falha do idevicesetlocation volta cortada em 300 caracte
   assert.deepStrictEqual(await servico.iosSetLocation(ID_DO_IPHONE, 1, 2), { success: false, error: 'e'.repeat(300) });
 });
 
+const RECUSA_DO_SERVICO = 'O iPhone recusou o serviço de localização simulada, mesmo com a imagem de desenvolvedor montada. No iOS 16 com jailbreak isso pode ser um limite do aparelho.';
+const SAIDA_DO_IDEVICESETLOCATION = 'ERROR: Could not start the simulatelocation service: Invalid service\nMake sure a developer disk image is mounted!';
+const respostaDoMountEDoGps = (gps) => (chamada) => (chamada.arquivo === PYMOBILEDEVICE3 ? { stdout: 'DeveloperDiskImage already mounted\n' } : gps);
+
+test('iosSetLocation: o auto-mount sai com 0 mas o aparelho recusa o servico, e o erro diz que o iPhone recusou', async () => {
+  const servico = servicoDoIphone();
+  aoExecutar(respostaDoMountEDoGps({ erro: 'Command failed', stderr: SAIDA_DO_IDEVICESETLOCATION }));
+  assert.deepStrictEqual(await servico.iosSetLocation(ID_DO_IPHONE, 1, 2), { success: false, error: RECUSA_DO_SERVICO });
+  assert.deepStrictEqual(execucoes().map((c) => c.arquivo), [PYMOBILEDEVICE3, IDEVICESETLOCATION]);
+  assert.strictEqual(servico.fusosLidos, 1);
+});
+
+test('iosSetLocation: a recusa "Failed to start service" tambem e recusa do aparelho, mesmo quando a ferramenta sai com 0', async () => {
+  for (const resposta of [{ erro: 'x', stderr: 'Failed to start service' }, { stdout: 'ERROR: Could not start the simulatelocation service\n' }]) {
+    const servico = servicoDoIphone();
+    aoExecutar(respostaDoMountEDoGps(resposta));
+    assert.deepStrictEqual(await servico.iosSetLocation(ID_DO_IPHONE, 1, 2), { success: false, error: RECUSA_DO_SERVICO }, JSON.stringify(resposta));
+    assert.strictEqual(servico.fusosLidos, 1);
+  }
+});
+
 test('iosSetLocation: aplica as coordenadas como texto e espera o fuso mudar em ate 4 voltas de 2 s', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone({ fusos: ['America/Sao_Paulo', 'America/Sao_Paulo', 'America/Recife'] });

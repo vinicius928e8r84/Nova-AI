@@ -69,16 +69,18 @@ const cenasDeDesfecho = [
   cenaDeVerificacao('perfil inexistente', 'proxy.test:80', { roteiro: verificandoOProxy('profile_99') }),
   cenaDeVerificacao('erro de conexão com mensagem', 'proxy.test:80', { conexao: [{ erro: 'net::ERR_PROXY_CONNECTION_FAILED' }] }),
   cenaDeVerificacao('erro de conexão sem mensagem', 'proxy.test:80', { conexao: [{ erro: '' }] }),
-  cenaDeVerificacao('tempo esgotado aborta e avisa', 'proxy.test:80', { conexao: [{ tempoEsgotado: true }] }),
+  cenaDeVerificacao('tempo esgotado aborta e avisa', 'proxy.test:80', { conexao: [] }),
+  cenaDeVerificacao('resposta depois do prazo não vale', 'proxy.test:80', { conexao: [[], { resposta: { status: 204 } }] }),
+  cenaDeVerificacao('o proxy pede o login: usuário e senha saem pela requisição', 'usuario:senha@proxy.test:80', { conexao: [{ pedeLogin: { isProxy: true } }, { resposta: { status: 204 } }] }),
+  cenaDeVerificacao('o pedido de login que não é do proxy fica sem resposta', 'usuario:senha@proxy.test:80', { conexao: [{ pedeLogin: { isProxy: false } }, { resposta: { status: 204 } }] }),
+  cenaDeVerificacao('proxy sem usuário não responde ao pedido de login', 'proxy.test:80', { conexao: [{ pedeLogin: { isProxy: true } }, { resposta: { status: 204 } }] }),
   cenaDeVerificacao('duas respostas na mesma hora: vale a primeira', 'proxy.test:80', { conexao: [[{ resposta: { status: 204 } }, { resposta: { status: 500 } }]] }),
   cenaDeVerificacao('resposta ruim e depois boa: vale a primeira', 'proxy.test:80', { conexao: [[{ resposta: { status: 500 } }, { resposta: { status: 204 } }]] }),
   cenaDeVerificacao('resposta e erro na mesma hora: vale a resposta', 'proxy.test:80', { conexao: [[{ resposta: { status: 204 } }, { erro: 'tarde' }]] }),
   cenaDeVerificacao('erro e resposta na mesma hora: vale o erro', 'proxy.test:80', { conexao: [[{ erro: 'cedo' }, { resposta: { status: 204 } }]] }),
-  cenaDeVerificacao('resposta e tempo esgotado depois: ainda aborta, vale a resposta', 'proxy.test:80', { conexao: [{ resposta: { status: 204 } }, { tempoEsgotado: true }] }),
-  cenaDeVerificacao('tempo esgotado e resposta depois: vale o tempo esgotado', 'proxy.test:80', { conexao: [{ tempoEsgotado: true }, { resposta: { status: 204 } }] }),
   cenaDeVerificacao('a configuração do proxy falha: o erro vira resposta', 'usuario:senha@proxy.test:80', { setProxyFalha: 'proxy recusado' }),
   cenaDeVerificacao('a requisição não pode ser criada: o erro sobe sem virar resposta', 'proxy.test:80', { conexao: 'lanca' }),
-  cenaDeVerificacao('duas verificações seguidas deixam um tratador só', 'usuario:senha@proxy.test:80', { roteiro: verificandoDuasVezes }),
+  cenaDeVerificacao('duas verificações seguidas não deixam tratador de login na sessão', 'usuario:senha@proxy.test:80', { roteiro: verificandoDuasVezes }),
 ];
 
 const geolocalizando = (perfil = { id: 'profile_01', proxy: '' }) => async ({ servico, ambiente }) => {
@@ -136,7 +138,9 @@ const cenasDeGeoPorResposta = [
   cenaDeGeo('erro e resposta depois: vale o erro', { conexao: [{ erro: 'cedo' }, respostaDoGeo()] }),
   cenaDeGeo('a configuração do proxy falha em silêncio e a consulta segue', { roteiro: geolocalizando({ id: 'profile_01', proxy: 'usuario:senha@proxy.test:80' }), setProxyFalha: 'proxy recusado' }),
   cenaDeGeo('a requisição não pode ser criada: o erro sobe', { conexao: 'lanca' }),
-  cenaDeGeo('duas consultas seguidas somam um tratador cada', { roteiro: geolocalizandoDuasVezes }),
+  cenaDeGeo('duas consultas seguidas não deixam tratador de login na sessão', { roteiro: geolocalizandoDuasVezes }),
+  cenaDeGeo('o proxy pede o login: usuário e senha saem pela requisição', { roteiro: geolocalizando({ id: 'profile_01', proxy: 'usuario:senha@proxy.test:80' }), conexao: [{ pedeLogin: { isProxy: true } }, respostaDoGeo()] }),
+  cenaDeGeo('o pedido de login que não é do proxy fica sem resposta', { roteiro: geolocalizando({ id: 'profile_01', proxy: 'usuario:senha@proxy.test:80' }), conexao: [{ pedeLogin: { isProxy: false } }, respostaDoGeo()] }),
   cenaDeGeo('perfil de outro número usa a partição dele', { roteiro: geolocalizando({ id: 'profile_07', proxy: 'proxy.test:80' }) }),
 ];
 

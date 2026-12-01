@@ -54,7 +54,7 @@ async function cenaGet() {
 
 async function cenaGlobalSemConfirmar() {
     const { exec, h } = comHandlers([]);
-    const r = await h.applyLanguage({ tag: 'en-US', domain: 'global' });
+    const r = await h.applyLanguage({ language: 'en-US', domain: 'global' });
     ok('global-sem-confirmar', r.success === false && r.precisaConfirmar === true, JSON.stringify(r));
     ok('global-sem-confirmar-nao-executa', exec.chamadas.length === 0, `${exec.chamadas.length} chamada(s)`);
     ok('global-sem-confirmar-avisa', r.avisos.some((a) => /Accept-Language/.test(a)), JSON.stringify(r.avisos));
@@ -62,7 +62,7 @@ async function cenaGlobalSemConfirmar() {
 
 async function cenaGlobalConfirmado() {
     const { exec, h } = comHandlers([{ code: 0, stdout: SAIDA_SET_OK, stderr: '' }]);
-    const r = await h.applyLanguage({ tag: 'pt-BR', domain: 'global', confirmGlobal: true });
+    const r = await h.applyLanguage({ language: 'pt-BR', domain: 'global', confirmGlobal: true });
     ok('global-confirmado', r.success === true && r.aplicado === 'pt-BR' && r.confirmed === true, JSON.stringify(r));
     const cmd = exec.reais()[0].cmd;
     ok('global-cmd', cmd.slice(2, 4).join(' ') === 'language set', cmd.join(' '));
@@ -80,7 +80,7 @@ async function cenaGlobalConfirmado() {
 
 async function cenaAppEspecifico() {
     const { exec, h } = comHandlers([{ code: 0, stdout: 'confirmed=yes\ndomain=com.apple.Preferences\nlanguage=en-US\nok=yes\noverride=yes\n', stderr: '' }]);
-    const r = await h.applyLanguage({ tag: 'en-US', domain: 'com.apple.Preferences' });
+    const r = await h.applyLanguage({ language: 'en-US', domain: 'com.apple.Preferences' });
     ok('app-ok', r.success === true && r.aplicado === 'en-US', JSON.stringify(r));
     ok('app-sem-aviso-global', !r.avisos.some((a) => /Accept-Language/.test(a)), JSON.stringify(r.avisos));
     const cmd = exec.reais()[0].cmd;
@@ -89,7 +89,7 @@ async function cenaAppEspecifico() {
 
 async function cenaRespring() {
     const { exec, h } = comHandlers([{ code: 0, stdout: 'confirmed=yes\nlanguage=pt-BR\nok=yes\n', stderr: '' }]);
-    const r = await h.applyLanguage({ tag: 'pt-BR', domain: 'global', confirmGlobal: true, respring: true });
+    const r = await h.applyLanguage({ language: 'pt-BR', domain: 'global', confirmGlobal: true, respring: true });
     ok('respring-flag', exec.reais()[0].cmd.includes('--respring'), exec.reais()[0].cmd.join(' '));
     ok('respring-diz-que-respingou', r.respring === true, JSON.stringify(r));
     ok('respring-avisa-camlive', r.avisos.some((a) => /CAM LIVE/.test(a)), JSON.stringify(r.avisos));
@@ -97,8 +97,8 @@ async function cenaRespring() {
 
 async function cenaEntradaInvalida() {
     const { exec, h } = comHandlers([]);
-    const r1 = await h.applyLanguage({ tag: 'pt BR; rm -rf /', domain: 'global', confirmGlobal: true });
-    const r2 = await h.applyLanguage({ tag: 'pt-BR', domain: '../../etc/passwd' });
+    const r1 = await h.applyLanguage({ language: 'pt BR; rm -rf /', domain: 'global', confirmGlobal: true });
+    const r2 = await h.applyLanguage({ language: 'pt-BR', domain: '../../etc/passwd' });
     ok('tag-invalido', r1.success === false, JSON.stringify(r1));
     ok('dominio-invalido', r2.success === false, JSON.stringify(r2));
     ok('invalido-nao-executa', exec.chamadas.length === 0, `${exec.chamadas.length} chamada(s)`);
@@ -106,7 +106,7 @@ async function cenaEntradaInvalida() {
 
 async function cenaNaoConfirmado() {
     const { h } = comHandlers([{ code: 1, stdout: SAIDA_SET_UNICO, stderr: '' }]);
-    const r = await h.applyLanguage({ tag: 'pt-BR', domain: 'global', confirmGlobal: true });
+    const r = await h.applyLanguage({ language: 'pt-BR', domain: 'global', confirmGlobal: true });
     ok('nao-confirmado', r.success === false && /não confirmou/.test(r.error || ''), JSON.stringify(r));
 }
 
@@ -147,7 +147,7 @@ async function cenaSemShell() {
 
 async function cenaSemLimparApps() {
     const { exec, h } = comHandlers([{ code: 0, stdout: 'confirmed=yes\nlanguage=pt-BR\nok=yes\n', stderr: '' }]);
-    await h.applyLanguage({ tag: 'pt-BR', domain: 'global', confirmGlobal: true, limparApps: false });
+    await h.applyLanguage({ language: 'pt-BR', domain: 'global', confirmGlobal: true, limparApps: false });
     ok('limparApps-false', exec.reais()[0].cmd.includes('--no-clear-apps'), exec.reais()[0].cmd.join(' '));
     ok('limparApps-false-sem-clear', !exec.reais()[0].cmd.includes('--clear-apps'), exec.reais()[0].cmd.join(' '));
 }
@@ -171,7 +171,7 @@ async function cenaHelperAntigo() {
     const r = await h.getLanguage({});
     ok('v2-recusa', r.success === false && /antigo \(v2/.test(r.error || ''), JSON.stringify(r));
     ok('v2-sem-chamada-real', exec.reais().length === 0, JSON.stringify(exec.chamadas.map((c) => c.helper)));
-    const r2 = await h.applyLanguage({ tag: 'pt-BR', domain: 'global', confirmGlobal: true });
+    const r2 = await h.applyLanguage({ language: 'pt-BR', domain: 'global', confirmGlobal: true });
     ok('v2-recusa-aplicar', r2.success === false && exec.reais().length === 0, JSON.stringify(r2));
     const r3 = await h.respring();
     ok('v2-recusa-respring', r3.success === false && exec.reais().length === 0, JSON.stringify(r3));

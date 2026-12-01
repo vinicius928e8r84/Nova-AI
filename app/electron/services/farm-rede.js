@@ -52,21 +52,37 @@ function responderAoLoginDoProxy(ses, { username, password }) {
   });
 }
 
+function responderAoLoginDaRequisicao(req, credenciais) {
+  if (!credenciais || !credenciais.username) return;
+  req.on('login', (authInfo, callback) => {
+    if (authInfo.isProxy) callback(credenciais.username, credenciais.password);
+  });
+}
+
 function resultadoDaChecagem(statusCode) {
   if (statusCode >= 200 && statusCode < 400) return { ok: true };
   return { ok: false, error: `Bad status code: ${statusCode}` };
 }
 
-function pedirAChecagem(ses) {
+function pedirAChecagem(ses, parsed) {
   return new Promise((resolve) => {
     const req = net.request({ method: 'GET', url: ENDERECO_DA_CHECAGEM, session: ses, redirect: 'follow' });
-    req.on('response', (res) => resolve(resultadoDaChecagem(res.statusCode)));
-    req.on('error', (err) => resolve({ ok: false, error: err.message || 'Connection failed' }));
-    req.setTimeout(ESPERA_DA_CHECAGEM_EM_MS, () => {
+    let prazo = null;
+    const concluir = (resultado) => {
+      clearTimeout(prazo);
+      resolve(resultado);
+    };
+    responderAoLoginDaRequisicao(req, parsed);
+    req.on('response', (res) => {
+      concluir(resultadoDaChecagem(res.statusCode));
+      req.abort();
+    });
+    req.on('error', (err) => concluir({ ok: false, error: err.message || 'Connection failed' }));
+    req.end();
+    prazo = setTimeout(() => {
       req.abort();
       resolve({ ok: false, error: 'Connection timeout' });
-    });
-    req.end();
+    }, ESPERA_DA_CHECAGEM_EM_MS);
   });
 }
 
@@ -80,8 +96,7 @@ async function verificarProxy(perfil) {
     if (!parsed) return { ok: false, error: 'Invalid proxy format' };
 
     await ses.setProxy({ proxyRules: parsed.proxyRules });
-    responderAoLoginDoProxy(ses, parsed);
-    return pedirAChecagem(ses);
+    return pedirAChecagem(ses, parsed);
   } catch (e) {
     return { ok: false, error: e.message };
   }
@@ -90,7 +105,6 @@ async function verificarProxy(perfil) {
 async function apontarOGeoParaOProxy(ses, parsed) {
   try {
     await ses.setProxy({ proxyRules: parsed.proxyRules });
-    responderAoLoginDoProxy(ses, parsed);
   } catch (e) {}
 }
 
@@ -110,9 +124,10 @@ function detalhesDoGeo(corpo) {
   return null;
 }
 
-function pedirOGeo(ses) {
+function pedirOGeo(ses, parsed) {
   return new Promise((resolve) => {
     const req = net.request({ method: 'GET', url: ENDERECO_DO_GEO, session: ses });
+    responderAoLoginDaRequisicao(req, parsed);
     req.on('response', (res) => {
       let body = '';
       res.on('data', (chunk) => { body += chunk; });
@@ -128,7 +143,7 @@ async function consultarGeoOtimo(perfil) {
   const ses = session.fromPartition(`persist:farm_geo_${perfil.id}`);
   const parsed = parseProxy(perfil.proxy);
   if (parsed) await apontarOGeoParaOProxy(ses, parsed);
-  return pedirOGeo(ses);
+  return pedirOGeo(ses, parsed);
 }
 
 module.exports = { parseProxy, responderAoLoginDoProxy, verificarProxy, consultarGeoOtimo };

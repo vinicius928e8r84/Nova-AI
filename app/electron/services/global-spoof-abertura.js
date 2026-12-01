@@ -109,12 +109,4 @@ function recursosDesligadosDoChrome(plataforma) {
   return `--disable-features=${recursos.join(',')}`;
 }
 
-function encerrarChrome(spawn, pid) {
-  if (process.platform === 'win32') {
-    spawn('taskkill', ['/F', '/T', '/PID', String(pid)], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
-  } else {
-    process.kill(-pid);
-  }
-}
-
-module.exports = { prepararPagina, abrirUrlPedida, segurarAbasSemOpenerAteODisfarce, conectarAoChrome, gerarAmbiente, recursosDesligadosDoChrome, encerrarChrome };
+module.exports = { prepararPagina, abrirUrlPedida, segurarAbasSemOpenerAteODisfarce, conectarAoChrome, gerarAmbiente, recursosDesligadosDoChrome };

@@ -30,11 +30,17 @@ function criarGhFalso(prs, arquivos = {}) {
 
 const scriptDe = argv => argv[2] || '';
 
+const SEM_RESULTADO = { codigo: 1, saida: '', erro: 'sem result.json' };
+
+const RESPOSTAS_DOS_SCRIPTS = {
+  readFileSync: (argv, opcoes, configuracao) => (configuracao.semResultado(opcoes, argv) ? SEM_RESULTADO : { codigo: 0, saida: JSON.stringify(RESULTADO_DO_APP), erro: '' }),
+  existsSync: (argv, opcoes, configuracao) => ({ codigo: configuracao.existe(argv[3]) ? 0 : 1, saida: '', erro: '' }),
+  statSync: () => ({ codigo: 0, saida: '1000', erro: '' }),
+};
+
 function respostaDoNode(argv, opcoes, configuracao) {
-  const script = scriptDe(argv);
-  if (script.includes('readFileSync')) return configuracao.semResultado(opcoes, argv) ? { codigo: 1, saida: '', erro: 'sem result.json' } : { codigo: 0, saida: JSON.stringify(RESULTADO_DO_APP), erro: '' };
-  if (script.includes('statSync')) return { codigo: 0, saida: '1000', erro: '' };
-  return { codigo: 0, saida: '', erro: '' };
+  const chamada = Object.keys(RESPOSTAS_DOS_SCRIPTS).find(nome => scriptDe(argv).includes(nome));
+  return chamada ? RESPOSTAS_DOS_SCRIPTS[chamada](argv, opcoes, configuracao) : { codigo: 0, saida: '', erro: '' };
 }
 
 const ehNode = (argv, segundo) => argv[0] === 'node' && argv[1] === segundo;
@@ -58,7 +64,9 @@ const respostasDoApp = (argv, opcoes, configuracao) => (ehNode(argv, 'node_modul
 
 const respostasDosItens = (argv, opcoes, configuracao) => (ehNode(argv, '--test') ? { ...PRONTO, codigo: configuracao.itemFalha(opcoes) ? 1 : 0, saida: 'ok' } : null);
 
-const RESPONDEDORES = [respostasDoGit, respostasDoNodeComScript, respostasDoApp, respostasDosItens];
+const respostasDaVersaoDoNode = (argv, _, configuracao) => (ehNode(argv, '-p') ? { ...PRONTO, saida: `${configuracao.versaoDoNode}\n` } : null);
+
+const RESPONDEDORES = [respostasDaVersaoDoNode, respostasDoGit, respostasDoNodeComScript, respostasDoApp, respostasDosItens];
 
 function responder(argv, opcoes, configuracao) {
   const doPrimeiro = RESPONDEDORES.map(responde => responde(argv, opcoes, configuracao)).find(Boolean);
@@ -68,7 +76,7 @@ function responder(argv, opcoes, configuracao) {
 function criarMaquinaFalsa(configuracao = {}) {
   const chamadas = [];
   const travas = { travou: 0, destravou: 0 };
-  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, appFalha: () => false, itemFalha: () => false, ...configuracao };
+  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, versaoDoNode: '24.1.0', existe: () => true, appFalha: () => false, itemFalha: () => false, ...configuracao };
   const maquina = {
     nome: 'mac',
     caminho: path.posix,
