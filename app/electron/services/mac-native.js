@@ -2,6 +2,10 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const {execFile} = require('child_process');
+function run(file,args=[],options={}) {
+  return new Promise((resolve,reject)=>execFile(file,args,{timeout:15000,...options},(error,stdout)=>error?reject(error):resolve(String(stdout).trim())));
+}
 function tool(name) {
   const dirs = [process.resourcesPath && path.join(process.resourcesPath,'bin'),path.join(__dirname,'../../resources/bin'),'/opt/homebrew/bin','/usr/local/bin',path.join(os.homedir(),'Library/Android/sdk/platform-tools'),...(process.env.PATH||'').split(':')].filter(Boolean);
   return dirs.map(d=>path.join(d,name)).find(p=>{try{fs.accessSync(p,fs.constants.X_OK);return true;}catch{return false;}})||null;
@@ -33,4 +37,4 @@ function browser(kind='chrome') {
   if(encontrado)return encontrado;
   return kind==='chrome'?chromiumDeReserva(embutidas):null;
 }
-module.exports={tool,browser};
+module.exports={run,tool,browser};

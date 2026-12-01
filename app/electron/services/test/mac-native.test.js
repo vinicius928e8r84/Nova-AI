@@ -11,7 +11,14 @@ const carregadorOriginal = Module._load;
 
 let cena;
 
+function execFileFalso(arquivo, args, opcoes, retorno) {
+  cena.chamadas.push({ arquivo, args, opcoes });
+  const erro = cena.falha ? new Error(cena.falha) : null;
+  retorno(erro, cena.saida);
+}
+
 const DUBLES = {
+  child_process: () => ({ execFile: execFileFalso }),
   playwright: () => ({ chromium: { executablePath: () => cena.playwright } }),
   './platform-utils': () => ({ findBundledChromiumExecutable: (raizes) => { cena.chamadas.push({ raizes }); return cena.embutido; } }),
 };
@@ -28,9 +35,21 @@ function carregar() {
 }
 
 function novaCena(extra = {}) {
-  cena = { chamadas: [], playwright: null, embutido: null, ...extra };
+  cena = { chamadas: [], saida: '  feito \n', falha: null, playwright: null, embutido: null, ...extra };
   return carregar();
 }
+
+const motivo = (promessa) => promessa.then(() => 'ok', (erro) => `${erro.constructor.name}: ${erro.message}`);
+
+test('run: junta as opções, apara a saída e rejeita com o erro do execFile', async () => {
+  const modulo = novaCena();
+  assert.strictEqual(await modulo.run('/bin/x', ['a'], { cwd: '/tmp', timeout: 3 }), 'feito');
+  assert.deepStrictEqual(cena.chamadas, [{ arquivo: '/bin/x', args: ['a'], opcoes: { timeout: 3, cwd: '/tmp' } }]);
+  assert.strictEqual(await modulo.run('/bin/y'), 'feito');
+  assert.deepStrictEqual(cena.chamadas[1], { arquivo: '/bin/y', args: [], opcoes: { timeout: 15000 } });
+  cena.falha = 'caiu';
+  assert.strictEqual(await motivo(modulo.run('/bin/z')), 'Error: caiu');
+});
 
 function criarExecutavel(arquivo, modo = 0o755) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true });
