@@ -94,15 +94,37 @@ test('o vigia junta as leituras do estado e a parada ainda faz uma última leitu
   assert.ok(amostras.every(leitura => leitura.pid === 7));
 });
 
-function aparelhoDePreparo(impressoes) {
+function aparelhoDePreparo(impressoes, { existentes = ['/', '/var', '/var/mobile'] } = {}) {
   const eventos = [];
+  const pastas = new Set(existentes);
+  const arquivos = new Set();
   const registrar = nome => async (...args) => {
     eventos.push([nome, ...args]);
     return '';
   };
+  const mkdirP = destino => {
+    for (let pasta = destino; pasta !== '/'; pasta = path.dirname(pasta)) pastas.add(pasta);
+  };
+  const executarNoIphone = comando => {
+    const achado = /^mkdir -p (\S+) && \{ \[ ! -e (\S+) \] \|\|/.exec(comando);
+    if (achado) {
+      mkdirP(achado[1]);
+      if (arquivos.has(achado[2])) throw new Error('já há reserva de outra rodada');
+      return '';
+    }
+    const simples = /^mkdir (\S+)$/.exec(comando);
+    if (simples && !pastas.has(path.dirname(simples[1]))) throw new Error(`mkdir: ${simples[1]}: No such file or directory`);
+    return '';
+  };
   const aparelho = {
-    noIphone: registrar('noIphone'),
-    para: registrar('para'),
+    noIphone: async comando => {
+      eventos.push(['noIphone', comando]);
+      return executarNoIphone(comando);
+    },
+    para: async (local, remoto) => {
+      eventos.push(['para', local, remoto]);
+      if (!pastas.has(path.dirname(remoto))) throw new Error(`scp: ${remoto}: No such file or directory`);
+    },
     de: registrar('de'),
     esperar: async () => null,
     comoRoot: async comando => {
@@ -110,20 +132,41 @@ function aparelhoDePreparo(impressoes) {
       return comando.includes('IMPRESSAO') ? impressoes.shift() : '';
     },
   };
-  return { aparelho, eventos };
+  return { aparelho, eventos, arquivos };
 }
 
-test('guardar: mkdir sem -p, os três scripts no aparelho, GUARDAR e IMPRESSAO como root, anterior.deb de volta', async () => {
+test('guardar: pasta própria com mkdir -p, os três scripts no aparelho, GUARDAR e IMPRESSAO como root, anterior.deb de volta', async () => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-preparo-'));
   const { aparelho, eventos } = aparelhoDePreparo(['0.1-41\nsha256 a\n']);
   const guardado = await guardarOPacote(aparelho, pasta);
-  assert.deepEqual(eventos[0], ['noIphone', `mkdir ${CASA_NO_IPHONE}`]);
+  assert.match(eventos[0][1], /^mkdir -p \/var\/mobile\/\.nova-prova-camera && /);
+  assert.equal(CASA_NO_IPHONE, '/var/mobile/.nova-prova-camera');
   assert.equal(eventos.filter(([nome]) => nome === 'para').length, 3);
   assert.match(eventos.find(([nome, comando]) => nome === 'comoRoot' && comando.includes('GUARDAR.sh'))[1], /GUARDAR\.sh com\.aquiles\.obsgraph-bridge .* \/var\/tmp\/obs-graph-bridge-control\.json$/);
   assert.equal(guardado.versao, '0.1-41');
   assert.equal(fs.readFileSync(path.join(pasta, 'impressao-antes.txt'), 'utf8'), '0.1-41\nsha256 a\n');
   assert.ok(fs.existsSync(path.join(pasta, 'GUARDAR.sh')));
   assert.deepEqual(eventos.at(-1), ['de', `${CASA_NO_IPHONE}/com.aquiles.obsgraph-bridge-anterior.deb`, path.join(pasta, 'anterior.deb')]);
+});
+
+test('guardar com a pasta-mãe do lote ausente funciona: a pasta da prova não depende de /var/mobile/.nova-lote', async () => {
+  const { aparelho } = aparelhoDePreparo(['0.1-41\nsha256 a\n'], { existentes: ['/', '/var', '/var/mobile'] });
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-preparo-'));
+  await assert.doesNotReject(guardarOPacote(aparelho, pasta));
+  assert.ok(!CASA_NO_IPHONE.includes('.nova-lote'));
+});
+
+test('o mkdir simples na pasta de dentro do lote falharia sem a pasta-mãe (o defeito que a pasta própria evita)', async () => {
+  const { aparelho } = aparelhoDePreparo([]);
+  await assert.rejects(aparelho.noIphone('mkdir /var/mobile/.nova-lote/prova-camera'), /No such file or directory/);
+});
+
+test('guardar recusa e não copia nada quando já há reserva de outra rodada na pasta', async () => {
+  const { aparelho, eventos, arquivos } = aparelhoDePreparo(['0.1-41\n']);
+  arquivos.add(`${CASA_NO_IPHONE}/com.aquiles.obsgraph-bridge-anterior.deb`);
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-preparo-'));
+  await assert.rejects(guardarOPacote(aparelho, pasta), /já há reserva de outra rodada/);
+  assert.equal(eventos.filter(([nome]) => nome === 'para' || nome === 'comoRoot').length, 0);
 });
 
 test('restaurar com impressão igual apaga a reserva; com impressão diferente a deixa no aparelho', async () => {
@@ -133,7 +176,7 @@ test('restaurar com impressão igual apaga a reserva; com impressão diferente a
   const comandos = igual.eventos.map(([, comando]) => comando);
   assert.match(comandos[0], /dpkg -i .*-anterior\.deb$/);
   assert.ok(comandos.some(comando => /launchctl kickstart -k system\/com\.apple\.mediaserverd/.test(comando)));
-  assert.match(comandos.at(-1), /^rm -rf \/var\/mobile\/\.nova-lote\/prova-camera$/);
+  assert.match(comandos.at(-1), /^rm -rf \/var\/mobile\/\.nova-prova-camera$/);
   const diferente = aparelhoDePreparo(['0.1-99\nsha256 b\n']);
   const falha = await restaurarOPacote(diferente.aparelho, { impressao: '0.1-41\nsha256 a\n' });
   assert.deepEqual(falha, { restaurou: false, versaoDepois: '0.1-99' });
@@ -141,7 +184,7 @@ test('restaurar com impressão igual apaga a reserva; com impressão diferente a
 });
 
 test('instalar o pacote da PR copia, confere a versão, instala e reinicia o serviço de mídia', async () => {
-  const { aparelho, eventos } = aparelhoDePreparo([]);
+  const { aparelho, eventos } = aparelhoDePreparo([], { existentes: ['/', '/var', '/var/mobile', CASA_NO_IPHONE] });
   aparelho.noIphone = async comando => {
     eventos.push(['noIphone', comando]);
     return '0.1-42\n';

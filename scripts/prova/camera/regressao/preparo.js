@@ -6,7 +6,7 @@ const { DEVOLVER_A_CONFIGURACAO, GUARDAR, IMPRESSAO } = require('../../scripts-d
 
 const PACOTE = 'com.aquiles.obsgraph-bridge';
 const CONTROLE = '/var/tmp/obs-graph-bridge-control.json';
-const CASA_NO_IPHONE = '/var/mobile/.nova-lote/prova-camera';
+const CASA_NO_IPHONE = '/var/mobile/.nova-prova-camera';
 const SERVICO_DE_MIDIA = 'system/com.apple.mediaserverd';
 const LAUNCHCTL = '/var/jb/bin/launchctl';
 const REGISTROS_DE_QUEDA = ['/var/tmp/obs-graph-bridge-quedas.jsonl', '/var/tmp/obs-graph-bridge-quedas.jsonl.1', '/var/tmp/obs-graph-bridge-medicao.jsonl', '/var/tmp/obs-graph-bridge-metodos.json'];
@@ -20,9 +20,11 @@ const reiniciarOServicoDeMidia = async aparelho => {
 
 const executarScript = (aparelho, nome, ...args) => aparelho.comoRoot(`sh ${CASA_NO_IPHONE}/${nome}.sh ${args.join(' ')}`);
 
+const criarACasa = () => `mkdir -p ${CASA_NO_IPHONE} && { [ ! -e ${CASA_NO_IPHONE}/${PACOTE}-anterior.deb ] || { echo "já há reserva de outra rodada em ${CASA_NO_IPHONE}" >&2; exit 1; }; }`;
+
 async function guardarOPacote(aparelho, pasta) {
   for (const [nome, corpo] of Object.entries(SCRIPTS)) fs.writeFileSync(path.join(pasta, `${nome}.sh`), corpo);
-  await aparelho.noIphone(`mkdir ${CASA_NO_IPHONE}`);
+  await aparelho.noIphone(criarACasa());
   for (const nome of Object.keys(SCRIPTS)) await aparelho.para(path.join(pasta, `${nome}.sh`), `${CASA_NO_IPHONE}/${nome}.sh`);
   await executarScript(aparelho, 'GUARDAR', PACOTE, CASA_NO_IPHONE, CONTROLE);
   const impressao = await executarScript(aparelho, 'IMPRESSAO', PACOTE, CONTROLE);

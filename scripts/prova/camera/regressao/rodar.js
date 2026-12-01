@@ -8,7 +8,7 @@ const { resumir } = require('./resumo');
 const resultadoDoAparelho = (medida, passou, detalhe) => ({ app: 'aparelho', cenario: 'preparo-e-restauracao', medida, estado: passou ? 'passou' : 'falhou', detalhe });
 
 async function restaurar(deps, guardado) {
-  if (!guardado) return resultadoDoAparelho('R1', false, 'o pacote anterior não chegou a ser guardado; veja se há reserva em /var/mobile/.nova-lote/prova-camera no aparelho antes de rodar de novo');
+  if (!guardado) return resultadoDoAparelho('R1', false, 'o pacote anterior não chegou a ser guardado; veja se há reserva em /var/mobile/.nova-prova-camera no aparelho antes de rodar de novo');
   try {
     const { restaurou, versaoDepois } = await deps.preparo.restaurarOPacote(deps.aparelho, guardado);
     if (restaurou) return resultadoDoAparelho('R1', true, `o aparelho voltou ao estado de antes (pacote ${versaoDepois})`);
