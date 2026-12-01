@@ -13,6 +13,7 @@ function encerrarOsNovos(antes) {
 }
 
 async function provarOSsh(celular) {
+  if (await portaEmUso(PORTA_DO_TUNEL_DO_APP)) return naoDeu('o ssh real do app executa um comando no iPhone', `a porta ${PORTA_DO_TUNEL_DO_APP} já está em uso por um túnel que não é do app, então o app não abre o dele; feche esse túnel e rode de novo`);
   const { garantirTunelDoAparelho } = doApp('iphone-setup/setup-ssh');
   const aberto = await garantirTunelDoAparelho();
   conferir('o app abre o túnel USB até o ssh do iPhone', aberto === true, `túnel aberto: ${aberto}`);

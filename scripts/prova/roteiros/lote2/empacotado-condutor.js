@@ -84,7 +84,7 @@ async function usarOShim() {
   const { navegador, tentativas } = await conectarPeloWs(chromium, antes.webSocketDebuggerUrl);
   const contexto = navegador.contexts()[0] || await navegador.newContext();
   const pagina = contexto.pages()[0] || await contexto.newPage();
-  await pagina.goto('data:text/html,<title>prova do lote 2</title>');
+  await abrirAPagina(pagina);
   const titulo = await pagina.title();
   const depois = await lerOShim();
   const executaveis = executaveisDoChrome();
