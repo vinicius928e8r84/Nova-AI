@@ -14,19 +14,27 @@ function valorDe(argv, indice, nome) {
   return valor;
 }
 
+const OPCOES_COM_VALOR = {
+  '--modo': (lidos, valor) => { lidos.modo = valor; },
+  '--pacote': (lidos, valor) => { lidos.pacote = valor; },
+  '--app': (lidos, valor) => { lidos.apps.push(valor); },
+};
+
+function conferirOsValores(lidos) {
+  if (!MODOS.includes(lidos.modo)) throw new Error(`--modo vale ${MODOS.join(' ou ')}`);
+  const desconhecido = lidos.apps.find(app => !APPS.includes(app));
+  if (desconhecido) throw new Error(`--app vale um de ${APPS.join(', ')}: ${desconhecido}`);
+}
+
 function lerArgumentos(argv) {
   const lidos = { modo: 'regressao', apps: [], pacote: null, manter: false };
   for (let indice = 0; indice < argv.length; indice++) {
     const nome = argv[indice];
     if (nome === '--manter') lidos.manter = true;
-    else if (nome === '--modo') lidos.modo = valorDe(argv, indice++, nome);
-    else if (nome === '--pacote') lidos.pacote = valorDe(argv, indice++, nome);
-    else if (nome === '--app') lidos.apps.push(valorDe(argv, indice++, nome));
+    else if (OPCOES_COM_VALOR[nome]) OPCOES_COM_VALOR[nome](lidos, valorDe(argv, indice++, nome));
     else throw new Error(`argumento desconhecido: ${nome}`);
   }
-  if (!MODOS.includes(lidos.modo)) throw new Error(`--modo vale ${MODOS.join(' ou ')}`);
-  const desconhecido = lidos.apps.find(app => !APPS.includes(app));
-  if (desconhecido) throw new Error(`--app vale um de ${APPS.join(', ')}: ${desconhecido}`);
+  conferirOsValores(lidos);
   return lidos;
 }
 

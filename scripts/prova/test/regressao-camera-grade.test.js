@@ -106,13 +106,13 @@ test('os números dos eixos aparecem em amarelo no topo e na esquerda', () => {
   const { saida } = desenharGrade(3, 260, 260, 100);
   const { pixels } = lerPixels(fs.readFileSync(saida));
   const ehAmarelo = (y, x) => [...pixels[y].subarray(x * 3, x * 3 + 3)].join() === '255,255,0';
-  const amarelos = (y0, y1, x0, x1) => {
+  const amarelos = ({ y0, y1, x0, x1 }) => {
     let achados = 0;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) achados += ehAmarelo(y, x);
     return achados;
   };
-  assert.ok(amarelos(0, 25, 100, 160) > 0, 'rótulo do x=100');
-  assert.ok(amarelos(100, 130, 0, 60) > 0, 'rótulo do y=100');
+  assert.ok(amarelos({ y0: 0, y1: 25, x0: 100, x1: 160 }) > 0, 'rótulo do x=100');
+  assert.ok(amarelos({ y0: 100, y1: 130, x0: 0, x1: 60 }) > 0, 'rótulo do y=100');
 });
 
 test('arquivo que não é PNG de 8 bits sai com erro e diz o motivo', () => {
