@@ -75,20 +75,23 @@ test('extrairPacote avisa em português quando a pasta do app não aceita escrit
   );
 });
 
-test('iniciarTroca copia o script para a pasta de trabalho e o solta do app com os argumentos certos', comPastaTemporaria(async (pasta) => {
+test('iniciarTroca copia o script para a pasta de trabalho e o entrega ao launchd, fora do processo do app', comPastaTemporaria(async (pasta) => {
   const trabalho = path.join(pasta, 'trabalho');
   fs.mkdirSync(trabalho);
   const chamadas = [];
-  const iniciar = (...args) => {
-    chamadas.push(args);
-    return { unref: () => chamadas.push('unref') };
-  };
-  iniciarTroca({ pid: 4321, appAtual: '/A/Nova.app', appNovo: '/A/novo/Nova.app', trabalho, pastaDeDados: '/dados', iniciar });
+  const executar = (...args) => chamadas.push(args);
+  iniciarTroca({ pid: 4321, appAtual: '/A/Nova.app', appNovo: '/A/novo/Nova.app', trabalho, pastaDeDados: '/dados', executar });
   assert.deepStrictEqual(chamadas, [
-    ['/bin/sh', [path.join(trabalho, 'troca.sh'), '4321', '/A/Nova.app', '/A/novo/Nova.app', trabalho, '/dados/atualizacao-falhou.txt'], { detached: true, stdio: 'ignore' }],
-    'unref',
+    ['/bin/launchctl', ['submit', '-l', 'com.nova.atualizacao.troca.4321', '--', '/bin/sh', path.join(trabalho, 'troca.sh'), '4321', '/A/Nova.app', '/A/novo/Nova.app', trabalho, '/dados/atualizacao-falhou.txt', 'com.nova.atualizacao.troca.4321'], { stdio: 'ignore' }],
   ]);
   assert.strictEqual(fs.readFileSync(path.join(trabalho, 'troca.sh'), 'utf8'), fs.readFileSync(SCRIPT, 'utf8'));
+}));
+
+test('iniciarTroca deixa o erro subir quando o launchd recusa a tarefa, para o app não fechar sem troca', comPastaTemporaria(async (pasta) => {
+  const trabalho = path.join(pasta, 'trabalho');
+  fs.mkdirSync(trabalho);
+  const recusa = () => { throw new Error('launchctl recusou'); };
+  assert.throws(() => iniciarTroca({ pid: 1, appAtual: '/A/Nova.app', appNovo: '/A/novo/Nova.app', trabalho, pastaDeDados: '/dados', executar: recusa }), { message: 'launchctl recusou' });
 }));
 
 test('lerFalhaDaTroca devolve a mensagem uma vez só e apaga o arquivo', comPastaTemporaria(async (pasta) => {
@@ -107,15 +110,17 @@ function prepararCenarioDoScript(pasta, { comNovo = true } = {}) {
   const ferramentas = path.join(pasta, 'ferramentas');
   fs.mkdirSync(ferramentas);
   const registro = path.join(pasta, 'registro.txt');
-  for (const nome of ['open', 'xattr']) {
+  for (const nome of ['open', 'xattr', 'launchctl']) {
     fs.writeFileSync(path.join(ferramentas, nome), `#!/bin/sh\necho "${nome} $@ :: $(cat "${appAtual}/Contents/versao.txt")" >> "${registro}"\n`, { mode: 0o755 });
   }
   return { appAtual, appNovo, trabalho, ferramentas, registro, arquivoDeFalha: path.join(pasta, 'falha.txt') };
 }
 
+const ROTULO = 'com.nova.atualizacao.troca.teste';
+
 function rodarOScript({ appAtual, appNovo, trabalho, ferramentas, arquivoDeFalha }) {
   const terminado = spawnSync(process.execPath, ['-e', '']);
-  return spawnSync('/bin/sh', [SCRIPT, String(terminado.pid || 99999999), appAtual, appNovo, trabalho, arquivoDeFalha], {
+  return spawnSync('/bin/sh', [SCRIPT, String(terminado.pid || 99999999), appAtual, appNovo, trabalho, arquivoDeFalha, ROTULO], {
     env: { ...process.env, PATH: `${ferramentas}:${process.env.PATH}` },
     encoding: 'utf8',
     timeout: 20000,
@@ -132,6 +137,7 @@ test('o script troca o app depois que o processo fechou, tira a quarentena, reab
   assert.deepStrictEqual(fs.readFileSync(cenario.registro, 'utf8').trim().split('\n'), [
     `xattr -dr com.apple.quarantine ${cenario.appAtual} :: nova`,
     `open ${cenario.appAtual} :: nova`,
+    `launchctl remove ${ROTULO} :: nova`,
   ]);
 }));
 
@@ -140,7 +146,7 @@ test('o script espera o processo do app fechar antes de trocar', comPastaTempora
   const vivo = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 2500)'], { stdio: 'ignore' });
   const inicio = Date.now();
   const resultado = await new Promise((resolver) => {
-    const filho = spawn('/bin/sh', [SCRIPT, String(vivo.pid), cenario.appAtual, cenario.appNovo, cenario.trabalho, cenario.arquivoDeFalha], {
+    const filho = spawn('/bin/sh', [SCRIPT, String(vivo.pid), cenario.appAtual, cenario.appNovo, cenario.trabalho, cenario.arquivoDeFalha, ROTULO], {
       env: { ...process.env, PATH: `${cenario.ferramentas}:${process.env.PATH}` },
       stdio: 'ignore',
     });
@@ -158,7 +164,7 @@ test('se a versão nova não está no lugar, o script volta a abrir a antiga e d
   assert.strictEqual(lerVersao(cenario.appAtual), 'antiga');
   assert.strictEqual(fs.existsSync(cenario.trabalho), false);
   assert.strictEqual(fs.readFileSync(cenario.arquivoDeFalha, 'utf8').trim(), 'Não consegui colocar a versão nova no lugar. O app continua como estava.');
-  assert.deepStrictEqual(fs.readFileSync(cenario.registro, 'utf8').trim().split('\n'), [`open ${cenario.appAtual} :: antiga`]);
+  assert.deepStrictEqual(fs.readFileSync(cenario.registro, 'utf8').trim().split('\n'), [`open ${cenario.appAtual} :: antiga`, `launchctl remove ${ROTULO} :: antiga`]);
 }));
 
 test('se a versão nova não abre, o script devolve a antiga ao lugar', comPastaTemporaria(async (pasta) => {

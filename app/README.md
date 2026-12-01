@@ -71,7 +71,7 @@ Passo a passo completo do Windows: [`../docs/windows.md`](../docs/windows.md).
 No Windows, o `electron-updater` instala a versão nova como sempre. No Mac, sem certificado Apple, ele não consegue
 instalar; por isso o Mac usa um atualizador próprio (`electron/services/atualizador-mac*.js`). Ele acha a versão pelo
 mesmo feed (`latest-mac.yml` e o `.zip`), baixa, confere a assinatura do pacote com a chave pública que vai dentro do
-app, extrai ao lado do app instalado e, ao pedir "instalar", um script espera o Nova fechar, troca o `.app`, tira a
+app, extrai ao lado do app instalado e, ao pedir "instalar", um script, entregue ao launchd para não morrer junto com o app, espera o Nova fechar, troca o `.app`, tira a
 quarentena e reabre. Se qualquer passo falhar, o app antigo fica como estava e a janela mostra a mensagem em português.
 A decisão está em `docs/adr/0102-no-mac-o-app-se-atualiza-por-um-atualizador-proprio-com-assinatura-nossa.md`.
 

@@ -4,7 +4,10 @@ atual="$2"
 novo="$3"
 trabalho="$4"
 arquivo_de_falha="$5"
+rotulo="$6"
 segundos=0
+
+trap 'launchctl remove "$rotulo" 2>/dev/null' EXIT
 
 registrar_falha() {
   printf '%s\n' "$1" > "$arquivo_de_falha"

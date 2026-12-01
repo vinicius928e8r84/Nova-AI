@@ -1,4 +1,4 @@
-const { execFile, spawn } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { promisify } = require('util');
@@ -6,6 +6,7 @@ const { promisify } = require('util');
 const SCRIPT_DA_TROCA = path.join(__dirname, 'atualizador-mac-troca.sh');
 const PREFIXO_DA_PASTA_DE_TRABALHO = '.nova-atualizacao-';
 const ARQUIVO_DE_FALHA = 'atualizacao-falhou.txt';
+const PREFIXO_DO_ROTULO_DA_TROCA = 'com.nova.atualizacao.troca';
 
 const executarProgramaDoSistema = promisify(execFile);
 
@@ -56,11 +57,12 @@ async function extrairPacote({ zip, appAtual, versao, executar = executarProgram
   }
 }
 
-function iniciarTroca({ pid, appAtual, appNovo, trabalho, pastaDeDados, iniciar = spawn }) {
+function iniciarTroca({ pid, appAtual, appNovo, trabalho, pastaDeDados, executar = execFileSync }) {
   const script = path.join(trabalho, 'troca.sh');
   fs.copyFileSync(SCRIPT_DA_TROCA, script);
-  const argumentos = [script, String(pid), appAtual, appNovo, trabalho, path.join(pastaDeDados, ARQUIVO_DE_FALHA)];
-  iniciar('/bin/sh', argumentos, { detached: true, stdio: 'ignore' }).unref();
+  const rotulo = `${PREFIXO_DO_ROTULO_DA_TROCA}.${pid}`;
+  const argumentos = [script, String(pid), appAtual, appNovo, trabalho, path.join(pastaDeDados, ARQUIVO_DE_FALHA), rotulo];
+  executar('/bin/launchctl', ['submit', '-l', rotulo, '--', '/bin/sh', ...argumentos], { stdio: 'ignore' });
 }
 
 function lerFalhaDaTroca(pastaDeDados) {
