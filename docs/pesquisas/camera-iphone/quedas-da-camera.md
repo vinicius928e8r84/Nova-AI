@@ -37,7 +37,7 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com o pacote de te
 | Câmera | foto e vídeo na frontal | não medido | | | |
 | Safari | câmera pedida por site, traseira, frontal e traseira de novo | 0 | | normal; 1 parada pulada por fechamento | não |
 | Safari | sessão longa, 6 min | 0 | | normal | não |
-| Safari | 10 aberturas e fechamentos seguidos (3 s cada) | 4 reinícios do serviço de mídia | nenhum evento do pacote; relatório de falha do sistema (ver "Causa") | contador zerado a cada reinício; 3 grafos parados antes de cada queda | não |
+| Safari | 10 aberturas e fechamentos seguidos (3 s cada) | 4 reinícios do serviço de mídia | nenhum evento do pacote; relatório de falha do sistema (ver "Causa") | contador zerado a cada reinício; 8 grafos parados antes da primeira queda (6 de antes, espaçados, e 2 dos ciclos) e 3 antes de cada uma das outras | não |
 | Safari | 6 aberturas e fechamentos espaçados (10 s) | 0 | | normal; 6 paradas puladas | não |
 | Safari | segundo plano | não medido | | | |
 | Instagram | câmera dos stories | 0 | | normal; app dono do grafo `com.burbn.instagram`; imagem de teste visível | não |
@@ -54,7 +54,7 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com o pacote de te
 
 ## Causa
 
-- **Safari, serviço de mídia cai em aberturas rápidas.** O único relatório de falha gravado (aborto, `SIGABRT`) mostra uma exceção de Objective-C não tratada em `-[BWRemoteQueueSinkNode renderSampleBuffer:forInput:]`, chamada de dentro do gancho da ponte (`bridgeQueueSinkRender`, `iphone/camera/Saidas.m`). Esse gancho deixa a exceção subir quando a amostra não está marcada como redirecionada, e a ponte esquece o grafo ao pulá-lo (`esquecerGrafo`). Leitura mais provável: um grafo parado que a ponte já esqueceu ainda recebe quadros do sensor real, e o original lança a exceção. É hipótese forte pela pilha, não provada: os outros três reinícios não deixaram relatório. Aconteceu com 3 grafos parados e nova abertura em até 3 s; com 8 grafos parados e aberturas espaçadas não aconteceu.
+- **Safari, serviço de mídia cai em aberturas rápidas.** O único relatório de falha gravado (aborto, `SIGABRT`) mostra uma exceção de Objective-C não tratada em `-[BWRemoteQueueSinkNode renderSampleBuffer:forInput:]`, chamada de dentro do gancho da ponte (`bridgeQueueSinkRender`, `iphone/camera/Saidas.m`). Esse gancho deixa a exceção subir quando a amostra não está marcada como redirecionada, e a ponte esquece o grafo ao pulá-lo (`esquecerGrafo`). Leitura mais provável: um grafo parado que a ponte já esqueceu ainda recebe quadros do sensor real, e o original lança a exceção. É hipótese forte pela pilha, não provada: os outros três reinícios não deixaram relatório. Aconteceu com 3 a 8 grafos parados e nova abertura em até 3 s; com 6 grafos parados e aberturas espaçadas (cerca de 10 s) não aconteceu, nas duas sessões.
 - **Modo câmera lenta/rápida.** O grafo desses modos liga uma saída física que a ponte não conhece (`roleForOutput` não acha o papel). A ponte marca "falhou" e o serviço de mídia reinicia em laço enquanto o app da Câmera insiste.
 - **Marca de falha presa.** `g_faulted` só é ligada, nunca desligada (`iphone/camera/Grafo.m`, `CicloDoGrafo.m`). O Nova só considera a ponte pronta com a marca desligada (`ios-camera.js`). Resultado: depois de qualquer "falhou", só reiniciar o serviço de mídia volta ao normal.
 - **Orçamento 0.** É o valor que o sistema pede para os nós de contrapressão desses grafos; a ponte troca por 1. Com 0 o próprio sistema recusa o grafo.
