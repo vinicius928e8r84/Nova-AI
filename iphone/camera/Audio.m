@@ -9,7 +9,7 @@ unsigned long g_audioFetchFailures;
 void (*g_originalMovieSinkRender)(id, SEL, CMSampleBufferRef, id);
 
 static const NSUInteger buscaDeAudioAbaixoDe = 5;
-static const NSUInteger maiorFilaDeAudio = 8;
+static const NSUInteger maiorFilaDeAudio = 6;
 static const uint8_t silencioDeAudio[] = {0x01, 0x18, 0x20, 0x07};
 
 static BOOL podeBuscarAudio(void) {

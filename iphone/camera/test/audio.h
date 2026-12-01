@@ -184,7 +184,7 @@ static void filaDeAudioAparada(void) {
     for (int i = 0; i < 20; i++) quadros[i] = (struct QuadroDeAudio){(unsigned long long)i + 1, 2, 2};
     respostaDoServidor = respostaHttp(200, corpoDeAudio(quadros, 20));
     buscarAudio(1);
-    conferir(@"áudio fila: aparada em 8 pacotes", g_audioPackets.count == 8, YES);
+    conferir(@"áudio fila: aparada em 6 pacotes", g_audioPackets.count == 6, YES);
     conferir(@"áudio fila: descarta os mais antigos", ((NSData *)g_audioPackets.firstObject).length == 2, YES);
     conferir(@"áudio fila: sequência vai a 20", g_audioSequence == 20, YES);
 }
