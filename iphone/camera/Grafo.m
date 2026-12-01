@@ -209,6 +209,7 @@ static BOOL isRecordingCompressor(id destination) {
 static void noteRedirectedGraph(id graph) {
     [g_lock lock];
     [g_redirectedGraphs addObject:keyForObject(graph)];
+    [g_grafosEsquecidos removeObject:keyForObject(graph)];
     if (g_graphClasses.count < 8) [g_graphClasses addObject:NSStringFromClass(object_getClass(graph))];
     if (class_getMethodImplementation(object_getClass(graph), sel_registerName("start:")) != (IMP)bridgeGraphStart)
         g_startHookDispatchMisses++;
