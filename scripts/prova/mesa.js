@@ -114,7 +114,7 @@ function linhaSemRodar(pr, plataforma, faltou) {
 
 async function provarAPr(mesa, opcoes, dependencias, pr) {
   if (!pr.deConfianca) return linhaSemRodar(pr, opcoes.plataforma, ['PR de fora do repositório: o roteiro dela não roda aqui']);
-  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, pr.anteriores.mac === 'PASSOU' ? [] : ['plataforma mac']);
+  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, ['PASSOU', 'NÃO SE APLICA'].includes(pr.anteriores.mac) ? [] : ['plataforma mac']);
   const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
   const { itens, roteiro } = await itensDaPr(mesa, pr, evidencia);
   evidencia.gravarItens(itens);
