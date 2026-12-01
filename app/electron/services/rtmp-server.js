@@ -74,7 +74,7 @@ async function startBroadcast(adbPath) {
     ];
 
     console.log('[RTMP] Starting FFmpeg broadcaster stream to rtmp://127.0.0.1:11935/live/nova');
-    ffmpegProcess = spawn(ffmpegPath, args);
+    ffmpegProcess = spawn(ffmpegPath, args, { windowsHide: true });
 
     videoStream.pipe(ffmpegProcess.stdin);
 
