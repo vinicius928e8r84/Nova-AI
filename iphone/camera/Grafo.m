@@ -3,6 +3,8 @@
 Class g_physicalClass;
 static Class g_softwareSourceClass;
 BOOL g_faulted;
+NSMutableSet<NSValue *> *g_grafosComFalha;
+unsigned long g_faultsCleared;
 unsigned long g_redirected;
 unsigned long g_contextLimitHits;
 unsigned long g_startHookDispatchMisses;
@@ -26,13 +28,31 @@ typedef struct {
 @implementation OBSBridgeContext
 @end
 
+void marcarFalhaDoGrafo(id graph) {
+    [g_lock lock];
+    if (!g_grafosComFalha) g_grafosComFalha = [NSMutableSet new];
+    [g_grafosComFalha addObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    g_faulted = YES;
+    [g_lock unlock];
+}
+
+void soltarFalhaDoGrafo(id graph) {
+    NSValue *key = [NSValue valueWithPointer:(__bridge const void *)graph];
+    [g_lock lock];
+    if ([g_grafosComFalha containsObject:key]) {
+        [g_grafosComFalha removeObject:key];
+        if (g_grafosComFalha.count == 0) { g_faulted = NO; g_faultsCleared++; }
+    }
+    [g_lock unlock];
+}
+
 static OBSBridgeContext *contextForGraphAndPhysical(id graph, id physical) {
     NSValue *key = [NSValue valueWithPointer:(__bridge const void *)physical];
     OBSBridgeContext *ctx = g_contexts[key];
     if (!ctx) {
         if (g_contexts.count >= 4) {
             g_contextLimitHits++;
-            g_faulted = YES;
+            marcarFalhaDoGrafo(graph);
             return nil;
         }
         ctx = [OBSBridgeContext new];
@@ -121,10 +141,8 @@ static id outputForPort(id source, NSString *port) {
     return ((id (*)(id, SEL, id))objc_msgSend)(source, sel_registerName("outputForPortType:"), port);
 }
 
-static BOOL refuseWithFault(void) {
-    [g_lock lock];
-    g_faulted = YES;
-    [g_lock unlock];
+static BOOL refuseWithFault(id graph) {
+    marcarFalhaDoGrafo(graph);
     return NO;
 }
 
@@ -244,20 +262,20 @@ static void markRoleConnected(OBSBridgeContext *ctx, NSString *role) {
 
 static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext *ctx, NSString *role) {
     id replacement = replacementOutputForRole(ctx, role, call);
-    if (!replacement) return refuseWithFault();
+    if (!replacement) return refuseWithFault(call->graph);
     BOOL connected = forwardConnectBetween(call, replacement, call->input);
     [g_lock lock];
     if (connected) {
         markRoleConnected(ctx, role);
         g_redirected++;
-    } else g_faulted = YES;
+    } else marcarFalhaDoGrafo(call->graph);
     [g_lock unlock];
     return connected;
 }
 
 static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     NSString *role = roleForOutput(physical, call->output);
-    if (!role) return refuseWithFault();
+    if (!role) return refuseWithFault(call->graph);
     [g_lock lock];
     OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
     [g_lock unlock];
@@ -265,7 +283,7 @@ static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     @try {
         return connectThroughReplacement(call, ctx, role);
     } @catch (NSException *exception) {
-        return refuseWithFault();
+        return refuseWithFault(call->graph);
     }
 }
 

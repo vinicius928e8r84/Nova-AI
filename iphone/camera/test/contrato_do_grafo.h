@@ -587,20 +587,23 @@ static void marcaDeFalhaCuradaPeloGrafoSolto(void) {
 
 static void marcaDeFalhaContinuaEnquantoOGrafoVive(void) {
     prepararGrafoDeTeste();
-    Cena *primeira = cenaDeSaidaSemPapel();
-    [primeira ligar];
-    Cena *segunda = cenaDeSaidaSemPapel();
-    [segunda ligar];
-    conferir(@"falha: dois grafos com falha", g_grafosComFalha.count == 2, YES);
+    FalsoGrafo *primeiro = novoGrafo();
+    FalsoGrafo *segundo = novoGrafo();
     FalsoGrafo *semFalha = novoGrafo();
+    fisicoLigadoPeloVideo(primeiro, nil, nil);
+    fisicoLigadoPeloVideo(segundo, nil, nil);
     fisicoLigadoPeloVideo(semFalha, nil, nil);
+    marcarFalhaDoGrafo(primeiro);
+    marcarFalhaDoGrafo(segundo);
+    marcarFalhaDoGrafo(segundo);
+    conferir(@"falha: dois grafos com falha, o mesmo grafo conta uma vez", g_grafosComFalha.count == 2, YES);
     pararGrafoDeTeste(semFalha);
     conferir(@"falha: soltar um grafo sem falha não desliga a marca", g_faulted, YES);
-    pararGrafoDeTeste(primeira.grafo);
+    pararGrafoDeTeste(primeiro);
     conferir(@"falha: soltar só um dos dois mantém a marca", g_faulted && g_grafosComFalha.count == 1, YES);
     conferir(@"falha: enquanto a marca vale a concessão recusa", leaseValid(), NO);
     conferir(@"falha: enquanto a marca vale nada foi curado", g_faultsCleared == 0, YES);
-    pararGrafoDeTeste(segunda.grafo);
+    pararGrafoDeTeste(segundo);
     conferir(@"falha: soltar o último grafo com falha desliga a marca", g_faulted, NO);
     conferir(@"falha: a cura conta uma vez só", g_faultsCleared == 1, YES);
 }

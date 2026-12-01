@@ -23,6 +23,12 @@ function ready(state) {
   return CAMPOS_DA_PONTE.every((campo) => state[campo]);
 }
 
+const FALHA_DA_PONTE = 'A ponte do iPhone marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo; não precisa reiniciar o serviço de mídia.';
+
+function ponteComMarcaDeFalha(state) {
+  return ponteNaVersaoDoTransporte(state) && !!state.faulted && !!state.hooksReady;
+}
+
 function quadrosPorSegundo(valor) {
   return Math.max(1, Math.min(30, Math.round(Number(valor) || 30)));
 }
@@ -146,6 +152,7 @@ class CamLiveIphone {
   }
   async _exigirPonte(token) {
     const state = await this._readState(); this._assert(token);
+    if (ponteComMarcaDeFalha(state)) throw new Error(FALHA_DA_PONTE);
     if (!ready(state)) throw new Error('A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.');
   }
   _configurarFonte(cfg) {

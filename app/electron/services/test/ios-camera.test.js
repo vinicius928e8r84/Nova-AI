@@ -145,13 +145,38 @@ test('status: pronto, desligado, sem gancho, em falha e indisponível', async ()
   const ativo = await camera(IosCamera, diario, { estado: { ...PRONTO, enabled: true, version: '0.1-120' } }).status();
   assert.deepStrictEqual([ativo.active, ativo.ready], [true, true]);
   const mensagemDeAtualizar = 'Bridge não está pronto; atualize por USB (Conectar em PHONE CONTROL).';
-  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, faulted: true }, { version: 'outra' }, {}]) {
+  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, hooksReady: false }, { version: 'outra' }, {}]) {
     const resposta = await camera(IosCamera, diario, { estado }).status();
     assert.deepStrictEqual([resposta.ready, resposta.installed, resposta.message], [false, false, mensagemDeAtualizar], JSON.stringify(estado));
   }
   const quebrada = await camera(IosCamera, diario, { respostas: () => new Error('sem ssh') });
   quebrada.ssh = async () => { throw new Error('sem ssh'); };
   assert.deepStrictEqual(await quebrada.status(), { platform: 'ios', installed: false, active: false, error: 'iPhone indisponível por USB/SSH: sem ssh' });
+});
+
+test('status: com a marca de falha ligada não está pronto e diz que a ponte se recupera sozinha', async () => {
+  const { IosCamera, diario } = prepararAmbiente();
+  const estado = { ...PRONTO, faulted: true };
+  const instancia = camera(IosCamera, diario, { estado });
+  const recusada = await instancia.status();
+  assert.deepStrictEqual([recusada.ready, recusada.installed], [false, false]);
+  assert.strictEqual(recusada.message, 'A ponte marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo.');
+  estado.faulted = false;
+  const religada = await instancia.status();
+  assert.deepStrictEqual([religada.ready, religada.installed], [true, true]);
+  assert.strictEqual(religada.message, 'Bridge do jailbreak pronto (0.1-39). Toque em Ligar para ativar a câmera.');
+});
+
+test('enable: com a marca de falha ligada recusa e, depois que a ponte a desliga, escreve o controle', async () => {
+  const { IosCamera, diario } = prepararAmbiente();
+  const estado = { ...PRONTO, faulted: true };
+  const instancia = camera(IosCamera, diario, { estado });
+  instancia.url = 'http://127.0.0.1:1/s/x/frame.jpg';
+  await assert.rejects(instancia.enable(), /liga de novo sozinha/);
+  assert.strictEqual(diario.some(([tipo]) => tipo === 'controle'), false);
+  estado.faulted = false;
+  await instancia.enable();
+  assert.strictEqual(diario.some(([tipo]) => tipo === 'controle'), true);
 });
 
 test('install: pronto, com o erro do status e sem erro', async () => {
