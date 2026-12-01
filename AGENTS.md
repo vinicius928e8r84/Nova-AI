@@ -82,7 +82,7 @@ O código fonte fica neste repositório; o app instalado em
   `python3 interface/aplicar-patches.py <bundle.js> <saida.js>`: ele roda os
   scripts de remendo na ordem das dependências (sequestro de câmera, controle do
   celular, localização pela proxy, botão do iPhone, tipo da proxy, idioma,
-  identidade), pula a etapa que o bundle já tem e para dizendo a etapa e a âncora
+  identidade, retirada do canal de instalação da câmera), pula a etapa que o bundle já tem e para dizendo a etapa e a âncora
   quando alguma não é achada. Num bundle que já tem tudo, devolve o mesmo arquivo.
   Copie a saída para o app instalado e para
   `interface/dist/index-Dun7lr2S.patched.js`. Sem o botão do iPhone no bundle o

@@ -99,7 +99,6 @@
               return { success: true };
             },
             onStatus: function(cb) { return rawBridge.on('virtual-cam:status', cb); },
-            onInstallProgress: function(cb) { return rawBridge.on('virtual-cam:install-progress', cb); },
             streamChunk: function() {},
             spoofRegistry: async function() { return { success: true }; }
           },

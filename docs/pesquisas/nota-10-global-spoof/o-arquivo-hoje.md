@@ -146,8 +146,8 @@ Comparei os trechos com um script que tira os comentários e os espaços das pon
 - `virtual-cam-injector.js` cria o serviço e repassa `detectDriver`, `startHijack`, `stopHijack`, `installOBSVirtualCam`, `getStatus`, `_emitStatus`, `writeChunk` e `isHijacking` (linhas 8-62). A dívida [#109](https://github.com/vinicius928e8r84/Nova-AI/issues/109) é tirar essa casca; ela não depende dos cortes e pode vir antes ou depois deles.
 - `main.js` chama `virtualCamInjector.globalSpoof` direto em `listProfiles` (1337), `updateRegional` (1374), `broadcastTransform` (1392), `spoofRegistryName` e a marca `registrySpoofed` (1403-1404). Todos esses nomes ficam na classe.
 - A interface manda em `virtual-cam:control` com `action: "hijack"` os campos `settings.profile`, `device`, `url`, `audioPath`, `rotate`, `proxy` e `regional`. O `regional` leva `timezone` e `language` como `"optimal"` quando o perfil não tem (`app/dist/assets/index-Dun7lr2S.js`).
-- O serviço emite três canais para a janela: `virtual-cam:status`, `virtual-cam:install-progress` e `farm:profile-update`.
-- Três métodos não têm nenhum chamador no repositório nem no bundle: `_emitInstallStatus`, `_sleep` e `revertRegistryName`. Conferido com `git grep`.
+- O serviço emite dois canais para a janela: `virtual-cam:status` e `farm:profile-update`. O canal `virtual-cam:install-progress` e o método `_emitInstallStatus`, que nunca tinham chamador, saíram do app e do bundle (#368).
+- Dois métodos não têm nenhum chamador no repositório nem no bundle: `_sleep` e `revertRegistryName`. Conferido com `git grep`.
 
 ## 4. As regras que cada corte encontra
 
