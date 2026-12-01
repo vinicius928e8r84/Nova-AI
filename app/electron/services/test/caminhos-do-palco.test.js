@@ -4,7 +4,6 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 const navegador = require('./browser-manager.palco');
-const estoque = require('./inventory-manager.palco');
 const { listaEmOrdem } = require('./caminhos-do-palco');
 
 const TEMPORARIA = 'C:\\Users\\usuario\\AppData\\Local\\Temp';
@@ -26,22 +25,10 @@ test('browser-manager: diário com separador do Windows sai com a barra gravada'
   ]);
 });
 
-test('inventory-manager: diário com separador do Windows sai com a barra gravada', () => {
-  const raiz = TEMPORARIA + "\\invent'ario-abc";
-  const banco = raiz + '\\documents\\Nova_Vault\\inventory\\inventory.db';
-  const diario = estoque.normalizar(['db.abrir', banco, "VACUUM INTO '" + banco.replace(/'/g, "''") + "'"], raiz, '\\');
-  assert.deepStrictEqual(diario, [
-    'db.abrir',
-    '<raiz>/documents/Nova_Vault/inventory/inventory.db',
-    "VACUUM INTO '<raiz>/documents/Nova_Vault/inventory/inventory.db'",
-  ]);
-});
-
 test('lista de arquivos com separador do Windows sai com a barra gravada', () => {
-  const raiz = TEMPORARIA + '\\inventario-abc';
-  const imagem = raiz + '\\documents\\Nova_Vault\\inventory\\product_images\\foto.png';
-  assert.strictEqual(navegador.relativoEmPosix(raiz, imagem, path.win32), 'documents/Nova_Vault/inventory/product_images/foto.png');
-  assert.strictEqual(estoque.relativoEmPosix(raiz, imagem, path.win32), 'documents/Nova_Vault/inventory/product_images/foto.png');
+  const raiz = TEMPORARIA + '\\navegador-abc';
+  const imagem = raiz + '\\documents\\Nova_Vault\\imagens\\foto.png';
+  assert.strictEqual(navegador.relativoEmPosix(raiz, imagem, path.win32), 'documents/Nova_Vault/imagens/foto.png');
 });
 
 test('lista da pasta na ordem do NTFS sai na ordem gravada', () => {
@@ -55,15 +42,4 @@ test('lista da pasta na ordem do NTFS sai na ordem gravada', () => {
   assert.deepStrictEqual(fsDoPalco.readdirSync('pasta'), ['Video.MP4', 'exato.bin', 'final thumbnail.png', 'nota.final']);
   assert.deepStrictEqual(fsDoPalco.readdirSync('pasta', { withFileTypes: true }).map(entrada => entrada.name), ['Video.MP4', 'exato.bin', 'final thumbnail.png', 'nota.final']);
   assert.strictEqual(fsDoPalco.existsSync, fsDoWindows.existsSync);
-});
-
-test('inventory-manager: banco que a cena deixou aberto fecha antes de apagar a raiz', async () => {
-  let gerenteDaCena;
-  await estoque.rodarCena(path.join(__dirname, '..', 'inventory-manager.js'), {
-    rodar: async (palco, gerente) => {
-      gerente.init();
-      gerenteDaCena = gerente;
-    },
-  });
-  assert.strictEqual(gerenteDaCena.db.banco.isOpen, false);
 });

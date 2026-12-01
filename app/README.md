@@ -15,8 +15,6 @@ Código-fonte do app **Nova AI** (Electron 34, versão 1.1.15), comum a Mac e Wi
 |---|---|---|
 | Node.js | **22 LTS** | Testado com 22.23. Com Node 26 o `postinstall` do Electron termina sem erro mas não extrai o binário (`node_modules/electron/path.txt` não existe) |
 | Python | 3.11 ou mais novo, como `python3` | Exigido pelo `preinstall` do `youtube-dl-exec`. Sem ele: `YOUTUBE_DL_SKIP_PYTHON_CHECK=1 npm install` |
-| macOS | Xcode Command Line Tools (`xcode-select --install`) | Para compilar módulos nativos se não houver binário pronto |
-| Windows | Visual Studio Build Tools (carga "Desktop development with C++") | Só se `better-sqlite3` precisar compilar |
 
 ## Rodar
 
@@ -25,7 +23,7 @@ npm install
 npm start
 ```
 
-- O `postinstall` recompila os módulos nativos (`better-sqlite3`, ...) para o Electron
+- O `postinstall` roda o `install-app-deps` do electron-builder
   e instala o `ssh2` de `electron/services/iphone-setup/` (usado pela conexão do iPhone).
 - npm 11 ou mais novo bloqueia scripts de instalação de dependências. Os que o app precisa estão
   liberados em `allowScripts` no `package.json`; o `puppeteer` fica de fora de propósito (baixaria

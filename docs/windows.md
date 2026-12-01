@@ -19,9 +19,6 @@ Node.js: instale a versão **22 LTS** pelo instalador de nodejs.org/en/download 
 
 Feche e abra o PowerShell, depois confira: `node -v` (22.x), `npm -v`, `python --version`.
 
-Se o `npm install` pedir compilador para `better-sqlite3`, instale o *Visual Studio Build Tools 2022* com a carga
-"Desenvolvimento para desktop com C++".
-
 ## 2. Baixar o código e instalar dependências
 
 ```powershell
