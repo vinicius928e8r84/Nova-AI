@@ -17,11 +17,11 @@ test('ADTS rejeita perfil, frequência, canais, sync e comprimento incompatívei
  assert.throws(()=>new AdtsParser().push(Buffer.alloc(7)),/ADTS/);
  assert.throws(()=>new AdtsParser().push(Buffer.alloc(1024*1024+1)),/limite/);
 });
-test('OBA1 usa seq uint64 BE, limita ring96 e entrega últimos32; seq não reinicia',()=>{
+test('OBA1 usa seq uint64 BE, limita o anel em 12 e entrega os últimos 8; seq não reinicia',()=>{
  let now=10000;const media=new UsbMedia({now:()=>now});
  for(let i=0;i<120;i++)media.audioPacket(Buffer.from([i]));
- assert.equal(media.audio.length,96);const body=media.batch(0n);assert.equal(body.subarray(0,4).toString(),'OBA1');assert.equal(body.readBigUInt64BE(4),89n);assert.equal(body.readUInt16BE(12),1);
- assert.equal(body.length,4+32*11);assert.equal(media.batch(120n).length,4);
+ assert.equal(media.audio.length,12);const body=media.batch(0n);assert.equal(body.subarray(0,4).toString(),'OBA1');assert.equal(body.readBigUInt64BE(4),113n);assert.equal(body.readUInt16BE(12),1);
+ assert.equal(body.length,4+8*11);assert.equal(media.batch(120n).length,4);
  now+=1001;assert.equal(media.batch(0n),null);
  media.audioPacket(Buffer.from([7]));assert.equal(media.batch(120n).readBigUInt64BE(4),121n);
 });
