@@ -15,6 +15,7 @@ LOCALIZACAO = CONTROLE / 'localizacao-pela-proxy'
 SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
+SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
 
 
 class Falha(Exception):
@@ -110,6 +111,14 @@ ETAPAS = (
         'longitude:pG.lon,countryCode:pG.countryCode})',
         '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
     ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
+    Etapa('sem-mensageria-e-acesso-remoto', (), (
+        'cz=[{name:"send_noti',
+        '}),EI});try{lI();let wI="";if',
+        'x(Km,{size:11}),WI==="licens',
+        '"Registros"})]})]}),G==="cha',
+        'serModalOpen:FI,isVirtualCam',
+        'ose:()=>B(!1)}),g&&b.jsx(gQ,',
+    ), no_lugar(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

@@ -37,7 +37,6 @@ const { configurarAtualizador, registrarAtualizador, ligarAtualizador } = requir
 const { registrarConfiguracao } = require('./main.config');
 const { registrarDados } = require('./main.dados');
 const { registrarArquivos } = require('./main.arquivos');
-const { registrarMensageria } = require('./main.mensageria');
 const { registrarMidia } = require('./main.midia');
 const { registrarVoz } = require('./main.voz');
 const { registrarYoutube } = require('./main.youtube');
@@ -67,17 +66,6 @@ function registrarNavegador() {
   }
 }
 
-function contextoDaMensageria() {
-  return {
-    get janela() { return estado.janela; },
-    get whatsapp() { return estado.whatsapp; },
-    set whatsapp(gerente) { estado.whatsapp = gerente; },
-    get telegram() { return estado.telegram; },
-    set telegram(gerente) { estado.telegram = gerente; },
-    get acessoRemoto() { return estado.acessoRemoto; },
-  };
-}
-
 function registrarCanais() {
   registrarCelular({ janela: janelaAtual });
   registrarCofre();
@@ -91,8 +79,6 @@ function registrarCanais() {
   registrarAtualizador();
   registrarDados();
   registrarArquivos({ janela: janelaAtual });
-
-  registrarMensageria(contextoDaMensageria());
 
   registrarMidia({ janela: janelaAtual, cameraVirtual: () => estado.cameraVirtual });
   registrarVoz();
@@ -144,32 +130,9 @@ function subirAPonteDoIos() {
 function iniciarOInventario() {
   try {
     const { inventoryManager } = require('./services/inventory-manager');
-    inventoryManager.init(() => estado.whatsapp);
+    inventoryManager.init();
   } catch (err) {
     console.error('[Inventory] Failed to initialize inventoryManager:', err);
-  }
-}
-
-function repassarEventoDoCelular(event, data) {
-  if (estado.janela) estado.janela.webContents.send('remote-mobile-event', { event, data });
-}
-
-function aoSubirOAcessoRemoto() {
-  console.info('[RemoteAccess] Remote Access Service started successfully.');
-}
-
-function aoFalharOAcessoRemoto(err) {
-  console.error('[RemoteAccess] Failed to start Remote Access Service:', err);
-}
-
-function iniciarOAcessoRemoto() {
-  try {
-    const RemoteAccessService = require('./services/remote-access');
-    estado.acessoRemoto = new RemoteAccessService(app);
-    estado.acessoRemoto.setDesktopCallback(repassarEventoDoCelular);
-    estado.acessoRemoto.start().then(aoSubirOAcessoRemoto).catch(aoFalharOAcessoRemoto);
-  } catch (err) {
-    console.error('[RemoteAccess] Failed to load Remote Access Service:', err);
   }
 }
 
@@ -177,16 +140,10 @@ function registrarCanalDeIdioma() {
   try { require('./services/idioma-ipc').register(app, ipcMain); } catch (e) { console.error('[idioma] IPC nao registrado:', e && e.message); }
 }
 
-function atualizarGerentesDaJanela(janela) {
-  if (estado.whatsapp) estado.whatsapp.updateMainWindow(janela);
-  if (estado.telegram) estado.telegram.updateMainWindow(janela);
-}
-
 function aoAtivar() {
   if (estado.desligando()) return;
   if (BrowserWindow.getAllWindows().length !== 0) return;
   const janela = criarJanela();
-  atualizarGerentesDaJanela(janela);
   iniciarPalavraDeAtivacao(janela, estado.desligando);
 }
 
@@ -197,7 +154,6 @@ function aoFicarPronto() {
   subirAPonteDoIos();
   configurarCabecalhosDeResposta(session);
   iniciarOInventario();
-  iniciarOAcessoRemoto();
   registrarCanais();
 
   const janelaCriada = criarJanela();

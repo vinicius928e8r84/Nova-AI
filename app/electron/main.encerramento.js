@@ -11,18 +11,6 @@ function pararOServidorLocal() {
   estado.servidor = null;
 }
 
-function pararOAcessoRemoto(pendentes) {
-  if (!estado.acessoRemoto) return;
-  pendentes.push(estado.acessoRemoto.stop());
-  estado.acessoRemoto = null;
-}
-
-function pararOWhatsApp(pendentes) {
-  if (!estado.whatsapp) return;
-  pendentes.push(estado.whatsapp.shutdown());
-  estado.whatsapp = null;
-}
-
 function registrarRejeicoes(resultados) {
   for (const resultado of resultados) {
     if (resultado.status === 'rejected') console.error('[Shutdown]', resultado.reason);
@@ -32,9 +20,7 @@ function registrarRejeicoes(resultados) {
 function pararServicosDaJanela() {
   const pendentes = [];
   pararOServidorLocal();
-  pararOAcessoRemoto(pendentes);
   encerrarPalavraDeAtivacao();
-  pararOWhatsApp(pendentes);
   return Promise.allSettled(pendentes).then(registrarRejeicoes);
 }
 
@@ -42,7 +28,6 @@ const tarefasExtras = () => extraShutdownTasks({
   app,
   getIosBridge: () => require('./services/ios-bridge'),
   rtmp: RtmpServerService,
-  getTelegram: () => estado.telegram,
 });
 
 const encerrarServicos = () => runShutdownTasks([pararServicosDaJanela, ...tarefasExtras()]);

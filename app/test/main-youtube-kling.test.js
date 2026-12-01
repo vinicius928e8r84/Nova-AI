@@ -112,13 +112,13 @@ test('get-ytdl-stats responde zero downloads', async () => {
   assert.deepStrictEqual(await main.invocar('get-ytdl-stats'), { totalDownloads: 0 });
 });
 
-test('start-autonomous-download chama o smartDownload com o chat self por padrao e responde true, ou false sem gerente', async () => {
+test('start-autonomous-download chama o smartDownload com a busca, o formato e o tipo e responde true, ou false sem gerente', async () => {
   const { main } = cenario();
   const chamadas = [];
   main.app.ytdlpManager = { smartDownload: async (...argumentos) => { chamadas.push(argumentos); } };
   assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'lofi', format: 'mp3', type: 'audio' }), true);
-  assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'jazz', format: 'mp4', type: 'video', chatId: 'c1' }), true);
-  assert.deepStrictEqual(chamadas, [['lofi', 'mp3', 'audio', 'self'], ['jazz', 'mp4', 'video', 'c1']]);
+  assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'jazz', format: 'mp4', type: 'video' }), true);
+  assert.deepStrictEqual(chamadas, [['lofi', 'mp3', 'audio'], ['jazz', 'mp4', 'video']]);
   main.app.ytdlpManager = null;
   assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'x' }), false);
 });

@@ -66,7 +66,7 @@ function interceptarServidor(registro, trocas) {
     const escutar = servidor.listen.bind(servidor);
     servidor.listen = (porta, ...resto) => {
       registro.anotar('listen', Number.isNaN(porta) ? 'NaN' : porta);
-      return escutar(0, '127.0.0.1', ...resto);
+      return escutar(0, '127.0.0.1', ...resto.filter(argumento => typeof argumento === 'function'));
     };
     registro.servidor = servidor;
     return servidor;

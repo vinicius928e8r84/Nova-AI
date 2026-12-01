@@ -60,8 +60,7 @@ class Palco {
     this.resultados = {};
     this.killFalha = false;
     this.janela = this.criarJanela();
-    this.zap = { sendReply: (chat, mensagem) => this.anotar(`zap ${chat} ${mensagem}`) };
-    this.app = { getAppPath: () => this.caminho('app'), whatsappManager: this.zap };
+    this.app = { getAppPath: () => this.caminho('app') };
   }
 
   caminho(...partes) { return path.join(this.raiz, ...partes); }
