@@ -11,9 +11,18 @@ function versaoDoPlist(app) {
   return executar('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), 'CFBundleShortVersionString']);
 }
 
+const escaparParaExpressao = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function pidsDoApp(caminhos) {
-  const resposta = spawnSync('/usr/bin/pgrep', ['-f', `^${caminhos.executavel}( |$)`], { encoding: 'utf8' });
+  if (!fs.existsSync(caminhos.executavel)) return [];
+  const executavelReal = fs.realpathSync(caminhos.executavel);
+  const resposta = spawnSync('/usr/bin/pgrep', ['-f', `^${escaparParaExpressao(executavelReal)}( |$)`], { encoding: 'utf8' });
   return resposta.stdout.split('\n').filter(Boolean).map(Number);
+}
+
+function descreverProcessos() {
+  const resposta = spawnSync('/usr/bin/pgrep', ['-fl', 'Prova382'], { encoding: 'utf8' });
+  return resposta.stdout.trim() || 'nenhum processo com Prova382 no nome';
 }
 
 function instalarONaPastaDeProva({ caminhos, saida }) {
@@ -25,7 +34,10 @@ function instalarONaPastaDeProva({ caminhos, saida }) {
 
 async function abrirOApp(caminhos, pidsSalvos) {
   executar('/usr/bin/open', [caminhos.instalado]);
-  const pids = await esperar('o processo do app', () => (pidsDoApp(caminhos).length ? pidsDoApp(caminhos) : null));
+  const pids = await esperar('o processo do app', () => (pidsDoApp(caminhos).length ? pidsDoApp(caminhos) : null), 60000)
+    .catch((erro) => {
+      throw new Error(`${erro.message}\nprocessos: ${descreverProcessos()}\nexecutável: ${caminhos.executavel} (real: ${fs.realpathSync(caminhos.executavel)})`);
+    });
   pids.forEach((pid) => pidsSalvos.add(pid));
   const janela = await conectarNaJanela();
   const versaoEmExecucao = await janela.invocar('get-app-version');
