@@ -225,14 +225,6 @@ class GlobalSpoofService {
         }
     }
 
-    _emitInstallStatus(phase, message, progress) {
-        if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-            this.mainWindow.webContents.send('virtual-cam:install-progress', {
-                phase, message, progress,
-            });
-        }
-    }
-
     _sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     getStatus() {

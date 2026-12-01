@@ -13,6 +13,7 @@ CONTROLE = RAIZ / 'controle-do-celular'
 IPHONE = CONTROLE / 'iphone'
 LOCALIZACAO = CONTROLE / 'localizacao-pela-proxy'
 SEQUESTRO = RAIZ / 'sequestro-de-camera'
+SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 
 
 class Falha(Exception):
@@ -96,6 +97,12 @@ ETAPAS = (
         'pPaisIdioma=pC=>',
         'children:"Nome do modelo"',
     ), no_lugar(IPHONE / 'aplicar-identidade.py', '--aplicar')),
+    Etapa('sem-canal-de-instalacao', (), (
+        'HG=F.useRef(0),$G=F.useRef(null)',
+        'putImageData($I,0,0)}},[bG]);const zZ=',
+        '},[l]);const fe=async()=>{wI(!0),Gl("")',
+        'onStatus:e=>G("virtual-cam:status",e),streamChunk:e=>{}',
+    ), no_lugar(SEM_CANAL / 'remover.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

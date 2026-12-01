@@ -79,11 +79,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.on('virtual-cam:status', sub);
             return () => ipcRenderer.removeListener('virtual-cam:status', sub);
         },
-        onInstallProgress: (callback) => {
-            const sub = (event, data) => callback(data);
-            ipcRenderer.on('virtual-cam:install-progress', sub);
-            return () => ipcRenderer.removeListener('virtual-cam:install-progress', sub);
-        },
     },
 
     screenRecorder: {

@@ -58,7 +58,7 @@ O texto de vigia do e-mail vai para o módulo de scripts do farm (`farm-scripts-
 
 **O estado fica no objeto do serviço:** `isHijacking`, `chromePid`, `chromeProcess`, `ffplayProcess`, `cdpClient`, `checkEmailInterval`, `activeSessions`, `registrySpoofed` e `isInstallingDriver`. O `main.js`, o `virtual-cam-injector.js` e o `stopHijack` leem esses campos direto. Os módulos de fluxo (`global-spoof-chrome.js` e `global-spoof-cdp.js`) recebem o serviço e escrevem nele; os outros são funções puras.
 
-**Os três métodos sem chamador** (`_emitInstallStatus`, `_sleep` e `revertRegistryName`) podem sair no último corte. Apagar código morto não muda o comportamento.
+**Os dois métodos sem chamador** (`_sleep` e `revertRegistryName`) podem sair no último corte. Apagar código morto não muda o comportamento. O `_emitInstallStatus` já saiu, junto com o canal `virtual-cam:install-progress` (#368).
 
 ## 3. Os cortes em série
 
