@@ -10,7 +10,7 @@ const { montarAMain, montarOHead } = require('./preparo');
 const { executarOuFalhar } = require('./processo');
 const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
-const { abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
+const { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
 const { rodarOsItensProprios, roteiroDoHead } = require('./roteiro-proprio');
 
 const carimbo = agora => agora.toISOString().replace(/[-:T]/g, '').slice(0, 14).replace(/^(\d{8})(\d{6})$/, '$1-$2');
@@ -36,7 +36,7 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
   try {
     const home = await maquina.home();
     const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
-    const fumaca = await abrirSemMexerNosDadosDoDono(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
+    const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
     return { maquina, raiz, main, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };

@@ -14,7 +14,7 @@ A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.co
 ## O roteiro comum
 
 1. A main e cada head são montados uma vez (`git clone` e um `git worktree` por head; o `node_modules` da main é reaproveitado quando o `package-lock.json` não mudou).
-2. O app abre com `NOVA_SMOKE_TEST=1`, pasta de dados, `HOME` e `TMPDIR` temporários. Passa quando a janela carrega e a pasta de dados do dono não muda.
+2. O app abre com `NOVA_SMOKE_TEST=1`, pasta de dados, `HOME` e `TMPDIR` temporários. Passa quando a janela carrega e a pasta de dados do dono não muda. Se a abertura da main não carregar ou sair sem menu (a primeira abertura pela sessão SSH do Windows é instável), ela é repetida uma vez, em outra pasta de dados. No Windows, a pasta do dono é a do perfil real do usuário, não a do `APPDATA` do processo, e só a data de mudança dela é lida.
 3. A tela principal carrega com o mesmo menu da main.
 4. Quando a PR toca `iphone/proxy`, `iphone/idioma`, `iphone/modelo` ou `iphone/camera`, para cada pacote tocado: guarda o pacote instalado (`.deb` remontado do aparelho, em `iphone/` da evidência) e a configuração; instala o pacote da main e depois o do head, rodando os comandos de `pacotes-do-iphone.json` (status, set, check e clear, onde o pacote os tem) e exigindo respostas iguais e o código de saída previsto (0, ou o `saiCom` do comando: o `check` do proxy sai com 5, porque o upstream da prova não existe); faz respring e espera o SpringBoard voltar com outro pid; devolve o pacote anterior e confere a versão, os arquivos, a configuração, as chaves autorizadas e o helper de idioma. Se a restauração falhar, a reserva permanece no iPhone e o lote não volta a mexer no aparelho.
 
