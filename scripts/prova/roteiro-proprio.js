@@ -1,9 +1,12 @@
 'use strict';
 
 const { git, usarOsArquivos } = require('./arquivos-da-maquina');
-const { lerRoteiro } = require('./roteiro-da-pr');
+const { comAsFaltasDoPc } = require('./recursos-do-pc');
+const { ESTADO_SO_MAC, lerRoteiro } = require('./roteiro-da-pr');
+const { comAsFaltasCitadas } = require('./ferramentas-da-maquina');
 
 const TEMPO_DO_ITEM = 900000;
+const LINHA_NAO_DEU = /^[ \t]*NÃO DEU\b[ \t]*\|?([^\r\n]*)/gm;
 const PARECE_ARQUIVO = /[\\/]|\.(?:c?js|mjs|sh|py|json)$/;
 
 async function roteiroDoHead(maquina, head, numero) {
@@ -16,9 +19,17 @@ async function roteiroDoHead(maquina, head, numero) {
   return roteiro;
 }
 
+function naoDeuDe(texto) {
+  return [...texto.matchAll(LINHA_NAO_DEU)].map(([, resto]) => {
+    const [oQue, ...motivo] = resto.split('|').map(parte => parte.trim());
+    return { oQue: oQue || 'sem descrição', motivo: motivo.join(' | ') || 'sem motivo' };
+  });
+}
+
 async function rodarNoCheckout(maquina, argv, ambiente) {
   const resposta = await maquina.executar(argv, { cwd: ambiente.pasta, env: ambiente.env, tempo: TEMPO_DO_ITEM });
-  return { codigo: resposta.codigo, texto: `saída ${resposta.codigo}\n${resposta.saida}${resposta.erro}`.slice(-4000) };
+  const completo = `${resposta.saida}${resposta.erro}`;
+  return { codigo: resposta.codigo, naoDeu: naoDeuDe(completo), texto: `saída ${resposta.codigo}\n${completo}`.slice(-4000) };
 }
 
 function ambienteDoItem(maquina, base, checkout) {
@@ -43,11 +54,14 @@ async function rodarNaMain(maquina, item, pastas) {
 }
 
 async function rodarItem(maquina, item, pastas) {
+  if (item.soMac && maquina.nome !== 'mac') return { nome: item.nome, origem: 'pr', estado: ESTADO_SO_MAC, detalhe: 'depende do modelo do aparelho (8 Plus): só vale no Mac, o PC não roda este item' };
   if (item.recusa) return { nome: item.nome, origem: 'pr', estado: 'falhou', detalhe: item.recusa };
-  const noHead = await rodarNoCheckout(maquina, item.argv, ambienteDoItem(maquina, pastas, pastas.head));
+  const respostaDoHead = await rodarNoCheckout(maquina, item.argv, ambienteDoItem(maquina, pastas, pastas.head));
+  const noHead = comAsFaltasCitadas(comAsFaltasDoPc(respostaDoHead, pastas.faltasDoPc), pastas.faltas);
   const naMain = await rodarNaMain(maquina, item, pastas);
-  const passou = noHead.codigo === 0;
-  return { nome: item.nome, origem: 'pr', estado: passou ? 'passou' : 'falhou', detalhe: `${item.argv.join(' ')}: head saiu com ${noHead.codigo}; ${naMain.resumo}`, main: naMain.texto, head: noHead.texto };
+  const passou = noHead.codigo === 0 && !noHead.naoDeu.length;
+  const avisoDoNaoDeu = noHead.naoDeu.length ? `, mas ${noHead.naoDeu.length} parte(s) deram NÃO DEU (${noHead.naoDeu.map(parte => parte.oQue).join('; ')})` : '';
+  return { nome: item.nome, origem: 'pr', estado: passou ? 'passou' : 'falhou', detalhe: `${item.argv.join(' ')}: head saiu com ${noHead.codigo}${avisoDoNaoDeu}; ${naMain.resumo}`, naoDeu: noHead.naoDeu, main: naMain.texto, head: noHead.texto };
 }
 
 async function rodarOsItensProprios(maquina, roteiro, pastas) {

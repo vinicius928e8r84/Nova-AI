@@ -88,6 +88,13 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "vinicius928e8r84",
+        "repo": "Nova-AI"
+      }
+    ],
     "files": [
       "**/*",
       "electron/services/iphone-setup/node_modules/**/*",

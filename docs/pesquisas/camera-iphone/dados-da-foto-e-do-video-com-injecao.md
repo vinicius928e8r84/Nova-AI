@@ -4,7 +4,7 @@ Pesquisa do ticket "Pesquisa: o que a foto e o vídeo carregam com a injeção l
 
 Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com a variante só de leitura do pacote de teste (`0.1-41+medicao1`) e a injeção do Nova ligada por um serviço de teste que mandava uma imagem fixa de 720×1280 e som. Os arquivos foram tirados do aparelho e abertos no Mac com o leitor de imagens do sistema (ImageIO), com um leitor de EXIF de 40 linhas e com `ffprobe`. Valores de localização não foram copiados.
 
-**Não medido: a leitura de `isSimulatedBySoftware` (exige instalar um app de prova), a mídia que sai do Safari, Instagram, TikTok e WhatsApp, e a foto e o vídeo na frontal com a injeção ligada (falharam).** TikTok e WhatsApp não estão instalados. O GPS simulado pelo Nova foi medido (seção própria), com a mesma ferramenta que o Nova usa.
+**Não medido: a leitura de `isSimulatedBySoftware` (exige instalar um app de prova) e a mídia que sai do Safari e do Instagram. A foto e o vídeo na frontal com a injeção ligada falham (repetidos no ticket #423, ver a seção "Frontal repetida").** TikTok e WhatsApp foram medidos depois, na seção "TikTok e WhatsApp (ticket #423)". O GPS simulado pelo Nova foi medido (seção própria), com a mesma ferramenta que o Nova usa.
 
 ## Resposta curta
 
@@ -70,11 +70,34 @@ Ponto simulado com `idevicesetlocation` (o serviço do Xcode, o mesmo comando do
 | Anexos de cor do buffer | primárias, transferência e matriz | os mesmos três, **mais** um espaço de cor "Display P3" (ICC) que a real não leva |
 | Pedido de foto (`BWStillImageCaptureSettings`) | `captureFlags` 8192, `captureType` 5 (traseira) ou 4 (frontal), portas, escala 1 | igual: o pedido chega ao sistema como veio |
 
+## TikTok e WhatsApp (ticket #423)
+
+Medido em 01/12/2026 no mesmo aparelho, com a variante só de leitura `0.1-41+medicao3`. Nada foi publicado, enviado ou postado: os arquivos foram copiados da pasta do próprio app antes de descartar a foto ou o clipe na tela do app. Os valores abaixo são dos arquivos que cada app gera; a Câmera é a única que passa pelo nó de arquivo de filme que a ponte troca, então os dois apps gravam por conta própria a partir das amostras que recebem.
+
+| Item | TikTok, injeção desligada | WhatsApp, injeção desligada |
+|---|---|---|
+| Vídeo (arquivo) | HEVC 1080×1920, `yuv420p`, 30 quadros (217 em 7,24 s), 4,7 Mbps, 709/709/709, **sem marca de rotação** | HEVC Main 1080×1920, 30 quadros (189 em 6,3 s), 7,6 Mbps, 709/709/709 |
+| Som (arquivo) | AAC **estéreo** 44,1 kHz, cerca de 97 kbps | AAC-LC **mono** 48 kHz, cerca de 63 kbps |
+| Contêiner | `qt` (QuickTime); só `creation_time` com a data em UTC e três chaves do próprio app | `mp42`; só `creation_time` |
+| Chaves do sistema (`make`, `model`, `software`, posição) | não: no lugar, a chave `com.apple.quicktime.description` do app traz um texto com `userDevice` "iPhone10,2" (o modelo do 8 Plus) e `userSystem` "16.7.16" (a versão do iOS), mais um identificador de 32 caracteres hexadecimais em `copyright` | não há |
+| Foto | JPEG 1080×1920, sRGB, orientação 1, 292 KB; **sem EXIF de câmera** (só o tamanho) | não analisada: o arquivo some quando se cancela a tela de envio |
+
+- **Com a injeção ligada**: no TikTok a foto saiu JPEG **540×960**, sRGB, 49 KB (metade em cada lado do tamanho de 1080×1920 sem a injeção) com a imagem de teste espelhada; o clipe não foi gravado (ver o documento das quedas). No WhatsApp a foto passou pelo caminho sintético da ponte (uma amostra de 4032×3024, `420f`, P3/601 entregue ao sistema) mas o arquivo não foi analisado, e o **vídeo não foi salvo**: o app mostra "No se pudo guardar el video".
+- O texto do TikTok no vídeo (modelo e versão do iOS) vem do sistema por outra rota e não muda com a injeção; já o que a câmera entrega ao TikTok (720×1280 `420f`) é o que a injeção alimenta. Para a spec, o TikTok e o WhatsApp não carregam nenhum dado de lente, exposição ou posição no arquivo, então a perda dos 14 campos de exposição da Câmera não se aplica a eles.
+- O TikTok guarda a foto e o clipe numa pasta de rascunhos dentro do próprio app (uma pasta por captura, com a foto, o clipe, o primeiro quadro e a capa), que ficou no aparelho mesmo depois de tocar em "Descartar". O WhatsApp guarda numa pasta temporária e apaga ao cancelar.
+
+## Frontal repetida (ticket #423)
+
+Câmera, frontal, injeção ligada, repetida duas vezes com a variante `medicao3` (a medição acima foi uma vez):
+- **Foto**: 2 tentativas, 2 pedidos de foto, 2 conclusões sintéticas, a miniatura da Câmera mostrou a imagem de teste, e **nenhum arquivo de foto novo** na biblioteca (na segunda tentativa a biblioteca tinha 45 arquivos e a única novidade depois da foto e do vídeo foi o vídeo).
+- **Vídeo**: o primeiro toque em gravar derrubou o serviço de mídia (ver o documento das quedas); o toque seguinte gravou e o arquivo saiu quando saí do app: HEVC 1920×1080, `smpte170m/smpte432/bt709`, **16 quadros em 0,67 s** (5 quadros em 0,33 s na primeira vez) contra 1,9 s de áudio AAC-LC 44,1 kHz mono, e um aviso de "POC duplicado" no `ffmpeg`. O vídeo **não está espelhado**, embora a prévia da frontal na Câmera esteja.
+
 ## O que ficou sem medir
 
 - **`isSimulatedBySoftware`**: ver acima; exige um app de prova pequeno; a regra do mapa é não instalar nada além do pacote de teste, então não foi feito.
-- Mídia que sai do Safari (`<input capture>` e câmera pedida por site), Instagram, TikTok e WhatsApp.
-- Foto e vídeo frontal com a injeção ligada (falharam), foto da teleobjetiva real e vídeo em câmera lenta.
+- Mídia que sai do Safari (`<input capture>` e câmera pedida por site) e do Instagram.
+- O arquivo da foto do WhatsApp (some ao cancelar), o clipe do TikTok com a injeção ligada e a mídia dos dois apps com o GPS simulado.
+- A causa da foto e do vídeo frontais com a injeção ligada (só o sintoma foi repetido), foto da teleobjetiva real e vídeo em câmera lenta.
 
 ## Fontes
 

@@ -91,6 +91,20 @@ sh /tmp/nova-clone/iphone/retrato/montar-pacotes.sh /tmp/nova-clone /tmp/nova-pa
 
 Traga os `.deb` de `/tmp/nova-pacotes-alterado` como no passo 2, tire o retrato de cada um e compare com o do mesmo commit sem alteração, como no passo 3, com `--ignorar bytes`. A comparação do `proxy` mostra `texto acrescentado`, `texto removido`, `seletor acrescentado: "member:"` e `seletor removido: "containsObject:"`; os outros três pacotes saem iguais. Apague o clone depois: a alteração nunca entra no repositório. Montar o mesmo commit duas vezes, cada uma num clone novo, dá retratos iguais nos quatro pacotes (os `.deb` têm bytes diferentes por causa da data dos arquivos e do UUID).
 
+## Montar no PC (WSL)
+
+A pista do PC (`node scripts/prova/lote.js windows`) monta os mesmos quatro pacotes no WSL do PC, com o mesmo `montar-pacotes.sh`. Tudo fica dentro do WSL (Ubuntu), sem `sudo` e sem apt instalar nada no sistema; o disco do Windows só guarda o disco virtual do WSL, e os downloads são apagados depois de extraídos. O que entrou, para desfazer apagando só isto:
+
+1. `~/theos-nova`: Theos no commit `8167f59de02fd32cf45b16bfcb1330dfa5c9974c` (`git init` + `git fetch --depth 1 origin <commit>` + `git submodule update --init --recursive --depth 1`).
+2. `~/theos-nova/sdks/iPhoneOS16.5.sdk`: do commit `0222fd5413cf4b9af096f37b4621afa2688572f7` de `theos/sdks`, só essa pasta (`git sparse-checkout set --cone iPhoneOS16.5.sdk`, `git fetch --depth 1 --filter=blob:none`).
+3. `~/theos-nova/bin/ldid`: `ldid_linux_x86_64` da v2.1.5-procursus8, sha256 `d7d8c8b06ec913b2778e3e2e0306b5383e83fafe994a3f8acf25f4a525e2a9e9`.
+4. `~/theos-nova/toolchain/linux/iphone`: `iOSToolchain-x86_64.tar.xz` da versão `test-210562a` de `L1ghtmann/llvm-project` (clang 11.1.0 com o `ld` do cctools), sha256 `a72a7a577e2fbe2838b6b5e9c72034fa7d114af96f0e1d4b016f18730ce4056e`. O Mac usa o clang 17 da Apple; não existe toolchain de Linux igual a ele.
+5. `~/local/usr`: o `make` (`apt-get download make`, extraído com `dpkg -x`) e o `plistutil` com a `libplist-2.0-4` (`apt-get download libplist-utils libplist-2.0-4`). O `plistutil` faz o que o `plutil` faz no Mac: o Theos converte os `plist` do pacote para binário.
+
+`montar-pacotes.sh` roda sem mudança; o lote põe `~/local/usr/bin` no `PATH` e `~/local/usr/lib/x86_64-linux-gnu` no `LD_LIBRARY_PATH` e deixa o trabalho em `~/nova-lote-wsl` (a `/tmp` do WSL some quando a distribuição desliga).
+
+Comparado com o Mac, no mesmo commit (retrato com `--ignorar bytes`): os arquivos, os modos, o `control` (menos o `Installed-Size`), as bibliotecas, os símbolos exportados e os direitos são iguais; os `plist` têm o mesmo conteúdo, em binário nos dois, com 2 bytes de diferença no `plist` do proxy por causa do codificador. Os binários mudam porque o compilador é outro: símbolos importados do runtime de Objective-C (`objc_opt_class`, `objc_retain_x19`, `___chkstk_darwin` e parentes, que o clang 17 usa e o 11 não), os seletores `class`, `isKindOfClass:` e `new` que o clang 11 chama pelo nome, uma cadeia de um caractere (`i`) e o código de máquina.
+
 ## O que o retrato não vê
 
 - Uma mudança só no código de máquina que não toca símbolo, texto nem seletor (um número, a ordem de duas contas). Sem `--ignorar bytes`, o `sha256` do código a mostra, mas todo corte a mostra também; por isso o corte puro usa `--ignorar bytes`, e esse caso fica para o teste no Mac e para a prova real.

@@ -11,7 +11,7 @@ const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaqu
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0, versaoDoNode }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], saidaDoItem, ausentesNaMain = [], aberturasDaMainQueFalham = 0, versaoDoNode }) {
   let aberturasDaMain = 0;
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
@@ -22,6 +22,7 @@ function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDo
     existe: caminho => !(caminho.includes('/main/') && ausentesNaMain.some(ausente => caminho.endsWith(ausente))),
     ...(versaoDoNode ? { versaoDoNode } : {}),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
+    ...(saidaDoItem ? { saidaDoItem } : {}),
   });
   const registros = [];
   const rodarLocal = async (comando, args) => {
@@ -70,6 +71,106 @@ test('PR com roteiro no head e Mac passando tem cobertura total, mesmo com Windo
   assert.deepEqual(linhas[0].faltou, []);
   assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
   assert.ok(maquina.chamadas.some(({ argv }) => argv.includes(`${sha('c')}:scripts/prova/roteiros/12.md`)));
+});
+
+const opcoesDoWindows = extras => opcoesDoMac({ plataforma: 'windows', ...extras });
+
+async function lotePeloWindows(plataformas, extras = {}) {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], plataformas);
+  const ambiente = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro }, ...extras });
+  ambiente.dependencias.maquina.nome = 'windows';
+  const { linhas } = await executarOLote(opcoesDoWindows(), ambiente.dependencias);
+  return { ...ambiente, linhas };
+}
+
+test('roteiro só de Windows: o Windows passando no head publica cobertura total, sem o Mac', async () => {
+  const { registros, linhas, reservas } = await lotePeloWindows('windows');
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.equal(argumentoDe(registros[0], '--head'), sha('c'));
+  assert.ok(registros[0].args.includes('--publicar'));
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'PASSOU' });
+  assert.deepEqual(linhas[0].faltou, []);
+  const nota = fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'nota.md'), 'utf8');
+  assert.match(nota, /Plataforma mac: NÃO SE APLICA/);
+  assert.match(nota, /Teste do botão/);
+});
+
+test('roteiro só de Windows: item que falha no Windows deixa a cobertura parcial', async () => {
+  const { registros, linhas } = await lotePeloWindows('windows', { falhaDoItem: [12] });
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'FALHOU' });
+});
+
+test('roteiro com passo de Mac: o Windows passando sozinho continua parcial e a tabela cobra o Mac', async () => {
+  const { registros, linhas } = await lotePeloWindows('mac, windows');
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.deepEqual(linhas[0].faltou, ['plataforma mac (não rodou)']);
+});
+
+test('roteiro só de Windows que o Mac roda não fecha a prova pelo Mac', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'windows');
+  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro } });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+});
+
+const ITEM_DO_8_PLUS = ['[só Mac] EXIF do 8 Plus', 'node --test app/test/exif-do-8-plus.test.js'];
+const roteiroComItemDoModelo = plataformas => corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js'], ITEM_DO_8_PLUS], plataformas);
+const rodouOExif = maquina => maquina.chamadas.some(({ argv }) => argv.includes('app/test/exif-do-8-plus.test.js'));
+
+test('item marcado [só Mac] não roda no PC: o Windows passa nos outros, mas a cobertura fica parcial e a nota cobra o Mac e o item', async () => {
+  const { dependencias, registros, maquina, reservas } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('windows') } });
+  maquina.nome = 'windows';
+  const { linhas } = await executarOLote(opcoesDoWindows(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.equal(rodouOExif(maquina), false);
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.ok(linhas[0].faltou.includes('EXIF do 8 Plus: só vale no Mac (8 Plus), não rodou no PC'));
+  assert.match(linhas[0].faltou.join(' '), /plataforma mac/);
+  const itens = JSON.parse(fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'itens.json'), 'utf8'));
+  assert.equal(itens.find(item => item.nome === 'EXIF do 8 Plus').estado, 'so-mac');
+});
+
+test('item marcado [só Mac] roda no Mac e, passando, fecha a prova', async () => {
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('windows') } });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(rodouOExif(maquina), true);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
+});
+
+test('item marcado [só Mac] que falha no Mac deixa a cobertura parcial', async () => {
+  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('mac') }, falhaDoItem: [12] });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+});
+
+const SAIDA_COM_NAO_DEU = 'PASSOU | abre a tela\nNÃO DEU | o ssh real do app executa um comando no iPhone | a porta 2222 já está em uso\r\nNÃO DEU | Python embutido\nfim\n';
+
+test('item que sai com 0 mas escreve NÃO DEU não conta como passou: fica parcial e a nota lista cada NÃO DEU com o motivo', async () => {
+  const { registros, linhas, reservas } = await lotePeloWindows('windows', { saidaDoItem: () => SAIDA_COM_NAO_DEU });
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'FALHOU' });
+  assert.match(linhas[0].faltou[0], /head saiu com 0, mas 2 parte\(s\) deram NÃO DEU \(o ssh real do app executa um comando no iPhone; Python embutido\)/);
+  const pasta = path.join(reservas, '20261130-lote', '12');
+  const nota = fs.readFileSync(path.join(pasta, 'nota.md'), 'utf8');
+  assert.match(nota, /- Teste do botão: o ssh real do app executa um comando no iPhone\. Motivo: a porta 2222 já está em uso/);
+  assert.match(nota, /- Teste do botão: Python embutido\. Motivo: sem motivo/);
+  const itens = JSON.parse(fs.readFileSync(path.join(pasta, 'itens.json'), 'utf8'));
+  assert.equal(itens.at(-1).estado, 'falhou');
+  assert.match(itens.at(-1).detalhe, /NÃO DEU/);
+});
+
+test('NÃO DEU também derruba o item no Mac, e texto comum com as palavras no meio da linha não conta', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'mac');
+  const prova = saida => montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro }, saidaDoItem: () => saida });
+  const comNaoDeu = prova(SAIDA_COM_NAO_DEU);
+  await executarOLote(opcoesDoMac(), comNaoDeu.dependencias);
+  assert.equal(argumentoDe(comNaoDeu.registros[0], '--cobertura'), 'parcial');
+  const comum = prova('o teste dizia: isso NÃO DEU erro\nnão deu nada\n');
+  await executarOLote(opcoesDoMac(), comum.dependencias);
+  assert.equal(argumentoDe(comum.registros[0], '--cobertura'), 'total');
 });
 
 test('falha numa PR não para o lote: as outras seguem e a tabela diz o que faltou', async () => {
@@ -131,8 +232,7 @@ test('a pasta temporária da rodada é apagada no fim, e só ela', async () => {
   const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
   await executarOLote(opcoesDoMac(), dependencias);
   const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
-  assert.equal(remocoes.length, 1);
-  assert.deepEqual(remocoes[0].argv.slice(3), ['/tmp/nova-lote-20261130-120000']);
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote'], ['/tmp/nova-lote']]);
 });
 
 test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock', async () => {
@@ -141,7 +241,7 @@ test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock'
   maquina.executar = async (argv, opcoes) => (argv[0] === 'npm' ? { codigo: -1, saida: '', erro: 'spawn npm ENOENT' } : executar(argv, opcoes));
   await assert.rejects(executarOLote(opcoesDoMac(), dependencias), /spawn npm ENOENT/);
   const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
-  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote-20261130-120000']]);
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote'], ['/tmp/nova-lote']]);
   assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
 });
 

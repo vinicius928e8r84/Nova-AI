@@ -62,7 +62,7 @@ const respostasDoNodeComScript = (argv, opcoes, configuracao) => (ehNode(argv, '
 
 const respostasDoApp = (argv, opcoes, configuracao) => (ehNode(argv, 'node_modules/electron/cli.js') ? { ...PRONTO, codigo: configuracao.appFalha(opcoes) ? 1 : 0 } : null);
 
-const respostasDosItens = (argv, opcoes, configuracao) => (ehNode(argv, '--test') ? { ...PRONTO, codigo: configuracao.itemFalha(opcoes) ? 1 : 0, saida: 'ok' } : null);
+const respostasDosItens = (argv, opcoes, configuracao) => (ehNode(argv, '--test') ? { ...PRONTO, codigo: configuracao.itemFalha(opcoes) ? 1 : 0, saida: configuracao.saidaDoItem(opcoes) } : null);
 
 const respostasDaVersaoDoNode = (argv, _, configuracao) => (ehNode(argv, '-p') ? { ...PRONTO, saida: `${configuracao.versaoDoNode}\n` } : null);
 
@@ -76,7 +76,7 @@ function responder(argv, opcoes, configuracao) {
 function criarMaquinaFalsa(configuracao = {}) {
   const chamadas = [];
   const travas = { travou: 0, destravou: 0 };
-  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, versaoDoNode: '24.1.0', existe: () => true, appFalha: () => false, itemFalha: () => false, ...configuracao };
+  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, versaoDoNode: '24.1.0', existe: () => true, appFalha: () => false, itemFalha: () => false, saidaDoItem: () => 'ok', ...configuracao };
   const maquina = {
     nome: 'mac',
     caminho: path.posix,

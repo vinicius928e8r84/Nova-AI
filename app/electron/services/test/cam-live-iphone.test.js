@@ -369,7 +369,7 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   assert.strictEqual(await erro({ dispositivos: [{ id: 'ios-a' }, { id: 'ios-b' }] }), 'Conecte exatamente um iPhone por USB para transmitir.');
   assert.strictEqual(await erro({}, { deviceId: 'ios-outro' }), 'O iPhone selecionado não corresponde ao único dispositivo conectado.');
   const exigeBridge = 'A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.';
-  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, faulted: true }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }]) {
+  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }, { ...PRONTO, faulted: true, photoStillHookReady: false }]) {
     assert.strictEqual(await erro({ estado }), exigeBridge, JSON.stringify(estado));
   }
   const nova = montar({ estado: { ...PRONTO, version: '0.1-120' } });
@@ -377,6 +377,33 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   await nova.servico.stop();
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: false } : null) }), 'iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.');
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: true, stdout: '{quebrado' } : null) }), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
+});
+
+const recusaPorFalha = 'A ponte do iPhone marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo; não precisa reiniciar o serviço de mídia.';
+
+test('start: com a marca de falha ligada recusa dizendo que a ponte se recupera sozinha', async () => {
+  const resposta = await montar({ estado: { ...PRONTO, faulted: true } }).servico.start();
+  assert.strictEqual(resposta.error, recusaPorFalha);
+});
+
+test('start: a falha de uma ponte desatualizada continua pedindo a atualização', async () => {
+  const resposta = await montar({ estado: { ...PRONTO, version: '0.1-38', faulted: true } }).servico.start();
+  assert.match(resposta.error, /^A ponte de câmera precisa ser a versão 0.1-39/);
+});
+
+test('start: a marca de falha que a ponte desligou deixa o mesmo serviço transmitir sem reinício', async () => {
+  const estado = { ...PRONTO, faulted: true };
+  const { servico, comandos } = montar({ estado });
+  assert.strictEqual((await servico.start()).error, recusaPorFalha);
+  assert.strictEqual(servico.running, false);
+  estado.faulted = false;
+  try {
+    assert.strictEqual((await servico.start()).ok, true);
+    assert.strictEqual(servico.running, true);
+  } finally {
+    await servico.stop();
+  }
+  assert.strictEqual(comandos.some((comando) => /restart|killall|mediaserverd/.test(comando)), false);
 });
 
 test('start: o status sem corpo, null ou sem resposta do SSH recusa com a frase de cada caso', async () => {

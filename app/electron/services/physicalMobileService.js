@@ -22,7 +22,7 @@ const {
 } = require('./iphone-controle');
 const {
     localizarPelaSaidaDoProxy, montarImagemDeDesenvolvedor, rodarIdevicesetlocation, aplicarGpsNoIphone, removerGpsDoIphone,
-    definirLocalizacaoFalsa, pararLocalizacaoFalsa,
+    acrescentarAvisoDePais, definirLocalizacaoFalsa, pararLocalizacaoFalsa,
 } = require('./celular-gps');
 const {
     lerEstadoDoAjudanteDeFuso, ajudanteDeFusoInstalado, montarPlistDeIdioma, lerIdiomaDoAparelho, enviarComandoAoAjudanteDeFuso,
@@ -365,8 +365,9 @@ class PhysicalMobileService {
         return rodarIdevicesetlocation(this, udid, args, timeout);
     }
 
-    async iosSetLocation(deviceId, latitude, longitude) {
-        return aplicarGpsNoIphone(this, deviceId, latitude, longitude);
+    async iosSetLocation(deviceId, latitude, longitude, paisDaSaida) {
+        const resposta = await aplicarGpsNoIphone(this, deviceId, latitude, longitude);
+        return acrescentarAvisoDePais(resposta, { latitude, longitude }, paisDaSaida);
     }
 
     async iosStopLocation(deviceId) {
@@ -413,8 +414,8 @@ class PhysicalMobileService {
         return reverterFusoDoIphone(this, deviceId);
     }
 
-    async setSpoofLocation(deviceId, latitude, longitude) {
-        return definirLocalizacaoFalsa(this, deviceId, latitude, longitude);
+    async setSpoofLocation(deviceId, latitude, longitude, paisDaSaida) {
+        return definirLocalizacaoFalsa(this, deviceId, { latitude, longitude, paisDaSaida });
     }
 
     async stopFakeGPS(deviceId) {
