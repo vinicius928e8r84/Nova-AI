@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prova da câmera</title>
+<body style="margin:0;font:14px monospace"><pre id="saida"></pre>
+<video id="v" playsinline muted style="width:1px;height:1px"></video>
+<script>
+const q = new URLSearchParams(location.search);
+const num = (nome, padrao) => Number(q.get(nome) || padrao);
+const modo = q.get('modo') || 'ciclos';
+const lado = q.get('camera') || 'environment';
+const resultado = { modo, lado, eventos: [] };
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const registrar = (tipo, dados) => {
+  resultado.eventos.push({ t: Math.round(performance.now()), tipo, ...dados });
+  document.getElementById('saida').textContent = JSON.stringify(resultado.eventos.slice(-12), null, 1);
+};
+document.addEventListener('visibilitychange', () => registrar('visibilidade', { estado: document.visibilityState }));
+const pedido = () => ({ facingMode: lado, width: num('largura', 0) || undefined, height: num('altura', 0) || undefined, frameRate: num('fps', 30) });
+async function abrir(audio) {
+  return navigator.mediaDevices.getUserMedia({ video: audio ? false : pedido(), audio });
+}
+async function contarQuadros(fluxo, ms) {
+  const v = document.getElementById('v');
+  v.srcObject = fluxo;
+  await v.play();
+  let n = 0;
+  const parar = Date.now() + ms;
+  while (Date.now() < parar) await new Promise(r => v.requestVideoFrameCallback(() => { n++; r(); }));
+  return n;
+}
+async function ciclos() {
+  for (let i = 1; i <= num('vezes', 10); i++) {
+    try {
+      const fluxo = await abrir(false);
+      const faixa = fluxo.getVideoTracks()[0];
+      const s = faixa.getSettings();
+      const abertaMs = num('aberta', 3000);
+      const quadros = await contarQuadros(fluxo, abertaMs);
+      registrar('ciclo', { i, largura: s.width, altura: s.height, fps: Math.round(quadros * 1000 / abertaMs * 10) / 10, muda: faixa.muted });
+      fluxo.getTracks().forEach(t => t.stop());
+    } catch (e) {
+      registrar('erro', { i, nome: e.name, mensagem: e.message });
+    }
+    await esperar(num('fechada', 3000));
+  }
+}
+async function cores() {
+  const fluxo = await abrir(false);
+  const v = document.getElementById('v');
+  v.srcObject = fluxo;
+  await v.play();
+  const tela = document.createElement('canvas');
+  tela.width = 32; tela.height = 24;
+  const c = tela.getContext('2d', { willReadFrequently: true });
+  const sequencia = ['#000', '#f00', '#0f0', '#00f', '#fff', '#000'];
+  document.body.style.cssText = 'margin:0;position:fixed;inset:0;z-index:9;background:#000';
+  document.getElementById('saida').style.display = 'none';
+  for (let volta = 1; volta <= 3; volta++) {
+    for (const cor of sequencia) {
+      document.body.style.background = cor;
+      const soma = [0, 0, 0]; let n = 0;
+      const fim = Date.now() + 700;
+      while (Date.now() < fim) {
+        c.drawImage(v, 0, 0, 32, 24);
+        const d = c.getImageData(0, 0, 32, 24).data;
+        for (let k = 0; k < d.length; k += 4) { soma[0] += d[k]; soma[1] += d[k + 1]; soma[2] += d[k + 2]; }
+        n += 768;
+        await esperar(50);
+      }
+      registrar('cor', { volta, cor, r: +(soma[0] / n).toFixed(1), g: +(soma[1] / n).toFixed(1), b: +(soma[2] / n).toFixed(1) });
+    }
+  }
+  fluxo.getTracks().forEach(t => t.stop());
+}
+async function som() {
+  const fluxo = await abrir({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
+  const ctx = new AudioContext();
+  const analisador = ctx.createAnalyser();
+  analisador.fftSize = 4096;
+  analisador.smoothingTimeConstant = 0;
+  if (ctx.state !== 'running') {
+    document.getElementById('saida').textContent = 'toque na tela para começar';
+    await new Promise(r => document.addEventListener('click', r, { once: true }));
+    await ctx.resume();
+  }
+  ctx.createMediaStreamSource(fluxo).connect(analisador);
+  const tempo = new Float32Array(analisador.fftSize);
+  const espectro = new Float32Array(analisador.frequencyBinCount);
+  let maximo = 0, freq = 0;
+  const fim = Date.now() + num('segundos', 5) * 1000;
+  while (Date.now() < fim) {
+    analisador.getFloatTimeDomainData(tempo);
+    const rms = Math.sqrt(tempo.reduce((a, x) => a + x * x, 0) / tempo.length);
+    if (rms > maximo) {
+      maximo = rms;
+      analisador.getFloatFrequencyData(espectro);
+      const alvo = espectro.slice(5);
+      freq = (alvo.indexOf(Math.max(...alvo)) + 5) * ctx.sampleRate / analisador.fftSize;
+    }
+    await esperar(50);
+  }
+  registrar('som', { nivelMaximo: +maximo.toFixed(4), frequenciaHz: Math.round(freq), taxa: ctx.sampleRate });
+  fluxo.getTracks().forEach(t => t.stop());
+}
+const rodar = { ciclos, cores, som }[modo];
+rodar().catch(e => registrar('erro', { nome: e.name, mensagem: e.message })).finally(() => {
+  registrar('fim', {});
+  navigator.sendBeacon('/resultado', JSON.stringify(resultado));
+});
+</script>
