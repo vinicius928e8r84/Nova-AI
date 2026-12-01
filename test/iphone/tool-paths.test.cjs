@@ -46,7 +46,7 @@ test('ffmpeg no Mac devolve o mesmo que mac-native.tool (só Mac e Linux: no Win
   process.env.PATH = dir + path.delimiter + antes;
   try {
     assert.equal(tp.ffmpeg(), macNative.tool('ffmpeg'));
-    assert.equal(tp.ffmpeg(), path.join(dir, 'ffmpeg'));
+    assert.equal(tp.ffmpeg({ platform: 'darwin', env: { PATH: dir }, exists: (f) => path.dirname(f) === dir }), path.join(dir, 'ffmpeg'));
     process.env.PATH = '/nao/existe';
     assert.equal(tp.ffmpeg({ platform: 'darwin' }), macNative.tool('ffmpeg'));
   } finally { process.env.PATH = antes; fs.rmSync(dir, { recursive: true, force: true }); }

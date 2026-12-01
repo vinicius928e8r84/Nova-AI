@@ -30,13 +30,16 @@ function tabelaDeItens(itens) {
   return ['| Item | Roteiro | Resultado | Detalhe |', '| --- | --- | --- | --- |', ...linhas].join('\n');
 }
 
+const trechoTemAMarcaDoLote = trecho => trecho.some(linha => linha.crua.includes(MARCA_DO_LOTE));
+
+const provaEscritaPeloLote = corpo => trechoTemAMarcaDoLote(trechoDaSecao(linhasDoCorpo(corpo), SECAO_DA_PROVA) || []);
+
 function registroAnterior(corpo, head) {
   const trecho = trechoDaSecao(linhasDoCorpo(corpo), SECAO_DA_PROVA);
   if (!trecho) return '';
   const textos = trecho.filter(linha => linha.vale).map(linha => linha.texto);
   const mesmoHead = valoresDe(textos, 'Head').some(valor => valor.toLowerCase() === head);
-  const proprio = trecho.some(linha => linha.crua.includes(MARCA_DO_LOTE));
-  if (!mesmoHead || proprio) return '';
+  if (!mesmoHead || trechoTemAMarcaDoLote(trecho)) return '';
   const descartar = linha => [FRASE, BLOQUEADA].includes(linha.texto) || /^(Head|Plataforma \w+):/.test(linha.texto) || !linha.crua.trim();
   return trecho.filter(linha => !descartar(linha)).map(linha => linha.crua).join('\n').trim();
 }
@@ -76,4 +79,4 @@ function prepararANota(entrada) {
   return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou: oQueFaltou(entrada.pr, estados, itensDoMac) };
 }
 
-module.exports = { MARCA_DO_LOTE, estadoDaPlataforma, prepararANota };
+module.exports = { MARCA_DO_LOTE, estadoDaPlataforma, prepararANota, provaEscritaPeloLote };
