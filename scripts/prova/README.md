@@ -11,7 +11,7 @@ Uma plataforma por vez:
 
 Sem o WSL preparado, ou com `--sem-iphone`, os itens do iPhone ficam como não rodados.
 
-A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.
+O pacote da câmera e o do modelo dependem de `mobilesubstrate` (ElleKit): o aparelho precisa tê-lo, senão o `dpkg -i` recusa e o item do iPhone falha com a dependência no motivo. A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.
 
 ## O roteiro comum
 
