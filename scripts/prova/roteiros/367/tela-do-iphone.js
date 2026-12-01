@@ -2,7 +2,9 @@
 
 const assert = require('assert');
 const { execFileSync } = require('child_process');
+const fs = require('fs');
 const net = require('net');
+const os = require('os');
 const path = require('path');
 const { createRequire } = require('module');
 
@@ -10,6 +12,16 @@ const raiz = path.resolve(process.argv[2] || process.env.NOVA_LOTE_RAIZ || proce
 const doApp = createRequire(path.join(raiz, 'app', 'package.json'));
 const ESPERA_DA_TELA_EM_MS = 30000;
 const TAMANHO_DA_SAUDACAO = 12;
+const PASTA_DO_HOMEBREW = '/opt/homebrew/bin';
+const FERRAMENTAS_DO_IPHONE = ['iproxy', 'idevice_id', 'ideviceinfo'];
+
+function recursosComAsFerramentasDoHomebrew() {
+  const recursos = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-prova-379-'));
+  const pastaDasFerramentas = path.join(recursos, 'ios-tools', 'bin');
+  fs.mkdirSync(pastaDasFerramentas, { recursive: true });
+  for (const nome of FERRAMENTAS_DO_IPHONE) fs.symlinkSync(path.join(PASTA_DO_HOMEBREW, nome), path.join(pastaDasFerramentas, nome));
+  return recursos;
+}
 
 function portaLivre() {
   return new Promise((resolver) => {
@@ -60,9 +72,11 @@ async function principal() {
   const saudacaoDoMac = await saudacaoDaPorta(5900);
   console.log(`saudação da porta 5900 do Mac: ${saudacaoDoMac}`);
   process.env.NOVA_IOS_PORT = String(await portaLivre());
+  const recursos = recursosComAsFerramentasDoHomebrew();
+  process.resourcesPath = recursos;
   const ponte = require(path.join(raiz, 'app', 'electron', 'services', 'ios-bridge.js'));
-  assert.deepStrictEqual(ponte.start(), { ok: true, port: ponte.PORT });
   try {
+    assert.deepStrictEqual(ponte.start(), { ok: true, port: ponte.PORT });
     const saudacaoDoIphone = await saudacaoQuandoOTunelSobe(ponte.PORT);
     console.log(`saudação que a tela ao vivo recebe pela ponte: ${saudacaoDoIphone}`);
     console.log(`iproxy da tela: ${iproxysDaTela().join(' | ')}`);
@@ -70,6 +84,7 @@ async function principal() {
     assert.notStrictEqual(saudacaoDoIphone, saudacaoDoMac);
   } finally {
     ponte.stop();
+    fs.rmSync(recursos, { recursive: true, force: true });
   }
   await dormir(500);
   assert.throws(iproxysDaTela);
