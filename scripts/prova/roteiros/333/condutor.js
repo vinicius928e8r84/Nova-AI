@@ -195,6 +195,9 @@ async function oQueOLoginEntrega({ servico, bancada, portas, lancamentos, logs }
   return resultado;
 }
 
+const FASES = { checagens: checar, geo: consultarOGeo, login: oQueOLoginEntrega };
+const FASES_PEDIDAS = (argumento('fases') || Object.keys(FASES).join(',')).split(',');
+
 async function conduzir() {
   Math.random = sorteioFixo();
   const selfsigned = require(require.resolve('selfsigned', { paths: [path.dirname(SERVICO)] }));
@@ -210,11 +213,8 @@ async function conduzir() {
     servico.getChromeExecutablePath = () => CHROMIUM;
     servico.profiles = [];
     const palco = { servico, bancada, portas, lancamentos, logs };
-    const resultado = {
-      checagens: await checar(palco),
-      geo: await consultarOGeo(palco),
-      login: await oQueOLoginEntrega(palco),
-    };
+    const resultado = {};
+    for (const fase of FASES_PEDIDAS) resultado[fase] = await FASES[fase](palco);
     fs.writeFileSync(SAIDA, JSON.stringify(semPortas(resultado, portas), null, 2));
   } finally {
     bancada.fechar();
