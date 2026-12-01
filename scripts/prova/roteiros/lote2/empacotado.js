@@ -2,7 +2,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { abrirOEletron, achado, conferir, doApp, executar, naoDeu, prepararOAmbiente, terminar } = require('./comum');
+const { abrirOEletron, achado, conferir, doApp, executar, naoDeu, portaEmUso, prepararOAmbiente, terminar } = require('./comum');
+
+const PORTA_DO_SHIM = 9333;
 
 function processosDoChrome(recursos) {
   const comando = `Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | ForEach-Object { $_.ExecutablePath }`;
@@ -23,6 +25,7 @@ function provarOChromium(recursos) {
 }
 
 async function provarOShim(pasta, recursos) {
+  if (await portaEmUso(PORTA_DO_SHIM)) return naoDeu('o cdp-shim liga ao browser-manager real dentro do app', `a porta ${PORTA_DO_SHIM} já responde por outro navegador que não é do app, então o shim sobe em outra porta; feche esse navegador e rode de novo`);
   const saida = path.join(pasta, 'saida.json');
   const antes = processosDoChrome(recursos);
   const codigo = await abrirOEletron('empacotado-condutor.js', pasta, { NOVA_LOTE2_SAIDA: saida, NOVA_PROVA_RECURSOS_EMPACOTADOS: recursos });
