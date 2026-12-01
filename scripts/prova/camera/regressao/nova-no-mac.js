@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { chaveDoIphone, conhecidosDoIphone } = require('./casa');
 
 const RAIZ = process.env.NOVA_LOTE_RAIZ || process.cwd();
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
@@ -26,8 +27,8 @@ function criarPasta(...partes) {
 function prepararOAmbiente(casa) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-prova-camera-'));
   const chaves = criarPasta(pasta, 'dados', 'iphone-ssh');
-  fs.symlinkSync(path.join(casa, '.ssh', 'id_ed25519'), path.join(chaves, 'id_iphone'));
-  fs.copyFileSync(path.join(casa, '.ssh', 'known_hosts_iphone'), path.join(chaves, 'known_hosts'));
+  fs.symlinkSync(chaveDoIphone(casa), path.join(chaves, 'id_iphone'));
+  fs.copyFileSync(conhecidosDoIphone(casa), path.join(chaves, 'known_hosts'));
   const ferramentas = criarPasta(pasta, 'recursos', 'ios-tools', 'bin');
   for (const nome of FERRAMENTAS_USB) fs.symlinkSync(path.join(HOMEBREW, nome), path.join(ferramentas, nome));
   process.env.NOVA_USER_DATA = path.join(pasta, 'dados');

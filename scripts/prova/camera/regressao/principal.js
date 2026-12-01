@@ -7,6 +7,7 @@ const { spawn, spawnSync } = require('child_process');
 const { rodar } = require('../../processo');
 const { comandoSobATrava, lerArgumentos } = require('./argumentos');
 const { criarAparelho, iniciarAPagina } = require('./aparelho-da-regressao');
+const { casaDoUsuario } = require('./casa');
 const preparo = require('./preparo');
 const { rodarProva } = require('./rodar');
 const limites = require('./limites.json');
@@ -65,7 +66,7 @@ async function principal(argv) {
   if (sobATrava) return spawnSync(sobATrava.comando, sobATrava.args, { stdio: 'inherit', env: sobATrava.env }).status ?? 1;
   process.env.PATH = `${HOMEBREW}:${process.env.PATH}`;
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-camera-regressao-'));
-  const { deps, pararAPagina } = montarDependencias(args, os.homedir(), pasta);
+  const { deps, pararAPagina } = montarDependencias(args, casaDoUsuario(), pasta);
   try {
     const { codigo, linhas, manterPasta } = await rodarProva(deps);
     console.log(linhas.join('\n'));

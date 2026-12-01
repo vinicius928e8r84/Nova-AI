@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { ambienteDoIphoneAuto, chaveDoIphone, conhecidosDoIphone } = require('./casa');
 const { COMANDO_DO_FFPROBE, lerEstado } = require('./leitores');
 const { capturaDe } = require('./toques');
 
@@ -20,7 +21,7 @@ const aspas = texto => `'${String(texto).replace(/'/g, "'\\''")}'`;
 const fimDaSaida = resposta => String(resposta.erro || resposta.saida).trim().split('\n').slice(-3).join(' | ');
 
 function opcoesDoSsh(casa) {
-  return ['-i', path.join(casa, '.ssh', 'id_ed25519'), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '-o', `UserKnownHostsFile=${path.join(casa, '.ssh', 'known_hosts_iphone')}`];
+  return ['-i', chaveDoIphone(casa), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '-o', `UserKnownHostsFile=${conhecidosDoIphone(casa)}`];
 }
 
 async function exigir(resposta, descricao) {
@@ -36,7 +37,8 @@ function criarAparelho({ executar, casa, pasta, pastaDoIphoneAuto, pastaDasFerra
 
   const ambienteDoToque = () => {
     const captura = capturaDe(toques, vigia.modelo);
-    return captura ? { ...process.env, IPHONE_SHOT_LARGURA: String(captura[0]), IPHONE_SHOT_ALTURA: String(captura[1]) } : process.env;
+    const base = ambienteDoIphoneAuto(casa);
+    return captura ? { ...base, IPHONE_SHOT_LARGURA: String(captura[0]), IPHONE_SHOT_ALTURA: String(captura[1]) } : base;
   };
   const ferramenta = (...args) => executar('bash', [path.join(pastaDoIphoneAuto, 'iphone.sh'), ...args], { env: ambienteDoToque() });
 
