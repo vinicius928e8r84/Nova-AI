@@ -72,6 +72,48 @@ test('PR com roteiro no head e Mac passando tem cobertura total, mesmo com Windo
   assert.ok(maquina.chamadas.some(({ argv }) => argv.includes(`${sha('c')}:scripts/prova/roteiros/12.md`)));
 });
 
+const opcoesDoWindows = extras => opcoesDoMac({ plataforma: 'windows', ...extras });
+
+async function lotePeloWindows(plataformas, extras = {}) {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], plataformas);
+  const ambiente = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro }, ...extras });
+  ambiente.dependencias.maquina.nome = 'windows';
+  const { linhas } = await executarOLote(opcoesDoWindows(), ambiente.dependencias);
+  return { ...ambiente, linhas };
+}
+
+test('roteiro só de Windows: o Windows passando no head publica cobertura total, sem o Mac', async () => {
+  const { registros, linhas, reservas } = await lotePeloWindows('windows');
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.equal(argumentoDe(registros[0], '--head'), sha('c'));
+  assert.ok(registros[0].args.includes('--publicar'));
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'PASSOU' });
+  assert.deepEqual(linhas[0].faltou, []);
+  const nota = fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'nota.md'), 'utf8');
+  assert.match(nota, /Plataforma mac: NÃO SE APLICA/);
+  assert.match(nota, /Teste do botão/);
+});
+
+test('roteiro só de Windows: item que falha no Windows deixa a cobertura parcial', async () => {
+  const { registros, linhas } = await lotePeloWindows('windows', { falhaDoItem: [12] });
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'FALHOU' });
+});
+
+test('roteiro com passo de Mac: o Windows passando sozinho continua parcial e a tabela cobra o Mac', async () => {
+  const { registros, linhas } = await lotePeloWindows('mac, windows');
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.deepEqual(linhas[0].faltou, ['plataforma mac (não rodou)']);
+});
+
+test('roteiro só de Windows que o Mac roda não fecha a prova pelo Mac', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'windows');
+  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro } });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+});
+
 test('falha numa PR não para o lote: as outras seguem e a tabela diz o que faltou', async () => {
   const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']]);
   const prs = [prAberta(11, 'b', roteiro), prAberta(12, 'c', roteiro), prAberta(13, 'd', roteiro)];
