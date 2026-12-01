@@ -5,12 +5,13 @@ const { usarOsArquivos } = require('./arquivos-da-maquina');
 const { criarAparelho } = require('./aparelho');
 const { ErroDeDialogo } = require('./dialogo');
 const { criarEvidencia } = require('./evidencia');
+const { acharAsFerramentas } = require('./ferramentas-da-maquina');
 const { prepararANota } = require('./nota-da-prova');
 const { jaPassouNaPlataforma } = require('./pendentes');
 const { montarAMain, montarOHead, versaoDoNode } = require('./preparo');
 const { VIGIA_AUSENTE } = require('./vigia');
 const { executarOuFalhar } = require('./processo');
-const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
+const { devolverOAparelho, instalarOHead, pacotesTocados, preverificar, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
 const { acharOsRecursosDoPc } = require('./recursos-do-pc');
 const { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
@@ -55,12 +56,13 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
     const node = await versaoDoNode(maquina);
     const home = await maquina.home();
     const recursosDoPc = await acharOsRecursosDoPc(maquina, home, ambiente);
+    const ferramentas = await acharAsFerramentas(maquina, home);
     const url = `https://github.com/${await repositorioDe(opcoes, gh)}.git`;
     const main = await montarAMain(maquina, { url, raiz });
     const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
-    return { maquina, raiz, url, main, node, fumaca, iphone, recursosDoPc, vigia, debsDaMain: null, data: data.slice(0, 8) };
+    return { maquina, raiz, url, main, node, fumaca, iphone, recursosDoPc, ferramentas, vigia, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
     vigia.liberar();
     await apagarARodada(maquina, raiz).catch(() => null);
@@ -99,20 +101,39 @@ async function montarOsDois(mesa, pr, head) {
   }
 }
 
-async function itensDoIphone({ mesa, pr, head, evidencia }) {
+const IPHONE_INTOCADO = { itens: [], guardados: [], contexto: null };
+
+const iphoneSemProva = (estado, detalhe) => ({ ...IPHONE_INTOCADO, itens: [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado, detalhe }] });
+
+async function instalarOIphoneDoHead({ mesa, pr, head, evidencia }) {
   const nomes = pacotesTocados(pr.arquivos);
-  if (!nomes.length) return [];
+  if (!nomes.length) return IPHONE_INTOCADO;
   const { iphone } = mesa;
   const motivo = iphone.reservaPendente ? 'existe uma restauração do iPhone pendente' : iphone.motivo;
-  if (motivo) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: motivo }];
+  if (motivo) return iphoneSemProva('pulado', motivo);
   const { maquina } = mesa;
   const debs = await montarOsDois(mesa, pr, head);
-  if (debs.erro) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'falhou', detalhe: `a montagem dos pacotes falhou: ${debs.erro.message}` }];
+  if (debs.erro) return iphoneSemProva('falhou', `a montagem dos pacotes falhou: ${debs.erro.message}`);
   const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs, evidencia };
   iphone.reservaPendente = true;
-  const itens = await provarOIphone(contexto, nomes);
-  iphone.reservaPendente = itens.some(item => item.reservaPendente);
+  return { ...await instalarOHead(contexto, nomes), contexto };
+}
+
+async function devolverOIphone(mesa, instalado) {
+  if (!instalado.contexto) return [];
+  const itens = await devolverOAparelho(instalado.contexto, instalado.guardados);
+  mesa.iphone.reservaPendente = itens.some(item => item.reservaPendente);
   return itens;
+}
+
+const itensQueNaoRodaram = erro => [{ nome: 'A prova da PR', origem: 'comum', estado: 'falhou', detalhe: `parou antes do fim: ${erro.message}` }];
+
+async function itensSemExcecao(rodarOsItens) {
+  try {
+    return await rodarOsItens();
+  } catch (erro) {
+    return itensQueNaoRodaram(erro);
+  }
 }
 
 async function reunirOsItens(mesa, pr, evidencia) {
@@ -123,17 +144,14 @@ async function reunirOsItens(mesa, pr, evidencia) {
   const abertura = await abrirSemMexerNosDadosDoDono(maquina, head, pasta);
   await evidencia.guardarArquivo(mesa.fumaca.tela, 'tela-main.png');
   await evidencia.guardarArquivo(abertura.tela, 'tela-head.png');
-  const { ambiente, faltas } = mesa.recursosDoPc;
-  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado: { ...maquina.ambienteIsolado(pasta), ...ambiente }, faltasDoPc: faltas, main: mesa.main, head };
-  const itens = [
-    ...itensDoApp(mesa.fumaca, abertura),
-    ...await itensDoIphone({ mesa, pr, head, evidencia }),
-    ...await rodarOsItensProprios(maquina, roteiro, pastas),
-  ];
+  const { recursosDoPc, ferramentas } = mesa;
+  const isolado = { ...maquina.ambienteIsolado(pasta), ...recursosDoPc.ambiente, ...ferramentas.ambiente };
+  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado, faltasDoPc: recursosDoPc.faltas, faltas: ferramentas.faltas, main: mesa.main, head };
+  const iphone = await instalarOIphoneDoHead({ mesa, pr, head, evidencia });
+  const proprios = await itensSemExcecao(() => rodarOsItensProprios(maquina, roteiro, pastas));
+  const itens = [...itensDoApp(mesa.fumaca, abertura), ...iphone.itens, ...proprios, ...await devolverOIphone(mesa, iphone)];
   return { itens, roteiro };
 }
-
-const itensQueNaoRodaram = erro => [{ nome: 'A prova da PR', origem: 'comum', estado: 'falhou', detalhe: `parou antes do fim: ${erro.message}` }];
 
 async function itensDaPr(mesa, pr, evidencia) {
   try {

@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const { diferencas, pacotesTocados, preverificar, provarOIphone } = require('../prova-do-iphone');
-const { GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO } = require('../scripts-do-aparelho');
+const { devolverOAparelho, diferencas, instalarOHead, pacotesTocados, preverificar } = require('../prova-do-iphone');
+const { CONFERIR_O_PACOTE, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO } = require('../scripts-do-aparelho');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
@@ -28,6 +28,7 @@ const respostaDoProxy = ({ estado, respostaDoHead }, argv) => ({ ...comSaida(`re
 const springBoardDoFalso = ({ estado }) => comSaida(`${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n`);
 
 const RESPONDEDORES = [
+  [argv => argv[2] === CONFERIR_O_PACOTE, ({ estado }) => comSaida(`hash-${estado.versao}\n`)],
   [argv => argv[2] === IMPRESSAO, ({ estado }) => comSaida(estado.versao === 'ausente' ? 'pacote ausente com.aquiles.novaproxy\n' : `versao ${estado.versao}\n`)],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg' && argv[1] === '-P', ({ estado }, argv) => { estado.remocoes.push(argv[2]); estado.versao = 'ausente'; return pronto; }],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg', (contexto, argv) => instalarNoFalso(contexto, argv[2])],
@@ -53,6 +54,11 @@ function criarContexto(aparelho) {
   const guardados = [];
   const maquina = { caminho: path.posix };
   return { aparelho, maquina, pasta: '/tmp/lote', espera: 0, debs: { main: '/tmp/lote/pacotes-main', head: '/tmp/lote/pacotes-pr-5' }, evidencia: { guardarArquivo: async (de, para) => guardados.push([de, para]) }, guardados };
+}
+
+async function provarOIphone(contexto, nomes) {
+  const { itens, guardados } = await instalarOHead(contexto, nomes);
+  return [...itens, ...await devolverOAparelho(contexto, guardados)];
 }
 
 test('pacotesTocados: só os pacotes cujas pastas a PR mexeu', () => {
@@ -86,7 +92,7 @@ test('preverificar: o iPhone que não responde ao ssh vira motivo, sem exceção
 test('provarOIphone: instala a main e o head, compara, respring e devolve o estado anterior (impressão igual)', async () => {
   const { aparelho, estado } = criarAparelhoFalso();
   const itens = await provarOIphone(criarContexto(aparelho), ['proxy']);
-  assert.equal(itens[0].detalhe, '6 comandos iguais à main; instalou v-head no lugar da v-main');
+  assert.equal(itens[0].detalhe, '6 comandos iguais à main; instalou v-head (build hash-head) no lugar da v-main (build hash-main)');
   assert.deepEqual(itens.map(item => [item.nome, item.estado]), [
     ['iPhone proxy: o pacote do head instala e os comandos respondem igual à main', 'passou'],
     ['iPhone: o respring volta com o head instalado', 'passou'],
@@ -175,4 +181,49 @@ test('provarOIphone: guarda o pacote anterior na evidência antes de mexer', asy
   const contexto = criarContexto(aparelho);
   await provarOIphone(contexto, ['camera']);
   assert.deepEqual(contexto.guardados, [['/tmp/lote/camera-anterior.deb', 'iphone/camera-anterior.deb']]);
+});
+
+test('instalarOHead: deixa o pacote do head instalado e só devolverOAparelho põe o anterior de volta', async () => {
+  const { aparelho, estado } = criarAparelhoFalso();
+  const contexto = criarContexto(aparelho);
+  const { itens, guardados } = await instalarOHead(contexto, ['camera']);
+  assert.deepEqual(itens.map(item => item.estado), ['passou', 'passou']);
+  assert.equal(estado.versao, 'head');
+  assert.deepEqual(estado.instalacoes.map(remoto => path.posix.basename(remoto)), ['camera-main.deb', 'camera-head.deb']);
+  const devolvidos = await devolverOAparelho(contexto, guardados);
+  assert.deepEqual(devolvidos.map(item => [item.nome, item.estado]), [['iPhone camera: volta ao estado anterior', 'passou']]);
+  assert.equal(estado.versao, 'antes');
+});
+
+function comAMesmaVersao(aparelho) {
+  const original = aparelho.ssh;
+  aparelho.ssh = async (argv, opcoes) => {
+    const resposta = await original(argv, opcoes);
+    return ['/var/jb/usr/bin/dpkg-deb', '/var/jb/usr/bin/dpkg-query'].includes(argv[0]) ? { ...resposta, saida: '0.1-41\n' } : resposta;
+  };
+}
+
+test('conferência: com a main e o head na mesma versão, o item mostra o build de cada um, tirado dos arquivos instalados', async () => {
+  const { aparelho, chamadas } = criarAparelhoFalso();
+  comAMesmaVersao(aparelho);
+  const { itens } = await instalarOHead(criarContexto(aparelho), ['camera']);
+  assert.equal(itens[0].estado, 'passou');
+  assert.equal(itens[0].detalhe, '0 comandos iguais à main; instalou 0.1-41 (build hash-head) no lugar da 0.1-41 (build hash-main)');
+  const conferida = chamadas.find(({ argv }) => argv[2] === CONFERIR_O_PACOTE);
+  assert.deepEqual(conferida.argv.slice(4), ['com.aquiles.obsgraph-bridge', '/var/mobile/.nova-lote/camera-main.deb', '/var/mobile/.nova-lote/camera-main.deb.conferencia']);
+  assert.equal(conferida.opcoes.sudo, true);
+});
+
+test('conferência: arquivo instalado diferente do deb reprova mesmo com o número da versão igual', async () => {
+  const { aparelho } = criarAparelhoFalso();
+  comAMesmaVersao(aparelho);
+  const comAMesma = aparelho.ssh;
+  aparelho.ssh = async (argv, opcoes) => {
+    const resposta = await comAMesma(argv, opcoes);
+    const doHead = argv[2] === CONFERIR_O_PACOTE && argv[5].endsWith('camera-head.deb');
+    return doHead ? { codigo: 4, saida: '', erro: 'o arquivo /var/jb/Library/MobileSubstrate/DynamicLibraries/ObsGraphBridge.dylib instalado difere do deb\n' } : resposta;
+  };
+  const { itens } = await instalarOHead(criarContexto(aparelho), ['camera']);
+  assert.equal(itens[0].estado, 'falhou');
+  assert.match(itens[0].detalhe, /conferir os arquivos de camera contra o deb saiu com 4: o arquivo .*ObsGraphBridge.dylib instalado difere do deb/);
 });
