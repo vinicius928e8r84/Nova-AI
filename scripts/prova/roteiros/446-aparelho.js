@@ -66,6 +66,8 @@ const lerEstado = async camera => JSON.parse(await camera.ssh('cat /var/tmp/obs-
 const automacaoInstalada = () => fs.existsSync(AUTOMACAO) && fs.existsSync(path.join(PASTA_DA_AUTOMACAO, 'venv', 'bin', 'python'));
 const ambienteDoGesto = () => ({
   ...process.env,
+  HOME: CASA,
+  IPHONE_SSH_HOST: '127.0.0.1',
   IPHONE_SSH_IDENTITY: path.join(CASA, '.ssh', 'id_ed25519'),
   IPHONE_SSH_KNOWN_HOSTS: path.join(CASA, '.ssh', 'known_hosts_iphone')
 });
@@ -175,7 +177,11 @@ async function principal() {
   return conferencias.length && conferencias.every(Boolean) ? 0 : 1;
 }
 
-principal().then(codigo => process.exit(codigo), erro => {
-  console.error(`FALHOU | a prova parou | ${erro.message}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  principal().then(codigo => process.exit(codigo), erro => {
+    console.error(`FALHOU | a prova parou | ${erro.message}`);
+    process.exit(1);
+  });
+}
+
+module.exports = { gesto };
