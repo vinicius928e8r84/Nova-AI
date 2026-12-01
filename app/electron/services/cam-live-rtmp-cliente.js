@@ -157,7 +157,7 @@ class RtmpClient {
     this.outChunk = 4096; this.inChunk = 128; this.streamId = 0; this.txid = 0;
     this.pending = new Map(); this.inState = new Map();
     this.phase = 'idle'; this.hsWait = null; this.bytesIn = 0; this.lastAck = 0;
-    this.lastErrno = null; this.closed = false; this.connectTimeMs = 0; this.onClose = null; this.throttleKbps = 0;
+    this.lastErrno = null; this.closed = false; this.connectTimeMs = 0; this.onClose = null;
   }
 
   connect(t) {
@@ -305,16 +305,15 @@ class RtmpClient {
         this.lastErrno = this.lastErrno || 'EPIPE';
         return reject(new Error('socket fechado'));
       }
-      return this.sock.write(buf, (erro) => this._depoisDeEscrever(erro, buf.length, { resolve, reject }));
+      return this.sock.write(buf, (erro) => this._depoisDeEscrever(erro, { resolve, reject }));
     });
   }
 
-  _depoisDeEscrever(erro, tamanho, { resolve, reject }) {
+  _depoisDeEscrever(erro, { resolve, reject }) {
     if (erro) {
       this.lastErrno = erro.code || String(erro.message);
       return reject(erro);
     }
-    if (this.throttleKbps > 0) return setTimeout(resolve, tamanho * 8 / this.throttleKbps);
     return resolve();
   }
 

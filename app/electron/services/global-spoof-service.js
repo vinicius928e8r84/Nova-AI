@@ -9,6 +9,7 @@ const { ligarCdp, pararVigiaDeEmail, fecharCdp } = require('./global-spoof-cdp')
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
 const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
+const { prepararProxyDoChrome, fecharRepasseDoProxy } = require('./global-spoof-proxy');
 const { valoresDoDisfarce, montarScriptDaPagina, gravarExtensao } = require('./global-spoof-pagina');
 const {
     limparChromesOrfaos, encerrarChrome, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
@@ -70,6 +71,7 @@ class GlobalSpoofService {
         this.currentRegional = null;
         this.activeSessions  = new Set();
         this.cdpClient       = null;
+        this.repasseDoProxy  = null;
 
         if (!fs.existsSync(this.tempDir)) fs.mkdirSync(this.tempDir, { recursive: true });
 
@@ -107,15 +109,14 @@ class GlobalSpoofService {
             };
         }
 
-        const proxy = lerProxy(activeProfile.proxy);
         const isMobile = ehCelular(activeProfile);
 
         const profileDir = prepararPastaDoPerfil(this.app, profileName);
 
-        this.currentDevice   = device;
-        this.currentRegional = settings.regional || {};
-
         const regional    = settings.regional || {};
+        this.currentDevice   = device;
+        this.currentRegional = regional;
+
         const identidade = await resolverIdentidade(regional, activeProfile, this.browserFarmService);
 
         const janela = tamanhoDaJanela(activeProfile);
@@ -123,6 +124,9 @@ class GlobalSpoofService {
 
         const falhaDoClipe = await converterClipe(this, buffer, settings.rotate || 0, camera);
         if (falhaDoClipe) return falhaDoClipe;
+
+        const { proxy, falha: falhaDoProxy } = await prepararProxyDoChrome(this, lerProxy(activeProfile.proxy));
+        if (falhaDoProxy) return falhaDoProxy;
 
         const { chromeArgs, script, debugPort } = await montarAbertura(this, { settings, device, activeProfile, proxy, janela, camera, identidade, isMobile, profileDir });
 
@@ -178,6 +182,7 @@ class GlobalSpoofService {
         }
 
         fecharCdp(this);
+        fecharRepasseDoProxy(this);
 
         try {
             if (fs.existsSync(this.y4mPath)) fs.unlinkSync(this.y4mPath);

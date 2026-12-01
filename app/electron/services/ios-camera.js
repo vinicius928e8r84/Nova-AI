@@ -196,8 +196,6 @@ class IosCamera {
  suspenderHeartbeatLocal() {
   clearInterval(this.heartbeat); this.heartbeat=null;
  }
- async liberarPortaCamera() {
- }
  async startCamSpoof(videoPath) {
   if (videoPath) return this.start(videoPath);
   return this.ligarInjecao();

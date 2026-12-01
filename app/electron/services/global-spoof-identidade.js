@@ -21,7 +21,8 @@ const CAMERA_DE_CELULAR = { largura: 1080, altura: 1920 };
 const PLATAFORMAS_DE_CELULAR = new Set(['android', 'ios']);
 const TAMANHO_PELA_PLATAFORMA = new Map([['android', TAMANHO_DE_CELULAR], ['ios', TAMANHO_DE_CELULAR], ['mac', TAMANHO_DE_MAC]]);
 
-const SEM_PROXY = { servidor: '', usuario: '', senha: '' };
+const SEM_PROXY = { esquema: '', servidor: '', usuario: '', senha: '' };
+const ESQUEMA_NO_COMECO = /^(http|https|socks5|socks5h):\/\/(.*)$/i;
 
 const temValor = (valor) => valor !== undefined && valor !== null;
 
@@ -133,10 +134,17 @@ function proxySemCredenciais(texto) {
   return { servidor: `${partes[0]}:${partes[1]}`, usuario: partes[2], senha: partes[3] };
 }
 
+function separarEsquema(texto) {
+  const achado = ESQUEMA_NO_COMECO.exec(texto);
+  return achado ? { esquema: achado[1].toLowerCase(), resto: achado[2] } : { esquema: '', resto: texto };
+}
+
 function lerProxy(texto) {
   const limpo = texto ? texto.trim() : '';
   if (!limpo) return SEM_PROXY;
-  return limpo.includes('@') ? proxyComCredenciais(limpo) : proxySemCredenciais(limpo);
+  const { esquema, resto } = separarEsquema(limpo);
+  const lido = resto.includes('@') ? proxyComCredenciais(resto) : proxySemCredenciais(resto);
+  return { ...lido, esquema };
 }
 
 function ehCelular(perfil) {

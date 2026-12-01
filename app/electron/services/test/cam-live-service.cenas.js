@@ -8,7 +8,7 @@ const bytes = (tamanho, valor) => Buffer.alloc(tamanho, valor);
 
 const configuracao = (a, extras = {}) => ({
   url: a.url, key: 'chave-de-teste', width: 640, height: 360, fps: 30, bitrate: 600, audio: 128,
-  dropMs: 700, pframeDropMs: 900, dyn: false, throttleKbps: 0, maxRetries: 3, retryDelaySec: 1, ...extras,
+  dropMs: 700, pframeDropMs: 900, dyn: false, maxRetries: 3, retryDelaySec: 1, ...extras,
 });
 
 const quadro = (ptsUs, tamanho, chave = false) => ({ data: bytes(tamanho, (ptsUs / 1000) & 0xff), ptsUs, key: chave });
@@ -136,7 +136,7 @@ async function confirmacaoDeBytes(a) {
 }
 
 async function filaCongestionada(a) {
-  const retornos = { inicio: await iniciarComCabecalhos(a, { throttleKbps: 100 }) };
+  const retornos = { inicio: await iniciarComCabecalhos(a) };
   for (let i = 0; i < 45; i++) a.servico.packet(quadro(1000000 + i * 33333, 1000, i === 0));
   await a.asentar();
   await a.avancar(1000);
@@ -146,7 +146,7 @@ async function filaCongestionada(a) {
 }
 
 async function bitrateDinamico(a) {
-  const retornos = { inicio: await iniciarComCabecalhos(a, { throttleKbps: 100, dyn: true, bitrate: 600, audio: 0 }) };
+  const retornos = { inicio: await iniciarComCabecalhos(a, { dyn: true, bitrate: 600, audio: 0 }) };
   for (let rodada = 0; rodada < 70; rodada++) {
     for (let i = 0; i < 3; i++) a.servico.packet(quadro(1000000 + (rodada * 3 + i) * 33333, 1000, rodada === 0 && i === 0));
     await a.avancar(80);
@@ -166,6 +166,6 @@ module.exports = [
   { nome: 'servidor que fecha no meio: reconecta, manda os cabeçalhos de novo e espera a chave', servidor: { cairDepoisDeVideos: 2 }, roteiro: servidorCaiNoMeio },
   { nome: 'mensagens de controle do servidor: ping, banda, tamanho de bloco e respostas sem dono', servidor: { extrasNoConnect: mensagensDoServidor }, roteiro: mensagensDeControle },
   { nome: 'o servidor manda 2,6 MB e o cliente confirma o que recebeu', servidor: { aoPublicar: mensagemGrande }, roteiro: confirmacaoDeBytes },
-  { nome: 'fila congestionada: descarta quadros P e depois tudo abaixo do alto', roteiro: filaCongestionada },
-  { nome: 'bitrate dinâmico: baixa quando a fila cresce e sobe de novo', roteiro: bitrateDinamico },
+  { nome: 'fila congestionada: descarta quadros P e depois tudo abaixo do alto', bandaEmKbps: 100, roteiro: filaCongestionada },
+  { nome: 'bitrate dinâmico: baixa quando a fila cresce e sobe de novo', bandaEmKbps: 100, roteiro: bitrateDinamico },
 ];

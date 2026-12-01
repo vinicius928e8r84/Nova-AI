@@ -142,7 +142,7 @@ const COMANDOS_DAS_RECEITAS = [
   ['darwin', '{ hdiutil attach -nobrowse -readonly -mountpoint "TMP" "ARQ" && ditto "TMP/X.app" "/Applications/X.app"; hdiutil detach "TMP"; } >/dev/null 2>&1 &'],
   ['darwin', 'osascript -e \'do shell script "installer -pkg " & quoted form of "ARQ" & " -target /" with administrator privileges\' >/dev/null 2>&1 &'],
   ['win32', '"ARQ" /S'],
-  ['win32', 'msiexec /i "ARQ" /qn /norestart'],
+  ['win32', 'msiexec /i "ARQ" /qb! /norestart'],
 ];
 
 for (const [plataforma, comando] of COMANDOS_DAS_RECEITAS) {

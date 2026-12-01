@@ -114,7 +114,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9455"
+      "--remote-debugging-port=9801"
     ],
     "extensao": {
       "manifest": {
@@ -138,15 +138,15 @@
         ]
       },
       "inject": {
-        "bytes": 20912,
-        "sha256": "df2f19403135282fdb56bee0babc6aa0366eb75f6806d3e9aab6308e2e6c60d1"
+        "bytes": 20867,
+        "sha256": "ff7f9e333c8e048b4dd62c6893a36a96e50879788b25a639c15c38b24e9d739a"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20912,
-      "sha256": "df2f19403135282fdb56bee0babc6aa0366eb75f6806d3e9aab6308e2e6c60d1"
+      "bytes": 20867,
+      "sha256": "ff7f9e333c8e048b4dd62c6893a36a96e50879788b25a639c15c38b24e9d739a"
     },
-    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"firefox\",\n    \"ua\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\",\n    \"proxy\": \"ana:segredo@203.0.113.5:8080\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"android\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"Linux aarch64\",\n    \"webglVendor\": \"Google Inc. (ARM)\",\n    \"webglRenderer\": \"Mali-G720 MC12\",\n    \"deviceName\": \"LAPTOP-O8D8RJA\",\n    \"macAddress\": \"00-1B-21-2C-E2-B5\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 166,\n    \"webglNoiseSeed\": 148,\n    \"audioNoiseSeed\": 0.00003377,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"FaceTime HD Camera\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Microphone (Realtek High Definition Audio)\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Headphones (Realtek High Definition Audio)\"\n  }\n]",
+    "perfisGravados": "[\n  {\n    \"id\": \"profile_01\",\n    \"name\": \"Meu perfil\",\n    \"browser\": \"firefox\",\n    \"ua\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\",\n    \"proxy\": \"ana:segredo@203.0.113.5:8080\",\n    \"email\": \"\",\n    \"status\": \"idle\",\n    \"battery\": 72,\n    \"anonymityScore\": 74,\n    \"lastRun\": null,\n    \"platform\": \"ios\",\n    \"timezone\": \"optimal\",\n    \"locale\": \"optimal\",\n    \"latitude\": -23.55,\n    \"longitude\": -46.63,\n    \"canvasNoise\": true,\n    \"webglNoise\": true,\n    \"audioNoise\": true,\n    \"cpuCores\": \"12\",\n    \"ramSize\": \"32\",\n    \"platformStr\": \"iPhone\",\n    \"webglVendor\": \"Apple Inc.\",\n    \"webglRenderer\": \"Apple GPU\",\n    \"deviceName\": \"LAPTOP-OGKYDDV\",\n    \"macAddress\": \"00-1B-21-AC-2C-E2\",\n    \"screenResolution\": \"412x915\",\n    \"windowMode\": \"custom\",\n    \"canvasNoiseSeed\": 142,\n    \"webglNoiseSeed\": 166,\n    \"audioNoiseSeed\": 0.00007394,\n    \"virtualCamId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualCamLabel\": \"Integrated Webcam\",\n    \"virtualMicId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualMicLabel\": \"Built-in Microphone\",\n    \"virtualSpeakerId\": \"0707070707070707070707070707070707070707070707070707070707070707\",\n    \"virtualSpeakerLabel\": \"Speakers (Realtek High Definition Audio)\"\n  }\n]",
     "estadoFinal": {
       "isHijacking": false,
       "status": {
@@ -701,7 +701,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9650"
+      "--remote-debugging-port=9641"
     ],
     "extensao": {
       "manifest": {
@@ -725,13 +725,13 @@
         ]
       },
       "inject": {
-        "bytes": 20868,
-        "sha256": "02a7f91fb0bb5e0b3cde0e70b3cf15f43c137481229d4f8b7244fbd2d6efb8c9"
+        "bytes": 20864,
+        "sha256": "41d9c994e42c9ecfafd6e71191fff65d7baecefeaabbab06bb0a884cd166a2cf"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20868,
-      "sha256": "02a7f91fb0bb5e0b3cde0e70b3cf15f43c137481229d4f8b7244fbd2d6efb8c9"
+      "bytes": 20864,
+      "sha256": "41d9c994e42c9ecfafd6e71191fff65d7baecefeaabbab06bb0a884cd166a2cf"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1207,7 +1207,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1231,13 +1231,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1370,7 +1370,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1394,13 +1394,13 @@
         ]
       },
       "inject": {
-        "bytes": 20883,
-        "sha256": "1a3bf06cf12622102a4b99f411fddad72eb5e9ed86c7f85087c590080ae719ed"
+        "bytes": 20867,
+        "sha256": "ed9135a9ff4c34b3911b8d1915056d9fc0f03c6ab72da69018c1903b3ae09f9b"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20883,
-      "sha256": "1a3bf06cf12622102a4b99f411fddad72eb5e9ed86c7f85087c590080ae719ed"
+      "bytes": 20867,
+      "sha256": "ed9135a9ff4c34b3911b8d1915056d9fc0f03c6ab72da69018c1903b3ae09f9b"
     },
     "perfisGravados": "[{\"id\":\"profile_01\",\"name\":\"Completo\",\"ua\":\"Mozilla/5.0 (Windows NT 10.0) do completo\",\"platform\":\"windows\",\"timezone\":\"Europe/Lisbon\",\"locale\":\"pt-PT\",\"platformStr\":\"Win32\",\"cpuCores\":\"12\",\"ramSize\":\"16\",\"webglVendor\":\"Google Inc. (AMD)\",\"webglRenderer\":\"AMD Radeon RX 6600\",\"deviceName\":\"LAPTOP-FIXO\",\"macAddress\":\"00-1B-21-AA-BB-CC\",\"screenResolution\":\"1366x768\",\"windowMode\":\"custom\",\"canvasNoiseSeed\":7,\"webglNoiseSeed\":9,\"audioNoiseSeed\":0.5,\"virtualCamId\":\"cam_id_x\",\"virtualMicId\":\"mic_id_x\",\"virtualSpeakerId\":\"spk_id_x\",\"virtualCamLabel\":\"Cam Um\",\"virtualMicLabel\":\"Mic Dois\",\"virtualSpeakerLabel\":\"Spk Tres\"}]",
     "estadoFinal": {
@@ -1448,7 +1448,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1472,13 +1472,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": "{quebrado",
     "estadoFinal": {
@@ -1523,7 +1523,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1547,13 +1547,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1601,7 +1601,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1625,13 +1625,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1678,7 +1678,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1702,13 +1702,13 @@
         ]
       },
       "inject": {
-        "bytes": 20887,
-        "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
+        "bytes": 20857,
+        "sha256": "93022ffa6a289b44362879b84615f6c5935725c6f1289f2d7ffa60fb6f3353e7"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20887,
-      "sha256": "d24bf682ae7cdf33e0ce64629e03a7b25564870277eea99828dbedfa808ee1d7"
+      "bytes": 20857,
+      "sha256": "93022ffa6a289b44362879b84615f6c5935725c6f1289f2d7ffa60fb6f3353e7"
     },
     "perfisGravados": null,
     "estadoFinal": {

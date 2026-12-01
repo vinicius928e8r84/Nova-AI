@@ -123,8 +123,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -145,7 +145,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -881,8 +881,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -903,7 +903,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -985,7 +985,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1023,7 +1023,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1223,8 +1223,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -1245,7 +1245,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1382,8 +1382,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -1409,7 +1409,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1546,8 +1546,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -1561,7 +1561,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1698,8 +1698,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -1713,7 +1713,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -1850,8 +1850,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-2"
@@ -1865,7 +1865,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -2043,8 +2043,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -2110,8 +2110,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "quadro-1"
@@ -2170,8 +2170,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-2"
@@ -2185,7 +2185,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -2322,8 +2322,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "quadro-1"
@@ -2337,7 +2337,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -2474,8 +2474,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "quadro-1"
@@ -2494,7 +2494,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -2584,7 +2584,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -2679,7 +2679,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4160,7 +4160,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4257,7 +4257,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4376,7 +4376,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4502,7 +4502,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4637,7 +4637,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4777,7 +4777,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -4919,7 +4919,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -5056,8 +5056,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -5071,7 +5071,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -5208,8 +5208,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -5233,7 +5233,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -5370,8 +5370,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -5395,7 +5395,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -5532,8 +5532,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -5554,7 +5554,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -5649,7 +5649,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -9260,7 +9260,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -9382,7 +9382,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -9897,8 +9897,8 @@
           "chamada": "Page.addScriptToEvaluateOnNewDocument",
           "params": {
             "source": {
-              "bytes": 20896,
-              "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+              "bytes": 20866,
+              "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
             }
           },
           "sessao": "aba-1"
@@ -9919,7 +9919,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",
@@ -10107,7 +10107,7 @@
       "mensagens": [
         [
           "info",
-          "[GlobalSpoof] Connecting to Chrome CDP on port 9801..."
+          "[GlobalSpoof] Connecting to Chrome CDP on port 9414..."
         ],
         [
           "info",

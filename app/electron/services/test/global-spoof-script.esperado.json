@@ -719,9 +719,9 @@
       "semFuncao": 0
     },
     "webgl": {
-      "renderizador": "NVIDIA GeForce GTX 1660 Super",
+      "renderizador": "NVIDIA GeForce RTX 3060",
       "fabricante": "Google Inc. (NVIDIA)",
-      "renderizadorPadrao": "NVIDIA GeForce GTX 1660 Super",
+      "renderizadorPadrao": "NVIDIA GeForce RTX 3060",
       "fabricantePadrao": "Google Inc. (NVIDIA)",
       "versao": "string",
       "pixels": [
@@ -757,14 +757,6 @@
       },
       "estiloDepoisDoTexto": "rgba(0,0,0,0.01)",
       "dados": [
-        1,
-        0,
-        0,
-        0,
-        2,
-        0,
-        0,
-        0,
         0,
         0,
         0,
@@ -786,6 +778,14 @@
         0,
         0,
         2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
         0,
         0,
         0
@@ -806,14 +806,14 @@
       }
     },
     "audio": {
-      "frequencia": 440.07394,
+      "frequencia": 440.08275,
       "amostras": [
-        -0.00007393999840132892,
+        -0.00008274999709101394,
         0,
-        0.00007393999840132892,
-        -0.00007393999840132892,
+        0.00008274999709101394,
+        -0.00008274999709101394,
         0,
-        0.00007393999840132892
+        0.00008274999709101394
       ],
       "ruidoDeAmostra": 0
     },
@@ -833,21 +833,21 @@
     "dispositivos": [
       {
         "tipo": "videoinput",
-        "rotulo": "Integrated Webcam",
+        "rotulo": "FaceTime HD Camera",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
       },
       {
         "tipo": "audioinput",
-        "rotulo": "Built-in Microphone",
+        "rotulo": "Internal Microphone",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
       },
       {
         "tipo": "audiooutput",
-        "rotulo": "Speakers (Realtek High Definition Audio)",
+        "rotulo": "Built-in Output",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
@@ -857,7 +857,7 @@
       "verdadeiro": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -891,7 +891,7 @@
       "exato": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -925,7 +925,7 @@
       "desejado": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -959,7 +959,7 @@
       "simples": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -993,7 +993,7 @@
       "outroId": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -1027,7 +1027,7 @@
       "comAudio": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3033,10 +3033,10 @@
       "semFuncao": 0
     },
     "webgl": {
-      "renderizador": "Mali-G68 MC4",
-      "fabricante": "Google Inc. (ARM)",
-      "renderizadorPadrao": "Mali-G68 MC4",
-      "fabricantePadrao": "Google Inc. (ARM)",
+      "renderizador": "Adreno (TM) 750",
+      "fabricante": "Google Inc. (Qualcomm)",
+      "renderizadorPadrao": "Adreno (TM) 750",
+      "fabricantePadrao": "Google Inc. (Qualcomm)",
       "versao": "string",
       "pixels": [
         1,
@@ -3071,14 +3071,6 @@
       },
       "estiloDepoisDoTexto": "rgba(0,0,0,0.01)",
       "dados": [
-        1,
-        0,
-        0,
-        0,
-        2,
-        0,
-        0,
-        0,
         0,
         0,
         0,
@@ -3100,6 +3092,14 @@
         0,
         0,
         2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
         0,
         0,
         0
@@ -3120,14 +3120,14 @@
       }
     },
     "audio": {
-      "frequencia": 440.07394,
+      "frequencia": 440.08275,
       "amostras": [
-        -0.00007393999840132892,
+        -0.00008274999709101394,
         0,
-        0.00007393999840132892,
-        -0.00007393999840132892,
+        0.00008274999709101394,
+        -0.00008274999709101394,
         0,
-        0.00007393999840132892
+        0.00008274999709101394
       ],
       "ruidoDeAmostra": 0
     },
@@ -3147,21 +3147,21 @@
     "dispositivos": [
       {
         "tipo": "videoinput",
-        "rotulo": "Integrated Webcam",
+        "rotulo": "FaceTime HD Camera",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
       },
       {
         "tipo": "audioinput",
-        "rotulo": "Built-in Microphone",
+        "rotulo": "Internal Microphone",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
       },
       {
         "tipo": "audiooutput",
-        "rotulo": "Speakers (Realtek High Definition Audio)",
+        "rotulo": "Built-in Output",
         "id": "0707070707070707070707070707070707070707070707070707070707070707",
         "grupo": "0707070707070707070707070707070707070707070707070707070707070707",
         "rotuloEhPropriedadeDoObjeto": true
@@ -3171,7 +3171,7 @@
       "verdadeiro": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3205,7 +3205,7 @@
       "exato": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3239,7 +3239,7 @@
       "desejado": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3273,7 +3273,7 @@
       "simples": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3307,7 +3307,7 @@
       "outroId": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",
@@ -3341,7 +3341,7 @@
       "comAudio": [
         {
           "tipo": "video",
-          "rotulo": "Integrated Webcam",
+          "rotulo": "FaceTime HD Camera",
           "id": "0707070707070707070707070707070707070707070707070707070707070707",
           "ajustes": {
             "deviceId": "0707070707070707070707070707070707070707070707070707070707070707",

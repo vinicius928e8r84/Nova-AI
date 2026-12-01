@@ -148,7 +148,6 @@ class RtmpOutput {
   async _conectar(destino) {
     this.log(`${PREFIXO_DO_LOG} Connecting to RTMP URL ${destino.tcUrl}...`);
     this.client = new RtmpClient(this.log);
-    this.client.throttleKbps = this.s.throttleKbps || 0;
     try {
       await this.client.connect(destino);
     } catch (e) {

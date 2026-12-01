@@ -30,7 +30,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -54,13 +54,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -146,7 +146,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -226,7 +226,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -250,13 +250,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -342,7 +342,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -422,7 +422,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -446,13 +446,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -538,7 +538,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -622,7 +622,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -646,13 +646,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -738,7 +738,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -822,7 +822,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -846,13 +846,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -938,7 +938,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -1022,7 +1022,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1046,13 +1046,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1142,7 +1142,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -1238,7 +1238,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1262,13 +1262,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1358,7 +1358,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -1454,7 +1454,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1478,13 +1478,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1574,7 +1574,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -1752,7 +1752,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -1776,13 +1776,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -1924,7 +1924,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -2028,7 +2028,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -2052,13 +2052,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -2200,7 +2200,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -2304,7 +2304,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -2328,13 +2328,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -2476,7 +2476,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -2580,7 +2580,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -2604,13 +2604,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -2752,7 +2752,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -2856,7 +2856,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -2880,13 +2880,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -3028,7 +3028,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -3132,7 +3132,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -3156,13 +3156,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -3304,7 +3304,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -3408,7 +3408,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -3432,13 +3432,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -3580,7 +3580,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -4662,7 +4662,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -4686,13 +4686,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -4782,7 +4782,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -4878,7 +4878,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -4902,13 +4902,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -4978,7 +4978,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5070,7 +5070,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -5094,13 +5094,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -5186,7 +5186,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5266,7 +5266,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -5290,13 +5290,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -5362,7 +5362,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5438,7 +5438,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/meu audio.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -5462,13 +5462,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -5538,7 +5538,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/meu audio.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5630,7 +5630,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/o'audio.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -5654,13 +5654,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -5730,7 +5730,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/o'audio.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5822,7 +5822,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/meu audio.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -5846,13 +5846,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -5918,7 +5918,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/meu audio.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -5993,7 +5993,7 @@
       "about:blank",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -6017,13 +6017,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -6075,7 +6075,7 @@
             "about:blank",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -6166,7 +6166,7 @@
       "about:blank",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -6190,13 +6190,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -6268,7 +6268,7 @@
             "about:blank",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -6360,7 +6360,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -6384,13 +6384,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -6478,7 +6478,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -6574,7 +6574,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -6598,13 +6598,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -6688,7 +6688,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -6768,7 +6768,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -6792,13 +6792,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -6888,7 +6888,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -8498,7 +8498,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -8522,13 +8522,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -8618,7 +8618,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -8714,7 +8714,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -8738,13 +8738,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -8830,7 +8830,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
@@ -10074,7 +10074,7 @@
       "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
       "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
       "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-      "--remote-debugging-port=9801"
+      "--remote-debugging-port=9414"
     ],
     "extensao": {
       "manifest": {
@@ -10098,13 +10098,13 @@
         ]
       },
       "inject": {
-        "bytes": 20896,
-        "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+        "bytes": 20866,
+        "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
       }
     },
     "scriptDoCdp": {
-      "bytes": 20896,
-      "sha256": "464328869a3d08dd9b000934dbf14e41b30284859881bab146168d5e140aa6e5"
+      "bytes": 20866,
+      "sha256": "c3c156ec09dcad316e8c2c6b773493f0c3078d5cc917a140c15bf3c416bbe5fc"
     },
     "perfisGravados": null,
     "estadoFinal": {
@@ -10194,7 +10194,7 @@
             "--use-file-for-fake-audio-capture=<raiz>/nova_webcam_hijack/room_ambience.wav",
             "--load-extension=<raiz>/nova_webcam_hijack/anti_detect_ext",
             "--disable-extensions-except=<raiz>/nova_webcam_hijack/anti_detect_ext",
-            "--remote-debugging-port=9801"
+            "--remote-debugging-port=9414"
           ],
           "opcoes": {
             "detached": true,
