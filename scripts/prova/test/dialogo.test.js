@@ -11,7 +11,7 @@ const { executarOLote } = require('../lote');
 const { gravarRelatoDoDialogo } = require('../relato-do-dialogo');
 const { corpoComRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
 
-const janelaDoMac = (app, titulo = '', camada = 0) => ({ app, titulo, camada, pid: 10 });
+const janelaDoMac = (app, titulo = '', camada = 0, largura = 1200, altura = 800) => ({ app, titulo, camada, largura, altura, pid: 10 });
 const janelaDoWindows = (app, titulo = '', classe = 'Chrome_WidgetWin_1') => ({ app, titulo, classe, pid: 10 });
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -23,6 +23,10 @@ test('no Mac, só a janela de diálogo do sistema conta, e a do Electron em cama
   assert.equal(acharDialogo('mac', [janelaDoMac('SecurityAgent')]).app, 'SecurityAgent');
   assert.equal(acharDialogo('mac', [janelaDoMac('CoreServicesUIAgent', 'Nova AI')]).app, 'CoreServicesUIAgent');
   assert.deepEqual(acharDialogo('mac', [janelaDoMac('Electron', '', 8)]), { titulo: '', app: 'Electron' });
+  assert.deepEqual(acharDialogo('mac', [janelaDoMac('Electron', '', 0, 420, 190)]), { titulo: '', app: 'Electron' });
+  assert.equal(acharDialogo('mac', [janelaDoMac('Electron', '', 0, 1200, 800)]), null);
+  assert.equal(acharDialogo('mac', [janelaDoMac('Electron', 'Nova AI', 0, 420, 190)]), null);
+  assert.equal(acharDialogo('mac', [janelaDoMac('Ghostty', '', 0, 420, 190)]), null);
 });
 
 test('no Windows, conta o aviso do firewall, o UAC, o SmartScreen e a caixa de erro do Electron', () => {
@@ -45,7 +49,7 @@ test('a linha do diálogo tem o título e o app, e diz quando não há título',
 test('a listagem de janelas usa o osascript no Mac e o PowerShell no Windows, e entende o JSON', async () => {
   const chamadas = [];
   const maquinaDe = (nome, saida) => ({ nome, executar: async argv => { chamadas.push(argv); return { codigo: 0, saida, erro: '' }; } });
-  assert.deepEqual(await listarJanelas(maquinaDe('mac', '[{"app":"Dock","titulo":"","camada":20,"pid":1}]')), [{ app: 'Dock', titulo: '', camada: 20, pid: 1 }]);
+  assert.deepEqual(await listarJanelas(maquinaDe('mac', '[{"app":"Dock","titulo":"","camada":20,"largura":10,"altura":10,"pid":1}]')), [{ app: 'Dock', titulo: '', camada: 20, largura: 10, altura: 10, pid: 1 }]);
   assert.deepEqual(await listarJanelas(maquinaDe('windows', '[]')), []);
   assert.deepEqual(chamadas.map(argv => argv[0]), ['osascript', 'powershell']);
   assert.ok(chamadas[1].includes('-EncodedCommand'));

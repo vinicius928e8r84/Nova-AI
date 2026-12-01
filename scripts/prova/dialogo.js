@@ -1,13 +1,17 @@
 'use strict';
 
 const CAMADA_DO_ALERTA_NO_MAC = 8;
+const LARGURA_MAXIMA_DA_CAIXA_NO_MAC = 700;
+const ALTURA_MAXIMA_DA_CAIXA_NO_MAC = 500;
 const CLASSE_DA_CAIXA_DO_WINDOWS = '#32770';
+
+const ehCaixaSemTituloNoMac = janela => !janela.titulo && janela.largura <= LARGURA_MAXIMA_DA_CAIXA_NO_MAC && janela.altura <= ALTURA_MAXIMA_DA_CAIXA_NO_MAC;
 
 const REGRAS = {
   mac: {
     appsDoSistema: ['UserNotificationCenter', 'SecurityAgent', 'CoreServicesUIAgent', 'universalAccessAuthWarn'],
     appsDoLote: ['Electron', 'Nova AI'],
-    ehAlertaDoLote: (janela, regras) => janela.camada === CAMADA_DO_ALERTA_NO_MAC && regras.appsDoLote.includes(janela.app),
+    ehAlertaDoLote: (janela, regras) => regras.appsDoLote.includes(janela.app) && (janela.camada === CAMADA_DO_ALERTA_NO_MAC || ehCaixaSemTituloNoMac(janela)),
   },
   windows: {
     appsDoSistema: ['consent', 'smartscreen'],

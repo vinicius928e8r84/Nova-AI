@@ -3,7 +3,7 @@
 const LISTA_DO_MAC = [
   "ObjC.import('CoreGraphics');",
   'const janelas = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly, 0)));',
-  'JSON.stringify(janelas.map(j => ({ app: j.kCGWindowOwnerName || "", titulo: j.kCGWindowName || "", camada: j.kCGWindowLayer, pid: j.kCGWindowOwnerPID })));',
+  'JSON.stringify(janelas.map(j => ({ app: j.kCGWindowOwnerName || "", titulo: j.kCGWindowName || "", camada: j.kCGWindowLayer, largura: j.kCGWindowBounds.Width, altura: j.kCGWindowBounds.Height, pid: j.kCGWindowOwnerPID })));',
 ].join('\n');
 
 const LISTA_DO_WINDOWS = [
