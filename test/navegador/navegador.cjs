@@ -16,13 +16,19 @@ function criarExecutavel(raiz, ...partes) {
   return arquivo;
 }
 
+function restaurarVariavel(nome, valor) {
+  if (valor === undefined) delete process.env[nome]; else process.env[nome] = valor;
+}
+
 function carregar({ resources, userData, home }) {
   const originalLoad = Module._load;
   const originalHome = process.env.HOME;
+  const originalPerfil = process.env.USERPROFILE;
   const originalExists = fs.existsSync;
   const base = path.dirname(home);
   fs.existsSync = (p) => String(p).startsWith(base) && originalExists(p);
   process.env.HOME = home;
+  process.env.USERPROFILE = home;
   process.resourcesPath = resources;
   Module._load = function (pedido, ...resto) {
     if (pedido === 'playwright') throw new Error('sem playwright no teste');
@@ -31,7 +37,7 @@ function carregar({ resources, userData, home }) {
   };
   delete require.cache[macNativePath];
   const modulo = require(macNativePath);
-  return { modulo, restaurar() { fs.existsSync = originalExists; Module._load = originalLoad; process.env.HOME = originalHome; delete process.resourcesPath; delete require.cache[macNativePath]; } };
+  return { modulo, restaurar() { fs.existsSync = originalExists; Module._load = originalLoad; process.env.HOME = originalHome; restaurarVariavel('USERPROFILE', originalPerfil); delete process.resourcesPath; delete require.cache[macNativePath]; } };
 }
 
 test('navegador embutido em resources/browsers/<nome>/<App>.app', () => {
