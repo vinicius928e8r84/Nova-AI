@@ -86,6 +86,17 @@ async function montarPacotes(mesa, origem, saida) {
   return saida;
 }
 
+async function montarOsDois(mesa, pr, head) {
+  const { maquina } = mesa;
+  try {
+    mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(mesa, mesa.main, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
+    const doHead = await montarPacotes(mesa, { ...head, pr: pr.numero }, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
+    return { main: mesa.debsDaMain, head: doHead };
+  } catch (erro) {
+    return { erro };
+  }
+}
+
 async function itensDoIphone({ mesa, pr, head, evidencia }) {
   const nomes = pacotesTocados(pr.arquivos);
   if (!nomes.length) return [];
@@ -93,9 +104,9 @@ async function itensDoIphone({ mesa, pr, head, evidencia }) {
   const motivo = iphone.reservaPendente ? 'existe uma restauração do iPhone pendente' : iphone.motivo;
   if (motivo) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: motivo }];
   const { maquina } = mesa;
-  mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(mesa, mesa.main, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
-  const debsDoHead = await montarPacotes(mesa, { ...head, pr: pr.numero }, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
-  const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs: { main: mesa.debsDaMain, head: debsDoHead }, evidencia };
+  const debs = await montarOsDois(mesa, pr, head);
+  if (debs.erro) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'falhou', detalhe: `a montagem dos pacotes falhou: ${debs.erro.message}` }];
+  const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs, evidencia };
   iphone.reservaPendente = true;
   const itens = await provarOIphone(contexto, nomes);
   iphone.reservaPendente = itens.some(item => item.reservaPendente);

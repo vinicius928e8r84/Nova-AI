@@ -7,7 +7,7 @@ const path = require('path');
 const { executarOLote } = require('../lote');
 const { criarMaquina } = require('../maquina');
 const { criarPacotesNoWsl } = require('../pacotes-no-wsl');
-const { corpoSemRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
+const { corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
@@ -45,7 +45,7 @@ test('a máquina windows monta os pacotes no WSL e o mac não', () => {
   assert.equal(criarMaquina('mac', { rodarProcesso: async () => pronto, iniciar: () => null }).pacotes, undefined);
 });
 
-function montarOLoteDoPc() {
+function montarOLoteDoPc(roteiro = '') {
   const montagens = [];
   const limpezas = [];
   const pacotes = {
@@ -53,7 +53,7 @@ function montarOLoteDoPc() {
     limpar: async () => { limpezas.push(1); },
   };
   const { gh } = criarGhFalso([prAberta(12, 'c', corpoSemRoteiro)], { 12: ['iphone/proxy/tool/main.m'] });
-  const maquina = criarMaquinaFalsa({ commitDe: pasta => (/pr-12/.test(pasta) ? sha('c') : sha('0')) });
+  const maquina = criarMaquinaFalsa({ commitDe: pasta => (/pr-12/.test(pasta) ? sha('c') : sha('0')), roteiroDe: () => roteiro });
   Object.assign(maquina, { nome: 'windows', pacotes, caminho: path.posix });
   const reservas = pastaTemporaria();
   const senha = path.join(reservas, 'senha');
@@ -83,6 +83,17 @@ test('lote windows: se a montagem no WSL falha, o item do iPhone falha com o mot
   assert.match(linhas[0].faltou.join(' ') + linhas[0].estados.windows, /FALHOU/);
   assert.equal(limpezas.length, 2);
   assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
+});
+
+test('lote windows: a montagem no WSL falhando não derruba os itens do roteiro da PR nem diz que o head não tem roteiro', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'windows');
+  const { dependencias, maquina, senha } = montarOLoteDoPc(roteiro);
+  maquina.pacotes.montar = async () => { throw new Error('montar os pacotes no WSL saiu com 1: falta o SDK do iOS 16.5'); };
+  const { linhas } = await executarOLote({ plataforma: 'windows', so: [], publicar: false, semIphone: false, refazer: false, senhaIphone: senha }, dependencias);
+  assert.doesNotMatch(linhas[0].faltou.join(' '), /arquivo do roteiro/);
+  assert.match(linhas[0].faltou.join(' '), /iPhone: pacotes do head: a montagem dos pacotes falhou: .*falta o SDK/);
+  assert.equal(linhas[0].estados.windows, 'FALHOU');
+  assert.ok(maquina.chamadas.some(({ argv }) => argv.includes('app/test/botao.test.js')));
 });
 
 test('lote windows com --sem-iphone não monta nada nem mexe no aparelho', async () => {
