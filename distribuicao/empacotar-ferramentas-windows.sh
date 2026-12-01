@@ -4,7 +4,7 @@ raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 destino="${1:-$raiz/app/resources/ios-tools}"
 prefixo="${MINGW_PREFIX:-/ucrt64}"
 pacotes="${MINGW_PACKAGE_PREFIX:-mingw-w64-ucrt-x86_64}"
-ferramentas=(iproxy idevice_id ideviceinfo ideviceinstaller)
+ferramentas=(iproxy idevice_id ideviceinfo ideviceinstaller idevicesetlocation)
 if [ "${NOVA_INSTALAR_PACOTES:-1}" = 1 ]; then
   pacman -S --needed --noconfirm "$pacotes-libimobiledevice" "$pacotes-libusbmuxd" "$pacotes-ideviceinstaller"
 fi

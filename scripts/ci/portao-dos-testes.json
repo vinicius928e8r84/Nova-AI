@@ -29,7 +29,12 @@
         "test/cam-live/controles-independentes.test.cjs",
         "test/cam-live/harness.test.js",
         "test/cam-live/harness-usb.test.js",
-        "test/iphone/teste-geo.cjs"
+        "test/iphone/teste-geo.cjs",
+        "test/cam-live/iphone-media.cjs",
+        "test/iphone/relay.cjs",
+        "test/foto-em-video/teste-motor-local.cjs",
+        "test/foto-em-video/teste-movimento.cjs",
+        "test/navegador/navegador.cjs"
       ]
     },
     {
@@ -51,31 +56,6 @@
     }
   ],
   "fora": [
-    {
-      "arquivos": ["test/cam-live/iphone-media.cjs"],
-      "motivo": "pede um Mac: dois dos três casos chamam o ffmpeg do app instalado em /Applications/Nova AI Mac.app",
-      "issue": 260
-    },
-    {
-      "arquivos": ["test/iphone/relay.cjs"],
-      "motivo": "está quebrado: espera a porta 18999, mas ios-camera.serve() escolhe a porta e o teste fica pendurado",
-      "issue": 261
-    },
-    {
-      "arquivos": ["test/foto-em-video/teste-motor-local.cjs"],
-      "motivo": "pede um Mac: lê o serviço de process.argv[2] e usa o ffmpeg do app instalado em /Applications/Nova AI Mac.app",
-      "issue": 262
-    },
-    {
-      "arquivos": ["test/foto-em-video/teste-movimento.cjs"],
-      "motivo": "pede um Mac: lê o serviço de process.argv[2] e usa o ffmpeg do app instalado em /Applications/Nova AI Mac.app",
-      "issue": 263
-    },
-    {
-      "arquivos": ["test/navegador/navegador.cjs"],
-      "motivo": "falha no Windows (medido no ticket 180); passa no Linux, e quem decide se ele entra num grupo é o dono",
-      "issue": 264
-    },
     {
       "arquivos": ["test/cam-live/rtmp-e2e.js", "test/cam-live/rtmp-audio-e2e.js"],
       "motivo": "mede e imprime (ffprobe, volume), sem nenhuma afirmação; precisa de ffmpeg com libx264, ffprobe e da porta fixa 19350"

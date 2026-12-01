@@ -4,6 +4,7 @@ const { executarOuFalhar } = require('./processo');
 const { git, usarOsArquivos } = require('./arquivos-da-maquina');
 
 const AMBIENTE_DO_NPM = { YOUTUBE_DL_SKIP_PYTHON_CHECK: '1', PUPPETEER_SKIP_DOWNLOAD: '1' };
+const NODE_MINIMO_NO_MAC = 24;
 const CAMINHO_DO_ELETRON = 'node_modules/electron';
 
 async function repararEletronNoMac(maquina, pasta) {
@@ -24,6 +25,12 @@ async function garantirOEletron(maquina, app) {
 async function instalarDependencias(maquina, app) {
   await executarOuFalhar(maquina, ['npm', 'ci', '--no-audit', '--no-fund'], { cwd: app, env: AMBIENTE_DO_NPM, tempo: 1800000 });
   await garantirOEletron(maquina, app);
+}
+
+async function versaoDoNode(maquina) {
+  const versao = (await executarOuFalhar(maquina, ['node', '-p', 'process.versions.node'])).saida.trim();
+  if (maquina.nome === 'mac' && Number(versao.split('.')[0]) < NODE_MINIMO_NO_MAC) throw new Error(`o node da máquina é o ${versao}; o lote pede o ${NODE_MINIMO_NO_MAC} ou mais, o mesmo do CI`);
+  return versao;
 }
 
 async function montarAMain(maquina, { url, raiz }) {
@@ -52,4 +59,4 @@ async function montarOHead(maquina, main, pr) {
   return { pasta, app, commit: achado };
 }
 
-module.exports = { instalarDependencias, montarAMain, montarOHead };
+module.exports = { instalarDependencias, montarAMain, montarOHead, versaoDoNode };

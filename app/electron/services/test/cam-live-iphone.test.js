@@ -674,21 +674,20 @@ test('setCameraEnabled: liga o transporte antes de gravar, só fecha se ninguém
   await viva.servico.stop();
 });
 
-test('ensureTransport: já existente não refaz; libera a porta, pausa o heartbeat e escreve observe na câmera', async () => {
+test('ensureTransport: já existente não refaz; pausa o heartbeat e escreve observe na câmera', async () => {
   const { servico, celular } = montar();
   const chamadas = [];
   const camera = {
-    liberarPortaCamera: async () => chamadas.push('liberar'),
     suspenderHeartbeatLocal: () => { chamadas.push('suspender'); throw new Error('ignorado'); },
     writeControl: async (config) => { chamadas.push(['controle', config]); throw new Error('ignorado'); },
   };
   celular.iosCamera = () => camera;
   await servico.ensureTransport();
-  assert.deepStrictEqual(chamadas, ['liberar', 'suspender', ['controle', { mode: 'observe' }]]);
+  assert.deepStrictEqual(chamadas, ['suspender', ['controle', { mode: 'observe' }]]);
   const midia = servico.media;
   await servico.ensureTransport();
   assert.strictEqual(servico.media, midia);
-  assert.strictEqual(chamadas.length, 3);
+  assert.strictEqual(chamadas.length, 2);
   await servico.closeTransport();
 });
 
@@ -709,35 +708,23 @@ test('mediaEndpoint, stats e snapshot', async () => {
   }
 });
 
-test('ensureTransport: sem câmera, ou com uma que só libera a porta, abre o transporte sem escrever nada', async () => {
+test('ensureTransport: sem câmera, ou com uma que não tem o que chamar, abre o transporte sem escrever nada', async () => {
   const semCamera = montar();
   await semCamera.servico.ensureTransport();
   assert.notStrictEqual(semCamera.servico.media, null);
   await semCamera.servico.closeTransport();
 
-  const soLibera = montar();
-  const chamadas = [];
-  soLibera.celular.iosCamera = () => ({ liberarPortaCamera: async () => chamadas.push('liberar') });
-  await soLibera.servico.ensureTransport();
-  assert.deepStrictEqual(chamadas, ['liberar']);
-  assert.notStrictEqual(soLibera.servico.media, null);
-  await soLibera.servico.closeTransport();
-});
-
-test('ensureTransport: a câmera que não libera a porta derruba a preparação antes de abrir qualquer transporte', async () => {
-  const { servico, celular, lancamentos } = montar();
-  celular.iosCamera = () => ({ liberarPortaCamera: async () => { throw new Error('porta presa'); } });
-  await assert.rejects(servico.ensureTransport(), { message: 'porta presa' });
-  assert.deepStrictEqual([servico.media, lancamentos.length], [undefined, 0]);
-  celular.iosCamera = () => ({});
-  await assert.rejects(servico.ensureTransport(), TypeError);
-  assert.deepStrictEqual([servico.media, lancamentos.length], [undefined, 0]);
+  const semMetodos = montar();
+  semMetodos.celular.iosCamera = () => ({});
+  await semMetodos.servico.ensureTransport();
+  assert.notStrictEqual(semMetodos.servico.media, null);
+  await semMetodos.servico.closeTransport();
 });
 
 test('stop: devolve a câmera ao modo observe uma vez, e a que falha, some ou nem responde não impede o encerramento', async () => {
   const gravadora = montar();
   const gravacoes = [];
-  gravadora.celular.iosCamera = () => ({ liberarPortaCamera: async () => {}, writeControl: async (config) => gravacoes.push(config) });
+  gravadora.celular.iosCamera = () => ({ writeControl: async (config) => gravacoes.push(config) });
   await gravadora.servico.start();
   const antes = gravacoes.length;
   assert.deepStrictEqual(await gravadora.servico.stop(), { ok: true });

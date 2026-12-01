@@ -261,7 +261,7 @@ test('em desenvolvimento o renderizador que caiu recarrega o Vite', async (t) =>
 
 const CONTROLADORES = [
   ['ytdlp', 'ytdlpManager'],
-  ['camera-virtual', 'virtualCamInjector'],
+  ['camera-virtual', 'globalSpoofService'],
   ['enxame', 'agentSwarmController'],
   ['humano', 'novaHumanController'],
   ['antigravity', 'antigravityController'],

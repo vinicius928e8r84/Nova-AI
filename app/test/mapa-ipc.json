@@ -9,7 +9,7 @@
     "app/electron/main.config.js": 31,
     "app/electron/main.dados.js": 27,
     "app/electron/main.mensageria.js": 21,
-    "app/electron/main.midia.js": 14,
+    "app/electron/main.midia.js": 12,
     "app/electron/main.sistema.js": 16,
     "app/electron/main.teclado.js": 3,
     "app/electron/main.voz.js": 1,
@@ -19,7 +19,7 @@
     "app/electron/services/cam-live-service.js": 11,
     "app/electron/services/idioma-ipc.js": 5,
     "app/electron/services/inventory-manager.js": 33,
-    "total": 342
+    "total": 340
   },
   "canais": [
     "handle antigravity:cancel",
@@ -336,7 +336,6 @@
     "handle trigger-swarm-log",
     "handle trigger-swarm-status",
     "handle virtual-cam:control",
-    "handle virtual-cam:spoof-registry",
     "handle virtual-cam:update-regional",
     "handle virtual-cam:update-transform",
     "handle wakeword:start",
@@ -362,8 +361,7 @@
     "on retry-human-download",
     "on rtmp:video-chunk",
     "on studio:open",
-    "on trigger-system-log",
-    "on virtual-cam:stream-chunk"
+    "on trigger-system-log"
   ],
   "registrados": {
     "app/electron/main.agentes.js": [
@@ -580,13 +578,11 @@
       "handle screen-recorder:save",
       "handle take-screenshot",
       "handle virtual-cam:control",
-      "handle virtual-cam:spoof-registry",
       "handle virtual-cam:update-regional",
       "handle virtual-cam:update-transform",
       "on get-stealth-preload-path",
       "on get-webview-bridge-path",
-      "on rtmp:video-chunk",
-      "on virtual-cam:stream-chunk"
+      "on rtmp:video-chunk"
     ],
     "app/electron/main.sistema.js": [
       "handle clipboard-read",
@@ -1038,9 +1034,7 @@
       "screen-recorder:get-sources",
       "screen-recorder:save",
       "trigger-swarm",
-      "virtual-cam:control",
-      "virtual-cam:spoof-registry",
-      "virtual-cam:stream-chunk"
+      "virtual-cam:control"
     ]
   },
   "semConsumidorLiteral": [

@@ -82,7 +82,6 @@ class CamLiveIphone {
     await this._abrirTransporte();
   }
   async _prepararCamera(camera) {
-    await camera?.liberarPortaCamera();
     await ignorandoFalha(() => camera?.suspenderHeartbeatLocal?.());
     await ignorandoFalha(() => camera?.writeControl?.({ mode: 'observe' }));
   }

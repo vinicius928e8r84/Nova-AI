@@ -45,7 +45,6 @@ function setup({ semCelular = false } = {}) {
   const camera = new IosCamera(mobile);
   camera.ssh = async () => JSON.stringify(ready);
   camera.writeControl = async config => { writes.push(config.mode); };
-  camera.liberarPortaCamera = async () => {};
   const currentFrame = async () => {
     const response = await fetch('http://127.0.0.1:' + live.media.server.address().port + live.media.framePath);
     assert.equal(response.status, 200);

@@ -8,7 +8,7 @@ const { aspas, rodar } = require('./processo');
 const NOME_DE_VARIAVEL = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SERVIDOR_DO_MAC = 'fm-mac';
 const TRAVA_DO_MAC = '/tmp/fm-mac.lock';
-const ESPERA_DA_TRAVA = 600;
+const ESPERA_DA_TRAVA = 3600;
 
 function comandoRemoto(argv, { cwd, env = {} }) {
   const atribuicoes = Object.entries(env).map(([nome, valor]) => {
@@ -81,7 +81,7 @@ function rodarNoWindows(rodarProcesso, ambiente, argv, opcoes) {
   return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo });
 }
 
-function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env }) {
+function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env, perfilDoUsuario = () => os.userInfo().homedir }) {
   const arquivoDaTrava = path.join(os.tmpdir(), 'iphone8-pc.lock');
   let descritor = null;
   return {
@@ -100,7 +100,7 @@ function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, 
       fs.rmSync(arquivoDaTrava, { force: true });
       descritor = null;
     },
-    dadosDoDono: () => path.win32.join(ambiente.APPDATA || '', 'nova_dsktp'),
+    dadosDoDono: () => path.win32.join(perfilDoUsuario(), 'AppData', 'Roaming', 'nova_dsktp'),
     ambienteIsolado: pasta => ({ USERPROFILE: `${pasta}\\casa`, APPDATA: `${pasta}\\casa\\AppData\\Roaming`, LOCALAPPDATA: `${pasta}\\casa\\AppData\\Local`, TEMP: `${pasta}\\tmp`, TMP: `${pasta}\\tmp` }),
     iphone: { porta: 2223, identidade: '.ssh/id_ed25519_iphone8', conhecidos: '.ssh/known_hosts_iphone8', sudo: '.config/iphone8-sudo' },
   };

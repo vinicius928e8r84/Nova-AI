@@ -1,6 +1,7 @@
 'use strict';
 
 const { faltaDaProva } = require('../regras/registro-da-pr');
+const { provaEscritaPeloLote } = require('./nota-da-prova');
 const { plataformasJaProvadas } = require('./roteiro-da-pr');
 
 const CAMPOS = 'number,title,headRefOid,body,isDraft,isCrossRepository,baseRefName';
@@ -28,9 +29,14 @@ function descrever(pr, arquivos) {
   };
 }
 
-async function acharPendentes(gh, { so = [] } = {}) {
+function temProvaValida(pr, { so, refazer }) {
+  if (faltaDaProva(pr.body, pr.headRefOid)) return false;
+  return !refazer || (provaEscritaPeloLote(pr.body) && !so.includes(pr.number));
+}
+
+async function acharPendentes(gh, { so = [], refazer = false } = {}) {
   const abertas = (await listarAbertas(gh)).filter(pr => !pr.isDraft && pr.baseRefName === 'main');
-  const comProva = abertas.filter(pr => !faltaDaProva(pr.body, pr.headRefOid)).map(pr => pr.number);
+  const comProva = abertas.filter(pr => temProvaValida(pr, { so, refazer })).map(pr => pr.number);
   const esperando = abertas.filter(pr => !comProva.includes(pr.number)).filter(pr => !so.length || so.includes(pr.number));
   const pendentes = [];
   for (const pr of esperando) pendentes.push(descrever(pr, await arquivosDa(gh, pr.number)));

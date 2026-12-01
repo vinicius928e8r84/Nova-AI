@@ -1,35 +1,65 @@
-const { execFileSync, spawnSync } = require('child_process');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const os = require('os');
 const fs = require('fs');
-const FF = '/Applications/Nova AI Mac.app/Contents/Resources/bin/ffmpeg';
-const S = require(process.argv[2]);
-const svc = new S({ getPath: () => '/tmp' });
+const { execFileSync, spawnSync } = require('child_process');
+const toolPaths = require('../../app/electron/services/tool-paths');
 
-const mk = (out, args) => { execFileSync(FF, ['-y', ...args, out], { stdio: 'ignore' }); return out; };
-const imgs = {
-  'jpg-retrato': mk('/tmp/mv-foto.jpg', ['-f','lavfi','-i','testsrc2=size=3024x4032:duration=1','-frames:v','1','-q:v','2']),
-  'png-paisagem': mk('/tmp/mv-img.png', ['-f','lavfi','-i','testsrc2=size=4000x3000:duration=1','-frames:v','1']),
-  'jpg-pequeno': mk('/tmp/mv-peq.jpg', ['-f','lavfi','-i','testsrc2=size=800x600:duration=1','-frames:v','1','-q:v','2']),
-  'jpg-12mp': mk('/tmp/mv-12mp.jpg', ['-f','lavfi','-i','testsrc2=size=4032x3024:duration=1','-frames:v','1','-q:v','3']),
-};
-try { execFileSync('sips', ['-s','format','webp','/tmp/mv-img.png','--out','/tmp/mv-img.webp'], { stdio: 'ignore' }); imgs['webp'] = '/tmp/mv-img.webp'; } catch {}
+const SERVICE = path.resolve(process.argv[2] || path.join(__dirname, '../../app/electron/services/kling-video-service.js'));
+const FFMPEG = process.env.NOVA_FFMPEG || toolPaths.ffmpeg();
+const LIMITE_DO_FFMPEG = 120000;
+const PRESETS = ['zoom', 'pan_right', 'pan_left', 'zoom_out', 'orbit'];
+const LIMITE_DO_PSNR = 40;
 
-const psnr = (a, b) => { const r = spawnSync(FF, ['-i', a, '-i', b, '-filter_complex', 'psnr', '-f', 'null', '-'], { encoding: 'utf8' }); const m = (r.stderr || '').match(/average:([0-9.inf]+)/); return m ? parseFloat(m[1]) : Infinity; };
+const rodarFfmpeg = (args) => execFileSync(FFMPEG, ['-y', ...args], { stdio: 'ignore', timeout: LIMITE_DO_FFMPEG });
 
-(async () => {
-  let fail = 0, total = 0;
-  for (const preset of ['zoom', 'pan_right', 'pan_left', 'zoom_out', 'orbit']) {
-    for (const [label, img] of Object.entries(imgs)) {
-      total++;
-      const r = await svc.convertPictureToVideo({ imagePath: img, prompt: 't', duration: 10, aspectRatio: '9:16', motionPreset: preset, apiKey: '', onProgress: () => {} });
-      execFileSync(FF, ['-y','-i', r.videoPath, '-ss','1','-frames:v','1', '/tmp/mv-f1.png'], { stdio: 'ignore' });
-      execFileSync(FF, ['-y','-i', r.videoPath, '-ss','8','-frames:v','1', '/tmp/mv-f8.png'], { stdio: 'ignore' });
-      const p = psnr('/tmp/mv-f1.png', '/tmp/mv-f8.png');
-      const moving = p < 40;
-      if (!moving) fail++;
-      console.log(`${preset.padEnd(9)} ${label.padEnd(13)} PSNR=${p.toFixed(1).padStart(7)} ${moving ? 'MOVE' : '*** PARADO ***'}`);
-      fs.rmSync(r.videoPath, { force: true });
+function psnrEntre(a, b) {
+  const r = spawnSync(FFMPEG, ['-i', a, '-i', b, '-filter_complex', 'psnr', '-f', 'null', '-'], { encoding: 'utf8', timeout: LIMITE_DO_FFMPEG });
+  const m = (r.stderr || '').match(/average:([0-9.inf]+)/);
+  return m ? parseFloat(m[1]) : Infinity;
+}
+
+function criarImagens(pasta) {
+  const imagem = (nome, tamanho, extras) => {
+    const saida = path.join(pasta, nome);
+    rodarFfmpeg(['-f', 'lavfi', '-i', `testsrc2=size=${tamanho}:duration=1`, '-frames:v', '1', ...extras, saida]);
+    return saida;
+  };
+  const imagens = {
+    'jpg-retrato': imagem('foto.jpg', '3024x4032', ['-q:v', '2']),
+    'png-paisagem': imagem('img.png', '4000x3000', []),
+    'jpg-pequeno': imagem('peq.jpg', '800x600', ['-q:v', '2']),
+    'jpg-12mp': imagem('12mp.jpg', '4032x3024', ['-q:v', '3']),
+  };
+  const webp = path.join(pasta, 'img.webp');
+  const convertido = spawnSync('sips', ['-s', 'format', 'webp', imagens['png-paisagem'], '--out', webp], { stdio: 'ignore', timeout: LIMITE_DO_FFMPEG });
+  if (convertido.status === 0) imagens.webp = webp;
+  return imagens;
+}
+
+test('motor local do Kling: todo preset move a imagem entre 1 s e 8 s', { timeout: 600000 }, async () => {
+  assert.ok(FFMPEG, 'ffmpeg não encontrado: ponha no PATH ou aponte NOVA_FFMPEG');
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'kling-movimento-'));
+  try {
+    const KlingVideoService = require(SERVICE);
+    const svc = new KlingVideoService({ getPath: () => base });
+    svc.ffmpegPath = FFMPEG;
+    svc._getExportDir = () => base;
+    const imagens = criarImagens(base);
+    const parados = [];
+    for (const preset of PRESETS) {
+      for (const [rotulo, imagePath] of Object.entries(imagens)) {
+        const r = await svc.convertPictureToVideo({ imagePath, prompt: 't', duration: 10, aspectRatio: '9:16', motionPreset: preset, apiKey: '', onProgress: () => {} });
+        rodarFfmpeg(['-i', r.videoPath, '-ss', '1', '-frames:v', '1', path.join(base, 'f1.png')]);
+        rodarFfmpeg(['-i', r.videoPath, '-ss', '8', '-frames:v', '1', path.join(base, 'f8.png')]);
+        const psnr = psnrEntre(path.join(base, 'f1.png'), path.join(base, 'f8.png'));
+        if (psnr >= LIMITE_DO_PSNR) parados.push(`${preset} ${rotulo} PSNR=${psnr}`);
+        fs.rmSync(r.videoPath, { force: true });
+      }
     }
+    assert.deepEqual(parados, []);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
   }
-  console.log(fail === 0 ? `\nTODOS OS ${total} TESTES COM MOVIMENTO` : `\n${fail}/${total} FALHARAM`);
-  process.exit(fail ? 1 : 0);
-})();
+});

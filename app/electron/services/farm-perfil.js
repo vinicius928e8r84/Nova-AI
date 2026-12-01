@@ -141,6 +141,12 @@ function completarHardwareGrafico(perfil, plataforma) {
   perfil.webglRenderer = renderer;
 }
 
+function hardwareFixoDaPlataforma(plataforma) {
+  const hardware = daTabela(HARDWARE_POR_PLATAFORMA, plataforma, HARDWARE_DO_WINDOWS);
+  const { vendor, renderer } = hardware.placas[0];
+  return { platformStr: hardware.platformStr, webglVendor: vendor, webglRenderer: renderer };
+}
+
 function completarNomeDoDispositivo(perfil) {
   if (perfil.deviceName && perfil.deviceName !== NOME_ANTIGO_DO_DISPOSITIVO) return;
   const sufixo = Math.random().toString(36).substring(2, 9).toUpperCase();
@@ -278,6 +284,7 @@ function perfilAdicionado(numero, nome, navegador, indiceDoUserAgent) {
 
 module.exports = {
   completarEspecificacoes,
+  hardwareFixoDaPlataforma,
   tamanhoDaJanela,
   ehCelular,
   idiomaDoPais,
