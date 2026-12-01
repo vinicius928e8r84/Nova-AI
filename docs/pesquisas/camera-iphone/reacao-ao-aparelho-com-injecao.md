@@ -9,7 +9,7 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com variantes só 
 - **Os pedidos chegam ao aparelho de verdade com a injeção ligada.** Dos dez métodos do dispositivo da câmera que a variante observa, nove foram chamados (o foco manual a Câmera não usa), todos devolveram sucesso e, para foco, exposição e flash, com os mesmos argumentos da injeção desligada. A lanterna só foi medida com a injeção ligada.
 - **Nenhum pedido derrubou a injeção.** Em toques de foco, toque longo (trava), barra de exposição, três modos de flash em foto e lanterna em vídeo, e em 4 trocas frontal/traseira e 4 trocas 1x/2x, o estado da ponte ficou sem marca de falha, sem limite de contextos, sem falha de commit e com o mesmo processo do serviço de mídia.
 - **Lanterna**: o pedido de ligar chega e o `torchLevel` do dispositivo vai a 1; a imagem do Mac não reage. O LED não foi visto, só o estado do dispositivo.
-- **Flash da foto**: o pedido chega, mas **o modo automático não dispara** (o dispositivo não avalia a cena, `isFlashScene` fica "NO") e **a foto salva com flash ligado traz `Flash` = 0** em vez de 9 (disparou).
+- **Flash da foto**: o pedido chega, mas **o modo automático não dispara** (o dispositivo não avalia a cena, `isFlashScene` fica "NO") e **a foto salva com flash ligado traz `Flash` = 0** (0 = não disparou; a frontal desligada traz 9, disparou).
 - **Foco e exposição**: cada toque vira três chamadas (foco, exposição, viés de exposição); a barra de exposição vira cerca de 16 chamadas de viés. O que o app mostra de volta (quadrado de foco, `isAdjustingFocus`) não foi medido.
 - **Safari**: não oferece lanterna, zoom nem balanço de branco; `applyConstraints` com lanterna e zoom resolve sem erro e sem efeito, com a injeção desligada e ligada.
 - **Troca**: 4 ciclos frontal/traseira não derrubaram nada; a frontal abre com 1 contexto e a traseira com 2. Os contadores não se mexem com 1x/2x. O que **falha** é a foto e o vídeo na frontal com a injeção ligada (pesquisa dos dados da foto e do vídeo), e o sistema registrou uma vez "Timed out waiting for the capture graph to stop" na gravação frontal.
@@ -54,8 +54,8 @@ Câmera, traseira. Foco, exposição e flash foram medidos com a injeção desli
 
 | Modo | Desligada | Ligada |
 |---|---|---|
-| Sim | 9 (disparou) | 0 |
-| Automático (sala escura) | 9 (disparou) | 16 |
+| Sim | não medido (EXIF dessas fotos não foi guardado); o pedido indica disparo: `captureFlags` 0, `captureType` 2 | 0 |
+| Automático (sala escura) | não medido (EXIF dessas fotos não foi guardado); o pedido indica disparo: `isFlashScene` "YES", `captureFlags` 0, `captureType` 2 | 16 |
 | Não | 16 | 16 |
 
 Frontal, desligada: flash Sim deu `Flash` 9 e Não deu 16, com o mesmo modo de flash nas chamadas (1 e 0). Frontal ligada não foi medida para flash (a foto frontal não salva com a injeção).
