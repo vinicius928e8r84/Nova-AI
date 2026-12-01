@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const { diferencas, pacotesTocados, preverificar, provarOIphone } = require('../prova-do-iphone');
-const { IMPRESSAO } = require('../scripts-do-aparelho');
+const { GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO } = require('../scripts-do-aparelho');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
@@ -28,7 +28,8 @@ const respostaDoProxy = ({ estado, respostaDoHead }, argv) => ({ ...comSaida(`re
 const springBoardDoFalso = ({ estado }) => comSaida(`${estado.pid} /System/Library/CoreServices/SpringBoard.app/SpringBoard\n`);
 
 const RESPONDEDORES = [
-  [argv => argv[2] === IMPRESSAO, ({ estado }) => comSaida(`versao ${estado.versao}\n`)],
+  [argv => argv[2] === IMPRESSAO, ({ estado }) => comSaida(estado.versao === 'ausente' ? 'pacote ausente com.aquiles.novaproxy\n' : `versao ${estado.versao}\n`)],
+  [argv => argv[0] === '/var/jb/usr/bin/dpkg' && argv[1] === '-P', ({ estado }, argv) => { estado.remocoes.push(argv[2]); estado.versao = 'ausente'; return pronto; }],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg', (contexto, argv) => instalarNoFalso(contexto, argv[2])],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg-deb', (_, argv) => comSaida(`v-${versaoDoCaminho(argv[2])}\n`)],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg-query', ({ estado }) => comSaida(`v-${estado.versao.replace('antes', 'anterior')}\n`)],
@@ -37,8 +38,8 @@ const RESPONDEDORES = [
   [argv => argv[0] === '/var/jb/usr/bin/novaproxy', respostaDoProxy],
 ];
 
-function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false } = {}) {
-  const contexto = { estado: { versao: 'antes', pid: 100, instalacoes: [] }, respostaDoHead, falhaNoHead };
+function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false, ausente = false } = {}) {
+  const contexto = { estado: { versao: ausente ? 'ausente' : 'antes', pid: 100, instalacoes: [], remocoes: [] }, respostaDoHead, falhaNoHead };
   const chamadas = [];
   const ssh = async (argv, opcoes = {}) => {
     chamadas.push({ argv, opcoes });
@@ -94,6 +95,34 @@ test('provarOIphone: instala a main e o head, compara, respring e devolve o esta
   assert.deepEqual(estado.instalacoes.map(remoto => path.posix.basename(remoto)), ['proxy-main.deb', 'proxy-head.deb', 'com.aquiles.novaproxy-anterior.deb']);
   assert.equal(estado.versao, 'antes');
   assert.equal(estado.pid, 101);
+});
+
+test('provarOIphone: aparelho sem o pacote instalado (iPhone limpo): não guarda .deb, prova main e head e volta removendo o pacote', async () => {
+  const { aparelho, estado, chamadas } = criarAparelhoFalso({ ausente: true });
+  const contexto = criarContexto(aparelho);
+  const itens = await provarOIphone(contexto, ['proxy']);
+  assert.deepEqual(itens.map(item => [item.nome, item.estado]), [
+    ['iPhone proxy: o pacote do head instala e os comandos respondem igual à main', 'passou'],
+    ['iPhone: o respring volta com o head instalado', 'passou'],
+    ['iPhone proxy: volta ao estado anterior', 'passou'],
+  ]);
+  assert.match(itens[2].detalhe, /o pacote não estava instalado: foi removido/);
+  assert.deepEqual(estado.instalacoes.map(remoto => path.posix.basename(remoto)), ['proxy-main.deb', 'proxy-head.deb']);
+  assert.deepEqual(estado.remocoes, ['com.aquiles.novaproxy']);
+  assert.equal(estado.versao, 'ausente');
+  assert.deepEqual(contexto.guardados, []);
+  assert.ok(chamadas.some(({ argv }) => argv[2] === GUARDAR_SO_A_CONFIGURACAO));
+  assert.ok(!chamadas.some(({ argv }) => argv[2] === GUARDAR));
+});
+
+test('provarOIphone: se a remoção do pacote que não existia antes falha, o item falha e a reserva fica no aparelho', async () => {
+  const { aparelho } = criarAparelhoFalso({ ausente: true });
+  const ssh = aparelho.ssh;
+  aparelho.ssh = async (argv, opcoes) => (argv[1] === '-P' ? { codigo: 1, saida: '', erro: 'dpkg: erro' } : ssh(argv, opcoes));
+  const itens = await provarOIphone(criarContexto(aparelho), ['proxy']);
+  assert.equal(itens.at(-1).estado, 'falhou');
+  assert.equal(itens.at(-1).reservaPendente, true);
+  assert.match(itens.at(-1).detalhe, /devolver proxy saiu com 1/);
 });
 
 test('provarOIphone: comando que responde diferente no head reprova o pacote e ainda devolve o aparelho', async () => {

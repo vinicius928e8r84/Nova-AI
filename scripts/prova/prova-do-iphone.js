@@ -1,7 +1,7 @@
 'use strict';
 
 const PACOTES = require('./pacotes-do-iphone.json');
-const { DEVOLVER_A_CONFIGURACAO, GUARDAR, IMPRESSAO, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
+const { DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
 
 const TENTATIVAS_DO_RESPRING = 20;
 const ESPERA_DO_RESPRING = 3000;
@@ -27,10 +27,17 @@ async function exigir(passo, resposta) {
 
 const impressaoDe = async (aparelho, nome) => (await exigir(`impressão de ${nome}`, await aparelho.ssh(['sh', '-c', IMPRESSAO, 'sh', PACOTES[nome].pacote, PACOTES[nome].configuracao || ''], { sudo: true }))).saida;
 
+async function guardarSemPacote(aparelho, nome, impressao) {
+  const { pacote, configuracao } = PACOTES[nome];
+  await exigir(`guardar a configuração de ${nome}`, await aparelho.ssh(['sh', '-c', GUARDAR_SO_A_CONFIGURACAO, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
+  return { nome, impressao, ausente: true };
+}
+
 async function guardar(contexto, nome) {
   const { aparelho, maquina, pasta } = contexto;
   const { pacote, configuracao } = PACOTES[nome];
   const impressao = await impressaoDe(aparelho, nome);
+  if (PACOTE_AUSENTE.test(impressao)) return guardarSemPacote(aparelho, nome, impressao);
   await exigir(`guardar ${nome}`, await aparelho.ssh(['sh', '-c', GUARDAR, 'sh', pacote, aparelho.pasta, configuracao || ''], { sudo: true }));
   const debNoAparelho = `${aparelho.pasta}/${pacote}-anterior.deb`;
   const naMaquina = maquina.caminho.join(pasta, `${nome}-anterior.deb`);
@@ -134,11 +141,12 @@ async function devolver(contexto, guardado) {
   const { aparelho } = contexto;
   const nome = `iPhone ${guardado.nome}: volta ao estado anterior`;
   try {
-    await exigir(`devolver ${guardado.nome}`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', guardado.debNoAparelho], { sudo: true }));
+    const volta = guardado.ausente ? ['-P', PACOTES[guardado.nome].pacote] : ['-i', guardado.debNoAparelho];
+    await exigir(`devolver ${guardado.nome}`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', ...volta], { sudo: true }));
     await devolverAConfiguracao(aparelho, guardado.nome);
     const depois = await impressaoDe(aparelho, guardado.nome);
     if (depois !== guardado.impressao) throw new Error('a impressão do pacote difere da de antes');
-    return item(nome, 'passou', 'versão, arquivos, configuração, chaves autorizadas e helper iguais aos de antes');
+    return item(nome, 'passou', guardado.ausente ? 'o pacote não estava instalado: foi removido, e a configuração, as chaves autorizadas e o helper ficaram iguais aos de antes' : 'versão, arquivos, configuração, chaves autorizadas e helper iguais aos de antes');
   } catch (erro) {
     return item(nome, 'falhou', `${erro.message}; reserva mantida no iPhone`, { reservaPendente: true });
   }
