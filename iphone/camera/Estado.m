@@ -86,6 +86,7 @@ static NSDictionary *estadoDaConcessao(void) {
         @"continuous":@(g_continuous), @"targetFPS":@(g_frameRate),
         @"previewOnly":@(g_previewOnly),
         @"hooksReady":@(g_hooksReady), @"enabled":@(leaseValid()), @"faulted":@(g_faulted),
+        @"faultedGraphs":@(g_grafosComFalha.count), @"faultsCleared":@(g_faultsCleared),
         @"expiresAt":@(g_expires)
     };
 }

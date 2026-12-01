@@ -237,6 +237,25 @@ static void commitComExcecao(void) {
     conferir(@"commit: sem ponteiro de erro guarda só a razão", [g_lastCommitError isEqual:@"NomeFalso: razao falsa"] && g_faulted);
 }
 
+static void commitComExcecaoCuradoPeloGrafoSolto(void) {
+    preparar();
+    GrafoFalso *grafo = novoGrafo(@"app.falso");
+    GrafoFalso *outro = novoGrafo(@"outro.app");
+    redirecionar(grafo);
+    redirecionar(outro);
+    g_originalGraphCommit = commitOriginal;
+    commitDe(grafo, CommitExcecao, NULL);
+    conferir(@"falha do commit: a exceção marca só o grafo que falhou", g_faulted && g_grafosComFalha.count == 1 && [g_grafosComFalha containsObject:chaveDe(grafo)]);
+    conferir(@"falha do commit: com a marca ligada a concessão recusa", !leaseValid());
+    bridgeGraphStop(outro, @selector(graph), NULL);
+    conferir(@"falha do commit: soltar outro grafo mantém a marca", g_faulted && g_faultsCleared == 0 && !leaseValid());
+    bridgeGraphStop(grafo, @selector(graph), NULL);
+    conferir(@"falha do commit: soltar o grafo que falhou desliga a marca", !g_faulted && g_grafosComFalha.count == 0 && g_faultsCleared == 1);
+    conferir(@"falha do commit: depois de soltar a concessão volta", leaseValid());
+    redirecionar(grafo);
+    conferir(@"falha do commit: um commit certo depois da cura não marca falha", commitDe(grafo, CommitCerto, NULL) && !g_faulted);
+}
+
 static void commitForaDoMapa(void) {
     preparar();
     GrafoFalso *grafo = novoGrafo(@"app.falso");
@@ -381,6 +400,7 @@ int main(int argc, const char *argv[]) {
         commitDoGrafoMapeado();
         commitComErro();
         commitComExcecao();
+        commitComExcecaoCuradoPeloGrafoSolto();
         commitForaDoMapa();
         inicioDoGrafoMapeado();
         inicioDoGrafoSemConexoes();

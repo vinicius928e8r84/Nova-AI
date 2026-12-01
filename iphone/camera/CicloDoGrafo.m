@@ -164,10 +164,10 @@ BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
     return started;
 }
 
-static void registrarExcecaoDoCommit(NSException *exception, id *error) {
+static void registrarExcecaoDoCommit(id graph, NSException *exception, id *error) {
     NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
     [g_lock lock];
-    g_faulted = YES;
+    marcarFalhaDoGrafo(graph);
     g_lastCommitError = reason;
     [g_lock unlock];
     if (error) *error = [NSError errorWithDomain:@"com.aquiles.obsgraphbridge" code:1
@@ -200,7 +200,7 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
         committed = g_originalGraphCommit(graph, selector, configurationID, error);
     } @catch (NSException *exception) {
         if (!mapped) @throw;
-        registrarExcecaoDoCommit(exception, error);
+        registrarExcecaoDoCommit(graph, exception, error);
     }
     if (mapped) contarCommit(committed, error);
     return committed;
@@ -251,6 +251,7 @@ static void esquecerGrafo(id graph, NSArray<NSValue *> *keys) {
     [g_lock lock];
     for (NSValue *key in keys) [g_contexts removeObjectForKey:key];
     [g_redirectedGraphs removeObject:chaveDe(graph)];
+    soltarFalhaDoGrafo(graph);
     [g_lock unlock];
 }
 
