@@ -161,6 +161,8 @@ static void zerarEstadoDaPonte(void) {
     g_faulted = NO;
     g_grafosComFalha = [NSMutableSet new];
     g_faultsCleared = 0;
+    g_grafosEsquecidos = nil;
+    g_graphsReleased = 0;
     g_expires = 0;
     g_directRecording = NO;
     g_redirected = 0;
@@ -492,16 +494,38 @@ static void metadadosMarcamOContexto(void) {
     conferir(@"grafo: metadados não marcam a foto", contexto.stillConnected, NO);
 }
 
+static Cena *cenaDaSaidaPreviewDaCameraLenta(void) {
+    FalsaSaida *preview = [FalsaSaida new];
+    preview.node = novoFisico(nil, nil);
+    return [Cena comSaida:preview entrada:novaEntrada(nil)];
+}
+
 static void saidaSemPapel(void) {
     prepararGrafoDeTeste();
-    FalsaSaida *desconhecida = [FalsaSaida new];
-    desconhecida.node = novoFisico(nil, nil);
-    Cena *cena = [Cena comSaida:desconhecida entrada:novaEntrada(nil)];
-    conferir(@"grafo: saída que não tem papel recusa", [cena ligar], NO);
-    conferir(@"grafo: saída que não tem papel marca falha", g_faulted, YES);
-    conferir(@"grafo: saída que não tem papel não chama o original", chamadasAoOriginal.count == 0, YES);
+    Cena *cena = cenaDaSaidaPreviewDaCameraLenta();
+    conferir(@"grafo: saída que não tem papel repassa ao original", [cena ligar], YES);
+    conferir(@"grafo: saída que não tem papel repassa os argumentos", [cena chamouOriginalNaPosicao:0], YES);
+    conferir(@"grafo: saída que não tem papel chama o original uma vez", chamadasAoOriginal.count == 1, YES);
+    conferir(@"grafo: saída que não tem papel não marca falha", g_faulted, NO);
+    conferir(@"grafo: saída que não tem papel não guarda grafo com falha", g_grafosComFalha.count == 0, YES);
+    conferir(@"grafo: saída que não tem papel mantém a concessão", leaseValid(), YES);
     conferir(@"grafo: saída que não tem papel não cria contexto", g_contexts.count == 0, YES);
-    conferir(@"grafo: saída que não tem papel marca o grafo como redirecionado", [g_redirectedGraphs containsObject:chaveDe(cena.grafo)], YES);
+    conferir(@"grafo: saída que não tem papel não cria nó", nosCriados.count == 0, YES);
+    conferir(@"grafo: saída que não tem papel não conta redirecionamento", g_redirected == 0, YES);
+}
+
+static void saidaSemPapelNaoDerrubaAInjecaoDoVideo(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, nil, nil);
+    FalsaSaida *preview = [FalsaSaida new];
+    preview.node = fisico;
+    conferir(@"camera lenta: a saída Preview repassa ao original", ligarNoGrafo(grafo, preview, novaEntrada(nil)), YES);
+    conferir(@"camera lenta: a saída Preview não marca falha", g_faulted, NO);
+    conferir(@"camera lenta: o vídeo continua injetado", contextoDe(fisico).videoConnected, YES);
+    conferir(@"camera lenta: a concessão continua valendo", leaseValid(), YES);
+    FalsoFisico *outro = fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
+    conferir(@"camera lenta: um grafo novo ainda é injetado", contextoDe(outro).videoConnected, YES);
 }
 
 static void originalQueRecusa(void) {
@@ -562,17 +586,17 @@ static void pararGrafoDeTeste(FalsoGrafo *grafo) {
     bridgeGraphStop(grafo, sel_registerName("stop:"), NULL);
 }
 
-static Cena *cenaDeSaidaSemPapel(void) {
-    FalsaSaida *desconhecida = [FalsaSaida new];
-    desconhecida.node = novoFisico(nil, nil);
-    return [Cena comSaida:desconhecida entrada:novaEntrada(nil)];
+static Cena *cenaDoOriginalQueRecusa(void) {
+    retornoDoOriginal = NO;
+    return [Cena comSaida:novoFisico(nil, nil).videoCaptureOutput entrada:novaEntrada(nil)];
 }
 
 static void marcaDeFalhaCuradaPeloGrafoSolto(void) {
     prepararGrafoDeTeste();
-    Cena *cena = cenaDeSaidaSemPapel();
+    Cena *cena = cenaDoOriginalQueRecusa();
     [cena ligar];
-    conferir(@"falha: saída sem papel liga a marca", g_faulted, YES);
+    retornoDoOriginal = YES;
+    conferir(@"falha: original que recusa liga a marca", g_faulted, YES);
     conferir(@"falha: com a marca ligada a concessão recusa", leaseValid(), NO);
     conferir(@"falha: a marca guarda o grafo que falhou", g_grafosComFalha.count == 1, YES);
     pararGrafoDeTeste(cena.grafo);
@@ -583,6 +607,17 @@ static void marcaDeFalhaCuradaPeloGrafoSolto(void) {
     FalsoFisico *novo = fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
     conferir(@"falha: depois da cura a injeção aceita um grafo novo", contextoDe(novo).videoConnected, YES);
     conferir(@"falha: depois da cura a marca segue desligada", g_faulted, NO);
+}
+
+static void grafoReligadoSaiDosEsquecidos(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    pararGrafoDeTeste(grafo);
+    conferir(@"esquecido: o grafo parado entra na lista dos esquecidos", [g_grafosEsquecidos containsObject:chaveDe(grafo)], YES);
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    conferir(@"esquecido: religar o mesmo grafo tira da lista dos esquecidos", [g_grafosEsquecidos containsObject:chaveDe(grafo)], NO);
+    conferir(@"esquecido: o grafo religado volta ao mapa", [g_redirectedGraphs containsObject:chaveDe(grafo)], YES);
 }
 
 static void marcaDeFalhaContinuaEnquantoOGrafoVive(void) {
@@ -789,12 +824,14 @@ static void contratoDaFotoEDosMetadados(void) {
 
 static void contratoDasFalhasDoGrafo(void) {
     saidaSemPapel();
+    saidaSemPapelNaoDerrubaAInjecaoDoVideo();
     originalQueRecusa();
     grafoQueNaoAceitaNos();
     fonteQueNaoNasce();
     excecaoDoOriginal();
     limiteDeContextos();
     marcaDeFalhaCuradaPeloGrafoSolto();
+    grafoReligadoSaiDosEsquecidos();
     marcaDeFalhaContinuaEnquantoOGrafoVive();
     limiteDeContextosCuradoPeloQuintoGrafo();
     marcaDeFalhaPeloOriginalQueRecusaECuradaPeloGrafo();

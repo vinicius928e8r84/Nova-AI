@@ -23,7 +23,8 @@ static struct ContadorDeTeste contadoresDoEstado[] = {
     {"graphCommitFailures", &g_graphCommitFailures}, {"connectionsResumed", &g_connectionsResumed},
     {"remoteQueueRenders", &g_remoteQueueRenders}, {"remoteQueuePortRemaps", &g_remoteQueuePortRemaps},
     {"remoteQueueRenderFailures", &g_remoteQueueRenderFailures}, {"graphStopsSkipped", &g_graphStopsSkipped},
-    {"faultsCleared", &g_faultsCleared},
+    {"faultsCleared", &g_faultsCleared}, {"graphsReleased", &g_graphsReleased},
+    {"forgottenGraphRenders", &g_forgottenGraphRenders},
 };
 
 static struct BooleanoDeTeste booleanosDoEstado[] = {
