@@ -11,7 +11,7 @@ const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaqu
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], aberturasDaMainQueFalham = 0 }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0 }) {
   let aberturasDaMain = 0;
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
@@ -19,6 +19,7 @@ function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDo
     commitDe: pasta => cabecas[numeroDoCaminho(pasta)] || sha('0'),
     roteiroDe: pasta => roteiros[numeroDoCaminho(pasta)] || '',
     appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)) || (opcoes.cwd.endsWith('/main/app') && aberturasDaMain++ < aberturasDaMainQueFalham),
+    existe: caminho => !(caminho.includes('/main/') && ausentesNaMain.some(ausente => caminho.endsWith(ausente))),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
   });
   const registros = [];
@@ -167,6 +168,28 @@ test('a tabela final traz PR, head, mac, windows e o que faltou', () => {
   assert.match(primeira, /^#11\s+\| bbbbbbbb \| passou\s+\| não rodou \| plataforma windows \(não rodou\)$/);
   assert.match(segunda, /^#12\s+\| cccccccc \| falhou\s+\| passou\s+\| -$/);
   assert.match(saidas[1], /PRs que já têm prova válida: #10/);
+});
+
+const rodadasDoItem = (maquina, pasta) => maquina.chamadas.filter(({ argv, opcoes }) => argv[1] === '--test' && opcoes.cwd.endsWith(pasta));
+
+test('item do roteiro cujo arquivo não existe na main: só roda no head e a tabela diz que não se aplica', async () => {
+  const roteiro = corpoComRoteiro([['Teste novo', 'node --test app/test/novo.test.js']]);
+  const { dependencias, maquina, reservas } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro }, ausentesNaMain: ['app/test/novo.test.js'] });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(rodadasDoItem(maquina, '/pr-12').length, 1);
+  assert.equal(rodadasDoItem(maquina, '/main').length, 0);
+  assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
+  const nota = fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'nota.md'), 'utf8');
+  assert.match(nota, /head saiu com 0; main: não se aplica \(app\/test\/novo\.test\.js não existe na main\)/);
+  assert.match(fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'itens', '03-teste-novo.main.txt'), 'utf8'), /não se aplica/);
+});
+
+test('item do roteiro cujo arquivo existe na main e no head roda nos dois', async () => {
+  const roteiro = corpoComRoteiro([['Teste antigo', 'node --test app/test/antigo.test.js']]);
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro } });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(rodadasDoItem(maquina, '/pr-12').length, 1);
+  assert.equal(rodadasDoItem(maquina, '/main').length, 1);
 });
 
 const aberturasDaMain = maquina => maquina.chamadas.filter(chamada => chamada.argv[1] === 'node_modules/electron/cli.js' && chamada.opcoes.cwd.endsWith('/main/app'));
