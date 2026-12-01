@@ -33,7 +33,8 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com a variante só
 
 | Item | Resultado |
 |---|---|
-| Formato | AAC-LC, 44,1 kHz, mono, cerca de 90 kbps, igual ao do arquivo real |
+| Formato | AAC-LC, 44,1 kHz, mono, igual ao do arquivo real |
+| Taxa de bits do áudio do arquivo | 15,4 kbps; o arquivo real dá 89 a 95 kbps. Outros arquivos com a injeção: 15,6 e 8,9 kbps. Provável causa: fora dos tons o som injetado é silêncio, que o AAC comprime a quase nada, e o microfone real grava ruído de fundo |
 | Frequência do tom | 1000 Hz (500 Hz na tentativa com o erro de formato) |
 | Duração de cada tom | 0,20 s (0,15 s no primeiro, que começou com o arquivo) |
 | Nível | máximo de -9,2 dBFS por quadro de áudio |
