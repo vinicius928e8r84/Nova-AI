@@ -28,18 +28,17 @@ test('tarefas extras param todos os servicos e toleram falha', async () => {
     app,
     getIosBridge: () => ({ stop: () => { calls.push('ios'); throw new Error('x'); } }),
     rtmp: { stopBroadcast: () => calls.push('bc'), stopRtmpServer: () => calls.push('rtmp') },
-    getTelegram: () => ({ stopConnectionCheck: () => calls.push('tg') }),
   });
   const logs = [];
   await runShutdownTasks(tasks, (...a) => logs.push(a));
-  assert.deepStrictEqual(calls.sort(), ['bc', 'bridge', 'cam', 'camIphone', 'ios', 'rtmp', 'tg']);
+  assert.deepStrictEqual(calls.sort(), ['bc', 'bridge', 'cam', 'camIphone', 'ios', 'rtmp']);
   assert.strictEqual(logs.length, 1);
 });
 
 test('sem servicos criados nao lanca', async () => {
   const tasks = extraShutdownTasks({
     app: {}, getIosBridge: () => ({ stop() {} }),
-    rtmp: { stopBroadcast() {}, stopRtmpServer() {} }, getTelegram: () => null,
+    rtmp: { stopBroadcast() {}, stopRtmpServer() {} },
   });
   const logs = [];
   await runShutdownTasks(tasks, (...a) => logs.push(a));

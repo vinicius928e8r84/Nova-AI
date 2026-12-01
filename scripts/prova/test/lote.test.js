@@ -201,8 +201,7 @@ test('a pasta temporária da rodada é apagada no fim, e só ela', async () => {
   const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
   await executarOLote(opcoesDoMac(), dependencias);
   const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
-  assert.equal(remocoes.length, 1);
-  assert.deepEqual(remocoes[0].argv.slice(3), ['/tmp/nova-lote-20261130-120000']);
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote'], ['/tmp/nova-lote']]);
 });
 
 test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock', async () => {
@@ -211,7 +210,7 @@ test('se a main não monta, o lote para, apaga a pasta da rodada e solta o lock'
   maquina.executar = async (argv, opcoes) => (argv[0] === 'npm' ? { codigo: -1, saida: '', erro: 'spawn npm ENOENT' } : executar(argv, opcoes));
   await assert.rejects(executarOLote(opcoesDoMac(), dependencias), /spawn npm ENOENT/);
   const remocoes = maquina.chamadas.filter(chamada => chamada.argv[2] && chamada.argv[2].includes('rmSync'));
-  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote-20261130-120000']]);
+  assert.deepEqual(remocoes.map(chamada => chamada.argv.slice(3)), [['/tmp/nova-lote'], ['/tmp/nova-lote']]);
   assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
 });
 

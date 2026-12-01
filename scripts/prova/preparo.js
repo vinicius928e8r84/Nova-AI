@@ -22,9 +22,14 @@ async function garantirOEletron(maquina, app) {
   await repararEletronNoMac(maquina, app);
 }
 
+async function tirarAQuarentena(maquina, pasta) {
+  if (maquina.nome === 'mac') await maquina.executar(['xattr', '-dr', 'com.apple.quarantine', pasta]);
+}
+
 async function instalarDependencias(maquina, app) {
   await executarOuFalhar(maquina, ['npm', 'ci', '--no-audit', '--no-fund'], { cwd: app, env: AMBIENTE_DO_NPM, tempo: 1800000 });
   await garantirOEletron(maquina, app);
+  await tirarAQuarentena(maquina, maquina.caminho.join(app, CAMINHO_DO_ELETRON));
 }
 
 async function versaoDoNode(maquina) {

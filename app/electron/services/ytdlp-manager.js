@@ -134,14 +134,6 @@ class YtDlpManager {
         } catch (error) {}
     }
 
-    sendWhatsappReply(chatId, message) {
-        try {
-            if (this.app.whatsappManager) {
-                this.app.whatsappManager.sendReply(chatId, message);
-            }
-        } catch(e) { console.error('Failed sending WA message', e); }
-    }
-
     encerrarProcessoAtivo() {
         if (!this.activeProcess) return false;
         try { encerrarArvoreDoProcesso(this.activeProcess); } catch (e) {}
@@ -153,13 +145,13 @@ class YtDlpManager {
         return Boolean(this.activeProcess) || this.awaitingConfirmation;
     }
 
-    async smartDownload(searchQuery, format, type, targetChatId) {
+    async smartDownload(searchQuery, format, type) {
         console.info(`[YTDLP-Smart] Received Request: Query="${searchQuery}", Format=${format}, Type=${type}`);
         if (this.downloadOcupado()) {
-            this.pedirConfirmacao({ searchQuery, format, type, targetChatId });
+            this.pedirConfirmacao({ searchQuery, format, type });
             return;
         }
-        await this.executePipeline(searchQuery, format, type, targetChatId);
+        await this.executePipeline(searchQuery, format, type);
     }
 
     pedirConfirmacao(pedido) {
@@ -167,7 +159,6 @@ class YtDlpManager {
         this.awaitingConfirmation = true;
         this.pendingDownloadArgs = pedido;
         const tituloAtual = this.activeDetails?.title || 'Unknown';
-        this.sendWhatsappReply(pedido.targetChatId, `⚠️ Ek download already chal raha hai (Title: ${tituloAtual}). Rokun aur naya shuru karun? (haan/nahi)`);
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: "Download busy. Waiting for confirmation." });
         this.sendSwarmLog('Waiting for user confirmation...');
         this.sendSwarmStatus('waiting');
@@ -194,14 +185,12 @@ class YtDlpManager {
     }
 
     async substituirDownload(pedido) {
-        this.sendWhatsappReply(pedido.targetChatId, '🛑 Current download stopped. Starting new request...');
         this.encerrarProcessoAtivo();
         this.encerrarConfirmacao();
-        await this.executePipeline(pedido.searchQuery, pedido.format, pedido.type, pedido.targetChatId);
+        await this.executePipeline(pedido.searchQuery, pedido.format, pedido.type);
     }
 
     manterDownloadAtual(pedido) {
-        this.sendWhatsappReply(pedido.targetChatId, '⏳ Naya request queue mein daal diya hai. Current load complete hone ke baad check karein.');
         this.encerrarConfirmacao();
         this.sendToFrontend('ytdl-progress', { status: 'DOWNLOADING', title: this.activeDetails?.title });
     }
@@ -260,8 +249,8 @@ class YtDlpManager {
         return true;
     }
 
-    async executePipeline(searchQuery, format, type, targetChatId) {
-        const pedido = { searchQuery, format, type, targetChatId };
+    async executePipeline(searchQuery, format, type) {
+        const pedido = { searchQuery, format, type };
         this.anunciarBusca(pedido);
         const alvo = await this.buscarAlvo(pedido);
         if (!alvo) return;
@@ -271,10 +260,9 @@ class YtDlpManager {
     }
 
     anunciarBusca(pedido) {
-        this.activeDetails = { query: pedido.searchQuery, format: pedido.format, type: pedido.type, targetChatId: pedido.targetChatId, title: 'Searching...' };
+        this.activeDetails = { query: pedido.searchQuery, format: pedido.format, type: pedido.type, title: 'Searching...' };
         this.sendSwarmStatus('busy', 0);
         this.sendSwarmLog(`🔍 Initializing search sequence...`);
-        this.sendWhatsappReply(pedido.targetChatId, `🔍 Searching YouTube for: "${pedido.searchQuery}"...`);
         this.sendToFrontend('ytdl-progress', {
             status: 'SEARCHING',
             query: pedido.searchQuery,
@@ -294,7 +282,6 @@ class YtDlpManager {
 
     avisarBuscaSemResultado(pedido, erro) {
         console.error('[YTDLP-Smart] Search failed:', erro.message);
-        this.sendWhatsappReply(pedido.targetChatId, `❌ YouTube par koi result nahi mila: ${pedido.searchQuery}`);
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: `No results found for: ${pedido.searchQuery}` });
         this.sendSwarmLog(`❌ Search failed: No results`);
         this.sendSwarmStatus('idle', 0);
@@ -306,9 +293,7 @@ class YtDlpManager {
         this.activeDetails.url = alvo.url;
         this.activeDetails.title = alvo.title;
         this.sendSwarmLog(`✅ Found Target: ${alvo.title.substring(0, 45)}...`);
-        this.sendWhatsappReply(pedido.targetChatId, `✅ Found: ${alvo.title}\nFormat: ${pedido.format}\nType: ${pedido.type}\nStarting download...`);
         if (download.passaDoLimite) {
-            this.sendWhatsappReply(pedido.targetChatId, `⚠️ Playlist mein ${alvo.totalCount} videos hain. Pehle ${LIMITE_DA_PLAYLIST} download ho rahe hain.`);
         }
     }
 
@@ -344,7 +329,6 @@ class YtDlpManager {
     avisarArquivoPulado(download, texto) {
         const arquivo = texto.match(LEITURA_DO_PEDIDO.arquivoPulado);
         const titulo = arquivo ? path.basename(arquivo[1]) : download.alvo.title;
-        this.sendWhatsappReply(download.pedido.targetChatId, `⏭️ ${titulo} already downloaded hai — skip kiya.`);
     }
 
     mostrarProgressoDoPedido(download, texto, porcentagem) {
@@ -356,14 +340,12 @@ class YtDlpManager {
         }
         const marco = download.marcoAlcancado(porcentagem);
         if (marco) {
-            this.sendWhatsappReply(download.pedido.targetChatId, `⬇️ Downloading... ${marco}% complete\n${download.contagem} videos done`);
         }
     }
 
     concluirPedido(download, code) {
         console.info(`[YTDLP-Smart] child process exited with code ${code}`);
         this.sendToFrontend('ytdl-progress', download.conclusaoNaTela());
-        this.sendWhatsappReply(download.pedido.targetChatId, `✅ Download Complete!\nTitle: ${download.alvo.title}\nSaved in: Nova Downloads folder`);
         this.sendSwarmLog(`✅ Download Sequence Complete.`);
         this.sendSwarmStatus('done');
         setTimeout(() => this.avisarOciosoSeLivre(), 2000);
@@ -377,7 +359,6 @@ class YtDlpManager {
 
     falharPedido(download, err) {
         console.error('[YTDLP-Smart] Child Process Spawn Error:', err);
-        this.sendWhatsappReply(download.pedido.targetChatId, `❌ Download failed: Unable to spawn yt-dlp.\nKoi aur command do ya retry karo`);
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: err.message });
         this.sendSwarmLog(`❌ Download Error: ${err.message}`);
         this.sendSwarmStatus('idle');

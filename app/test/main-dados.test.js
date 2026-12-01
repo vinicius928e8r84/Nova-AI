@@ -6,7 +6,6 @@ const path = require('path');
 const { carregarMain } = require('./ajuda/carregar-main');
 
 const AUSENTE = Symbol('sem arquivo');
-const AGORA = 1790000000000;
 const PADRAO_DO_PAINEL = { interests: ['Tech', 'Pakistan', 'Global Economy'], refreshInterval: 3600 };
 const PADRAO_DO_PAINEL_COM_FALHA = { interests: [], refreshInterval: 3600 };
 const PADRAO_DO_HISTORICO = { maxContextMessages: 20, storeHistory: true };
@@ -43,10 +42,6 @@ function anotandoConsole(niveis, funcao) {
   for (const nome of niveis) console[nome] = (...partes) => chamadas.push([NIVEL_ANOTADO[nome], ...partes]);
   const restaurar = () => niveis.forEach((nome, indice) => { console[nome] = antes[indice]; });
   return Promise.resolve().then(funcao).then((resultado) => ({ resultado, chamadas })).finally(restaurar);
-}
-
-function comRelogioFixo(t) {
-  t.mock.timers.enable({ apis: ['Date'], now: AGORA });
 }
 
 function comChaveDoGemini(valor, funcao) {
@@ -256,47 +251,6 @@ test('sync-user-context: usa apiKey, depois geminiKey, depois o ambiente; devolv
   assert.deepStrictEqual(quebrado.chamadas.analisar, []);
 });
 
-test('save-quick-note: acrescenta no começo de notes.json uma nota do WhatsApp com título cortado em 40 letras e avisa no console', async (t) => {
-  comRelogioFixo(t);
-  const main = carregarMain();
-  const curto = await anotandoConsole(['log', 'info', 'error'], () => chamarDireto(main, 'save-quick-note', { text: 'comprar pão', timestamp: 77 }));
-  const notaCurta = { id: `qn_${AGORA}`, title: 'comprar pão', content: 'comprar pão', timestamp: 77, createdAt: new Date(AGORA).toISOString(), source: 'whatsapp' };
-  assert.deepStrictEqual(curto.resultado, { success: true, note: notaCurta });
-  assert.deepStrictEqual(curto.chamadas, [['log', '[Main] Quick note saved via WhatsApp:', 'comprar pão']]);
-  assert.strictEqual(textoGravado(main, 'notes.json'), JSON.stringify([notaCurta], null, 2));
-
-  const texto = 'x'.repeat(60);
-  const longa = await main.invocar('save-quick-note', { text: texto });
-  assert.strictEqual(longa.note.title, `${'x'.repeat(40)}...`);
-  assert.strictEqual(longa.note.content, texto);
-  assert.strictEqual(longa.note.timestamp, AGORA);
-  assert.deepStrictEqual(JSON.parse(textoGravado(main, 'notes.json')).map((nota) => nota.content), [texto, 'comprar pão']);
-
-  const justo = await main.invocar('save-quick-note', { text: 'y'.repeat(40) });
-  assert.strictEqual(justo.note.title, 'y'.repeat(40));
-});
-
-test('save-quick-note: notes.json quebrado recomeça a lista; sem texto ou sem poder gravar devolve success false com a mensagem', async (t) => {
-  comRelogioFixo(t);
-  const main = carregarMain();
-  gravar(caminhoDe(main, 'notes.json'), '{quebrado');
-  const recomeco = await main.invocar('save-quick-note', { text: 'a' });
-  assert.strictEqual(recomeco.success, true);
-  assert.deepStrictEqual(JSON.parse(textoGravado(main, 'notes.json')).map((nota) => nota.content), ['a']);
-
-  const semTexto = await anotandoConsole(['error'], () => chamarDireto(main, 'save-quick-note', { timestamp: 1 }));
-  assert.strictEqual(semTexto.resultado.success, false);
-  assert.match(semTexto.resultado.error, /reading 'length'/);
-  assert.strictEqual(semTexto.chamadas.length, 1);
-  assert.strictEqual(semTexto.chamadas[0][1], '[Main] save-quick-note error:');
-
-  const bloqueado = carregarMain();
-  bloquear(bloqueado, 'notes.json');
-  const falhou = await anotandoConsole(['error'], () => chamarDireto(bloqueado, 'save-quick-note', { text: 'b' }));
-  assert.strictEqual(falhou.resultado.success, false);
-  assert.strictEqual(typeof falhou.resultado.error, 'string');
-});
-
 test('chat:get-recall-summary: sem histórico, as últimas mensagens (5 por padrão) com User e Nova, e a mensagem de erro quando quebra', async () => {
   const main = carregarMain();
   assert.strictEqual(await main.invocar('chat:get-recall-summary'), 'No previous history found.');
@@ -373,13 +327,13 @@ test('fetch-dashboard-data: erro do Gemini, JSON inválido no texto e interesses
   assert.deepStrictEqual(semInteresses.weather, { today: 'Error ⚠️' });
 });
 
-test('os vinte e sete canais dos dados estão registrados como handle', () => {
+test('os vinte e seis canais dos dados estão registrados como handle', () => {
   const main = carregarMain();
   const canais = [
     ...PARES.flatMap(({ ler, gravar: canal }) => [ler, canal]),
-    'clear-history', 'load-chats', 'save-chats', 'get-user-context', 'sync-user-context', 'save-quick-note',
+    'clear-history', 'load-chats', 'save-chats', 'get-user-context', 'sync-user-context',
     'ltm:save-insight', 'ltm:get-insights', 'ltm:clear-all', 'chat:get-recall-summary', 'fetch-dashboard-data',
   ];
-  assert.strictEqual(canais.length, 27);
+  assert.strictEqual(canais.length, 26);
   for (const canal of canais) assert.ok(main.canais.handle.has(canal), canal);
 });

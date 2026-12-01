@@ -3,11 +3,9 @@
 Código-fonte do app **Nova AI** (Electron 34, versão 1.1.15), comum a Mac e Windows.
 É o port para macOS do app Windows original, mantendo os ramos de Windows.
 
-- **Base:** o app instalado no Mac (`Nova AI Mac.app`). Em 15/11/2026 foi comparado arquivo
-  por arquivo com o pacote `Nova-AI-Mac-AppleSilicon-2026-11-10.dmg`: o código é idêntico
-  (a única diferença é a chave do Google neutralizada em `electron/pwa/admin.html`).
+- **Base:** o app instalado no Mac (`Nova AI Mac.app`), comparado em 15/11/2026 arquivo por arquivo com o pacote `Nova-AI-Mac-AppleSilicon-2026-11-10.dmg`.
 - **`dist/`** = bundle compilado da interface (não há fonte React neste repositório)
-- **`electron/`** = processo principal, serviços (iPhone/GPS/idioma/proxy/câmera), PWA
+- **`electron/`** = processo principal e serviços (iPhone/GPS/idioma/proxy/câmera)
 - **`public/`, `audio/`, `youtube_auto/`, `physical_mobile/`, `wake_word_bg.py`** = assets e módulos auxiliares
 - **`scripts/`** = utilitários de build/instalação (ver abaixo)
 
@@ -18,7 +16,7 @@ Código-fonte do app **Nova AI** (Electron 34, versão 1.1.15), comum a Mac e Wi
 | Node.js | **22 LTS** | Testado com 22.23. Com Node 26 o `postinstall` do Electron termina sem erro mas não extrai o binário (`node_modules/electron/path.txt` não existe) |
 | Python | 3.11 ou mais novo, como `python3` | Exigido pelo `preinstall` do `youtube-dl-exec`. Sem ele: `YOUTUBE_DL_SKIP_PYTHON_CHECK=1 npm install` |
 | macOS | Xcode Command Line Tools (`xcode-select --install`) | Para compilar módulos nativos se não houver binário pronto |
-| Windows | Visual Studio Build Tools (carga "Desktop development with C++") | Só se `@jitsi/robotjs` ou `better-sqlite3` precisarem compilar |
+| Windows | Visual Studio Build Tools (carga "Desktop development with C++") | Só se `better-sqlite3` precisar compilar |
 
 ## Rodar
 
@@ -27,7 +25,7 @@ npm install
 npm start
 ```
 
-- O `postinstall` recompila os módulos nativos (`better-sqlite3`, `@jitsi/robotjs`, ...) para o Electron
+- O `postinstall` recompila os módulos nativos (`better-sqlite3`, ...) para o Electron
   e instala o `ssh2` de `electron/services/iphone-setup/` (usado pela conexão do iPhone).
 - npm 11 ou mais novo bloqueia scripts de instalação de dependências. Os que o app precisa estão
   liberados em `allowScripts` no `package.json`; o `puppeteer` fica de fora de propósito (baixaria
@@ -78,7 +76,7 @@ A decisão está em `docs/adr/0102-no-mac-o-app-se-atualiza-por-um-atualizador-p
 Para publicar uma versão no Mac, quem faz o release:
 
 1. Uma vez só: `node scripts/atualizacao/gerar-chave.js <pasta fora do repositório>` guarda a chave privada na pasta e
-   grava a pública em `electron/services/atualizacao-chave-publica.pem`, que entra no repositório e no app. A privada
+   grava a pública em `electron/services/atualizacao-chave-publica.js` (o texto da chave num módulo, porque o repositório barra arquivo `.pem`), que entra no repositório e no app. A privada
    nunca entra no repositório. Sem a chave pública no app, o Mac recusa baixar a atualização.
 2. A cada versão: gere o `.zip` do Mac (`electron-builder --mac zip`), assine com
    `node scripts/atualizacao/assinar.js <pacote.zip> <versão> <chave-privada.pem>` e publique o `<pacote>.zip.sig` na
@@ -93,7 +91,6 @@ Windows); no modo `npm start` é `app/resources/` (e `app/browsers/` para navega
 |---|---|---|---|
 | `ffmpeg` | `resources/bin/` (Mac: também Homebrew) | **fora do git** (binário) | Mac: `brew install ffmpeg`. Windows: `ffmpeg.exe` de gyan.dev (build "essentials") |
 | `yt-dlp` | `resources/bin/` ou `node_modules/youtube-dl-exec/bin/` | **fora** (o `npm install` já baixa o de `node_modules`) | github.com/yt-dlp/yt-dlp/releases |
-| `cloudflared` | Mac: `resources/bin/` ou Homebrew. Windows: `resources\cloudflared.exe` | **fora** | Mac: `brew install cloudflared`. Windows: github.com/cloudflare/cloudflared/releases. Em dev usa o do pacote npm |
 | `adb`, `scrcpy`, `scrcpy-server` | `resources/bin/`, `resources/platform-tools/`, `resources/scrcpy/` | **fora** | Mac: o app baixa sozinho (ADB do Google com SHA-1 do manifesto oficial; scrcpy v5.0.1 com SHA-256 fixo) para `~/Library/Application Support/nova_dsktp/physical_mobile/`; ou `brew install android-platform-tools scrcpy`. Windows: platform-tools do Google + scrcpy (github.com/Genymobile/scrcpy/releases) |
 | Chromium embutido | `browsers/chromium-<rev>/` (Mac em dev: `app/browsers/`; empacotado: `Resources/browsers/`) | **script**: `npm run browsers` | Baixa o Chromium do Playwright (~370 MB) para `app/browsers/`. Sem isso o app usa Chrome/Firefox instalados ou o cache do Playwright |
 | Navegadores da Fazenda (`vivaldi`, `brave`, `firefox`, `chrome`) | `browsers/<nome>/` ou instalação do sistema | **fora** (1 GB cada) | Instale o navegador normalmente; o app também procura nos locais padrão do sistema |
@@ -102,8 +99,7 @@ Windows); no modo `npm start` é `app/resources/` (e `app/browsers/` para navega
 | `nova-cam-spoofer.apk` | `resources/nova-cam-spoofer.apk` | **fora** (binário sem fonte neste repo) | Copie do app instalado ou do pacote `.dmg`/`.exe` |
 | `.deb` do iPhone (`camera.deb`, novamodel, novalanguage) | `electron/services/iphone-setup/` | **fora** (`*.deb` no `.gitignore`) | Gere com Theos a partir de `iphone/` ou copie do app instalado |
 | Modelos de rosto, áudios, ícones | `public/`, `audio/` | **dentro** do git (pequenos, sem segredo) | — |
-| Chave do Google/Firebase de `electron/pwa/admin-firebase.js` | trecho `apiKey` (a `DEFAULT_FB_CONFIG`) | **fora**: está como `__GOOGLE_API_KEY_NEUTRALIZADA__` | Crie a sua no Google Cloud (ou use a do admin) e coloque no lugar, só na sua cópia local |
-| Chaves de IA, WhatsApp, Telegram, sessões | pasta de dados do usuário | **fora** | Cada pessoa configura as suas dentro do app |
+| Chaves de IA e sessões | pasta de dados do usuário | **fora** | Cada pessoa configura as suas dentro do app |
 
 Nada de chave, token, senha, perfil de navegador, `.deb` ou binário de terceiros deve entrar no git.
 
