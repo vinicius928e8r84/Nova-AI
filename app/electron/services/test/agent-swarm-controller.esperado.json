@@ -1425,7 +1425,7 @@
       "isCancelled": false
     }
   },
-  "executeWorkflow delegado vai direto ao agente filho, avisa o WhatsApp e libera o enxame 3 segundos depois": {
+  "executeWorkflow delegado vai direto ao agente filho, e libera o enxame 3 segundos depois": {
     "retornos": {
       "retorno": {
         "handled": true
@@ -1492,13 +1492,6 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: pesquise gatos\n1 agents working..."
-        ]
-      ],
-      [
         "filho.executeTask",
         [
           "pesquise gatos",
@@ -1533,13 +1526,6 @@
             "answer": "feito",
             "elapsed": 0
           }
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Complete!*\nTask: pesquise gatos\nTime: 0s"
         ]
       ],
       [
@@ -1685,13 +1671,6 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: search gatos\n4 agents working..."
-        ]
-      ],
-      [
         "janela.enviar",
         [
           "swarm:status",
@@ -1759,13 +1738,6 @@
             "answer": "feito",
             "elapsed": 0
           }
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Complete!*\nTask: search gatos\nTime: 0s"
         ]
       ],
       [
@@ -1882,13 +1854,6 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: tarefa\n1 agents working..."
-        ]
-      ],
-      [
         "filho.executeTask",
         [
           "tarefa",
@@ -1923,13 +1888,6 @@
             "answer": "Task completed successfully.",
             "elapsed": 0
           }
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Complete!*\nTask: tarefa\nTime: 0s"
         ]
       ],
       [
@@ -1982,7 +1940,7 @@
       "isCancelled": false
     }
   },
-  "executeWorkflow: o agente filho que falha com texto avisa o erro no log e no WhatsApp": {
+  "executeWorkflow: o agente filho que falha com texto avisa o erro no log": {
     "retornos": {
       "handled": true
     },
@@ -2046,13 +2004,6 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: tarefa\n1 agents working..."
-        ]
-      ],
-      [
         "filho.executeTask",
         [
           "tarefa",
@@ -2076,13 +2027,6 @@
         [
           "[Swarm]",
           "[HH:MM:SS] CEO  ERROR: sem permissão"
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Error*: sem permissão"
         ]
       ],
       [
@@ -2199,13 +2143,6 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: tarefa\n1 agents working..."
-        ]
-      ],
-      [
         "filho.executeTask",
         [
           "tarefa",
@@ -2229,13 +2166,6 @@
         [
           "[Swarm]",
           "[HH:MM:SS] CEO  ERROR: Worker failed"
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Error*: Worker failed"
         ]
       ],
       [
@@ -2352,497 +2282,12 @@
         ]
       ],
       [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: tarefa\n1 agents working..."
-        ]
-      ],
-      [
         "filho.executeTask",
         [
           "tarefa",
           "chave-da-api",
           "gemini-3.8-flash",
           ""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "researcher",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "coder",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "downloader",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "sysadmin",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ]
-    ],
-    "estado": {
-      "isSwarmActive": false,
-      "isCancelled": false
-    }
-  },
-  "executeWorkflow: o WhatsApp fora do ar ou sem número não recebe nada e o que quebra só avisa": {
-    "retornos": {
-      "handled": true
-    },
-    "eventos": [
-      [
-        "filho.criado",
-        {
-          "temJanela": true,
-          "temApp": true
-        }
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Task: \"tarefa\""
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Task: \"tarefa\""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-        ]
-      ],
-      [
-        "filho.executeTask",
-        [
-          "tarefa",
-          "chave-da-api",
-          "gemini-3.8-flash",
-          ""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO   All tasks complete (0s)"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO   All tasks complete (0s)"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:task-result",
-          {
-            "task": "tarefa",
-            "answer": "feito",
-            "elapsed": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "researcher",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "coder",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "downloader",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "sysadmin",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ]
-    ],
-    "estado": {
-      "isSwarmActive": false,
-      "isCancelled": false
-    }
-  },
-  "executeWorkflow: o WhatsApp sem número do dono não recebe nada": {
-    "retornos": {
-      "handled": true
-    },
-    "eventos": [
-      [
-        "filho.criado",
-        {
-          "temJanela": true,
-          "temApp": true
-        }
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Task: \"tarefa\""
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Task: \"tarefa\""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-        ]
-      ],
-      [
-        "filho.executeTask",
-        [
-          "tarefa",
-          "chave-da-api",
-          "gemini-3.8-flash",
-          ""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO   All tasks complete (0s)"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO   All tasks complete (0s)"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:task-result",
-          {
-            "task": "tarefa",
-            "answer": "feito",
-            "elapsed": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "researcher",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "coder",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "downloader",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:status",
-          {
-            "agentId": "sysadmin",
-            "status": "idle",
-            "progress": 0
-          }
-        ]
-      ]
-    ],
-    "estado": {
-      "isSwarmActive": false,
-      "isCancelled": false
-    }
-  },
-  "executeWorkflow: a falha ao enviar pelo WhatsApp só vira aviso": {
-    "retornos": {
-      "handled": true
-    },
-    "eventos": [
-      [
-        "filho.criado",
-        {
-          "temJanela": true,
-          "temApp": true
-        }
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  ═══ NEURAL SUB-AGENT ACTIVATED ═══"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Task: \"tarefa\""
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Task: \"tarefa\""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO  Model: gemini-3.8-flash | Groq backup: OFF"
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Nova Agent Swarm!*\nTask: tarefa\n1 agents working..."
-        ]
-      ],
-      [
-        "console.warn",
-        [
-          "[Swarm-WA]",
-          "sem rede"
-        ]
-      ],
-      [
-        "filho.executeTask",
-        [
-          "tarefa",
-          "chave-da-api",
-          "gemini-3.8-flash",
-          ""
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:log",
-          {
-            "agent": "ceo",
-            "text": "[HH:MM:SS] CEO   All tasks complete (0s)"
-          }
-        ]
-      ],
-      [
-        "console.log",
-        [
-          "[Swarm]",
-          "[HH:MM:SS] CEO   All tasks complete (0s)"
-        ]
-      ],
-      [
-        "janela.enviar",
-        [
-          "swarm:task-result",
-          {
-            "task": "tarefa",
-            "answer": "feito",
-            "elapsed": 0
-          }
-        ]
-      ],
-      [
-        "whatsapp.sendReply",
-        [
-          "meu-id@c.us",
-          " *Swarm Complete!*\nTask: tarefa\nTime: 0s"
-        ]
-      ],
-      [
-        "console.warn",
-        [
-          "[Swarm-WA]",
-          "sem rede"
         ]
       ],
       [

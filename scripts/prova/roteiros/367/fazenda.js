@@ -51,16 +51,18 @@ function conferirOTestarProxy({ checagens }) {
   assert.strictEqual(semCredencial.ok, false);
 }
 
-function conferirASenhaNaGeolocalizacao({ geo }) {
+function conferirASenhaNaGeolocalizacao({ geo, login }) {
   for (const nome of ['host:porta:usuário:senha (DE)', 'usuário:senha@host:porta (DE)']) {
     assert.deepStrictEqual(geo[nome].resposta, { timezone: 'Europe/Berlin', lat: 52.52, lng: 13.4, country: 'DE', locale: 'de-DE' }, nome);
   }
+  const pagina = login['fuso e idioma optimal pelo proxy com senha'].naPagina;
+  assert.deepStrictEqual([pagina.fusoHorario, pagina.idioma], ['Europe/Berlin', 'de-DE']);
 }
 
 function principal() {
   const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'nova-prova-367-'));
   try {
-    const visto = conduzir(pasta, 'checagens,geo');
+    const visto = { ...conduzir(pasta, 'checagens,geo'), ...conduzir(pasta, 'login') };
     for (const [nome, caso] of Object.entries(visto.checagens)) console.log(`checagem ${nome}: ${JSON.stringify(caso.resposta || caso.rejeitou)}`);
     for (const [nome, caso] of Object.entries(visto.geo)) console.log(`geo ${nome}: ${JSON.stringify(caso.resposta || caso.rejeitou)}`);
     conferirOTestarProxy(visto);

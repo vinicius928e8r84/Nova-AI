@@ -276,7 +276,6 @@ async function atualizarProduto(gerente, { id, data, role }) {
         const transaction = gerente.db.transaction(() => gravarAtualizacao(gerente.db, { id, data, role }, current));
         transaction();
         if (gerente.supabase) espelharAtualizacao(gerente, id, current, data);
-        gerente.checkLowStockAlert(id);
         gerente.agendarBackup();
         return { success: true };
     });

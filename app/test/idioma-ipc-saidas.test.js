@@ -181,7 +181,7 @@ test('applyLanguage: sucesso global com locale automático, limpeza de apps e to
 
 test('applyLanguage: com respring o tempo é 60 s, a flag entra antes do --format e o aviso do CAM LIVE só entra se faltar', async () => {
   const a = palco({ respostas: [saida('confirmed=yes', 'language=en-US')] });
-  const r = await a.h.applyLanguage({ tag: 'en-US', domain: 'com.apple.Preferences', respring: 1, locale: 'en_US' });
+  const r = await a.h.applyLanguage({ language: 'en-US', domain: 'com.apple.Preferences', respring: 1, locale: 'en_US' });
   assert.deepStrictEqual(a.reais()[0], {
     cmd: [HELPER_BASH, HELPER_SCRIPT, 'language', 'set', 'en-US', '--domain', 'com.apple.Preferences', '--locale', 'en_US', '--respring', '--format', 'lines'],
     timeoutMs: 60000,
@@ -191,7 +191,7 @@ test('applyLanguage: com respring o tempo é 60 s, a flag entra antes do --forma
     aplicado: 'en-US', confirmed: true, locale: null, respring: true, avisos: [AVISO_CAM_LIVE], error: null,
   });
   const b = palco({ respostas: [saida('confirmed=yes', 'warn=O CAM LIVE caiu', 'warn=Accept-Language mudou', 'warn=1 app(s) com idioma próprio ajustados', 'clearedApps=com.a')] });
-  const rb = await b.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true, respring: true, limparApps: false });
+  const rb = await b.h.applyLanguage({ language: 'pt-BR', confirmGlobal: true, respring: true, limparApps: false });
   assert.deepStrictEqual(rb.avisos, ['O CAM LIVE caiu', 'Accept-Language mudou', '1 app(s) com idioma próprio ajustados']);
   assert.ok(b.reais()[0].cmd.includes('--no-clear-apps'));
 });
@@ -200,37 +200,38 @@ test('applyLanguage: recusas na ordem tag, domínio, confirmação, helper e loc
   const a = palco();
   const erroDaTag = { success: false, error: 'idioma inválido: informe algo como pt-BR ou en-US' };
   assert.deepStrictEqual(await a.h.applyLanguage(), erroDaTag);
-  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'p' }), erroDaTag);
-  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'pt-BR', domain: 'z' }), { success: false, error: 'domínio inválido' });
-  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: 'sim' }), {
+  assert.deepStrictEqual(await a.h.applyLanguage({ language: 'p' }), erroDaTag);
+  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true }), erroDaTag);
+  assert.deepStrictEqual(await a.h.applyLanguage({ language: 'pt-BR', domain: 'z' }), { success: false, error: 'domínio inválido' });
+  assert.deepStrictEqual(await a.h.applyLanguage({ language: 'pt-BR', confirmGlobal: 'sim' }), {
     success: false, precisaConfirmar: true, avisos: [AVISO_GLOBAL, AVISO_RESPRING], error: 'confirmar antes de aplicar no aparelho inteiro',
   });
   assert.strictEqual(a.chamadas.length, 0);
-  assert.deepStrictEqual(await a.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true, locale: 'pt-BR' }), { success: false, error: 'locale inválido: informe algo como pt_BR' });
+  assert.deepStrictEqual(await a.h.applyLanguage({ language: 'pt-BR', confirmGlobal: true, locale: 'pt-BR' }), { success: false, error: 'locale inválido: informe algo como pt_BR' });
   assert.strictEqual(a.chamadas.length, 1);
   const b = palco({ helper: { code: 0, stdout: 'V2', stderr: '' } });
-  assert.deepStrictEqual(await b.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true, locale: 'pt-BR' }), { success: false, error: AVISO_V2, avisos: [] });
+  assert.deepStrictEqual(await b.h.applyLanguage({ language: 'pt-BR', confirmGlobal: true, locale: 'pt-BR' }), { success: false, error: AVISO_V2, avisos: [] });
 });
 
 test('applyLanguage sem confirmação do aparelho: erro do helper aparece, exceto o do código de saída', async () => {
   const sem = palco({ respostas: [saida('confirmed=no', 'language=en-US', 'warn=w')] });
-  assert.deepStrictEqual(await sem.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true }), {
+  assert.deepStrictEqual(await sem.h.applyLanguage({ language: 'pt-BR', confirmGlobal: true }), {
     success: false, domain: 'global', pedido: 'pt-BR', aplicado: 'en-US', confirmed: false, respring: false,
     avisos: [AVISO_GLOBAL, 'w', AVISO_RESPRING], error: 'o aparelho não confirmou a gravação no store',
   });
   const erro = palco({ respostas: [saida('error=falhou de verdade')] });
-  const r = await erro.h.applyLanguage({ tag: 'pt-BR', domain: 'com.apple.Preferences', respring: true });
+  const r = await erro.h.applyLanguage({ language: 'pt-BR', domain: 'com.apple.Preferences', respring: true });
   assert.deepStrictEqual(r, {
     success: false, domain: 'com.apple.Preferences', pedido: 'pt-BR', aplicado: null, confirmed: false, respring: true,
     avisos: [AVISO_CAM_LIVE], error: 'falhou de verdade',
   });
   const codigo = palco({ respostas: [{ code: 9, stdout: 'confirmed=no\n', stderr: '' }] });
-  assert.strictEqual((await codigo.h.applyLanguage({ tag: 'pt-BR', confirmGlobal: true })).error, 'o aparelho não confirmou a gravação no store');
+  assert.strictEqual((await codigo.h.applyLanguage({ language: 'pt-BR', confirmGlobal: true })).error, 'o aparelho não confirmou a gravação no store');
 });
 
 test('applyLanguage confirmado mas com erro devolve só o erro e os avisos', async () => {
   const { h } = palco({ respostas: [saida('confirmed=yes', 'error=ficou torto')] });
-  assert.deepStrictEqual(await h.applyLanguage({ tag: 'pt-BR', domain: 'com.apple.Preferences' }), {
+  assert.deepStrictEqual(await h.applyLanguage({ language: 'pt-BR', domain: 'com.apple.Preferences' }), {
     success: false, error: 'ficou torto', avisos: [AVISO_RESPRING],
   });
 });
@@ -286,7 +287,7 @@ test('listarApps e respring: formatos, tempos e recusas', async () => {
 
 test('domínio inválido devolve uma resposta nova a cada chamada: mexer numa não muda a seguinte', async () => {
   const { h } = palco();
-  for (const chamar of [() => h.getLanguage({ domain: 'x' }), () => h.applyLanguage({ tag: 'pt-BR', domain: 'x' }), () => h.revertLanguage({ domain: 'x' })]) {
+  for (const chamar of [() => h.getLanguage({ domain: 'x' }), () => h.applyLanguage({ language: 'pt-BR', domain: 'x' }), () => h.revertLanguage({ domain: 'x' })]) {
     const primeira = await chamar();
     primeira.error = 'mudado';
     primeira.extra = true;

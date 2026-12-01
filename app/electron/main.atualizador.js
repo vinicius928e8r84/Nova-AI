@@ -1,8 +1,11 @@
 const { app, ipcMain } = require('electron');
-const { autoUpdater } = require('electron-updater');
+const atualizadorDoEletron = require('electron-updater');
+const { escolherAtualizador } = require('./services/atualizador-mac');
 const { hasUpdateConfig } = require('./services/paridade-utils');
 
 const ESPERA_DA_BUSCA_NA_ABERTURA = 5000;
+
+const autoUpdater = escolherAtualizador(() => atualizadorDoEletron.autoUpdater);
 
 const REGISTROS_DO_ATUALIZADOR = {
   info: { nivel: 'info', marcar: (texto) => texto },

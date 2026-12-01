@@ -25,12 +25,20 @@ function plataformasPedidas(textos) {
   return PLATAFORMAS.filter(plataforma => pedidas.includes(plataforma));
 }
 
+function soWindowsDeclarado(textos) {
+  const linhas = valoresDe(textos, 'Plataformas');
+  if (linhas.length !== 1) return false;
+  const pedidas = linhas[0].toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  return pedidas.length > 0 && pedidas.every(plataforma => plataforma === 'windows');
+}
+
 function lerRoteiro(corpo) {
   const trecho = trechoDaSecao(linhasDoCorpo(corpo), SECAO_DO_ROTEIRO);
   if (!trecho) return null;
   const validas = trecho.filter(linha => linha.vale);
   const plataformas = plataformasPedidas(validas.map(linha => linha.texto));
-  return { plataformas: plataformas.length ? plataformas : ['mac'], itens: validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean) };
+  const soWindows = soWindowsDeclarado(validas.map(linha => linha.texto));
+  return { plataformas: plataformas.length ? plataformas : ['mac'], soWindows, itens: validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean) };
 }
 
 function plataformasJaProvadas(corpo, head) {

@@ -31,13 +31,6 @@ function urlDoVideoNaPagina(resultado) {
   return '';
 }
 
-function gerenteDoWhatsapp(app) {
-  const gerente = app?.whatsappManager;
-  return gerente?.isReady ? gerente : null;
-}
-
-const numeroDoDono = (gerente) => gerente.client?.info?.wid?._serialized;
-
 const planoDelegado = (comando) => ({ isAgentTask: true, tasks: { researcher: comando } });
 
 function agentesQueVaoRodar(plano) {
@@ -75,16 +68,6 @@ class AgentSwarmController {
 
     setStatus(agentId, status, progress = 0) {
         this.broadcast('status', { agentId, status, progress });
-    }
-
-    async sendWA(text) {
-        try {
-            const gerente = gerenteDoWhatsapp(this.app);
-            const numero = gerente && numeroDoDono(gerente);
-            if (numero) await gerente.sendReply(numero, text);
-        } catch (e) {
-            console.warn('[Swarm-WA]', e.message);
-        }
     }
 
     cancel() {
@@ -205,19 +188,13 @@ class AgentSwarmController {
         return { handled: true };
     }
 
-    async _avisarQueOsAgentesComecaram(willRun, userCommand) {
-        const agentCount = Object.values(willRun).filter(Boolean).length;
-        await this.sendWA(
-            ` *Nova Agent Swarm!*\n` +
-            `Task: ${userCommand}\n` +
-            `${agentCount} agents working...`
-        );
+    _avisarQueOsAgentesComecaram(willRun) {
         for (const id of ['coder', 'downloader', 'sysadmin']) {
             if (willRun[id]) this.setStatus(id, 'waiting');
         }
     }
 
-    async _concluirOTrabalho(resultado, { userCommand, t0 }) {
+    _concluirOTrabalho(resultado, { userCommand, t0 }) {
         const elapsed = Math.round((Date.now() - t0) / 1000);
         this.log('ceo', ` All tasks complete (${elapsed}s)`);
         this.broadcast('task-result', {
@@ -225,25 +202,19 @@ class AgentSwarmController {
             answer:  resultado.finalAnswer || 'Task completed successfully.',
             elapsed,
         });
-        await this.sendWA(
-            ` *Swarm Complete!*\n` +
-            `Task: ${userCommand}\n` +
-            `Time: ${elapsed}s`
-        );
     }
 
     async _runAgentsAsync(willRun, tarefa) {
         const { userCommand, apiKey, filho } = tarefa;
-        await this._avisarQueOsAgentesComecaram(willRun, userCommand);
+        this._avisarQueOsAgentesComecaram(willRun);
 
         try {
             const result = await this.childWorker.executeTask(userCommand, apiKey, filho.model, filho.groqKey || '');
             if (!result.success) throw new Error(result.error || 'Worker failed');
-            await this._concluirOTrabalho(result, tarefa);
+            this._concluirOTrabalho(result, tarefa);
         } catch (e) {
             if (e.message !== 'SWARM_CANCELLED') {
                 this.log('ceo', `ERROR: ${e.message}`);
-                await this.sendWA(` *Swarm Error*: ${e.message}`);
             }
         } finally {
             this._resetAgents(ESPERA_PARA_LIBERAR_OS_AGENTES_MS);

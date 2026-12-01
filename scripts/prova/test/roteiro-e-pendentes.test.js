@@ -21,6 +21,35 @@ test('lerRoteiro: sem a seção devolve null, e sem a linha Plataformas o padrã
   assert.deepEqual(lerRoteiro(semLinha).plataformas, ['mac']);
 });
 
+test('lerRoteiro: só Windows vale quando a linha Plataformas é única e só diz windows', () => {
+  const lido = plataformas => lerRoteiro(corpoComRoteiro([['Um', 'node --version']], plataformas));
+  assert.equal(lido('windows').soWindows, true);
+  assert.equal(lido('Windows, windows').soWindows, true);
+  for (const outra of ['mac', 'mac, windows', 'windows, mac', 'windows linux', 'windows pc', 'linux', '']) assert.equal(lido(outra).soWindows, false, outra);
+  assert.equal(lerRoteiro(`${corpoSemRoteiro}
+## Roteiro de prova
+
+- Um: \`node --version\`
+`).soWindows, false);
+  const duas = `${corpoSemRoteiro}
+## Roteiro de prova
+
+Plataformas: windows
+Plataformas: mac
+
+- Um: \`node --version\`
+`;
+  assert.equal(lerRoteiro(duas).soWindows, false);
+  const comentada = `${corpoSemRoteiro}
+## Roteiro de prova
+
+<!-- Plataformas: windows -->
+
+- Um: \`node --version\`
+`;
+  assert.equal(lerRoteiro(comentada).soWindows, false);
+});
+
 test('lerRoteiro: comando dentro de bloco de código ou de comentário não conta', () => {
   const corpo = `${corpoSemRoteiro}\n## Roteiro de prova\n\n\`\`\`\n- Escondido: \`node --version\`\n\`\`\`\n<!-- - Comentado: \`node --version\` -->\n`;
   assert.deepEqual(lerRoteiro(corpo).itens, []);

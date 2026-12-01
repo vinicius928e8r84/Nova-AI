@@ -23,6 +23,7 @@ static struct ContadorDeTeste contadoresDoEstado[] = {
     {"graphCommitFailures", &g_graphCommitFailures}, {"connectionsResumed", &g_connectionsResumed},
     {"remoteQueueRenders", &g_remoteQueueRenders}, {"remoteQueuePortRemaps", &g_remoteQueuePortRemaps},
     {"remoteQueueRenderFailures", &g_remoteQueueRenderFailures}, {"graphStopsSkipped", &g_graphStopsSkipped},
+    {"faultsCleared", &g_faultsCleared},
 };
 
 static struct BooleanoDeTeste booleanosDoEstado[] = {
@@ -134,16 +135,17 @@ static NSDictionary *preencherListasEUltimosEstados(void) {
 static NSDictionary *preencherConcessao(BOOL comFalha) {
     g_enabled = YES;
     g_faulted = comFalha;
+    g_grafosComFalha = comFalha ? [NSMutableSet setWithObject:[NSValue valueWithPointer:(const void *)1]] : [NSMutableSet set];
     g_expires = floor([[NSDate date] timeIntervalSince1970]) + 600;
     g_frameRate = 22;
-    return @{@"enabled": @(!comFalha), @"faulted": @(comFalha), @"expiresAt": @(g_expires), @"targetFPS": @22};
+    return @{@"enabled": @(!comFalha), @"faulted": @(comFalha), @"faultedGraphs": @(comFalha ? 1 : 0), @"expiresAt": @(g_expires), @"targetFPS": @22};
 }
 
 static void zerarEstadoDeTeste(void) {
     for (NSUInteger i = 0; i < QUANTIDADE_DE(contadoresDoEstado); i++) *contadoresDoEstado[i].variavel = 0;
     for (NSUInteger i = 0; i < QUANTIDADE_DE(booleanosDoEstado); i++) *booleanosDoEstado[i].variavel = NO;
     for (NSUInteger i = 0; i < QUANTIDADE_DE(ganchosProntosDoEstado); i++) *ganchosProntosDoEstado[i].variavel = NULL;
-    g_enabled = NO; g_faulted = NO; g_expires = 0; g_frameRate = 5;
+    g_enabled = NO; g_faulted = NO; g_grafosComFalha = nil; g_expires = 0; g_frameRate = 5;
     g_audioPackets = nil; g_audioSequence = 0; g_contexts = nil;
     g_lastPhotoStreamSettings = nil; g_lastTimeMachineFrame = nil; g_lastCoordinatorState = nil; g_lastGNRFrame = nil;
     g_photoRoute = nil; g_remoteQueuePortType = nil; g_lastCommitError = nil;
@@ -187,7 +189,7 @@ static void padroesDoEstado(void) {
         @"observedAppIDs": @[], @"allowedAppIDs": @[], @"graphClasses": @[], @"audioQueued": @0, @"audioSequence": @0,
         @"lastPhotoStreamSettings": @{}, @"lastTimeMachineFrame": @{}, @"lastCoordinatorState": @{}, @"lastGNRFrame": @{},
         @"photoRoute": @[], @"remoteQueuePortType": @"", @"lastCommitError": @"", @"sessions": @[], @"contextCount": @0,
-        @"enabled": @NO, @"faulted": @NO, @"expiresAt": @0, @"targetFPS": @5,
+        @"enabled": @NO, @"faulted": @NO, @"faultedGraphs": @0, @"expiresAt": @0, @"targetFPS": @5,
     };
     conferirValores(@"padrões sem nada preenchido", estadoGravadoPelaPonte(), padroes);
     zerarEstadoDeTeste();

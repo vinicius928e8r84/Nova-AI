@@ -279,19 +279,6 @@ function criarElectron(palco) {
   };
 }
 
-function criarWhatsApp(palco, opcoes) {
-  const enviar = (nome, argumentos) => {
-    palco.anotar('whatsapp.' + nome, ...argumentos);
-    return palco.pendente(opcoes.falha ? Promise.reject(new Error(opcoes.falha)) : Promise.resolve(true));
-  };
-  return {
-    client: opcoes.semCliente ? null : {},
-    isReady: opcoes.pronto !== false,
-    sendToOwner: (...argumentos) => enviar('sendToOwner', argumentos),
-    sendReply: (...argumentos) => enviar('sendReply', argumentos),
-  };
-}
-
 function criarDataFixa() {
   const DataOriginal = Date;
   return class DataFixa extends DataOriginal {
@@ -408,16 +395,6 @@ class Palco {
       this.anotar('rejeitou', canal, erro);
     }
     return this.esperarTudo();
-  }
-
-  whatsapp(opcoes) {
-    if (opcoes === undefined) return undefined;
-    this.trocarWhatsApp(opcoes);
-    return () => this.whatsappAtual;
-  }
-
-  trocarWhatsApp(opcoes) {
-    this.whatsappAtual = opcoes && criarWhatsApp(this, opcoes);
   }
 
   semearPasta(relativa) {

@@ -6,6 +6,11 @@ const { PLATAFORMAS } = require('./roteiro-da-pr');
 
 const MARCA_DO_LOTE = 'Prova do lote (scripts/prova/lote)';
 
+const NAO_SE_APLICA = 'NÃO SE APLICA';
+
+const soWindows = pr => Boolean(pr.roteiro && pr.roteiro.soWindows);
+const plataformaQueConta = pr => (soWindows(pr) ? 'windows' : 'mac');
+
 const estadoDaPlataforma = itens => {
   if (itens.some(item => item.estado === 'falhou')) return 'FALHOU';
   return itens.every(item => item.estado === 'passou') ? 'PASSOU' : 'INCOMPLETA';
@@ -13,14 +18,18 @@ const estadoDaPlataforma = itens => {
 
 function plataformasDaRodada(pr, plataforma, itens) {
   const doLote = Object.fromEntries(PLATAFORMAS.map(nome => [nome, pr.anteriores[nome] || 'NÃO RODOU']));
-  return { ...doLote, [plataforma]: itens.length ? estadoDaPlataforma(itens) : doLote[plataforma] };
+  const estados = { ...doLote, [plataforma]: itens.length ? estadoDaPlataforma(itens) : doLote[plataforma] };
+  return soWindows(pr) ? { ...estados, mac: NAO_SE_APLICA } : estados;
 }
 
-function oQueFaltou(pr, estados, itensDoMac) {
-  const faltas = itensDoMac.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`);
+const itensDaPlataformaQueConta = (pr, plataforma, itens) => (plataforma === plataformaQueConta(pr) ? itens : []);
+
+function oQueFaltou(pr, estados, itensQueContam) {
+  const conta = plataformaQueConta(pr);
+  const faltas = itensQueContam.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`);
   const semBloco = pr.roteiro ? [] : ['o head não tem o arquivo do roteiro de prova: só o roteiro comum rodou'];
-  const mac = estados.mac === 'PASSOU' ? [] : [`plataforma mac (${estados.mac.toLowerCase()})`];
-  return [...faltas, ...semBloco, ...mac];
+  const plataforma = estados[conta] === 'PASSOU' ? [] : [`plataforma ${conta} (${estados[conta].toLowerCase()})`];
+  return [...faltas, ...semBloco, ...plataforma];
 }
 
 const celula = texto => String(texto).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
@@ -28,6 +37,11 @@ const celula = texto => String(texto).replace(/\|/g, '/').replace(/\s+/g, ' ').t
 function tabelaDeItens(itens) {
   const linhas = itens.map(item => `| ${celula(item.nome)} | ${item.origem === 'pr' ? 'da PR' : 'comum'} | ${item.estado} | ${celula(item.detalhe || '')} |`);
   return ['| Item | Roteiro | Resultado | Detalhe |', '| --- | --- | --- | --- |', ...linhas].join('\n');
+}
+
+function listaDoNaoDeu(itens) {
+  const partes = itens.flatMap(item => (item.naoDeu || []).map(parte => `- ${celula(item.nome)}: ${celula(parte.oQue)}. Motivo: ${celula(parte.motivo)}`));
+  return partes.length ? ['O que deu NÃO DEU (não foi provado):', ...partes, ''] : [];
 }
 
 const trechoTemAMarcaDoLote = trecho => trecho.some(linha => linha.crua.includes(MARCA_DO_LOTE));
@@ -46,37 +60,45 @@ function registroAnterior(corpo, head) {
 
 const versaoDoNodeNaNota = node => (node ? `node ${node}` : 'node não medido');
 
+const quemFechouAProva = pr => (soWindows(pr) ? 'o roteiro é só de Windows e o Windows passou' : 'o Mac passou');
+
+const fechamentoDaNota = (pr, faltou) => (faltou.length ? `O que faltou: ${faltou.join('; ')}.` : `O que faltou para o merge: nada; ${quemFechouAProva(pr)}.`);
+
 function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
-  const itensDoMac = plataforma === 'mac' ? itens : [];
-  const faltou = oQueFaltou(pr, estados, itensDoMac);
+  const conta = plataformaQueConta(pr);
+  const faltou = oQueFaltou(pr, estados, itensDaPlataformaQueConta(pr, plataforma, itens));
   const anterior = registroAnterior(pr.corpo, pr.head);
   return [
     `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}; ${versaoDoNodeNaNota(node)}.`,
     '',
     ...PLATAFORMAS.map(nome => `Plataforma ${nome}: ${estados[nome]}`),
     '',
-    plataforma === 'mac' ? tabelaDeItens(itens) : 'O resultado do Windows é informativo; os detalhes estão na evidência local.',
+    plataforma === conta ? tabelaDeItens(itens) : `O resultado do ${plataforma === 'windows' ? 'Windows' : 'Mac'} é informativo; os detalhes estão na evidência local.`,
     '',
-    faltou.length ? `O que faltou: ${faltou.join('; ')}.` : 'O que faltou para o merge: nada; o Mac passou.',
+    ...listaDoNaoDeu(itens),
+    fechamentoDaNota(pr, faltou),
     `A evidência (main e head, item a item) está em ~/Nova-AI-reservas/${data}-lote/${pr.numero}/ na máquina que rodou o lote.`,
     ...(anterior ? ['', 'Registro anterior desta seção (mantido):', ...anterior.split('\n').map(linha => `> ${linha}`)] : []),
   ].join('\n');
 }
 
-function decidirACobertura(pr, estados, itens) {
+const passouNa = (plataforma, estados, itens) => itens.length > 0 && estados[plataforma] === 'PASSOU';
+
+function decidirACobertura(pr, plataforma, estados, itens) {
   if (!pr.roteiro) return 'parcial';
-  return estados.mac === 'PASSOU' && itens.length > 0 ? 'total' : 'parcial';
+  const rodouOndeConta = !soWindows(pr) || plataforma === 'windows';
+  return rodouOndeConta && passouNa(plataformaQueConta(pr), estados, itens) ? 'total' : 'parcial';
 }
 
 function prepararANota(entrada) {
   const estados = plataformasDaRodada(entrada.pr, entrada.plataforma, entrada.itens);
   const dados = { ...entrada, estados };
-  const total = decidirACobertura(entrada.pr, estados, entrada.itens) === 'total';
+  const total = decidirACobertura(entrada.pr, entrada.plataforma, estados, entrada.itens) === 'total';
   const nota = montarANota(dados);
   const marca = total && marcaDeProvaParcial(nota);
   const aviso = marca ? `\n\nA nota cita "${marca}", e isso é cobertura parcial.` : '';
-  const itensDoMac = entrada.plataforma === 'mac' ? entrada.itens : [];
-  return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou: oQueFaltou(entrada.pr, estados, itensDoMac) };
+  const faltou = oQueFaltou(entrada.pr, estados, itensDaPlataformaQueConta(entrada.pr, entrada.plataforma, entrada.itens));
+  return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou };
 }
 
 module.exports = { MARCA_DO_LOTE, estadoDaPlataforma, prepararANota, provaEscritaPeloLote };

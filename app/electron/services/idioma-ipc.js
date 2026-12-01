@@ -259,8 +259,7 @@ function resultadoDoSet({ saida, domain, tag, respring }) {
 }
 
 async function applyLanguage({ exec, verificarHelper }, pedido = {}) {
-    const { domain = 'global', respring = false, locale = null, confirmGlobal = false, limparApps = true } = pedido;
-    const tag = pedido.tag || pedido.language;
+    const { language: tag, domain = 'global', respring = false, locale = null, confirmGlobal = false, limparApps = true } = pedido;
     const recusa = recusaDoPedido({ tag, domain, confirmGlobal });
     if (recusa) return recusa;
     const helper = await verificarHelper();
@@ -338,7 +337,6 @@ function register(app, ipcMain, options = {}) {
 
     ipcMain.handle('spoofer:get-language', async (_e, args) => h.getLanguage(args || {}));
     ipcMain.handle('spoofer:apply-language', async (_e, args) => h.applyLanguage(args || {}));
-    ipcMain.handle('spoofer:set-language', async (_e, args) => h.applyLanguage(args || {}));
     ipcMain.handle('spoofer:revert-language', async (_e, args) => h.revertLanguage(args || {}));
     ipcMain.handle('spoofer:list-language-apps', async () => h.listarApps());
     ipcMain.handle('spoofer:respring-iphone', async () => h.respring());

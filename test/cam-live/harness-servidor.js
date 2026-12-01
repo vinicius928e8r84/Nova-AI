@@ -135,7 +135,7 @@ function criarBancada(portaPadrao, portaRtmpPadrao) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'camlive-h-'));
     const ouvinte = criarOuvinte(dir, portaRtmp);
     const iniciar = (pagina, extras = {}) => http.createServer(criarTratador({ pagina, extras, assinantes, ouvinte, dir }, canais))
-        .listen(porta, () => console.log(`harness em http://localhost:${porta}  (RTMP ffmpeg na ${portaRtmp})`));
+        .listen(porta, '127.0.0.1', () => console.log(`harness em http://localhost:${porta}  (RTMP ffmpeg na ${portaRtmp})`));
     return { ipcMain: canais.ipcMain, win: criarJanela(assinantes), dir, iniciar };
 }
 

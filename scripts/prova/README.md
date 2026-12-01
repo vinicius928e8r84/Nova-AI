@@ -34,6 +34,8 @@ Plataformas: mac, windows
 ```
 
 - `Plataformas:` indica onde se pretende rodar (`mac` e `windows`); a execução usa a plataforma passada na linha de comando. A cobertura só é `total` quando todos os itens do Mac, incluindo o iPhone quando aplicável, passam. O resultado do Windows é registrado e nunca bloqueia.
+- Exceção, só quando o próprio roteiro diz: uma única linha `Plataformas: windows` (só essa palavra) no arquivo do head exato. Aí não há passo de Mac, o Mac fica como `NÃO SE APLICA` e a cobertura é `total` quando todos os itens passam numa rodada `windows` desse head; item que falha ou é pulado (os pacotes do iPhone, por exemplo) deixa `parcial`. Sem a linha, com `mac` na lista, com palavra desconhecida ou com duas linhas `Plataformas:`, vale a regra do Mac. Se o head já tem o Windows como `PASSOU` numa prova parcial antiga, rode de novo com `--refazer`.
+- Item que sai com 0 mas escreve uma linha começando com `NÃO DEU` (o formato `NÃO DEU | o que | motivo` dos roteiros) **não passa**: vira `falhou`, a cobertura sai `parcial` e a nota lista cada `NÃO DEU` com o motivo. Vale para o Mac e para o Windows.
 - Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. Se o item cita um arquivo que existe no head e não existe na main (um teste novo da PR), o comando não roda na main e o detalhe diz "main: não se aplica". O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
 - Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
 
@@ -44,6 +46,31 @@ Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de i
 Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.json`, `itens/NN-nome.main.txt` e `.head.txt`, `tela-main.png`, `tela-head.png`, `nota.md`, `publicacao.txt`, o `corpo-anterior.md` da PR e, no iPhone, o `.deb` anterior de cada pacote.
 
 No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote.
+
+## Diálogos do sistema
+
+O lote não pode ficar esperando um clique do dono. Duas defesas:
+
+1. **Não provocar o diálogo.**
+   - Os roteiros só escutam em `127.0.0.1` (o harness da câmera, `test/cam-live/harness-servidor.js`, também): loopback não aciona o aviso do firewall.
+   - Todo Chromium/Electron aberto pelos roteiros de comparação leva `--use-mock-keychain` e perfil temporário, para não pedir acesso ao chaveiro.
+   - No Mac, depois de instalar as dependências da cópia temporária, o lote tira a quarentena do Electron (`xattr -dr com.apple.quarantine`), para o Gatekeeper não perguntar.
+   - A pasta da rodada é sempre `nova-lote` dentro da pasta temporária (apagada no começo e no fim). O caminho do executável fica fixo, então uma regra de firewall dada uma vez vale para todo lote seguinte.
+2. **Se aparecer, avisar e parar na hora.** Durante o lote, `scripts/prova/vigia.js` lista as janelas visíveis a cada 5 s (`scripts/prova/janelas.js`: Mac por `osascript -l JavaScript` com `CGWindowListCopyWindowInfo`, sem captura de tela; Windows por `EnumWindows` no PowerShell). `scripts/prova/dialogo.js` decide o que é diálogo:
+   - Mac: janelas de `UserNotificationCenter`, `SecurityAgent`, `CoreServicesUIAgent` e `universalAccessAuthWarn`, e janela do Electron em camada de alerta.
+   - Windows: processos `consent` e `smartscreen`, títulos do aviso do firewall, do UAC e do SmartScreen, e caixa `#32770` do Electron (como "A JavaScript error occurred in the main process").
+
+   Ao ver um, o vigia cancela o comando em curso, o lote escreve `DIÁLOGO: <título> <app>` na saída, grava a mesma linha em `~/Nova-AI-reservas/<data>-lote/dialogo-<máquina>/nota.md`, não publica nada, limpa a pasta da rodada, solta a trava e sai com código 1. Se a lista de janelas falhar (por exemplo, sem sessão gráfica), o lote avisa uma vez com `AVISO:` e segue sem o vigia.
+
+### Checklist de permissões para o dono
+
+Só o que não dá para evitar por código. Faça uma vez; o lote não muda nenhuma configuração de segurança.
+
+- **Windows, aviso do firewall ("Deseja permitir que redes públicas e privadas acessem este aplicativo?")**: só aparece se um roteiro ou o app escutar fora de `127.0.0.1` (a ponte da câmera do app escuta em todas as interfaces). Clique em *Permitir acesso* uma vez para `%TEMP%\nova-lote\main\app\node_modules\electron\dist\electron.exe`, ou, num PowerShell de administrador: `New-NetFirewallRule -DisplayName "Nova lote" -Direction Inbound -Program "$env:TEMP\nova-lote\main\app\node_modules\electron\dist\electron.exe" -Action Allow`. Cada head de PR tem o seu `pr-<número>\app\node_modules\electron\dist\electron.exe` quando instala as próprias dependências.
+- **Mac, firewall do sistema**: com o firewall ligado, o primeiro `Electron` que escuta fora de `127.0.0.1` pergunta "Deseja permitir que o aplicativo aceite conexões de rede de entrada?". Ajustes do Sistema > Rede > Firewall > Opções > `+` > escolha `/tmp/nova-lote/main/app/node_modules/electron/dist/Electron.app` > *Permitir conexões de entrada*. (O lote apaga e recria a pasta, mas o caminho é o mesmo.)
+- **Mac, câmera, microfone, gravação de tela, acessibilidade**: o app aberto pelo lote é o `Electron` da cópia temporária. Se uma PR exercitar um deles, Ajustes do Sistema > Privacidade e Segurança > (Câmera, Microfone, Gravação de Tela e Áudio do Sistema, Acessibilidade) > ligar `Electron`. Sem isso o lote para com `DIÁLOGO: ... UserNotificationCenter` em vez de esgotar o tempo.
+- **iPhone, "Confiar neste computador?"**: toque em *Confiar* e digite o código do aparelho uma vez por computador (Mac e PC); depois o aviso não volta, a não ser que o iPhone seja restaurado.
+- **Windows, UAC e SmartScreen**: nenhum roteiro precisa de administrador. Se aparecer um, o lote para com `DIÁLOGO: ... consent` ou `... smartscreen`: é sinal de que um roteiro novo pediu elevação, e o conserto é no roteiro.
 
 ## Testes
 

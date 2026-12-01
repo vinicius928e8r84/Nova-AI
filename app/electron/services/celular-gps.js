@@ -5,11 +5,13 @@ const path = require('path');
 
 const AVISO_SEM_PROXY = 'Sem proxy configurado. Salve a proxy primeiro.';
 const AVISO_SEM_IMAGEM_DE_DESENVOLVEDOR = 'O iPhone precisa da imagem de desenvolvedor montada. Instale pymobiledevice3 (pip install pymobiledevice3) e tente de novo.';
+const AVISO_DE_RECUSA_DO_SERVICO = 'O iPhone recusou o serviço de localização simulada, mesmo com a imagem de desenvolvedor montada. No iOS 16 com jailbreak isso pode ser um limite do aparelho.';
 const AVISO_SEM_FERRAMENTA = 'idevicesetlocation não encontrado neste computador.';
 const AVISO_DE_FALHA_NO_IPHONE = 'Falha ao aplicar a localização no iPhone.';
 const NOTA_DA_IMAGEM_QUE_SAIU = 'GPS simulado removido junto com a imagem de desenvolvedor.';
 const ENDERECO_IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const IMAGEM_DE_DESENVOLVEDOR_AUSENTE = /developer disk image|invalid service/i;
+const SERVICO_RECUSADO_PELO_IPHONE = /could not start|failed to start service|simulatelocation service/i;
 const PREFIXO_DO_IPHONE = /^ios-/;
 const VOLTAS_DA_ESPERA_DO_FUSO = 4;
 const PAUSA_DA_ESPERA_DO_FUSO_MS = 2000;
@@ -111,6 +113,10 @@ async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
   const fusoAntes = await servico.iosDeviceTimeZone();
   if (!(await servico.mountDeveloperImage(udid))) return { success: false, error: AVISO_SEM_IMAGEM_DE_DESENVOLVEDOR };
   const r = await servico.runIdevicesetlocation(udid, ['--', String(latitude), String(longitude)]);
+  if (SERVICO_RECUSADO_PELO_IPHONE.test(r.err || '')) {
+    console.info(`[Geo] iPhone recusou o serviço: ${r.err.slice(0, LIMITE_DO_ERRO_NO_LOG)}`);
+    return { success: false, error: AVISO_DE_RECUSA_DO_SERVICO };
+  }
   if (!r.ok) {
     console.info(`[Geo] iPhone falhou: ${(r.err || '').slice(0, LIMITE_DO_ERRO_NO_LOG)}`);
     return { success: false, error: (r.err || AVISO_DE_FALHA_NO_IPHONE).slice(0, LIMITE_DO_ERRO_NA_RESPOSTA) };

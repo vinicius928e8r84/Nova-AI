@@ -6,7 +6,6 @@ Esta é a lista que vai no painel do CodeScene, em Configuração do projeto ›
 Nova-AI/**/index-Dun7lr2S*.js
 Nova-AI/app/dist/assets/face-api.esm-*.js
 Nova-AI/app/dist/assets/face_mesh-*.js
-Nova-AI/**/marked.min.js
 ```
 
 | Linha | O que tira da análise | Por quê |
@@ -14,7 +13,6 @@ Nova-AI/**/marked.min.js
 | `**/index-Dun7lr2S*.js` | O bundle da interface (`app/dist/assets/`) e a cópia reescrita em `interface/dist/` | Código gerado e minificado, sem fonte no repositório |
 | `app/dist/assets/face-api.esm-*.js` | face-api | Biblioteca de terceiros embarcada pronta |
 | `app/dist/assets/face_mesh-*.js` | MediaPipe Face Mesh | Biblioteca de terceiros embarcada pronta |
-| `**/marked.min.js` | marked, em `app/electron/pwa/` | Biblioteca de terceiros minificada |
 
 As pastas `{iphone,interface,distribuicao}/**/backup-*/` saíram da lista porque o repositório já não tem nenhum arquivo nelas (as cópias foram apagadas, e o histórico do git guarda os originais); `scripts/regras/configuracao.json` continua isentando-as nas regras. Se uma PR voltar a versionar código nelas, ela acrescenta a linha de volta, pois o teste confere que toda linha da lista casa com algum arquivo. A cópia do arquivo anterior do app instalado não fica no repositório: vai para `~/Nova-AI-reservas/` (`AGENTS.md` seção 5).
 

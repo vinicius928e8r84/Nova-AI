@@ -8,7 +8,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     },
     setZoomFactor: (factor) => webFrame.setZoomFactor(factor),
     getZoomFactor: () => webFrame.getZoomFactor(),
-    webviewBridgePath: ipcRenderer.sendSync('get-webview-bridge-path'),
     stealthPreloadPath: ipcRenderer.sendSync('get-stealth-preload-path'),
     invoke: (channel, ...args) => ipcRenderer.invoke(channel, ...args),
     on: (channel, callback) => {
@@ -78,11 +77,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
             const sub = (event, data) => callback(data);
             ipcRenderer.on('virtual-cam:status', sub);
             return () => ipcRenderer.removeListener('virtual-cam:status', sub);
-        },
-        onInstallProgress: (callback) => {
-            const sub = (event, data) => callback(data);
-            ipcRenderer.on('virtual-cam:install-progress', sub);
-            return () => ipcRenderer.removeListener('virtual-cam:install-progress', sub);
         },
     },
 

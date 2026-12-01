@@ -3,15 +3,19 @@
 const path = require('path');
 const { usarOsArquivos } = require('./arquivos-da-maquina');
 const { criarAparelho } = require('./aparelho');
+const { ErroDeDialogo } = require('./dialogo');
 const { criarEvidencia } = require('./evidencia');
 const { prepararANota } = require('./nota-da-prova');
 const { jaPassouNaPlataforma } = require('./pendentes');
 const { montarAMain, montarOHead, versaoDoNode } = require('./preparo');
+const { VIGIA_AUSENTE } = require('./vigia');
 const { executarOuFalhar } = require('./processo');
 const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
 const { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
 const { rodarOsItensProprios, roteiroDoHead } = require('./roteiro-proprio');
+
+const PASTA_DA_RODADA = 'nova-lote';
 
 const carimbo = agora => agora.toISOString().replace(/[-:T]/g, '').slice(0, 14).replace(/^(\d{8})(\d{6})$/, '$1-$2');
 
@@ -29,19 +33,21 @@ async function abrirOAparelho(opcoes, maquina, home) {
 }
 
 async function abrirAMesa(opcoes, dependencias, aProvar) {
-  const { maquina, agora, gh } = dependencias;
+  const { maquina, agora, gh, vigia = VIGIA_AUSENTE } = dependencias;
   await maquina.travar();
   const data = carimbo(agora());
-  const raiz = maquina.caminho.join(maquina.pastaTemporaria, `nova-lote-${data}`);
+  const raiz = maquina.caminho.join(maquina.pastaTemporaria, PASTA_DA_RODADA);
   try {
+    await usarOsArquivos(maquina).remover([raiz]);
     const node = await versaoDoNode(maquina);
     const home = await maquina.home();
     const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
     const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
-    return { maquina, raiz, main, node, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };
+    return { maquina, raiz, main, node, fumaca, iphone, vigia, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
+    vigia.liberar();
     await usarOsArquivos(maquina).remover([raiz]).catch(() => null);
     maquina.destravar();
     throw erro;
@@ -49,7 +55,8 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
 }
 
 async function fecharAMesa(mesa) {
-  const { maquina, iphone } = mesa;
+  const { maquina, iphone, vigia = VIGIA_AUSENTE } = mesa;
+  vigia.liberar();
   try {
     if (iphone.aparelho && !iphone.reservaPendente) await limparOAparelho(iphone.aparelho);
     await usarOsArquivos(maquina).remover([mesa.raiz]);
@@ -114,9 +121,10 @@ function linhaSemRodar(pr, plataforma, faltou) {
 
 async function provarAPr(mesa, opcoes, dependencias, pr) {
   if (!pr.deConfianca) return linhaSemRodar(pr, opcoes.plataforma, ['PR de fora do repositório: o roteiro dela não roda aqui']);
-  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, pr.anteriores.mac === 'PASSOU' ? [] : ['plataforma mac']);
+  if (!mesa || jaPassouNaPlataforma(pr, opcoes)) return linhaSemRodar(pr, opcoes.plataforma, ['PASSOU', 'NÃO SE APLICA'].includes(pr.anteriores.mac) ? [] : ['plataforma mac']);
   const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
   const { itens, roteiro } = await itensDaPr(mesa, pr, evidencia);
+  if (mesa.vigia.dialogo()) throw new ErroDeDialogo(mesa.vigia.dialogo());
   evidencia.gravarItens(itens);
   evidencia.gravarTexto('corpo-anterior.md', pr.corpo);
   const preparada = prepararANota({ pr: { ...pr, roteiro }, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit, node: mesa.node });
