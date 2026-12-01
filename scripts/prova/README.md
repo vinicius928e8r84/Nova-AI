@@ -32,7 +32,7 @@ Plataformas: mac, windows
 ```
 
 - `Plataformas:` indica onde se pretende rodar (`mac` e `windows`); a execução usa a plataforma passada na linha de comando. A cobertura só é `total` quando todos os itens do Mac, incluindo o iPhone quando aplicável, passam. O resultado do Windows é registrado e nunca bloqueia.
-- Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
+- Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. Se o item cita um arquivo que existe no head e não existe na main (um teste novo da PR), o comando não roda na main e o detalhe diz "main: não se aplica". O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
 - Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
 
 ## O que fica registrado
