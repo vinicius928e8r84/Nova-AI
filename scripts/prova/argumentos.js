@@ -15,7 +15,7 @@ const AJUDA = `uso: node scripts/prova/lote.js <mac|windows> [opções]
   --senha-iphone <arq> arquivo com a senha do sudo do iPhone (padrão: ~/.config/iphone-sudo no mac, ~/.config/iphone8-sudo no windows)
 
 mac roda no fm-mac e no iPhone 8 Plus, sob o lock /tmp/fm-mac.lock, uma vez para o lote todo. windows roda no PC, numa sessão de usuário
-(não pela Sessão 0 do SSH), e usa o iPhone 8 ligado por USB.`;
+(não pela Sessão 0 do SSH), monta os pacotes do iPhone no WSL e usa o iPhone 8 ligado por USB, sob a trava /tmp/iphone8-pc.lock da VPS.`;
 
 class ErroDeUso extends Error {}
 
