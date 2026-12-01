@@ -10,7 +10,7 @@ Tudo no Mac de prova, dentro de uma cópia deste repositório no head que se que
 PASTA=/tmp/prova-camera-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$PASTA"
 FERRAMENTAS=scripts/prova/camera
-CASA_NO_IPHONE=/var/mobile/.nova-lote/prova-camera
+CASA_NO_IPHONE=/var/mobile/.nova-prova-camera
 OPCOES="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o UserKnownHostsFile=$HOME/.ssh/known_hosts_iphone"
 CAMINHO_NO_IPHONE=/var/jb/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin
 no_iphone() { ssh -p 2222 $OPCOES mobile@127.0.0.1 "PATH=$CAMINHO_NO_IPHONE $*"; }
@@ -32,7 +32,7 @@ CONTROLE=/var/tmp/obs-graph-bridge-control.json
 for nome in GUARDAR IMPRESSAO DEVOLVER_A_CONFIGURACAO; do
   node -e "process.stdout.write(require('./scripts/prova/scripts-do-aparelho').$nome)" > "$PASTA/$nome.sh"
 done
-no_iphone mkdir "$CASA_NO_IPHONE"
+no_iphone "mkdir -p $CASA_NO_IPHONE && [ ! -e $CASA_NO_IPHONE/$PACOTE-anterior.deb ]"
 for nome in GUARDAR IMPRESSAO DEVOLVER_A_CONFIGURACAO; do para_o_iphone "$PASTA/$nome.sh" "$CASA_NO_IPHONE/$nome.sh"; done
 como_root sh "$CASA_NO_IPHONE/GUARDAR.sh" "$PACOTE" "$CASA_NO_IPHONE" "$CONTROLE"
 como_root sh "$CASA_NO_IPHONE/IMPRESSAO.sh" "$PACOTE" "$CONTROLE" > "$PASTA/impressao-antes.txt"
@@ -40,7 +40,7 @@ trazer_do_iphone "$CASA_NO_IPHONE/$PACOTE-anterior.deb" "$PASTA/anterior.deb"
 cat "$PASTA/impressao-antes.txt"
 ```
 
-`mkdir` sem `-p` de propósito: se a pasta já existe, há uma reserva de outra rodada no aparelho; pare e veja de quem é antes de seguir. A primeira linha da impressão é a versão instalada agora; anote-a no relatório. Guarde também `$PASTA/anterior.deb` fora do repositório, em `~/Nova-AI-reservas/` (AGENTS.md, seção 5).
+A pasta é própria da prova da câmera (`/var/mobile/.nova-prova-camera`, fora da do lote do iPhone, que pode não existir) e nasce com `mkdir -p`. O teste `[ ! -e ... -anterior.deb ]` é a proteção: se já há `-anterior.deb` lá, existe uma reserva de outra rodada no aparelho; o comando sai com erro, pare e veja de quem é antes de seguir. A primeira linha da impressão é a versão instalada agora; anote-a no relatório. Guarde também `$PASTA/anterior.deb` fora do repositório, em `~/Nova-AI-reservas/` (AGENTS.md, seção 5).
 
 ### 2. Instalar o pacote de mais registro
 
