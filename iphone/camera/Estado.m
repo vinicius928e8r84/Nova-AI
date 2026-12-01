@@ -101,7 +101,7 @@ static NSDictionary *estadoDoGrafo(void) {
         @"startHookDispatchMisses":@(g_startHookDispatchMisses),
         @"graphCommits":@(g_graphCommits), @"graphCommitFailures":@(g_graphCommitFailures),
         @"connectionsResumed":@(g_connectionsResumed),
-        @"graphStopsSkipped":@(g_graphStopsSkipped),
+        @"graphStopsSkipped":@(g_graphStopsSkipped), @"graphsReleased":@(g_graphsReleased),
         @"lastCommitError":g_lastCommitError ?: @""
     };
 }
@@ -110,6 +110,7 @@ static NSDictionary *estadoDaFilaRemota(void) {
     return @{
         @"remoteQueueRenders":@(g_remoteQueueRenders), @"remoteQueuePortRemaps":@(g_remoteQueuePortRemaps),
         @"remoteQueueRenderFailures":@(g_remoteQueueRenderFailures),
+        @"forgottenGraphRenders":@(g_forgottenGraphRenders),
         @"remoteQueuePortType":g_remoteQueuePortType ?: @""
     };
 }

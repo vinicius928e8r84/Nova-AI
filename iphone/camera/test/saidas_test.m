@@ -65,6 +65,8 @@ static void recomecar(void) {
     g_remoteQueueRenders = 0;
     g_remoteQueuePortRemaps = 0;
     g_remoteQueueRenderFailures = 0;
+    g_forgottenGraphRenders = 0;
+    g_grafosEsquecidos = nil;
     g_originalCompressorRender = originalDeTeste;
     g_originalQueueSinkRender = originalDeTeste;
     chamadasDoOriginal = 0;
@@ -322,6 +324,50 @@ static void filaRelancaAExcecao(void) {
     conferir(@"fila: a exceção da porta sem prefixo também não conta falha", g_remoteQueueRenderFailures == 0 && g_lastCommitError == nil, YES);
 }
 
+static void esquecer(id grafo) {
+    g_grafosEsquecidos = g_grafosEsquecidos ?: [NSMutableOrderedSet new];
+    [g_grafosEsquecidos addObject:chaveDoGrafo(grafo)];
+}
+
+static void filaEngoleAExcecaoDoGrafoEsquecido(void) {
+    recomecar();
+    id grafo = [NSObject new];
+    esquecer(grafo);
+    excecaoDoOriginal = [NSException exceptionWithName:@"FalhaDeTeste" reason:@"grafo parado" userInfo:nil];
+    conferir(@"fila: engole a exceção do grafo já esquecido, com a porta do sensor real", excecaoDaFila(grafo, @"PortTypeBack") == nil, YES);
+    conferir(@"fila: conta o render do grafo esquecido e a falha", g_forgottenGraphRenders == 1 && g_remoteQueueRenderFailures == 1 && g_remoteQueuePortRemaps == 0, YES);
+    conferir(@"fila: guarda o erro da fila do grafo esquecido", [g_lastCommitError isEqual:@"queueSink FalhaDeTeste: grafo parado"], YES);
+    conferir(@"fila: engole a exceção do grafo esquecido com a porta do bridge", excecaoDaFila(grafo, @"OBSBridgeBack") == nil && g_forgottenGraphRenders == 2 && g_remoteQueuePortRemaps == 0, YES);
+    concessao(NO);
+    conferir(@"fila: engole a exceção do grafo esquecido mesmo sem concessão", excecaoDaFila(grafo, @"PortTypeBack") == nil && g_remoteQueueRenderFailures == 3, YES);
+}
+
+static void filaDoGrafoEsquecidoSemExcecao(void) {
+    recomecar();
+    id grafo = [NSObject new];
+    esquecer(grafo);
+    CMSampleBufferRef amostra = amostraDeImagem(@{@"PortType": @"PortTypeBack"});
+    NoDeTeste *no = noDoGrafo(grafo);
+    rodarFila(no, nil, amostra);
+    conferir(@"fila: o grafo esquecido ainda chama o original e conta o render", chamadasDoOriginal == 1 && noRecebido == no && g_forgottenGraphRenders == 1 && g_remoteQueueRenders == 1, YES);
+    conferir(@"fila: o grafo esquecido sem exceção não conta falha", g_remoteQueueRenderFailures == 0 && g_lastCommitError == nil, YES);
+    rodarFila(noDoGrafo([NSObject new]), nil, amostra);
+    conferir(@"fila: outro grafo que nunca foi esquecido não conta", g_forgottenGraphRenders == 1, YES);
+    CFRelease(amostra);
+}
+
+static void filaDoGrafoQueNaoFoiEsquecidoRelanca(void) {
+    recomecar();
+    id esquecido = [NSObject new];
+    id outro = [NSObject new];
+    esquecer(esquecido);
+    excecaoDoOriginal = [NSException exceptionWithName:@"FalhaDeTeste" reason:@"sem memória" userInfo:nil];
+    conferir(@"fila: a exceção de outro grafo com porta do sensor real continua relançada", excecaoDaFila(outro, @"PortTypeBack") == excecaoDoOriginal, YES);
+    conferir(@"fila: a exceção relançada de outro grafo não conta esquecido nem falha", g_forgottenGraphRenders == 0 && g_remoteQueueRenderFailures == 0, YES);
+    [g_grafosEsquecidos removeObject:chaveDoGrafo(esquecido)];
+    conferir(@"fila: o grafo que saiu da lista de esquecidos volta a relançar", excecaoDaFila(esquecido, @"PortTypeBack") == excecaoDoOriginal, YES);
+}
+
 int main(void) {
     @autoreleasepool {
         compressorConta();
@@ -335,6 +381,9 @@ int main(void) {
         filaMetadadosInvalidos();
         filaEngoleAExcecao();
         filaRelancaAExcecao();
+        filaEngoleAExcecaoDoGrafoEsquecido();
+        filaDoGrafoEsquecidoSemExcecao();
+        filaDoGrafoQueNaoFoiEsquecidoRelanca();
     }
     printf(falhas ? "SAIDAS: %d FALHAS\n" : "SAIDAS: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
