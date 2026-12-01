@@ -1,0 +1,66 @@
+# O que a foto e o vídeo carregam com a injeção ligada
+
+Pesquisa do ticket "Pesquisa: o que a foto e o vídeo carregam com a injeção ligada", do mapa "Câmera do iPhone estável e realista: o mapa até a spec". Pergunta: com a injeção ligada no iPhone 8 Plus, que dados a foto e o vídeo da Câmera trazem, em que diferem dos de uma foto e um vídeo com a injeção desligada, e o que o GPS simulado do Nova coloca neles.
+
+Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com a variante só de leitura do pacote de teste (`0.1-41+medicao1`) e a injeção do Nova ligada por um serviço de teste que mandava uma imagem fixa de 720×1280 e som. Os arquivos foram tirados do aparelho e abertos no Mac com o leitor de imagens do sistema (ImageIO), com um leitor de EXIF de 40 linhas e com `ffprobe`. Valores de localização não foram copiados.
+
+**Ainda não medido (o aparelho caiu do USB antes): o GPS simulado pelo Nova, a leitura de `isSimulatedBySoftware`, Safari/Instagram/TikTok/WhatsApp, e a foto e o vídeo na frontal com a injeção ligada.** TikTok e WhatsApp não estão instalados.
+
+## Resposta curta
+
+- **A foto com a injeção perde 14 campos de exposição e lente.** Faltam `ExposureTime`, `FNumber`, `ISOSpeedRatings`, `BrightnessValue`, `ApertureValue`, `ShutterSpeedValue`, `ExposureProgram`, `ExposureMode`, `ExposureBiasValue`, `FocalLength`, `FocalLenIn35mmFilm`, `LensSpecification`, `SubjectArea` e `WhiteBalance` (e `DigitalZoomRatio` no 2x). `MeteringMode` vira 1 (era 5) e o `LensModel` vira "iPhone 8 Plus back camera" (o real é "iPhone 8 Plus back dual camera 3.99mm f/1.8"). Do `MakerNote` da Apple somem 18 de 34 chaves, e o `LensModel` perde "dual" e as medidas da lente.
+- **Isso tem causa simples**: o sistema escreve o EXIF a partir do dicionário que cada amostra carrega. A amostra real do sensor traz mais de cem chaves (120 na que li) (exposição, ganho, foco, balanço de branco, ruído, lente); a amostra injetada traz só `PortType` e `SynchronizedStreamsIsMaster` (e `ExifOrientation` na foto). O sistema escreve o que tem e deixa o resto de fora.
+- **Marca, modelo, versão do iOS, `HostComputer`, horário local com fuso, subsegundos, tamanho 4032×3024, espaço de cor Display P3, orientação e `Flash` saem iguais** aos de uma foto real.
+- **A Câmera geomarca igual com a injeção**: os 14 campos de GPS que a foto real leva (latitude, longitude, altitude, velocidade, direção, direção de destino, erro horizontal, data) saem iguais com a injeção ligada. A localização vem do sistema, não da ponte. Em HEIC do iOS 16 **não há hora UTC do GPS** (só a data), então a conta "hora UTC mais fuso = hora local" não dá para fazer neste aparelho.
+- **O vídeo com a injeção mantém as chaves `com.apple.quicktime`** (marca, modelo, versão, data de criação com fuso, posição e precisão), mas **muda o resto**: 11 a 12 quadros por segundo (real: 30), etiquetas de cor `smpte170m/smpte432/bt709` (real: `bt709` nas três) e **perde a trilha de metadados por quadro** (3 trilhas de metadados viram 1).
+- **O som do vídeo entra** (ver pesquisa do som), no mesmo formato do real: AAC-LC, 44,1 kHz, mono.
+- **A foto frontal com a injeção não foi salva** (um pedido e uma amostra de 4032×3024 entregue, nenhum arquivo) e o vídeo frontal saiu com 15 quadros em 0,67 s e 1,9 s de som. Causa não provada; uma pista: a amostra tem o tamanho fixo da traseira, e a saída frontal pede 3088×2320.
+
+## Foto: com a injeção desligada e ligada
+
+Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo no arquivo.
+
+| Grupo | Desligada | Ligada | O que muda |
+|---|---|---|---|
+| `{Exif}` | 31 (32 no 2x) | 17 | somem os 14 campos de exposição e lente acima; `MeteringMode` 5 vira 1; `LensModel` perde "dual" e a distância focal |
+| `{TIFF}` | 11 | 11 | igual: `Make` Apple, `Model` iPhone 8 Plus, `Software` 16.7.16, `HostComputer` iPhone 8 Plus, `DateTime`, `Orientation` 6 |
+| `{GPS}` | 14 | 14 | igual (a localização vem do sistema) |
+| `{MakerApple}` | 34 | 16 | somem 18 chaves |
+| Imagem | 4032×3024, Display P3, 8 bits | igual | igual |
+| Horário | `DateTimeOriginal`, `OffsetTime` -03:00 (o fuso do aparelho), subsegundos | igual | igual |
+
+- No 2x, a foto desligada saiu com a mesma lente grande-angular e `DigitalZoomRatio` 2 (a causa provável é a sala escura: o sistema recortou a grande-angular). O `LensModel` do 2x ligado é o mesmo do 1x ligado. A foto da teleobjetiva real não foi vista.
+- **Frontal desligada** (único arquivo frontal): 3088×2320, `LensModel` "iPhone 8 Plus front camera 2.87mm f/2.2", `FocalLength` 2,87, `FNumber` 2,2 e os mesmos grupos de campos da traseira (30 chaves em `{Exif}`). Ligada: sem arquivo.
+- A imagem injetada sai inteira em retrato 3024×4032 (orientação 6) e **cortada para 3:4**: a figura de teste 9:16 perde o topo e a base (cerca de 25% de altura). Não sai espelhada.
+
+## Vídeo: com a injeção desligada e ligada
+
+| Item | Desligada | Ligada |
+|---|---|---|
+| Quadro | HEVC Main 1920×1080, rotação 90° | igual |
+| Quadros por segundo | 30,0 (traseira), 29,97 (frontal) | 11,2 (traseira), 11,7 (traseira 2x); frontal 15 quadros em 0,67 s |
+| Cor | `bt709`, `bt709`, `bt709`, faixa limitada | matriz `smpte170m`, primárias `smpte432` (P3), transferência `bt709` |
+| Som | AAC-LC, 44,1 kHz, mono, cerca de 90 kbps | igual |
+| Chaves `com.apple.quicktime` | `make` Apple, `model` iPhone 8 Plus, `software` 16.7.16, `creationdate` com `-0300`, posição e precisão horizontal | iguais |
+| Trilhas de metadados (`mebx`) | 3, uma com um item por quadro | 1 (sem a de quadros) |
+
+## O que a amostra carrega
+
+| | Amostra real (traseira, prévia) | Amostra injetada |
+|---|---|---|
+| Dicionário `MetadataDictionary` | mais de cem chaves: `ExposureTime`, `Fnumber`, `FocalLength`, `ISOSpeedRating`, `BrightnessValue`, `AWB*`, `AE*`, `AF*`, `FocusActuatorMoving`, `LuxLevel`, `SNR`, `CurrentFrameRate`, `PortType` e outras | `PortType` e `SynchronizedStreamsIsMaster`; a foto leva também `ExifOrientation` |
+| Anexos de cor do buffer | primárias, transferência e matriz | os mesmos três, **mais** um espaço de cor "Display P3" (ICC) que a real não leva |
+| Pedido de foto (`BWStillImageCaptureSettings`) | `captureFlags` 8192, `captureType` 5 (traseira) ou 4 (frontal), portas, escala 1 | igual: o pedido chega ao sistema como veio |
+
+## O que ficou sem medir
+
+- **GPS simulado pelo Nova**: se a Câmera geomarca com a localização do Xcode, quais campos saem e se o fuso bate. Precisa da imagem de desenvolvedor montada e de nova sessão no aparelho.
+- **`isSimulatedBySoftware`**: exige um app de prova pequeno; a regra do mapa é não instalar nada além do pacote de teste, então não foi feito.
+- Mídia que sai do Safari (`<input capture>` e câmera pedida por site), Instagram, TikTok e WhatsApp.
+- Foto e vídeo frontal com a injeção ligada (falharam), foto da teleobjetiva real e vídeo em câmera lenta.
+
+## Fontes
+
+- Medidas: ImageIO e leitor de EXIF sobre os arquivos HEIC; `ffprobe` sobre os MOV; registro do pacote de teste (amostras e pedidos de foto).
+- Código: `iphone/camera/Quadros.m`, `Foto.m`, `Saidas.m`.
+- Pesquisa anterior: `docs/pesquisas/camera-iphone/dados-da-foto-e-do-video.md` (branch `research/dados-da-foto-e-do-video`), que listou o que medir.
