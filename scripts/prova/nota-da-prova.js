@@ -60,6 +60,10 @@ function registroAnterior(corpo, head) {
 
 const versaoDoNodeNaNota = node => (node ? `node ${node}` : 'node não medido');
 
+const quemFechouAProva = pr => (soWindows(pr) ? 'o roteiro é só de Windows e o Windows passou' : 'o Mac passou');
+
+const fechamentoDaNota = (pr, faltou) => (faltou.length ? `O que faltou: ${faltou.join('; ')}.` : `O que faltou para o merge: nada; ${quemFechouAProva(pr)}.`);
+
 function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
   const conta = plataformaQueConta(pr);
   const faltou = oQueFaltou(pr, estados, itensDaPlataformaQueConta(pr, plataforma, itens));
@@ -72,16 +76,18 @@ function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
     plataforma === conta ? tabelaDeItens(itens) : `O resultado do ${plataforma === 'windows' ? 'Windows' : 'Mac'} é informativo; os detalhes estão na evidência local.`,
     '',
     ...listaDoNaoDeu(itens),
-    faltou.length ? `O que faltou: ${faltou.join('; ')}.` : `O que faltou para o merge: nada; ${soWindows(pr) ? 'o roteiro é só de Windows e o Windows passou' : 'o Mac passou'}.`,
+    fechamentoDaNota(pr, faltou),
     `A evidência (main e head, item a item) está em ~/Nova-AI-reservas/${data}-lote/${pr.numero}/ na máquina que rodou o lote.`,
     ...(anterior ? ['', 'Registro anterior desta seção (mantido):', ...anterior.split('\n').map(linha => `> ${linha}`)] : []),
   ].join('\n');
 }
 
+const passouNa = (plataforma, estados, itens) => itens.length > 0 && estados[plataforma] === 'PASSOU';
+
 function decidirACobertura(pr, plataforma, estados, itens) {
   if (!pr.roteiro) return 'parcial';
-  if (soWindows(pr)) return plataforma === 'windows' && estados.windows === 'PASSOU' && itens.length > 0 ? 'total' : 'parcial';
-  return estados.mac === 'PASSOU' && itens.length > 0 ? 'total' : 'parcial';
+  const rodouOndeConta = !soWindows(pr) || plataforma === 'windows';
+  return rodouOndeConta && passouNa(plataformaQueConta(pr), estados, itens) ? 'total' : 'parcial';
 }
 
 function prepararANota(entrada) {
