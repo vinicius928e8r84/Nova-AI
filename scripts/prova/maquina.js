@@ -8,6 +8,8 @@ const { aspas, rodar } = require('./processo');
 const NOME_DE_VARIAVEL = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SERVIDOR_DO_MAC = 'fm-mac';
 const TRAVA_DO_MAC = '/tmp/fm-mac.lock';
+const SERVIDOR_DA_TRAVA_DO_IPHONE8 = 'vps';
+const TRAVA_DO_IPHONE8 = '/tmp/iphone8-pc.lock';
 const ESPERA_DA_TRAVA = 600;
 
 function comandoRemoto(argv, { cwd, env = {} }) {
@@ -19,16 +21,33 @@ function comandoRemoto(argv, { cwd, env = {} }) {
   return `export PATH=/opt/homebrew/bin:$PATH; ${entrar}${['env', ...atribuicoes, ...argv.map(aspas)].join(' ')}`;
 }
 
-function travarNoMac(executarRemoto, espera) {
-  const filho = executarRemoto(`lockf -t ${espera} ${TRAVA_DO_MAC} sh -c 'echo TRAVADO; cat >/dev/null'`);
+function segurarATrava(filho, semTrava, espera) {
   return new Promise((resolve, reject) => {
     let lido = '';
     filho.stdout.on('data', pedaco => {
       lido += pedaco;
-      if (lido.includes('TRAVADO')) resolve(() => filho.stdin.end());
+      if (lido.includes('TRAVADO')) resolve(filho);
     });
-    filho.on('close', codigo => reject(new Error(`o lock ${TRAVA_DO_MAC} do Mac não foi obtido em ${espera}s (saída ${codigo})`)));
+    filho.on('error', erro => reject(new Error(`${semTrava}: ${erro.message}`)));
+    filho.on('close', codigo => reject(new Error(`${semTrava} em ${espera}s (saída ${codigo})`)));
   });
+}
+
+const COMANDO_QUE_ESPERA = "sh -c 'echo TRAVADO; cat >/dev/null'";
+
+async function travarNoMac(executarRemoto, espera) {
+  const filho = executarRemoto(`lockf -t ${espera} ${TRAVA_DO_MAC} ${COMANDO_QUE_ESPERA}`);
+  await segurarATrava(filho, `o lock ${TRAVA_DO_MAC} do Mac não foi obtido`, espera);
+  return () => filho.stdin.end();
+}
+
+async function travarNaVps(iniciar, espera) {
+  const filho = iniciar('ssh', [SERVIDOR_DA_TRAVA_DO_IPHONE8, `flock -w ${espera} ${TRAVA_DO_IPHONE8} ${COMANDO_QUE_ESPERA}`]);
+  await segurarATrava(filho, `a trava ${TRAVA_DO_IPHONE8} da VPS não foi obtida`, espera);
+  return () => {
+    filho.stdin.end();
+    filho.kill();
+  };
 }
 
 function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA }) {
@@ -56,18 +75,6 @@ function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TR
   };
 }
 
-function travarNoPc(arquivo, espera) {
-  const limite = Date.now() + espera * 1000;
-  for (;;) {
-    try {
-      return fs.openSync(arquivo, 'wx');
-    } catch (erro) {
-      if (erro.code !== 'EEXIST' || Date.now() > limite) throw erro;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
-    }
-  }
-}
-
 const CLIS_DO_NPM = { npm: 'npm-cli.js', npx: 'npx-cli.js' };
 
 function programaNoWindows(argv, node = process.execPath) {
@@ -81,9 +88,8 @@ function rodarNoWindows(rodarProcesso, ambiente, argv, opcoes) {
   return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo });
 }
 
-function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env }) {
-  const arquivoDaTrava = path.join(os.tmpdir(), 'iphone8-pc.lock');
-  let descritor = null;
+function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, ambiente = process.env }) {
+  let destravar = null;
   return {
     nome: 'windows',
     caminho: path.win32,
@@ -92,13 +98,11 @@ function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, 
     home: async () => os.homedir(),
     baixar: async (remoto, local) => fs.copyFileSync(remoto, local),
     async travar() {
-      descritor = travarNoPc(arquivoDaTrava, espera);
+      destravar = await travarNaVps(iniciar, espera);
     },
     destravar() {
-      if (descritor === null) return;
-      fs.closeSync(descritor);
-      fs.rmSync(arquivoDaTrava, { force: true });
-      descritor = null;
+      if (destravar) destravar();
+      destravar = null;
     },
     dadosDoDono: () => path.win32.join(ambiente.APPDATA || '', 'nova_dsktp'),
     ambienteIsolado: pasta => ({ USERPROFILE: `${pasta}\\casa`, APPDATA: `${pasta}\\casa\\AppData\\Roaming`, LOCALAPPDATA: `${pasta}\\casa\\AppData\\Local`, TEMP: `${pasta}\\tmp`, TMP: `${pasta}\\tmp` }),
@@ -108,7 +112,7 @@ function criarMaquinaWindows({ rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, 
 
 function criarMaquina(plataforma, dependencias = {}) {
   if (plataforma === 'mac') return criarMaquinaMac({ iniciar: require('child_process').spawn, ...dependencias });
-  if (plataforma === 'windows') return criarMaquinaWindows(dependencias);
+  if (plataforma === 'windows') return criarMaquinaWindows({ iniciar: require('child_process').spawn, ...dependencias });
   throw new Error(`plataforma desconhecida: ${plataforma} (use mac ou windows)`);
 }
 

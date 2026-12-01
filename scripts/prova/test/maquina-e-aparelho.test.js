@@ -30,6 +30,8 @@ function iniciarFalso(linhas) {
     const filho = new EventEmitter();
     filho.stdout = new EventEmitter();
     filho.stdin = { fechado: false, end() { this.fechado = true; } };
+    filho.morto = false;
+    filho.kill = () => { filho.morto = true; };
     filho.args = [comando, ...args];
     filhos.push(filho);
     setImmediate(() => linhas.forEach(linha => filho.stdout.emit('data', linha)));
@@ -55,6 +57,29 @@ test('mac: se o lockf desiste antes de travar, travar falha dizendo qual lock', 
   const espera = maquina.travar();
   setImmediate(() => filhos[0].emit('close', 75));
   await assert.rejects(espera, /lock \/tmp\/fm-mac\.lock do Mac não foi obtido em 1s/);
+});
+
+test('windows: travar pega a trava da VPS por ssh, só segue depois do TRAVADO, e destravar mata a sessão', async () => {
+  const { filhos, iniciar } = iniciarFalso(['TRAVA', 'DO\n']);
+  const maquina = criarMaquina('windows', { iniciar, rodarProcesso: async () => pronto });
+  await maquina.travar();
+  assert.equal(filhos.length, 1);
+  assert.deepEqual(filhos[0].args.slice(0, 2), ['ssh', 'vps']);
+  assert.match(filhos[0].args[2], /^flock -w \d+ \/tmp\/iphone8-pc\.lock sh -c /);
+  assert.equal(filhos[0].morto, false);
+  maquina.destravar();
+  assert.equal(filhos[0].morto, true);
+  assert.equal(filhos[0].stdin.fechado, true);
+});
+
+test('windows: se o flock desiste antes de travar, travar falha dizendo qual trava, e destravar sem trava não faz nada', async () => {
+  const { filhos, iniciar } = iniciarFalso([]);
+  const maquina = criarMaquina('windows', { iniciar, rodarProcesso: async () => pronto, espera: 1 });
+  const espera = maquina.travar();
+  setImmediate(() => filhos[0].emit('close', 1));
+  await assert.rejects(espera, /trava \/tmp\/iphone8-pc\.lock da VPS não foi obtida em 1s/);
+  maquina.destravar();
+  assert.equal(filhos[0].morto, false);
 });
 
 test('windows: executar roda local com o ambiente isolado por cima do atual, e a plataforma desconhecida falha', async () => {
