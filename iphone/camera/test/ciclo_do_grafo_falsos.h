@@ -95,7 +95,7 @@ static BOOL redirecionado(id grafo) {
 }
 
 static void preparar(void) {
-    g_lock = [NSRecursiveLock new];
+    if (!g_lock) g_lock = [NSRecursiveLock new];
     g_contexts = [NSMutableDictionary new];
     g_redirectedGraphs = [NSMutableSet new];
     g_enabled = YES;
