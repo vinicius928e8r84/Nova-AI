@@ -28,7 +28,7 @@ clang -fobjc-arc -Wno-unused-function $DEFINE -I "$D/falso" -I "$P" -I "$T" $QUA
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ganchos_test" "$D/ganchos_test.m" "$P/Controle.m" "$P/Estado.m" $OUTRAS
 "$T/ganchos_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
-lldb -b -o run -o "bt 15" -- "$T/ciclo_do_grafo_test" || true; "$T/ciclo_do_grafo_test"
+lldb -b -o run -k "bt 20" -k "quit" -- "$T/ciclo_do_grafo_test" || true; "$T/ciclo_do_grafo_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_test" "$D/foto_test.m" $OUTRAS
 "$T/foto_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_saida_test" "$D/foto_saida_test.m" $OUTRAS
