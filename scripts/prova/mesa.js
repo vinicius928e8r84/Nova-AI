@@ -12,6 +12,7 @@ const { VIGIA_AUSENTE } = require('./vigia');
 const { executarOuFalhar } = require('./processo');
 const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
+const { acharOsRecursosDoPc } = require('./recursos-do-pc');
 const { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
 const { rodarOsItensProprios, roteiroDoHead } = require('./roteiro-proprio');
 
@@ -45,7 +46,7 @@ async function abrirOAparelho(opcoes, maquina, home) {
 }
 
 async function abrirAMesa(opcoes, dependencias, aProvar) {
-  const { maquina, agora, gh, vigia = VIGIA_AUSENTE } = dependencias;
+  const { maquina, agora, gh, ambiente, vigia = VIGIA_AUSENTE } = dependencias;
   await maquina.travar();
   const data = carimbo(agora());
   const raiz = maquina.caminho.join(maquina.pastaTemporaria, PASTA_DA_RODADA);
@@ -53,12 +54,13 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
     await apagarARodada(maquina, raiz);
     const node = await versaoDoNode(maquina);
     const home = await maquina.home();
+    const recursosDoPc = await acharOsRecursosDoPc(maquina, home, ambiente);
     const url = `https://github.com/${await repositorioDe(opcoes, gh)}.git`;
     const main = await montarAMain(maquina, { url, raiz });
     const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
-    return { maquina, raiz, url, main, node, fumaca, iphone, vigia, debsDaMain: null, data: data.slice(0, 8) };
+    return { maquina, raiz, url, main, node, fumaca, iphone, recursosDoPc, vigia, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
     vigia.liberar();
     await apagarARodada(maquina, raiz).catch(() => null);
@@ -121,7 +123,8 @@ async function reunirOsItens(mesa, pr, evidencia) {
   const abertura = await abrirSemMexerNosDadosDoDono(maquina, head, pasta);
   await evidencia.guardarArquivo(mesa.fumaca.tela, 'tela-main.png');
   await evidencia.guardarArquivo(abertura.tela, 'tela-head.png');
-  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado: maquina.ambienteIsolado(pasta), main: mesa.main, head };
+  const { ambiente, faltas } = mesa.recursosDoPc;
+  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado: { ...maquina.ambienteIsolado(pasta), ...ambiente }, faltasDoPc: faltas, main: mesa.main, head };
   const itens = [
     ...itensDoApp(mesa.fumaca, abertura),
     ...await itensDoIphone({ mesa, pr, head, evidencia }),
