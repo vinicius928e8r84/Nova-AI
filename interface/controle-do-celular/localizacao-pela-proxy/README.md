@@ -13,7 +13,7 @@ No painel **Identidade simulada**:
    - aplica o GPS no aparelho na hora.
 2. Ao **abrir a aba** Identidade com uma proxy já salva, a localização é reaplicada.
 3. O botão **"Fixar GPS Falso"** foi removido (o GPS é aplicado sozinho). O botão **"Parar"** continua e restaura a localização real.
-4. A linha de status mostra `✓ GPS em <cidade> / <país> (IP <ip>) · fuso <tz>`.
+4. A linha de status mostra `✓ GPS em <cidade> / <país> (IP <ip>) · fuso <tz>`, seguida de `· ⚠ <aviso>` quando as coordenadas não estão no país da saída da proxy.
 
 ## Como o GPS é aplicado
 
@@ -129,8 +129,11 @@ Depois disso, ao salvar a proxy o Nova:
    (ex.: US → `en-US` / `en_US`) via `plutil` no Mac;
 4. envia `action=apply` + `tz` para o helper, que troca o fuso, aplica o idioma e respinga.
 
-"Parar" envia `action=revert`: volta o fuso e o plist originais (backup em
-`/var/mobile/nova-globalprefs-original.plist`).
+"Parar" chama só `spoofer:stop-gps`: reseta o GPS e devolve o fuso que o Nova guardou
+quando o GPS o mudou (`action=apply` com esse fuso). Sem fuso guardado, envia
+`action=revert`, que volta o fuso e o plist do retrato do helper (backup em
+`/var/mobile/nova-globalprefs-original.plist`). Se o fuso não volta, a linha de status
+mostra `⚠` com o motivo. O idioma volta pelo `spoofer:revert-language`.
 
 Segurança: o daemon **não executa** nada do arquivo de comando — lê apenas `action`,
 `tz` e `plist`; valida o fuso contra `/var/db/timezone/zoneinfo` e exige que o plist
