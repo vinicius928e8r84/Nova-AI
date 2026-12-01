@@ -10,8 +10,7 @@ const LEITURA_MANUAL = {
 const LEITURA_DO_PEDIDO = {
     porcentagem: /\[download\]\s+(\d+\.?\d*)%/,
     velocidade: /at\s+([0-9.]+[a-zA-Z]+\/s)/,
-    eta: /ETA\s+([0-9:]+)/,
-    arquivoPulado: /\[download\] (.*?) has already been/
+    eta: /ETA\s+([0-9:]+)/
 };
 
 function primeiroGrupo(texto, expressoes) {

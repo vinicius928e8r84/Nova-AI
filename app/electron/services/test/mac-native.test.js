@@ -11,20 +11,7 @@ const carregadorOriginal = Module._load;
 
 let cena;
 
-function execFileFalso(arquivo, args, opcoes, retorno) {
-  cena.chamadas.push({ arquivo, args, opcoes });
-  const erro = cena.falha ? new Error(cena.falha) : null;
-  retorno(erro, cena.saida);
-}
-
-const clipboardFalso = {
-  readText: () => { cena.chamadas.push('clipboard:read'); return 'anterior'; },
-  writeText: (texto) => { cena.chamadas.push(`clipboard:write:${texto}`); },
-};
-
 const DUBLES = {
-  child_process: () => ({ execFile: execFileFalso }),
-  electron: () => ({ clipboard: clipboardFalso }),
   playwright: () => ({ chromium: { executablePath: () => cena.playwright } }),
   './platform-utils': () => ({ findBundledChromiumExecutable: (raizes) => { cena.chamadas.push({ raizes }); return cena.embutido; } }),
 };
@@ -41,75 +28,9 @@ function carregar() {
 }
 
 function novaCena(extra = {}) {
-  cena = { chamadas: [], saida: '  feito \n', falha: null, playwright: null, embutido: null, ...extra };
+  cena = { chamadas: [], playwright: null, embutido: null, ...extra };
   return carregar();
 }
-
-const motivo = (promessa) => promessa.then(() => 'ok', (erro) => `${erro.constructor.name}: ${erro.message}`);
-
-const TECLAS = ['enter', 'Cmd+C', 'ctrl+shift+t', 'alt+F4', 'ALT+TAB', 'a', 'F12', 'option+left', 'meta+z', 'hyper+a', 'ctrl+', 'abc', 'shift+"', 'constructor', 'constructor+a'];
-
-const ESPERADO_DAS_TECLAS = [
-  'tell application "System Events" to key code 36',
-  'tell application "System Events" to keystroke "c" using {command down}',
-  'tell application "System Events" to keystroke "t" using {command down,shift down}',
-  'tell application "System Events" to keystroke "w" using {command down}',
-  'tell application "System Events" to key code 48 using {command down}',
-  'tell application "System Events" to keystroke "a"',
-  'tell application "System Events" to key code 111',
-  'tell application "System Events" to key code 123 using {option down}',
-  'tell application "System Events" to keystroke "z" using {command down}',
-  'Error: Unknown key modifier',
-  'Error: Unknown key: ctrl+',
-  'Error: Unknown key: abc',
-  'tell application "System Events" to keystroke "\\"" using {shift down}',
-  'tell application "System Events" to key code function Object() { [native code] }',
-  'tell application "System Events" to keystroke "a" using {function Object() { [native code] }}',
-];
-
-test('pressKey: script do osascript por tecla, atalhos do Windows e erros', async () => {
-  const modulo = novaCena();
-  const obtido = [];
-  for (const tecla of TECLAS) {
-    cena.chamadas = [];
-    const resultado = await modulo.pressKey(tecla).catch((erro) => `${erro.constructor.name}: ${erro.message}`);
-    if (typeof resultado === 'string') { obtido.push(resultado); continue; }
-    assert.deepStrictEqual(resultado, { success: true, key: tecla });
-    assert.strictEqual(cena.chamadas.length, 1);
-    assert.strictEqual(cena.chamadas[0].arquivo, '/usr/bin/osascript');
-    assert.deepStrictEqual(cena.chamadas[0].opcoes, { timeout: 15000 });
-    assert.strictEqual(cena.chamadas[0].args[0], '-e');
-    obtido.push(cena.chamadas[0].args[1]);
-  }
-  assert.deepStrictEqual(obtido, ESPERADO_DAS_TECLAS);
-  assert.strictEqual(await motivo(modulo.pressKey(5)), 'TypeError: key.toLowerCase is not a function');
-});
-
-test('run: junta as opções, apara a saída e rejeita com o erro do execFile', async () => {
-  const modulo = novaCena();
-  assert.strictEqual(await modulo.run('/bin/x', ['a'], { cwd: '/tmp', timeout: 3 }), 'feito');
-  assert.deepStrictEqual(cena.chamadas, [{ arquivo: '/bin/x', args: ['a'], opcoes: { timeout: 3, cwd: '/tmp' } }]);
-  assert.strictEqual(await modulo.run('/bin/y'), 'feito');
-  assert.deepStrictEqual(cena.chamadas[1], { arquivo: '/bin/y', args: [], opcoes: { timeout: 15000 } });
-  cena.falha = 'caiu';
-  assert.strictEqual(await motivo(modulo.apple('beep')), 'Error: caiu');
-  assert.deepStrictEqual(cena.chamadas[2].args, ['-e', 'beep']);
-  assert.strictEqual(modulo.quote(12), '"12"');
-});
-
-test('typeText: cola pelo Cmd+V, Enter opcional e devolve a área de transferência', async () => {
-  const modulo = novaCena();
-  const resumo = () => cena.chamadas.map((chamada) => (typeof chamada === 'string' ? chamada : chamada.args[1]));
-  assert.deepStrictEqual(await modulo.typeText('oi'), { success: true, typed: 'oi', enterPressed: false });
-  assert.deepStrictEqual(resumo(), ['clipboard:read', 'clipboard:write:oi', 'tell application "System Events" to keystroke "v" using {command down}', 'clipboard:write:anterior']);
-  cena.chamadas = [];
-  assert.deepStrictEqual(await modulo.typeText(42, 'sim'), { success: true, typed: 42, enterPressed: true });
-  assert.deepStrictEqual(resumo(), ['clipboard:read', 'clipboard:write:42', 'tell application "System Events" to keystroke "v" using {command down}', 'tell application "System Events" to key code 36', 'clipboard:write:anterior']);
-  cena.chamadas = [];
-  cena.falha = 'sem permissão';
-  assert.strictEqual(await motivo(modulo.typeText('x', true)), 'Error: sem permissão');
-  assert.deepStrictEqual(resumo().slice(-1), ['clipboard:write:anterior']);
-});
 
 function criarExecutavel(arquivo, modo = 0o755) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true });

@@ -3,14 +3,13 @@ const axios = require('axios');
 const { ipcMain } = require('electron');
 const {
   getSecretKeyPath, getGroqKeyPath, getOpenRouterKeyPath, getThinkingSettingsPath,
-  getGeminiPreferencePath, getChildAgentModelPath, getChildAgentKeyPath, getNovaVoicePath,
+  getGeminiPreferencePath, getNovaVoicePath,
   getCustomModelsPath, getGoogleKeyPath, getVisualSettingsPath, getElevenLabsSettingsPath,
   syncConfigurationBackup, restoreConfigurationBackup,
 } = require('./main.caminhos');
 
 const URL_DOS_MODELOS_DO_OPENROUTER = 'https://openrouter.ai/api/v1/models';
 const VOZ_PADRAO_DA_ELEVENLABS = '21m00Tcm4TlvDq8ikWAM';
-const MODELO_PADRAO_DO_AGENTE_FILHO = 'gemini-3.8-flash';
 const VOZ_PADRAO_DA_NOVA = 'female';
 
 const lerJson = (arquivo) => JSON.parse(fs.readFileSync(arquivo, 'utf8'));
@@ -115,23 +114,11 @@ const lerConfiguracaoDaElevenLabs = criarLeitor({
 });
 const gravarConfiguracaoDaElevenLabs = criarGravador(getElevenLabsSettingsPath, comoVeio);
 
-const lerModeloDoAgenteFilho = criarLeitor({
-  caminho: getChildAgentModelPath,
-  doArquivo: (dados) => dados.model || MODELO_PADRAO_DO_AGENTE_FILHO,
-  semArquivo: sempre(MODELO_PADRAO_DO_AGENTE_FILHO),
-});
-const lerChaveDoAgenteFilho = criarLeitor({
-  caminho: getChildAgentKeyPath,
-  doArquivo: (dados) => dados.apiKey || '',
-  semArquivo: sempre(''),
-});
 const lerVozDaNova = criarLeitor({
   caminho: getNovaVoicePath,
   doArquivo: (dados) => dados.voice || VOZ_PADRAO_DA_NOVA,
   semArquivo: sempre(VOZ_PADRAO_DA_NOVA),
 });
-const gravarModeloDoAgenteFilho = criarGravador(getChildAgentModelPath, comDataDaGravacao('model'));
-const gravarChaveDoAgenteFilho = criarGravador(getChildAgentKeyPath, comDataDaGravacao('apiKey'));
 const gravarVozDaNova = criarGravador(getNovaVoicePath, comDataDaGravacao('voice'));
 
 const modelosPropriosVazios = () => ({ openRouter: [], gemini: [] });
@@ -187,8 +174,6 @@ function registrarChaves() {
   ipcMain.handle('get-google-token', lerChaveDoGoogle);
   ipcMain.handle('save-google-token', gravarChaveDoGoogle);
   ipcMain.handle('get-openrouter-models', listarModelosDoOpenRouter);
-  ipcMain.handle('get-child-agent-key', lerChaveDoAgenteFilho);
-  ipcMain.handle('save-child-agent-key', gravarChaveDoAgenteFilho);
 }
 
 function registrarPreferencias() {
@@ -200,8 +185,6 @@ function registrarPreferencias() {
   ipcMain.handle('save-elevenlabs-settings', gravarConfiguracaoDaElevenLabs);
   ipcMain.handle('get-visual-feed-enabled', lerVisualLigado);
   ipcMain.handle('save-visual-feed-enabled', gravarVisualLigado);
-  ipcMain.handle('get-child-agent-model', lerModeloDoAgenteFilho);
-  ipcMain.handle('save-child-agent-model', gravarModeloDoAgenteFilho);
   ipcMain.handle('get-nova-voice', lerVozDaNova);
   ipcMain.handle('save-nova-voice', gravarVozDaNova);
   ipcMain.handle('get-custom-models', lerModelosProprios);

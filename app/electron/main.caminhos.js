@@ -33,8 +33,6 @@ const getGroqKeyPath = naPastaDoUsuario('groq_key.json');
 const getOpenRouterKeyPath = naPastaDoUsuario('openrouter_key.json');
 const getThinkingSettingsPath = naPastaDoUsuario('thinking_settings.json');
 const getGeminiPreferencePath = naPastaDoUsuario('gemini_preference.json');
-const getChildAgentModelPath = naPastaDoUsuario('child_agent_model.json');
-const getChildAgentKeyPath = naPastaDoUsuario('child_agent_key.json');
 const getNovaVoicePath = naPastaDoUsuario('nova_voice.json');
 const getChatsPath = naPastaDoUsuario('chats.json');
 const getCustomModelsPath = naPastaDoUsuario('custom_models.json');
@@ -150,7 +148,7 @@ module.exports = {
   getMemoryPath, getUserProfilePath, getDashboardSettingsPath, getFolderConfigPath, getVaultPath,
   getHistoryPath, getHistorySettingsPath, getContactsPath, getNotesPath, getTasksPath,
   getSecretKeyPath, getGroqKeyPath, getOpenRouterKeyPath, getThinkingSettingsPath,
-  getGeminiPreferencePath, getChildAgentModelPath, getChildAgentKeyPath, getNovaVoicePath,
+  getGeminiPreferencePath, getNovaVoicePath,
   getChatsPath, getCustomModelsPath, getGoogleKeyPath,
   getVisualSettingsPath, getElevenLabsSettingsPath,
   ensureNovaDirectories, syncConfigurationBackup, restoreConfigurationBackup,

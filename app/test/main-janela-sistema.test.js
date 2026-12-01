@@ -67,20 +67,6 @@ test('window-control: sem janela focada, cada acao, alternancias, acao desconhec
   assert.deepStrictEqual(await main.invocar('window-control', { action: 'maximize' }), { error: 'janela sumiu' });
 });
 
-test('trigger-system-log manda swarm:log da nova com hora, so com a janela viva', () => {
-  const main = carregarMain();
-  const janela = main.janelaPrincipal;
-  main.emitir('trigger-system-log', { text: 'tarefa concluida' });
-  assert.strictEqual(janela.enviados.length, 1);
-  const [canal, dados] = janela.enviados[0];
-  assert.strictEqual(canal, 'swarm:log');
-  assert.strictEqual(dados.agent, 'nova');
-  assert.match(dados.text, /^\[\d{1,2}\D\d{2}\D\d{2}\] \[NOVA\] → tarefa concluida$/);
-  janela.destruida = true;
-  main.emitir('trigger-system-log', { text: 'de novo' });
-  assert.strictEqual(janela.enviados.length, 1);
-});
-
 test('get-realtime-system-metrics: cpu pela diferenca entre leituras, memoria, gpu e temperatura derivadas', async () => {
   const antes = [nucleo(100, 100, 800), nucleo(100, 100, 800)];
   const depois = [nucleo(300, 200, 1500), nucleo(300, 200, 1500)];

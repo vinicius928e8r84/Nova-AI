@@ -1,8 +1,6 @@
 const ytSearch = require('yt-search');
 
 const LIMITE_DA_PLAYLIST = 50;
-const MARCOS_DA_PLAYLIST = [25, 50, 75];
-const PASSO_DO_LOG_DE_PROGRESSO = 10;
 
 function primeiroResultado(resposta, lista, erro) {
     const itens = resposta && resposta[lista];
@@ -29,11 +27,9 @@ class DownloadDoPedido {
         this.pedido = pedido;
         this.alvo = alvo;
         this.arquivoAtual = 1;
-        this.ultimoAviso = 0;
     }
 
     get ehPlaylist() { return this.pedido.type === 'playlist'; }
-    get passaDoLimite() { return this.ehPlaylist && this.alvo.totalCount > LIMITE_DA_PLAYLIST; }
     get totalBaixavel() { return Math.min(this.alvo.totalCount, LIMITE_DA_PLAYLIST); }
     get contagem() { return `${this.arquivoAtual} / ${this.totalBaixavel}`; }
     get tituloNaTela() { return this.alvo.title + (this.ehPlaylist ? ' [Playlist]' : ''); }
@@ -54,23 +50,8 @@ class DownloadDoPedido {
         return { status: 'COMPLETE', title: this.alvo.title, format: this.pedido.format, fileCount: `${this.totalBaixavel}`, saveLocation: 'Nova Downloads' };
     }
 
-    avancouUmPasso(porcentagem) {
-        if (porcentagem < this.ultimoAviso + PASSO_DO_LOG_DE_PROGRESSO) return false;
-        this.ultimoAviso = Math.floor(porcentagem / PASSO_DO_LOG_DE_PROGRESSO) * PASSO_DO_LOG_DE_PROGRESSO;
-        return true;
-    }
-
-    marcoAlcancado(porcentagem) {
-        if (!this.ehPlaylist) return null;
-        const marco = MARCOS_DA_PLAYLIST.find(m => porcentagem >= m && this.ultimoAviso < m);
-        if (marco === undefined) return null;
-        this.ultimoAviso = marco;
-        return marco;
-    }
-
     concluirArquivo() {
         this.arquivoAtual++;
-        this.ultimoAviso = 0;
     }
 }
 

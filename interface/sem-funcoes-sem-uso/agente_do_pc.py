@@ -1,0 +1,68 @@
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cortes import principal
+
+CORTES = (
+    ('ate-log",e),', 'onActivateMi', 114, ''),
+    ('-studio",e),', 'onYtFloating', 35, ''),
+    ('ownload",e),', 'virtualCam:{', 117, ''),
+    ('i",JSON.stringify(a[0])),!0;', 'if(e==="save', 100, ''),
+    ('i",JSON.stringify(a[0])),!0;', 'if(e==="get-', 109, ''),
+    ('ence.",parameters:{type:"OBJECT",properties:{}}}', '],lz=[{name:', 1463, ''),
+    ('igurations).', " instead.',p", 150, ''),
+    ('ding".\'}}}},', '{name:"get_r', 672, ''),
+    ('s:{}}}],Zz=[', '{name:"control_nativ', 2655, ''),
+    ('e browser).\n', '- SAFETY: Co', 93, ''),
+    ('video tool.\n', '- If a task ', 755, ''),
+    ('Até logo."};', 'default:retu', 1919, ''),
+    ('icationExecutor`}}}}', ';class Xz{re', 2976, ''),
+    ('ecutor`}}}};', 'const Kn=new', 265, ''),
+    ('`}}}};const ', 'tm={execute:', 10, ''),
+    ('Y}}catch(m){return{success:!1,error:m.message}}}', 'case"get_rec', 928, ''),
+    ('enExecutor`}}}},', 'Qz={execute:', 656, ''),
+    ('turn_off:iZ,', 'manage_files', 143, ''),
+    ('reenshot:zV,', 'update_dashb', 45, ''),
+    (',YG]=F.useState(!1),', '[Al,Kl]=F.us', 96, ''),
+    (',il]=F.useState(""),', '[Nc,TG]=F.us', 23, ''),
+    ('I("gemini")}', ';window.addE', 615, ''),
+    ('addEventListener("nova-switch-to-gemini-tab",Ql)', ';const Fb=BI', 55, ''),
+    ('",Ql);const ', 'MG=BI.onActi', 171, ''),
+    ('.isActive)})', ';return()=>{', 705, ''),
+    ('ni-tab",Ql),', 'MG&&MG(),xc&', 58, ''),
+    ('d(),_I&&_I()', '}},[]);const', 18, ''),
+    ('.resolve());', 'F.useEffect(', 38, ''),
+    ('.resolve());', ';const [Sc,$', 1487, ''),
+    ('?FG():Hl()};', ';const oa=as', 738, ''),
+    ('FG():Hl()};;', ';return {act', 150, ''),
+    ('UserMood:nZ,', 'forceKillCam', 41, ''),
+    ('dc,getMoodContext:Cd', '}};let GN=!1', 184, ''),
+    (',dI]=F.useState(!1),', '[LI,kI]=F.us', 111, ''),
+    ('"&&dI(WI)}),', 'ol.invoke("get-n', 164, ''),
+    ('-gemini",D),', 'ol.invoke("save-nova', 75, ''),
+    ('voice",LI)])', ';try{await o', 99, ''),
+    ('nChange:i}),', 'b.jsxs("div",{className:"pt-', 977, ''),
+    ('isual."})]})', ']})]}),b.jsx', 948, ''),
+    ('),[,]=F.useState(!1),[q,', ']=F.useState', 1, ''),
+    (')=>{var M,Bl', ';const VI=ul', 6, ''),
+    ('gress",VI);;', 'let yl=null;', 592, ''),
+    ('=>{LI&&LI(),', 'yl&&clearInt', 9, ''),
+    (')]})})]})})}', 'class E$ ext', 27, ''),
+    (')]})})]})})}', 'const J$=new', 357, ''),
+    (')]})})]})})}', 'let ir=0;con', 2595, ''),
+    (')]})})]})})}', 'const A$=()=', 9, ''),
+    (')]})})]})})}', 'function S$(', 15119, ''),
+    (':ol,isVisualizing:YG,isDiagramRendering:ic,visualHistory:fG,', 'rightPanelMo', 41, ''),
+    ('Td,isApiKeyValidated:Kc,', 'hdVoiceEnabl', 81, ''),
+    (',N,Wl,eG,j])', ';const gl=()', 239, ''),
+    ('n-h-0`,children:', 'b.jsxs("div"', 60, ''),
+    ('Rendimento"})]})', ']}),b.jsxs("', 13, ''),
+    ('0,overflow:"visible"},children:[', 'b.jsx("div",{className:"w-fu', 153, ''),
+    ('text)})]})})', ']}),b.jsx("d', 97, ''),
+    (']},Hl))})]})', '}),j==="tool', 2, ''),
+)
+
+
+if __name__ == '__main__':
+    sys.exit(principal(sys.argv[1:], CORTES))

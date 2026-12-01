@@ -40,11 +40,6 @@ async function confirmarDownloadInteligente(evento, mensagem) {
   return await app.ytdlpManager.handleConfirmation(mensagem);
 }
 
-async function buscarUrlNoYoutube(evento, consulta) {
-  if (!app.agentSwarmController) return null;
-  return await app.agentSwarmController.executeVisibleYouTubeDownload(consulta);
-}
-
 async function iniciarDownloadManual(evento, { url, format, type }) {
   if (!app.ytdlpManager) return false;
   await app.ytdlpManager.manualDownload(url, format, type);
@@ -347,7 +342,6 @@ function registrarYoutube() {
   ipcMain.handle('get-ytdl-stats', estatisticasDoYtdl);
   ipcMain.handle('start-autonomous-download', baixarAutomaticamente);
   ipcMain.handle('smart-ytdl-check-confirm', confirmarDownloadInteligente);
-  ipcMain.handle('fetch-youtube-url', buscarUrlNoYoutube);
   ipcMain.handle('save-youtube-settings', salvarConfiguracaoDoYoutube);
   ipcMain.handle('get-youtube-settings', lerConfiguracaoDoYoutube);
   ipcMain.handle('get-exported-files', listarArquivosExportados);

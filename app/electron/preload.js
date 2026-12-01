@@ -15,24 +15,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.on(channel, subscription);
         return () => ipcRenderer.removeListener(channel, subscription);
     },
-    triggerSwarm: (command, apiKey) => ipcRenderer.invoke('trigger-swarm', { command, apiKey }),
-    cancelSwarm: () => ipcRenderer.send('cancel-swarm'),
-    onSwarmLog: (callback) => {
-        const sub = (_event, data) => callback(data);
-        ipcRenderer.on('swarm:log', sub);
-        return () => ipcRenderer.removeListener('swarm:log', sub);
-    },
-    onSwarmStatus: (callback) => {
-        const sub = (_event, data) => callback(data);
-        ipcRenderer.on('swarm:status', sub);
-        return () => ipcRenderer.removeListener('swarm:status', sub);
-    },
-    onSwarmTaskResult: (callback) => {
-        const sub = (_event, data) => callback(data);
-        ipcRenderer.on('swarm:task-result', sub);
-        return () => ipcRenderer.removeListener('swarm:task-result', sub);
-    },
-
     send: (channel, data) => ipcRenderer.send(channel, data),
     onActivateMic: (callback) => {
         const sub = (_event, val) => callback(val);
@@ -59,12 +41,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.on('open-studio', sub);
         return () => ipcRenderer.removeListener('open-studio', sub);
     },
-    onNovaAction: (callback) => {
-        const sub = (_event, data) => callback(data);
-        ipcRenderer.on('nova-action', sub);
-        return () => ipcRenderer.removeListener('nova-action', sub);
-    },
-
     onYtFloatingDownload: (callback) => {
         const sub = (_event, data) => callback(data);
         ipcRenderer.on('nova-yt-floating-download', sub);

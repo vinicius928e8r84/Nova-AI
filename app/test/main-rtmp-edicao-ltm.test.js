@@ -18,10 +18,10 @@ function rtmpFalso() {
   return rtmp;
 }
 
-test('main.js registra 195 canais handle e 8 on, e os de rtmp, license e ltm', () => {
+test('main.js registra 176 canais handle e 5 on, e os de rtmp, license e ltm', () => {
   const main = carregarMain();
-  assert.strictEqual(main.canais.handle.size, 195);
-  assert.strictEqual(main.canais.on.size, 8);
+  assert.strictEqual(main.canais.handle.size, 176);
+  assert.strictEqual(main.canais.on.size, 5);
   for (const canal of ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'license:get-status', 'license:verify', 'license:save', 'ltm:save-insight', 'ltm:get-insights', 'ltm:clear-all']) {
     assert.ok(main.canais.handle.has(canal), canal);
   }
