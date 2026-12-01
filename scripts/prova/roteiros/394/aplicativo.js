@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { NOME_DO_APP, executar, esperar, registrar } = require('./ambiente');
+const { NOME_DO_APP, portasDaProva, executar, esperar, registrar } = require('./ambiente');
 const { conectarNaJanela } = require('./cdp');
 
 function versaoDoPlist(app) {
@@ -39,7 +39,7 @@ async function abrirOApp(caminhos, pidsSalvos) {
       throw new Error(`${erro.message}\nprocessos: ${descreverProcessos()}\nexecutável: ${caminhos.executavel} (real: ${fs.realpathSync(caminhos.executavel)})`);
     });
   pids.forEach((pid) => pidsSalvos.add(pid));
-  const janela = await conectarNaJanela();
+  const janela = await conectarNaJanela(portasDaProva(caminhos.trabalho).cdp);
   const versaoEmExecucao = await janela.invocar('get-app-version');
   registrar(`app aberto: pid ${pids[0]}, versão em execução ${versaoEmExecucao}, versão do pacote ${versaoDoPlist(caminhos.instalado)}`);
   return { pid: pids[0], janela, versaoEmExecucao };

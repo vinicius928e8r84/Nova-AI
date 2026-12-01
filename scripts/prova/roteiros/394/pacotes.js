@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { NOME_DO_APP, PORTA_DO_FEED, PORTA_DO_CDP, raizDoHead, registrar, executar } = require('./ambiente');
+const { NOME_DO_APP, raizDoHead, portasDaProva, registrar, executar } = require('./ambiente');
 
 const servicos = (nome) => require(path.join(raizDoHead, 'app', 'electron', 'services', nome));
 const ARQUIVO_DA_CHAVE_PUBLICA = path.join('app', 'electron', 'services', 'atualizacao-chave-publica.pem');
@@ -22,11 +22,11 @@ function clonarNodeModules(destino) {
   }
 }
 
-function gravarEntradaDaProva({ repo, dadosDoApp }) {
+function gravarEntradaDaProva({ repo, dadosDoApp, trabalho }) {
   const linhas = [
     "const { app } = require('electron');",
     `app.setPath('userData', ${JSON.stringify(dadosDoApp)});`,
-    `app.commandLine.appendSwitch('remote-debugging-port', '${PORTA_DO_CDP}');`,
+    `app.commandLine.appendSwitch('remote-debugging-port', '${portasDaProva(trabalho).cdp}');`,
     "require('./main.js');",
   ];
   fs.writeFileSync(path.join(repo, 'app', ENTRADA_DA_PROVA), `${linhas.join('\n')}\n`);
@@ -60,13 +60,13 @@ function ambienteDoEmpacotador() {
   return ambiente;
 }
 
-function argumentosDoEmpacotador({ versao, saida }) {
+function argumentosDoEmpacotador({ versao, saida, portaDoFeed }) {
   return [
     '--mac', 'zip', '--arm64', '--publish', 'never', '--config.npmRebuild=false',
     '--config.appId=local.nova.prova382', `--config.productName=${NOME_DO_APP}`,
     '--config.extraMetadata.name=nova-prova382', `--config.extraMetadata.productName=${NOME_DO_APP}`,
     `--config.extraMetadata.version=${versao}`, `--config.extraMetadata.main=${ENTRADA_DA_PROVA}`,
-    '--config.publish.provider=generic', `--config.publish.url=http://127.0.0.1:${PORTA_DO_FEED}/`,
+    '--config.publish.provider=generic', `--config.publish.url=http://127.0.0.1:${portaDoFeed}/`,
     `--config.directories.output=${saida}`,
   ];
 }
@@ -76,7 +76,7 @@ function empacotar({ caminhos, versao, saida }) {
   const registroDoBuild = path.join(caminhos.trabalho, `empacotar-${versao}.log`);
   const descritor = fs.openSync(registroDoBuild, 'w');
   const inicio = Date.now();
-  const resultado = spawnSync(path.join(caminhos.repo, 'app', 'node_modules', '.bin', 'electron-builder'), argumentosDoEmpacotador({ versao, saida }), {
+  const resultado = spawnSync(path.join(caminhos.repo, 'app', 'node_modules', '.bin', 'electron-builder'), argumentosDoEmpacotador({ versao, saida, portaDoFeed: portasDaProva(caminhos.trabalho).feed }), {
     cwd: path.join(caminhos.repo, 'app'), env: ambienteDoEmpacotador(), stdio: ['ignore', descritor, descritor], timeout: TEMPO_DO_EMPACOTAMENTO,
   });
   fs.closeSync(descritor);

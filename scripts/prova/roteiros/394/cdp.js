@@ -1,12 +1,13 @@
 'use strict';
 
-const { PORTA_DO_CDP, esperar } = require('./ambiente');
+const { esperar } = require('./ambiente');
 
+const ESPERA_DA_PRIMEIRA_ABERTURA = 600000;
 const CANAIS_DA_ATUALIZACAO = ['update-available', 'update-not-available', 'update-downloaded', 'update-error', 'update-download-progress'];
 
-async function acharAJanela() {
-  const lista = await (await fetch(`http://127.0.0.1:${PORTA_DO_CDP}/json/list`)).json();
-  return lista.find((alvo) => alvo.type === 'page' && alvo.webSocketDebuggerUrl);
+async function acharAJanela(porta) {
+  const lista = await (await fetch(`http://127.0.0.1:${porta}/json/list`, { signal: AbortSignal.timeout(5000) })).json();
+  return lista.find((alvo) => alvo.type === 'page' && alvo.webSocketDebuggerUrl && alvo.url !== 'about:blank');
 }
 
 function abrirSoquete(endereco) {
@@ -37,15 +38,19 @@ function criarAvaliador(soquete) {
   });
 }
 
-async function conectarNaJanela() {
-  const alvo = await esperar('a janela do app com a porta de depuração', acharAJanela);
+async function conectarNaJanela(porta) {
+  const alvo = await esperar('a janela do app com a porta de depuração', () => acharAJanela(porta), ESPERA_DA_PRIMEIRA_ABERTURA);
   const soquete = await abrirSoquete(alvo.webSocketDebuggerUrl);
   const avaliar = criarAvaliador(soquete);
-  await esperar('window.electronAPI', async () => (await avaliar('typeof window.electronAPI?.invoke')) === 'function');
+  await esperar('a página do app carregada com window.electronAPI', async () => (await avaliar("document.readyState === 'complete' && typeof window.electronAPI?.invoke === 'function'")) === true);
   await avaliar(`window.__eventos = []; for (const canal of ${JSON.stringify(CANAIS_DA_ATUALIZACAO)}) window.electronAPI.on(canal, (dado) => window.__eventos.push([canal, dado])); true`);
   return {
     invocar: (canal) => avaliar(`window.electronAPI.invoke(${JSON.stringify(canal)})`),
-    eventos: async () => JSON.parse(await avaliar('JSON.stringify(window.__eventos)')),
+    eventos: async () => {
+      const texto = await avaliar('JSON.stringify(window.__eventos)');
+      if (texto === undefined) throw new Error('a janela recarregou depois de ligar a escuta e os eventos se perderam');
+      return JSON.parse(texto);
+    },
     fechar: () => soquete.close(),
   };
 }

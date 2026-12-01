@@ -3,10 +3,10 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { PORTA_DO_FEED } = require('./ambiente');
+const { portasDaProva } = require('./ambiente');
 const { pastaDeCacheDoAtualizador, pararOsPidsSalvos } = require('./aplicativo');
 
-function servirOFeed(pasta) {
+function servirOFeed(pasta, porta) {
   const servidor = http.createServer((pedido, resposta) => {
     const arquivo = path.join(pasta, path.basename(decodeURIComponent(pedido.url.split('?')[0])));
     if (!fs.existsSync(arquivo) || !fs.statSync(arquivo).isFile()) {
@@ -16,12 +16,12 @@ function servirOFeed(pasta) {
     resposta.writeHead(200, { 'Content-Length': fs.statSync(arquivo).size });
     fs.createReadStream(arquivo).pipe(resposta);
   });
-  return new Promise((resolver) => servidor.listen(PORTA_DO_FEED, '127.0.0.1', () => resolver(servidor)));
+  return new Promise((resolver) => servidor.listen(porta, '127.0.0.1', () => resolver(servidor)));
 }
 
 async function comOAppDeProva({ caminhos, pidsSalvos }, funcao) {
   fs.mkdirSync(caminhos.feed, { recursive: true });
-  const servidor = await servirOFeed(caminhos.feed);
+  const servidor = await servirOFeed(caminhos.feed, portasDaProva(caminhos.trabalho).feed);
   try {
     return await funcao();
   } finally {

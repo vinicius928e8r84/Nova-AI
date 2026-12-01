@@ -1,14 +1,14 @@
 'use strict';
 
 const { execFileSync } = require('child_process');
+const net = require('net');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const NUMERO_DA_PR = 394;
 const NOME_DO_APP = 'Nova Prova382';
-const PORTA_DO_FEED = 18382;
-const PORTA_DO_CDP = 19382;
+const ARQUIVO_DAS_PORTAS = 'portas.json';
 
 const raizDoHead = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 
@@ -44,6 +44,34 @@ function caminhosDaProva(trabalho = pastaDeTrabalho()) {
   };
 }
 
+function pedirPortaLivre() {
+  return new Promise((resolver, rejeitar) => {
+    const servidor = net.createServer();
+    servidor.once('error', rejeitar);
+    servidor.listen(0, '127.0.0.1', () => {
+      const { port } = servidor.address();
+      servidor.close(() => resolver(port));
+    });
+  });
+}
+
+async function garantirPortas(trabalho) {
+  const arquivo = path.join(trabalho, ARQUIVO_DAS_PORTAS);
+  if (fs.existsSync(arquivo)) return JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+  const feed = await pedirPortaLivre();
+  let cdp = await pedirPortaLivre();
+  while (cdp === feed) cdp = await pedirPortaLivre();
+  const portas = { feed, cdp };
+  fs.writeFileSync(arquivo, JSON.stringify(portas));
+  return portas;
+}
+
+function portasDaProva(trabalho) {
+  const arquivo = path.join(trabalho, ARQUIVO_DAS_PORTAS);
+  if (!fs.existsSync(arquivo)) throw new Error('as portas da prova ainda não foram escolhidas: rode empacotar-antiga primeiro');
+  return JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+}
+
 const registrar = (...partes) => console.log(new Date().toISOString().slice(11, 19), ...partes);
 
 const dormir = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
@@ -63,6 +91,6 @@ async function esperar(descricao, procurar, tempo = 120000) {
 }
 
 module.exports = {
-  NUMERO_DA_PR, NOME_DO_APP, PORTA_DO_FEED, PORTA_DO_CDP, raizDoHead,
+  NUMERO_DA_PR, NOME_DO_APP, raizDoHead, garantirPortas, portasDaProva,
   versaoDoApp, versaoSeguinte, pastaDeTrabalho, caminhosDaProva, registrar, dormir, executar, esperar,
 };
