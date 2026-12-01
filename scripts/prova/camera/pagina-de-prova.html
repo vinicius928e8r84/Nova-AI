@@ -20,27 +20,41 @@ const pedido = () => ({ facingMode: lado, width: num('largura', 0) || undefined,
 async function abrir(audio) {
   return navigator.mediaDevices.getUserMedia({ video: audio ? false : pedido(), audio });
 }
+const comLimite = (promessa, ms) => Promise.race([promessa, esperar(ms).then(() => { throw new Error('sem resposta em ' + ms + ' ms'); })]);
+const proximoQuadro = (v, limite) => new Promise(r => {
+  const t = setTimeout(() => r(false), limite);
+  v.requestVideoFrameCallback(() => { clearTimeout(t); r(true); });
+});
 async function contarQuadros(fluxo, ms) {
   const v = document.getElementById('v');
   v.srcObject = fluxo;
-  await v.play();
+  await comLimite(v.play(), num('limite', 2000));
   let n = 0;
   const parar = Date.now() + ms;
-  while (Date.now() < parar) await new Promise(r => v.requestVideoFrameCallback(() => { n++; r(); }));
+  while (Date.now() < parar) {
+    if (!await proximoQuadro(v, num('limite', 2000))) {
+      registrar('sem-quadro', { depois: n });
+      break;
+    }
+    n++;
+  }
   return n;
 }
 async function ciclos() {
   for (let i = 1; i <= num('vezes', 10); i++) {
+    let fluxo;
     try {
-      const fluxo = await abrir(false);
+      fluxo = await comLimite(abrir(false), num('limite', 2000) * 5);
       const faixa = fluxo.getVideoTracks()[0];
+      faixa.addEventListener('ended', () => registrar('faixa-encerrada', { i }));
       const s = faixa.getSettings();
       const abertaMs = num('aberta', 3000);
       const quadros = await contarQuadros(fluxo, abertaMs);
-      registrar('ciclo', { i, largura: s.width, altura: s.height, fps: Math.round(quadros * 1000 / abertaMs * 10) / 10, muda: faixa.muted });
-      fluxo.getTracks().forEach(t => t.stop());
+      registrar('ciclo', { i, largura: s.width, altura: s.height, fps: Math.round(quadros * 1000 / abertaMs * 10) / 10, muda: faixa.muted, estado: faixa.readyState });
     } catch (e) {
       registrar('erro', { i, nome: e.name, mensagem: e.message });
+    } finally {
+      if (fluxo) fluxo.getTracks().forEach(t => t.stop());
     }
     await esperar(num('fechada', 3000));
   }

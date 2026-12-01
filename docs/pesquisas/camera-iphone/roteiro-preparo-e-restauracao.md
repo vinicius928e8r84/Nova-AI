@@ -56,7 +56,7 @@ A versão que o `dpkg-deb` mostra tem de ser `0.1-41+quedas1` (ou `+medicao3`, s
 
 ### 3. Vigia do estado
 
-Um vigia lê o estado e o registro de quedas do aparelho a cada 1,5 s, numa janela de terminal à parte, para a rodada inteira.
+Um vigia lê o estado do aparelho a cada 1,5 s, em segundo plano, para a rodada inteira. Cada linha de `estado.jsonl` é um objeto JSON: uma leitura do estado, ou uma marca de cenário (`{"cenario": ..., "hora": ...}`).
 
 ```sh
 vigia() {
@@ -66,11 +66,13 @@ vigia() {
     sleep 1.5
   done
 }
+cenario() { jq -nc --arg c "$1" '{cenario: $c, hora: (now | floor)}' >> "$PASTA/estado.jsonl"; }
 vigia &
+VIGIA=$!
 ```
 
 - O `pid` é o do serviço de mídia (`mediaserverd`) onde a ponte está carregada. **Se o `pid` muda, o serviço reiniciou**, e os contadores voltam a zero.
-- Marque cada cenário no log com `echo "$(date +%s) cenario: <nome>" >> "$PASTA/estado.jsonl"`.
+- Marque cada cenário no log com `cenario "<nome>"`. Para ver os `pid` de cada cenário (um só `pid` por cenário é o que E1 pede): `jq -s 'reduce .[] as $l ({c: "inicio", r: {}}; if $l.cenario then .c = $l.cenario elif $l.pid then .r[.c] += [$l.pid] else . end) | .r | map_values(unique)' "$PASTA/estado.jsonl"`.
 - Os eventos de queda, com o motivo, estão em `no_iphone cat /var/tmp/obs-graph-bridge-quedas.jsonl` (tipos `falhou`, `parada-pulada` e `orcamento-de-buffers`; campos `tipo`, `motivo`, `hora`, `aplicativo`, `contextos`, `pid`).
 - Relatórios do sistema sobre o serviço de mídia: `no_iphone ls -t /var/mobile/Library/Logs/CrashReporter/ | grep -i mediaserverd | head`.
 
@@ -116,7 +118,7 @@ Esperado: quatro linhas `piscada N: ... atraso 0.000 s` (em 2, 4, 6 e 8 s) e `pi
 No fim de cada sessão, **mesmo que uma medida tenha falhado**, e antes de sair da trava do Mac:
 
 ```sh
-kill %1 2>/dev/null
+kill $VIGIA $SERVIDOR $TUNEL 2>/dev/null
 como_root dpkg -i "$CASA_NO_IPHONE/$PACOTE-anterior.deb"
 como_root sh "$CASA_NO_IPHONE/DEVOLVER_A_CONFIGURACAO.sh" "$PACOTE" "$CASA_NO_IPHONE" "$CONTROLE"
 como_root /var/jb/bin/launchctl kickstart -k system/com.apple.mediaserverd
@@ -125,7 +127,7 @@ como_root sh "$CASA_NO_IPHONE/IMPRESSAO.sh" "$PACOTE" "$CONTROLE" > "$PASTA/impr
 diff "$PASTA/impressao-antes.txt" "$PASTA/impressao-depois.txt" && echo "o aparelho voltou ao estado de antes"
 ```
 
-Passa quando o `diff` não mostra nada: a versão, os `sha256` do `.dylib`, do `.plist` e do arquivo de controle, as chaves autorizadas e o helper de idioma são os de antes (o mesmo que o lote confere). Se o `diff` mostrar diferença, **a reserva fica no aparelho** (`$CASA_NO_IPHONE`) e a trava não é solta: avise o chief antes de mexer de novo. Só depois de o `diff` limpo, apague a pasta de reserva (`como_root rm -rf "$CASA_NO_IPHONE"`), pare o vigia (`kill %1` na janela dele) e saia da trava.
+Passa quando o `diff` não mostra nada: a versão, os `sha256` do `.dylib`, do `.plist` e do arquivo de controle, as chaves autorizadas e o helper de idioma são os de antes (o mesmo que o lote confere). Se o `diff` mostrar diferença, **a reserva fica no aparelho** (`$CASA_NO_IPHONE`) e a trava não é solta: avise o chief antes de mexer de novo. Só depois de o `diff` limpo, apague a pasta de reserva (`como_root rm -rf "$CASA_NO_IPHONE"`), confira que nada ficou rodando (`pgrep -fl 'servidor-da-pagina|ssh .*-R 8765'` não mostra nada) e saia da trava.
 
 Apague também, no iPhone, as mídias de prova da biblioteca de fotos (depois de copiadas), e os rascunhos do TikTok que ficaram no app.
 

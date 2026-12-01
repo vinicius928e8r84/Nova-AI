@@ -30,7 +30,7 @@ As cinco pesquisas, citadas pelas siglas abaixo:
 
 ## Por app
 
-Em cada app, o primeiro bloco é o que se faz com a injeção ligada; marque cada cenário no log do vigia. As colunas das tabelas dizem quais medidas (códigos de `roteiro-medidas.md`) valem naquele app.
+Em cada app, o primeiro bloco é o que se faz com a injeção ligada; marque cada cenário no log do vigia com `cenario "<nome>"`. As colunas das tabelas dizem quais medidas (códigos de `roteiro-medidas.md`) valem naquele app.
 
 ### Câmera (foto e vídeo, frontal e traseira)
 
@@ -55,7 +55,9 @@ Serve a página de prova pelo Mac e a leva ao iPhone por um túnel, para o Safar
 
 ```sh
 python3 -I "$FERRAMENTAS/servidor-da-pagina.py" "$PWD/$FERRAMENTAS" 8765 "$PASTA/safari.jsonl" &
+SERVIDOR=$!
 ssh -p 2222 $OPCOES -N -R 8765:127.0.0.1:8765 mobile@127.0.0.1 &
+TUNEL=$!
 ```
 
 No Safari do iPhone, abra `http://localhost:8765/pagina-de-prova.html?modo=ciclos` e deixe o aparelho parado, com a tela ligada. Parâmetros: `modo` (`ciclos`, `cores` ou `som`), `camera` (`environment` ou `user`), `vezes`, `aberta` e `fechada` (milissegundos), `largura`, `altura`, `fps` e `segundos` (modo `som`). A página mostra os eventos na tela e, ao fim, manda o resultado ao Mac, que o grava em `$PASTA/safari.jsonl`. No modo `som` o Safari pede um toque na tela para começar.
