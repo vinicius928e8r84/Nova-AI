@@ -6,7 +6,7 @@ Prova de uma vez todas as PRs abertas, fora de rascunho e para a `main`, cujo he
 
 Uma plataforma por vez:
 
-- `mac`: roda do lugar onde o comando é chamado, por `ssh fm-mac`, e segura o `lockf -t 600 /tmp/fm-mac.lock` uma vez para o lote todo. Usa o iPhone 8 Plus pelo `iproxy` 2222 do Mac.
+- `mac`: roda do lugar onde o comando é chamado, por `ssh fm-mac`, e segura o `lockf -t 3600 /tmp/fm-mac.lock` uma vez para o lote todo. Usa o iPhone 8 Plus pelo `iproxy` 2222 do Mac.
 - `windows`: rode no PC, numa sessão de usuário (não pela Sessão 0 do SSH). Usa o iPhone 8 por USB, em `127.0.0.1:2223`. O PC não monta pacotes do iPhone (não tem Theos), então os itens do iPhone ficam como não rodados.
 
 A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.

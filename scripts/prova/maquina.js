@@ -8,7 +8,7 @@ const { aspas, rodar } = require('./processo');
 const NOME_DE_VARIAVEL = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SERVIDOR_DO_MAC = 'fm-mac';
 const TRAVA_DO_MAC = '/tmp/fm-mac.lock';
-const ESPERA_DA_TRAVA = 600;
+const ESPERA_DA_TRAVA = 3600;
 
 function comandoRemoto(argv, { cwd, env = {} }) {
   const atribuicoes = Object.entries(env).map(([nome, valor]) => {
