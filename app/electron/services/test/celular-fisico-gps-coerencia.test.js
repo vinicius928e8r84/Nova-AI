@@ -31,6 +31,8 @@ function servicoDoIphone({ fusos = [FUSO_REAL, FUSO_DO_PONTO] } = {}) {
   servico.iosProxyCheck = async () => { servico.consultasDeRede.push('proxy-check'); return { success: true, ip: '203.0.113.7' }; };
   servico.fusosPedidos = [];
   servico.iosApplyLocale = async (id, fuso) => { servico.fusosPedidos.push([id, fuso]); return { success: true, timezone: fuso }; };
+  servico.reversoesPedidas = [];
+  servico.iosRevertLocale = async (id) => { servico.reversoesPedidas.push(id); return { success: true }; };
   palco.reiniciar(() => ({}));
   return servico;
 }
@@ -120,6 +122,7 @@ test('fuso: ao desligar o GPS simulado o Nova devolve o fuso que o aparelho tinh
   const resposta = await servico.iosStopLocation(ID_DO_IPHONE);
   assert.deepStrictEqual(resposta, { success: true, timezone: FUSO_REAL });
   assert.deepStrictEqual(servico.fusosPedidos, [[ID_DO_IPHONE, FUSO_REAL]]);
+  assert.deepStrictEqual(servico.reversoesPedidas, []);
   const execucoes = palco.chamadas.filter((chamada) => chamada.tipo === 'execFile');
   assert.deepStrictEqual(execucoes.at(-1).argumentos, ['--udid', UDID, 'reset']);
 });
@@ -132,8 +135,10 @@ test('fuso: aplicar o GPS de novo com o fuso já trocado não troca o fuso real 
   await aplicar(t, servico, LISBOA);
   await servico.iosStopLocation(ID_DO_IPHONE);
   assert.deepStrictEqual(servico.fusosPedidos, [[ID_DO_IPHONE, FUSO_REAL]]);
+  assert.deepStrictEqual(servico.reversoesPedidas, []);
   assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
   assert.strictEqual(servico.fusosPedidos.length, 1);
+  assert.deepStrictEqual(servico.reversoesPedidas, [ID_DO_IPHONE]);
 });
 
 test('fuso: cada aparelho devolve o seu fuso, e o fuso guardado sobrevive a um serviço novo na mesma pasta', async (t) => {
@@ -153,16 +158,57 @@ function novoServicoNaPasta(servicoAntigo) {
   const novo = new Servico(null, { getPath: () => require('path').dirname(servicoAntigo.baseDir) });
   novo.fusosPedidos = [];
   novo.iosApplyLocale = async (id, fuso) => { novo.fusosPedidos.push([id, fuso]); return { success: true, timezone: fuso }; };
+  novo.iosRevertLocale = async () => ({ success: true });
   novo.idevicesetlocationPath = () => IDEVICESETLOCATION;
   return novo;
 }
 
-test('fuso: o fuso que não mudou com o GPS não é guardado como real, porque pode já ser o de um GPS simulado antes', async (t) => {
+test('fuso: o fuso que não mudou com o GPS não é guardado como real, e o Parar devolve o retrato do ajudante', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone({ fusos: [FUSO_DO_PONTO] });
   await aplicar(t, servico, LISBOA);
   assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
   assert.deepStrictEqual(servico.fusosPedidos, []);
+  assert.deepStrictEqual(servico.reversoesPedidas, [ID_DO_IPHONE]);
+});
+
+function aparelhoQueSoMudaOFusoPeloAjudante() {
+  const servico = servicoDoIphone();
+  let fusoDoAparelho = FUSO_REAL;
+  servico.iosDeviceTimeZone = async () => fusoDoAparelho;
+  servico.iosApplyLocale = async (id, fuso) => { servico.fusosPedidos.push([id, fuso]); fusoDoAparelho = fuso; return { success: true, timezone: fuso }; };
+  servico.iosRevertLocale = async (id) => { servico.reversoesPedidas.push(id); fusoDoAparelho = FUSO_REAL; return { success: true }; };
+  return { servico, fusoAtual: () => fusoDoAparelho };
+}
+
+test('fuso: com o fuso trocado só pelo apply-locale da tela, o Parar volta ao fuso real com um único pedido ao ajudante', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { servico, fusoAtual } = aparelhoQueSoMudaOFusoPeloAjudante();
+  await aplicar(t, servico, LISBOA);
+  await servico.iosApplyLocale(ID_DO_IPHONE, FUSO_DO_PONTO);
+  const resposta = await servico.iosStopLocation(ID_DO_IPHONE);
+  assert.deepStrictEqual(resposta, { success: true });
+  assert.strictEqual(fusoAtual(), FUSO_REAL);
+  assert.deepStrictEqual(servico.fusosPedidos, [[ID_DO_IPHONE, FUSO_DO_PONTO]]);
+  assert.deepStrictEqual(servico.reversoesPedidas, [ID_DO_IPHONE]);
+});
+
+test('fuso: sem fuso guardado, se o ajudante não reverte o Parar avisa que o fuso pode ter ficado no do ponto', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { servico } = aparelhoQueSoMudaOFusoPeloAjudante();
+  await aplicar(t, servico, LISBOA);
+  await servico.iosApplyLocale(ID_DO_IPHONE, FUSO_DO_PONTO);
+  servico.iosRevertLocale = async () => ({ success: false, error: 'helper não respondeu' });
+  const resposta = await servico.iosStopLocation(ID_DO_IPHONE);
+  assert.strictEqual(resposta.success, true);
+  assert.match(resposta.avisoFuso, /fuso real do aparelho não estava guardado/);
+  assert.match(resposta.avisoFuso, /helper não respondeu/);
+});
+
+test('fuso: sem fuso guardado e sem o ajudante no aparelho o Parar não avisa, porque nada trocou o fuso', async () => {
+  const servico = servicoDoIphone();
+  servico.iosRevertLocale = async () => ({ success: false, error: 'helper-not-installed' });
+  assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
 });
 
 test('fuso: se o reset do GPS falha o fuso não volta e continua guardado para a próxima tentativa', async (t) => {
@@ -197,18 +243,20 @@ test('fuso: sem o ajudante de fuso no aparelho o GPS é desligado e o Nova avisa
   assert.match(resposta.avisoFuso, new RegExp(FUSO_REAL));
 });
 
-test('fuso: desligar sem nunca ter simulado neste computador não mexe no fuso', async () => {
+test('fuso: desligar sem nunca ter simulado neste computador não pede fuso e deixa o ajudante devolver o retrato dele', async () => {
   const servico = servicoDoIphone();
   assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
   assert.deepStrictEqual(servico.fusosPedidos, []);
+  assert.deepStrictEqual(servico.reversoesPedidas, [ID_DO_IPHONE]);
 });
 
-test('fuso: o aparelho sem fuso legível antes de simular não guarda nada para devolver', async (t) => {
+test('fuso: o aparelho sem fuso legível antes de simular não guarda nada e o Parar deixa o ajudante devolver o retrato dele', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone({ fusos: [null, FUSO_DO_PONTO] });
   await aplicar(t, servico, LISBOA);
   assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
   assert.deepStrictEqual(servico.fusosPedidos, []);
+  assert.deepStrictEqual(servico.reversoesPedidas, [ID_DO_IPHONE]);
 });
 
 test('fuso: o Android desliga o GPS sem tocar no fuso', async () => {
@@ -216,4 +264,5 @@ test('fuso: o Android desliga o GPS sem tocar no fuso', async () => {
   servico.adbRootExec = async () => ({ output: '' });
   assert.deepStrictEqual(await servico.stopFakeGPS('R58M123ABC'), { success: true });
   assert.deepStrictEqual(servico.fusosPedidos, []);
+  assert.deepStrictEqual(servico.reversoesPedidas, []);
 });

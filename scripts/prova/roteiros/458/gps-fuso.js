@@ -85,17 +85,22 @@ function pararDaTela(canais) {
 
 const pontoEmOutroFuso = (fusoAntes) => PONTOS_DE_TESTE.find((ponto) => ponto.nome !== fusoAntes);
 
+const pedidosAoAjudante = (servico) => servico.fusosPedidos.length + servico.reversoesPedidas;
+
 async function conferirOParar(servico, canais, deviceId, fusoAntes) {
+  const pedidosAntes = pedidosAoAjudante(servico);
   const { registro, parar } = pararDaTela(canais);
   await parar(deviceId);
   const fusoDepois = await servico.iosDeviceTimeZone();
   console.log(`Parar da tela: canais ${JSON.stringify(registro.canais)}; mensagem: ${registro.mensagens.at(-1)}; fuso depois: ${fusoDepois}`);
-  if (JSON.stringify(registro.canais) !== JSON.stringify(['spoofer:stop-gps']) || servico.reversoesPedidas !== 0) {
-    throw new Error(`o Parar chamou ${registro.canais.join(', ')} e devia chamar só spoofer:stop-gps (sem reverter o ajudante)`);
+  if (JSON.stringify(registro.canais) !== JSON.stringify(['spoofer:stop-gps'])) {
+    throw new Error(`o Parar chamou ${registro.canais.join(', ')} e devia chamar só spoofer:stop-gps`);
   }
+  const pedidosDoParar = pedidosAoAjudante(servico) - pedidosAntes;
+  if (pedidosDoParar !== 1) throw new Error(`o Parar fez ${pedidosDoParar} pedido(s) ao ajudante de fuso e devia fazer um só`);
   if (String(registro.mensagens.at(-1)).includes('⚠')) return naoDeu('o fuso volta ao real', registro.mensagens.at(-1));
   if (fusoDepois !== fusoAntes) throw new Error(`o fuso do aparelho ficou ${fusoDepois} e devia ter voltado para ${fusoAntes}`);
-  console.log(`o fuso voltou para ${fusoAntes} só pelo Parar, com ${servico.fusosPedidos.length} pedido(s) de fuso ao ajudante`);
+  console.log(`o fuso voltou para ${fusoAntes} só pelo Parar, com um único pedido ao ajudante (${servico.reversoesPedidas ? 'retrato do ajudante' : 'fuso guardado no Nova'})`);
 }
 
 async function principal() {
@@ -110,6 +115,8 @@ async function principal() {
   if (!aplicado.success) return naoDeu('o GPS simulado', aplicado.error);
   if (!aplicado.aviso) throw new Error(`o ponto ${ponto.nome} está fora do país ${PAIS_DA_SAIDA_DE_TESTE} e a resposta não trouxe aviso`);
   if (aplicado.timezone === fusoAntes) naoDeu('o fuso muda com o GPS', `ficou ${fusoAntes}`);
+  const fusoDaTela = await canais['spoofer:apply-locale'](null, { deviceId, timezone: ponto.nome, countryCode: PAIS_DA_SAIDA_DE_TESTE });
+  console.log(`apply-locale da tela: ${JSON.stringify(fusoDaTela)}`);
   await conferirOParar(servico, canais, deviceId, fusoAntes);
 }
 

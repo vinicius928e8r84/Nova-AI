@@ -31,9 +31,20 @@ function esquecerFusoReal(servico, deviceId) {
 
 const avisoDoFusoQueNaoVoltou = (fuso, motivo) => `O GPS simulado foi desligado, mas o fuso do aparelho não voltou para ${fuso} (${motivo || 'sem resposta'}).`;
 
+const AJUDANTE_AUSENTE = 'helper-not-installed';
+const avisoDoRetratoQueNaoVoltou = (motivo) => `O GPS simulado foi desligado, mas o fuso real do aparelho não estava guardado no Nova e o ajudante não o devolveu (${motivo || 'sem resposta'}). Confira o fuso do iPhone.`;
+
+const fusoNaoFicouNoDoPonto = ({ success, error }) => success || error === AJUDANTE_AUSENTE;
+
+async function devolverORetratoDoAjudante(servico, deviceId) {
+  const resposta = (await servico.iosRevertLocale(deviceId)) || {};
+  if (fusoNaoFicouNoDoPonto(resposta)) return {};
+  return { avisoFuso: avisoDoRetratoQueNaoVoltou(resposta.error) };
+}
+
 async function devolverFusoReal(servico, deviceId) {
   const fuso = lerFusosReais(servico)[deviceId];
-  if (!fuso) return {};
+  if (!fuso) return devolverORetratoDoAjudante(servico, deviceId);
   const resposta = await servico.iosApplyLocale(deviceId, fuso);
   if (!resposta || !resposta.success) return { avisoFuso: avisoDoFusoQueNaoVoltou(fuso, resposta && resposta.error) };
   esquecerFusoReal(servico, deviceId);
