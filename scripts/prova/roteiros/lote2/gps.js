@@ -10,7 +10,7 @@ function localizarAsFerramentas() {
 }
 
 async function provarOGps() {
-  prepararOAmbiente('gps', { iphone: true });
+  if (!prepararOAmbiente('gps', { iphone: true })) return;
   const celular = montarOServico();
   const aparelho = await acharOIphone(celular);
   if (!aparelho) return naoDeu('GPS do iPhone', 'sem iPhone ligado por USB');

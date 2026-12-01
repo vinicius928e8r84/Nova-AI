@@ -82,6 +82,7 @@ async function abrirOApp(pasta, video, chave) {
 
 async function provarOsOrfaos() {
   const pasta = prepararOAmbiente('orfaos', { iphone: true });
+  if (!pasta) return;
   const video = gerarVideo(pasta);
   if (!video) return naoDeu('órfãos ao sair', 'o ffmpeg não gerou o vídeo de teste');
   const chave = negarNaChaveDaProva();

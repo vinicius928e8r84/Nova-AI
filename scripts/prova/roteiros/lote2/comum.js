@@ -14,6 +14,7 @@ const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU', achado
 const PRAZO_DO_ELETRON_EM_MS = 240000;
 const TENTATIVAS_DO_ANDROID = 20;
 const PRAZO_DA_INSTALACAO_EM_MS = 240000;
+const VARIAVEIS_DO_IPHONE = ['NOVA_PROVA_CHAVE_IPHONE', 'NOVA_PROVA_FERRAMENTAS_USB'];
 const resultados = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
@@ -42,12 +43,18 @@ function pastaDaEvidencia() {
   return criarPasta(process.env.NOVA_LOTE2_EVIDENCIA || path.join(os.tmpdir(), 'nova-lote2-evidencia'));
 }
 
+const variaveisQueFaltam = (nomes, env = process.env) => nomes.filter(nome => !env[nome] || !fs.existsSync(env[nome]));
+
+function faltouVariavel(parte, nomes) {
+  const faltam = variaveisQueFaltam(nomes);
+  if (faltam.length) naoDeu(parte, `falta ${faltam.join(' e ')} (não definida ou o caminho não existe)`);
+  return faltam.length > 0;
+}
+
 function copiarFerramentasUsb(destino) {
   const origem = process.env.NOVA_PROVA_FERRAMENTAS_USB;
-  if (!origem) return false;
   const arquivos = fs.readdirSync(origem).filter(nome => nome.endsWith('.dll') || FERRAMENTAS_USB.includes(nome.replace(/\.exe$/, '')));
   for (const nome of arquivos) fs.copyFileSync(path.join(origem, nome), path.join(destino, nome));
-  return true;
 }
 
 function copiarChaveDoIphone(dados) {
@@ -65,6 +72,7 @@ function garantirOsModulosDoIphone() {
 }
 
 function prepararOAmbiente(prefixo, { iphone = false } = {}) {
+  if (iphone && faltouVariavel(`ambiente do iPhone (${prefixo})`, VARIAVEIS_DO_IPHONE)) return null;
   garantirOsModulosDoIphone();
   const pasta = fs.mkdtempSync(path.join(criarPasta(os.tmpdir(), 'nova-lote2'), `${prefixo}-`));
   const dados = criarPasta(pasta, 'dados');
@@ -170,5 +178,5 @@ function terminar(corpo) {
 
 module.exports = {
   CASA, RAIZ, acharOAndroid, acharOIphone, achado, conferir, criarPasta, doApp, esperar, executar, filhosDoProcesso,
-  abrirOEletron, gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, portaEmUso, prepararOAmbiente, processosPorNome, terminar,
+  abrirOEletron, faltouVariavel, gerarVideo, montarOServico, naoDeu, variaveisQueFaltam, pastaDaEvidencia, portaEmUso, prepararOAmbiente, processosPorNome, terminar,
 };

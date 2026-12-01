@@ -25,7 +25,7 @@ async function provarOSsh(celular) {
 }
 
 async function provarOIphone() {
-  prepararOAmbiente('iphone', { iphone: true });
+  if (!prepararOAmbiente('iphone', { iphone: true })) return;
   const celular = montarOServico();
   const aparelho = await acharOIphone(celular);
   if (!aparelho) return naoDeu('iPhone', 'sem iPhone ligado por USB');

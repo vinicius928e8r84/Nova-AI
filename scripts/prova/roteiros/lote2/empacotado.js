@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { abrirOEletron, achado, conferir, doApp, esperar, executar, naoDeu, portaEmUso, prepararOAmbiente, terminar } = require('./comum');
+const { abrirOEletron, achado, conferir, doApp, esperar, executar, faltouVariavel, naoDeu, portaEmUso, prepararOAmbiente, terminar } = require('./comum');
 
 const PORTA_DO_SHIM = 9333;
 const TENTATIVAS_DO_FECHAMENTO = 10;
@@ -56,8 +56,8 @@ async function provarOShim(pasta, recursos) {
 
 async function provarOEmpacotado() {
   const pasta = prepararOAmbiente('empacotado');
+  if (faltouVariavel('app empacotado', ['NOVA_PROVA_RECURSOS_EMPACOTADOS'])) return;
   const recursos = process.env.NOVA_PROVA_RECURSOS_EMPACOTADOS;
-  if (!recursos || !fs.existsSync(recursos)) return naoDeu('app empacotado', 'sem a pasta de recursos de um app instalado (NOVA_PROVA_RECURSOS_EMPACOTADOS)');
   provarOPython(recursos);
   provarOChromium(recursos);
   await provarOShim(pasta, recursos);

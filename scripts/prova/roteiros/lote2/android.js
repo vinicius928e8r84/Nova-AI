@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { acharOAndroid, conferir, esperar, executar, montarOServico, naoDeu, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
+const { acharOAndroid, conferir, esperar, executar, faltouVariavel, montarOServico, naoDeu, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
 
 const PACOTE_DO_APK = 'com.nova.camspoofer';
 const RESTRICAO_DO_MIUI = /INSTALL_FAILED_USER_RESTRICTED|Install canceled by user|Install failed/i;
@@ -61,8 +61,8 @@ async function aceitarAInstalacaoNoAparelho(celular, id) {
 }
 
 async function instalarOApk(celular, aparelho) {
+  if (faltouVariavel('instalar um APK pelo app', ['NOVA_PROVA_APK'])) return;
   const apk = process.env.NOVA_PROVA_APK;
-  if (!apk || !fs.existsSync(apk)) return naoDeu('instalar um APK pelo app', 'sem o APK do Nova (NOVA_PROVA_APK)');
   fs.copyFileSync(apk, path.join(process.resourcesPath, 'nova-cam-spoofer.apk'));
   const jaEstava = pacoteInstalado(celular, aparelho.id);
   const instalacao = celular.installCamSpoofer(aparelho.id);
