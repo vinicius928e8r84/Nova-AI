@@ -11,22 +11,22 @@ const { executarOLote } = require('../lote');
 const { gravarRelatoDoDialogo } = require('../relato-do-dialogo');
 const { corpoComRoteiro, criarGhFalso, criarMaquinaFalsa, pastaTemporaria, prAberta, sha } = require('./auxiliar');
 
-const janelaDoMac = (app, titulo = '', camada = 0, largura = 1200, altura = 800) => ({ app, titulo, camada, largura, altura, pid: 10 });
+const janelaDoMac = ({ app, titulo = '', camada = 0, largura = 1200, altura = 800 }) => ({ app, titulo, camada, largura, altura, pid: 10 });
 const janelaDoWindows = (app, titulo = '', classe = 'Chrome_WidgetWin_1') => ({ app, titulo, classe, pid: 10 });
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 test('no Mac, só a janela de diálogo do sistema conta, e a do Electron em camada de alerta', () => {
-  const paz = [janelaDoMac('Finder'), janelaDoMac('Dock', '', 20), janelaDoMac('Electron', 'Nova AI', 0), janelaDoMac('Window Server', '', 25)];
+  const paz = [janelaDoMac({ app: 'Finder' }), janelaDoMac({ app: 'Dock', camada: 20 }), janelaDoMac({ app: 'Electron', titulo: 'Nova AI' }), janelaDoMac({ app: 'Window Server', camada: 25 })];
   assert.equal(acharDialogo('mac', paz), null);
-  const firewall = janelaDoMac('UserNotificationCenter', 'Deseja permitir que o aplicativo "Electron" aceite conexões de rede de entrada?');
+  const firewall = janelaDoMac({ app: 'UserNotificationCenter', titulo: 'Deseja permitir que o aplicativo "Electron" aceite conexões de rede de entrada?' });
   assert.deepEqual(acharDialogo('mac', [...paz, firewall]), { titulo: firewall.titulo, app: 'UserNotificationCenter' });
-  assert.equal(acharDialogo('mac', [janelaDoMac('SecurityAgent')]).app, 'SecurityAgent');
-  assert.equal(acharDialogo('mac', [janelaDoMac('CoreServicesUIAgent', 'Nova AI')]).app, 'CoreServicesUIAgent');
-  assert.deepEqual(acharDialogo('mac', [janelaDoMac('Electron', '', 8)]), { titulo: '', app: 'Electron' });
-  assert.deepEqual(acharDialogo('mac', [janelaDoMac('Electron', '', 0, 420, 190)]), { titulo: '', app: 'Electron' });
-  assert.equal(acharDialogo('mac', [janelaDoMac('Electron', '', 0, 1200, 800)]), null);
-  assert.equal(acharDialogo('mac', [janelaDoMac('Electron', 'Nova AI', 0, 420, 190)]), null);
-  assert.equal(acharDialogo('mac', [janelaDoMac('Ghostty', '', 0, 420, 190)]), null);
+  assert.equal(acharDialogo('mac', [janelaDoMac({ app: 'SecurityAgent' })]).app, 'SecurityAgent');
+  assert.equal(acharDialogo('mac', [janelaDoMac({ app: 'CoreServicesUIAgent', titulo: 'Nova AI' })]).app, 'CoreServicesUIAgent');
+  assert.deepEqual(acharDialogo('mac', [janelaDoMac({ app: 'Electron', camada: 8 })]), { titulo: '', app: 'Electron' });
+  assert.deepEqual(acharDialogo('mac', [janelaDoMac({ app: 'Electron', largura: 420, altura: 190 })]), { titulo: '', app: 'Electron' });
+  assert.equal(acharDialogo('mac', [janelaDoMac({ app: 'Electron' })]), null);
+  assert.equal(acharDialogo('mac', [janelaDoMac({ app: 'Electron', titulo: 'Nova AI', largura: 420, altura: 190 })]), null);
+  assert.equal(acharDialogo('mac', [janelaDoMac({ app: 'Ghostty', largura: 420, altura: 190 })]), null);
 });
 
 test('no Windows, conta o aviso do firewall, o UAC, o SmartScreen e a caixa de erro do Electron', () => {
@@ -58,7 +58,7 @@ test('a listagem de janelas usa o osascript no Mac e o PowerShell no Windows, e 
 
 test('o vigia guarda o diálogo na primeira conferência que o vê', async () => {
   let rodadas = 0;
-  const maquina = { nome: 'mac', executar: async () => ({ codigo: 0, saida: JSON.stringify(++rodadas < 3 ? [] : [janelaDoMac('SecurityAgent', 'Acesso ao chaveiro')]), erro: '' }) };
+  const maquina = { nome: 'mac', executar: async () => ({ codigo: 0, saida: JSON.stringify(++rodadas < 3 ? [] : [janelaDoMac({ app: 'SecurityAgent', titulo: 'Acesso ao chaveiro' })]), erro: '' }) };
   const vigia = criarVigia({ maquina, intervalo: 1 });
   vigia.iniciar();
   await esperar(100);
@@ -84,7 +84,7 @@ function lotePresoNoItem({ janelaAparece }) {
   const maquina = criarMaquinaFalsa({ commitDe: () => sha('d'), roteiroDe: () => roteiro });
   const base = maquina.executar;
   const estado = { itemComecou: false, cancelado: false, comCancelamento: [] };
-  const janelas = () => (estado.itemComecou && janelaAparece ? [janelaDoMac('UserNotificationCenter', 'Permitir conexões de entrada')] : []);
+  const janelas = () => (estado.itemComecou && janelaAparece ? [janelaDoMac({ app: 'UserNotificationCenter', titulo: 'Permitir conexões de entrada' })] : []);
   const itemPreso = opcoes => new Promise(resolve => {
     const tempo = setTimeout(() => resolve({ codigo: 1, saida: '', erro: 'tempo esgotado' }), 4000);
     if (opcoes.cancelar) opcoes.cancelar.then(() => { clearTimeout(tempo); estado.cancelado = true; resolve({ codigo: 125, saida: '', erro: '' }); });

@@ -32,13 +32,26 @@ async function provarOsPendentes(opcoes, dependencias) {
   return { linhas, comProva };
 }
 
+const erroDoLote = (erro, vigia) => (vigia.dialogo() ? new ErroDeDialogo(vigia.dialogo()) : erro);
+
 async function executarOLote(opcoes, dependencias) {
   const vigia = dependencias.vigia || VIGIA_AUSENTE;
   try {
     return await provarOsPendentes(opcoes, { ...dependencias, vigia, maquina: vigia.vigiar(dependencias.maquina) });
   } catch (erro) {
-    throw vigia.dialogo() ? new ErroDeDialogo(vigia.dialogo()) : erro;
+    throw erroDoLote(erro, vigia);
   }
+}
+
+function montarDependencias(opcoes, saida, ambiente) {
+  const maquina = criarMaquina(opcoes.plataforma);
+  const vigia = criarVigia({ maquina, aoFalhar: erro => saida(`AVISO: o vigia de diálogos não conseguiu listar as janelas (${erro.message}); o lote segue sem ele`) });
+  return { gh: args => executarGh(opcoes.repo, args), maquina, vigia, rodarLocal: rodar, agora: () => new Date(), saida, ambiente };
+}
+
+function relatarOFracasso(erro, dependencias) {
+  if (erro instanceof ErroDeDialogo) relatarODialogo(erro, dependencias);
+  else dependencias.saida(`✗ O lote parou: ${erro.message}`);
 }
 
 async function main(argv, ambiente, saida = texto => process.stdout.write(`${texto}\n`)) {
@@ -54,15 +67,12 @@ async function main(argv, ambiente, saida = texto => process.stdout.write(`${tex
     saida(AJUDA);
     return 0;
   }
-  const maquina = criarMaquina(opcoes.plataforma);
-  const vigia = criarVigia({ maquina, aoFalhar: erro => saida(`AVISO: o vigia de diálogos não conseguiu listar as janelas (${erro.message}); o lote segue sem ele`) });
-  const dependencias = { gh: args => executarGh(opcoes.repo, args), maquina, vigia, rodarLocal: rodar, agora: () => new Date(), saida, ambiente };
+  const dependencias = montarDependencias(opcoes, saida, ambiente);
   try {
     imprimirATabela(await executarOLote(opcoes, dependencias), opcoes, saida);
     return 0;
   } catch (erro) {
-    if (erro instanceof ErroDeDialogo) relatarODialogo(erro, dependencias);
-    else saida(`✗ O lote parou: ${erro.message}`);
+    relatarOFracasso(erro, dependencias);
     return 1;
   }
 }
