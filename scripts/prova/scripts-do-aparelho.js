@@ -50,8 +50,25 @@ const IMPRESSAO = [
   'done',
 ].join('\n');
 
+const CONFERIR_O_PACOTE = [
+  'set -e',
+  'pkg=$1; deb=$2; stage=$3',
+  'rm -rf "$stage" "$stage.lista"; mkdir -p "$stage"',
+  'dpkg-deb -x "$deb" "$stage"',
+  'dpkg -L "$pkg" | while IFS= read -r f; do',
+  '  if [ ! -f "$stage$f" ] || [ -L "$stage$f" ]; then continue; fi',
+  '  esperado=$(sha256sum < "$stage$f" | cut -d" " -f1)',
+  '  instalado=$(sha256sum < "$f" | cut -d" " -f1)',
+  '  if [ "$esperado" != "$instalado" ]; then echo "o arquivo $f instalado difere do deb" >&2; exit 4; fi',
+  '  echo "$esperado $f"',
+  'done > "$stage.lista"',
+  'if [ ! -s "$stage.lista" ]; then echo "nenhum arquivo do deb está instalado" >&2; exit 5; fi',
+  'sha256sum < "$stage.lista" | cut -d" " -f1',
+  'rm -rf "$stage" "$stage.lista"',
+].join('\n');
+
 const PID_DO_SPRINGBOARD = "ps -ax -o pid=,comm= | grep '/SpringBoard$' | head -1";
 
 const PACOTE_AUSENTE = /^pacote ausente /;
 
-module.exports = { DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD };
+module.exports = { CONFERIR_O_PACOTE, DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD };
