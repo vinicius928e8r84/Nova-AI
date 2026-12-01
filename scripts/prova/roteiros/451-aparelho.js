@@ -100,18 +100,42 @@ function conferirADesligada(foto) {
   conferir('injeção desligada: a foto sai do sensor real, com a lente da pesquisa', foto.arquivo !== null && lerExif(foto.arquivo).LensModel === LENTE_DA_PESQUISA, foto.arquivo ? lerExif(foto.arquivo).LensModel : 'sem foto');
 }
 
+const valoresDoModelo = exif => identidadeApex(exif) && exif.ISO >= 20 && exif.ISO <= 2000 && exif.ExposureBiasValue === 0;
+const identidadeDaLinhaDeBase = exif => exif.Make === 'Apple' && exif.Model === 'iPhone 8 Plus';
+const tamanhoDaLinhaDeBase = exif => exif.ImageWidth === 4032 && exif.ImageHeight === 3024 && exif.Orientation === 6;
+const temFuso = exif => typeof exif.OffsetTimeOriginal === 'string' && exif.OffsetTimeOriginal.length > 0;
+
+function conferirOsCampos(exif) {
+  const faltam = CAMPOS_DESTA_PR.filter(campo => exif[campo] === undefined);
+  const aviso = 'a ponte do aparelho pode ser a anterior: o lote devolve o pacote anterior antes dos itens próprios';
+  conferir('injeção ligada: o EXIF da foto injetada tem exposição e lente', faltam.length === 0, faltam.length ? `faltam ${faltam.join(', ')} (${aviso})` : 'os sete campos presentes');
+  return faltam.length === 0;
+}
+
+function conferirOsValores(exif) {
+  conferir('injeção ligada: a lente é a da pesquisa', exif.LensModel === LENTE_DA_PESQUISA, `${exif.LensModel}`);
+  conferir('injeção ligada: valores do modelo da ponte (brilho fecha a conta APEX, ISO de 20 a 2000, viés 0)', valoresDoModelo(exif), `ISO ${exif.ISO}, ${exif.ExposureTime} s, brilho ${exif.BrightnessValue}`);
+}
+
+function conferirOQueNaoMudou(exif) {
+  conferir('injeção ligada: marca e modelo como na linha de base', identidadeDaLinhaDeBase(exif), `${exif.Make} ${exif.Model}`);
+  conferir('injeção ligada: tamanho e orientação como na linha de base', tamanhoDaLinhaDeBase(exif), `${exif.ImageWidth}x${exif.ImageHeight} orientação ${exif.Orientation}`);
+  conferir('injeção ligada: o horário tem fuso', temFuso(exif), `${exif.DateTimeOriginal} ${exif.OffsetTimeOriginal}`);
+}
+
+function mostrarOQueFalta(exif) {
+  const faltam = CAMPOS_DE_FORA.filter(campo => exif[campo] === undefined);
+  console.log(`info | campos de fora desta PR que ainda faltam: ${faltam.join(', ') || 'nenhum'}; MeteringMode ${exif.MeteringMode} (real 5)`);
+}
+
 function conferirALigada(foto) {
   conferir('injeção ligada: a ponte emitiu a foto salva', foto.emitidas > 0, `${foto.emitidas} fotos emitidas`);
   if (!foto.arquivo) return conferir('injeção ligada: apareceu uma foto nova', false, 'nenhuma foto nova no DCIM');
   const exif = lerExif(foto.arquivo);
-  const faltam = CAMPOS_DESTA_PR.filter(campo => exif[campo] === undefined);
-  conferir('injeção ligada: o EXIF da foto injetada tem exposição e lente', faltam.length === 0, faltam.length ? `faltam ${faltam.join(', ')} (a ponte do aparelho pode ser a anterior: o lote devolve o pacote anterior antes dos itens próprios)` : 'os sete campos presentes');
-  if (faltam.length) return;
-  conferir('injeção ligada: a lente é a da pesquisa', exif.LensModel === LENTE_DA_PESQUISA, `${exif.LensModel}`);
-  conferir('injeção ligada: valores do modelo da ponte (brilho fecha a conta APEX, ISO de 20 a 2000, viés 0)', identidadeApex(exif) && exif.ISO >= 20 && exif.ISO <= 2000 && exif.ExposureBiasValue === 0, `ISO ${exif.ISO}, ${exif.ExposureTime} s, brilho ${exif.BrightnessValue}`);
-  conferir('injeção ligada: marca, modelo, tamanho e orientação como na linha de base', exif.Make === 'Apple' && exif.Model === 'iPhone 8 Plus' && exif.ImageWidth === 4032 && exif.ImageHeight === 3024 && exif.Orientation === 6, `${exif.Make} ${exif.Model} ${exif.ImageWidth}x${exif.ImageHeight} orientação ${exif.Orientation}`);
-  conferir('injeção ligada: o horário tem fuso', typeof exif.OffsetTimeOriginal === 'string' && exif.OffsetTimeOriginal.length > 0, `${exif.DateTimeOriginal} ${exif.OffsetTimeOriginal}`);
-  console.log(`info | campos de fora desta PR que ainda faltam: ${CAMPOS_DE_FORA.filter(campo => exif[campo] === undefined).join(', ') || 'nenhum'}; MeteringMode ${exif.MeteringMode} (real 5, injetado sem a PR: 1)`);
+  if (!conferirOsCampos(exif)) return;
+  conferirOsValores(exif);
+  conferirOQueNaoMudou(exif);
+  mostrarOQueFalta(exif);
 }
 
 async function provarNoMac() {
