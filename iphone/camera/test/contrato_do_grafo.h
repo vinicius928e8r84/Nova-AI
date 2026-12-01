@@ -161,6 +161,8 @@ static void zerarEstadoDaPonte(void) {
     g_faulted = NO;
     g_grafosComFalha = [NSMutableSet new];
     g_faultsCleared = 0;
+    g_grafosEsquecidos = nil;
+    g_graphsReleased = 0;
     g_expires = 0;
     g_directRecording = NO;
     g_redirected = 0;
@@ -585,6 +587,17 @@ static void marcaDeFalhaCuradaPeloGrafoSolto(void) {
     conferir(@"falha: depois da cura a marca segue desligada", g_faulted, NO);
 }
 
+static void grafoReligadoSaiDosEsquecidos(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    pararGrafoDeTeste(grafo);
+    conferir(@"esquecido: o grafo parado entra na lista dos esquecidos", [g_grafosEsquecidos containsObject:chaveDe(grafo)], YES);
+    fisicoLigadoPeloVideo(grafo, nil, nil);
+    conferir(@"esquecido: religar o mesmo grafo tira da lista dos esquecidos", [g_grafosEsquecidos containsObject:chaveDe(grafo)], NO);
+    conferir(@"esquecido: o grafo religado volta ao mapa", [g_redirectedGraphs containsObject:chaveDe(grafo)], YES);
+}
+
 static void marcaDeFalhaContinuaEnquantoOGrafoVive(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *primeiro = novoGrafo();
@@ -795,6 +808,7 @@ static void contratoDasFalhasDoGrafo(void) {
     excecaoDoOriginal();
     limiteDeContextos();
     marcaDeFalhaCuradaPeloGrafoSolto();
+    grafoReligadoSaiDosEsquecidos();
     marcaDeFalhaContinuaEnquantoOGrafoVive();
     limiteDeContextosCuradoPeloQuintoGrafo();
     marcaDeFalhaPeloOriginalQueRecusaECuradaPeloGrafo();

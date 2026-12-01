@@ -53,9 +53,14 @@ static void adiadoPreparo(id grafo, SEL seletor, id manipulador) {
     [diario addObject:NSStringFromSelector(seletor)];
 }
 
+static BOOL resultadoDaParada;
+static BOOL paradaLanca;
+
 static BOOL paradaOriginal(id grafo, SEL seletor, void *erro) {
     [diario addObject:@"parada"];
-    return NO;
+    if (paradaLanca)
+        @throw [NSException exceptionWithName:@"NomeFalso" reason:@"razao falsa" userInfo:nil];
+    return resultadoDaParada;
 }
 
 typedef enum { CommitCerto, CommitFalha, CommitFalhaComErro, CommitExcecao } ModoDoCommit;
@@ -76,6 +81,8 @@ static void instalarOriginaisDoGrafo(void) {
     g_originalDeferredStart = adiadoInicio;
     g_originalDeferredPrepare = adiadoPreparo;
     g_originalGraphStop = paradaOriginal;
+    resultadoDaParada = NO;
+    paradaLanca = NO;
 }
 
 static void completarContexto(OBSBridgeContext *contexto, NSArray *entradas) {
@@ -354,16 +361,76 @@ static void paradaDoGrafoDaCamera(void) {
     bridgeGraphStop(outro, @selector(graph), NULL);
 }
 
-static void paradaDoGrafoDeOutroAplicativo(void) {
+static void prepararParada(BOOL resultado, BOOL lanca) {
     preparar();
     instalarOriginaisDoGrafo();
     resultadoDoInicio = YES;
+    resultadoDaParada = resultado;
+    paradaLanca = lanca;
+}
+
+static void paradaDoGrafoDeOutroAplicativo(void) {
+    prepararParada(YES, NO);
     GrafoFalso *grafo = novoGrafo(@"app.falso");
     OBSBridgeContext *contexto = iniciarGrafoCompleto(grafo);
     diario = [NSMutableArray new];
-    conferir(@"parada do grafo: o de outro aplicativo não chama o original e devolve YES", bridgeGraphStop(grafo, @selector(graph), NULL) && diario.count == 0);
-    conferir(@"parada do grafo: o de outro aplicativo conta a parada pulada", g_graphStops == 1 && g_graphStopsSkipped == 1);
+    conferir(@"parada do grafo: o de outro aplicativo chama o original e devolve o resultado dele", bridgeGraphStop(grafo, @selector(graph), NULL) && diarioIgual(@[@"parada"]));
+    conferir(@"parada do grafo: o de outro aplicativo conta a parada e o grafo solto, nenhuma pulada", g_graphStops == 1 && g_graphsReleased == 1 && g_graphStopsSkipped == 0);
     conferir(@"parada do grafo: o de outro aplicativo some do mapa e do contexto", g_contexts.count == 0 && !redirecionado(grafo) && !contexto.running && contexto.timer == nil);
+}
+
+static void paradaDoGrafoQueRecusa(void) {
+    prepararParada(NO, NO);
+    GrafoFalso *grafo = novoGrafo(@"app.falso");
+    iniciarGrafoCompleto(grafo);
+    conferir(@"parada do grafo: o original que recusa devolve NO", !bridgeGraphStop(grafo, @selector(graph), NULL));
+    conferir(@"parada do grafo: o original que recusa não conta grafo solto, mas o grafo sai do mapa", g_graphStops == 1 && g_graphsReleased == 0 && !redirecionado(grafo) && g_contexts.count == 0);
+    conferir(@"parada do grafo: o original que recusa deixa o grafo esquecido", grafoJaEsquecido(grafo));
+}
+
+static void paradaDoGrafoComExcecao(void) {
+    prepararParada(YES, YES);
+    GrafoFalso *grafo = novoGrafo(@"app.falso");
+    OBSBridgeContext *contexto = iniciarGrafoCompleto(grafo);
+    conferir(@"parada do grafo: a exceção do original no grafo mapeado é engolida e devolve NO", !bridgeGraphStop(grafo, @selector(graph), NULL));
+    conferir(@"parada do grafo: a exceção guarda o erro e não conta grafo solto", [g_lastCommitError isEqual:@"graphStop NomeFalso: razao falsa"] && g_graphsReleased == 0 && g_graphStops == 1);
+    conferir(@"parada do grafo: a exceção ainda tira o grafo do mapa e o deixa esquecido", g_contexts.count == 0 && !redirecionado(grafo) && grafoJaEsquecido(grafo) && !contexto.running);
+    GrafoFalso *foraDoMapa = novoGrafo(@"app.falso");
+    NSException *relancada = nil;
+    @try {
+        bridgeGraphStop(foraDoMapa, @selector(graph), NULL);
+    } @catch (NSException *excecao) {
+        relancada = excecao;
+    }
+    conferir(@"parada do grafo: a exceção do original fora do mapa é relançada e nada é esquecido", [relancada.name isEqual:@"NomeFalso"] && !grafoJaEsquecido(foraDoMapa) && g_graphsReleased == 0);
+}
+
+static void paradaDoGrafoEsquecidoNoMapa(void) {
+    prepararParada(YES, NO);
+    GrafoFalso *camera = novoGrafo(kCameraApp);
+    GrafoFalso *vivo = novoGrafo(@"outro.app");
+    GrafoFalso *foraDoMapa = novoGrafo(@"app.falso");
+    iniciarGrafoCompleto(camera);
+    iniciarGrafoCompleto(vivo);
+    conferir(@"esquecido: antes de parar nenhum grafo está esquecido", !grafoJaEsquecido(camera) && !grafoJaEsquecido(vivo));
+    bridgeGraphStop(camera, @selector(graph), NULL);
+    bridgeGraphStop(foraDoMapa, @selector(graph), NULL);
+    conferir(@"esquecido: o grafo parado da Câmera fica esquecido e conta solto", grafoJaEsquecido(camera) && g_graphsReleased == 1);
+    conferir(@"esquecido: o grafo vivo e o fora do mapa não ficam esquecidos", !grafoJaEsquecido(vivo) && !grafoJaEsquecido(foraDoMapa));
+}
+
+static void paradaDoGrafoLimitaOsEsquecidos(void) {
+    prepararParada(YES, NO);
+    NSMutableArray<GrafoFalso *> *grafos = [NSMutableArray array];
+    for (int i = 0; i < 65; i++) {
+        GrafoFalso *grafo = novoGrafo(@"app.falso");
+        redirecionar(grafo);
+        bridgeGraphStop(grafo, @selector(graph), NULL);
+        [grafos addObject:grafo];
+    }
+    conferir(@"esquecido: guarda no máximo 64 grafos", g_grafosEsquecidos.count == 64);
+    conferir(@"esquecido: o mais antigo sai e o mais novo fica", !grafoJaEsquecido(grafos.firstObject) && grafoJaEsquecido(grafos.lastObject));
+    conferir(@"esquecido: todos os 65 foram soltos", g_graphsReleased == 65);
 }
 
 static void paradaDoGrafoForaDoMapa(void) {
@@ -408,6 +475,10 @@ int main(int argc, const char *argv[]) {
         inicioDoGrafoForaDoMapa();
         paradaDoGrafoDaCamera();
         paradaDoGrafoDeOutroAplicativo();
+        paradaDoGrafoQueRecusa();
+        paradaDoGrafoComExcecao();
+        paradaDoGrafoEsquecidoNoMapa();
+        paradaDoGrafoLimitaOsEsquecidos();
         paradaDoGrafoForaDoMapa();
         paradaDoGrafoDaCameraSemOriginal();
     }
