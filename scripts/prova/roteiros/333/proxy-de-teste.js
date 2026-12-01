@@ -87,6 +87,7 @@ class Bancada {
   async proxyHttp(nome, comportamento) {
     const servidor = this.vigiar(http.createServer());
     servidor.on('connect', (req, soquete, inicio) => {
+      soquete.on('error', () => soquete.destroy());
       const credencial = credencialDe(req.headers['proxy-authorization']);
       this.anotar(nome, `CONNECT ${req.url}`, credencial);
       if (comportamento.mudo || this.credencialRecusada(comportamento, credencial, soquete)) return;
