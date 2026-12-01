@@ -19,37 +19,49 @@ typedef struct {
     double brilho;
 } ExposicaoDaCena;
 
-static const double kIsoMinimo = 20.0;
-static const double kIsoMaximo = 2000.0;
-static const double kTempoMaisCurto = 1.0 / 8000.0;
-static const double kTempoMaisLongo = 1.0 / 30.0;
-static const double kBrilhoDaCenaEscura = 1.0;
-static const double kBrilhoDaCenaClara = 8.0;
+typedef struct {
+    double minimo;
+    double maximo;
+} Faixa;
 
-static double limitarEntre(double valor, double minimo, double maximo) {
-    return fmin(fmax(valor, minimo), maximo);
+typedef struct {
+    double brilho;
+    double abertura;
+} AlvoDeExposicao;
+
+static const Faixa kFaixaDoIso = {20.0, 2000.0};
+static const Faixa kFaixaDoTempo = {1.0 / 8000.0, 1.0 / 30.0};
+static const Faixa kFaixaDoBrilho = {1.0, 8.0};
+static const Faixa kFaixaDaLuminancia = {0.0, 1.0};
+
+static double limitarNaFaixa(double valor, Faixa faixa) {
+    return fmin(fmax(valor, faixa.minimo), faixa.maximo);
 }
 
 static double valorDeSensibilidade(double iso) {
     return log2(iso / 3.125);
 }
 
-static double valorDeTempoParaOBrilho(double brilho, double abertura) {
-    double tempo = brilho + valorDeSensibilidade(kIsoMinimo) - abertura;
-    return limitarEntre(tempo, -log2(kTempoMaisLongo), -log2(kTempoMaisCurto));
+static double valorDeTempoParaOAlvo(AlvoDeExposicao alvo) {
+    Faixa faixa = {-log2(kFaixaDoTempo.maximo), -log2(kFaixaDoTempo.minimo)};
+    return limitarNaFaixa(alvo.brilho + valorDeSensibilidade(kFaixaDoIso.minimo) - alvo.abertura, faixa);
 }
 
-static double valorDeSensibilidadeParaOBrilho(double brilho, double abertura, double tempo) {
-    return limitarEntre(abertura + tempo - brilho, valorDeSensibilidade(kIsoMinimo), valorDeSensibilidade(kIsoMaximo));
+static double valorDeSensibilidadeParaOAlvo(AlvoDeExposicao alvo, double tempo) {
+    Faixa faixa = {valorDeSensibilidade(kFaixaDoIso.minimo), valorDeSensibilidade(kFaixaDoIso.maximo)};
+    return limitarNaFaixa(alvo.abertura + tempo - alvo.brilho, faixa);
 }
 
-static ExposicaoDaCena exposicaoDaCena(double luminancia, double numeroF) {
-    double abertura = 2.0 * log2(numeroF);
-    double fracao = limitarEntre(luminancia, 0.0, 1.0);
-    double alvo = kBrilhoDaCenaEscura + (kBrilhoDaCenaClara - kBrilhoDaCenaEscura) * fracao;
-    double tempo = valorDeTempoParaOBrilho(alvo, abertura);
-    int iso = (int)lround(3.125 * pow(2.0, valorDeSensibilidadeParaOBrilho(alvo, abertura, tempo)));
-    return (ExposicaoDaCena){pow(2.0, -tempo), iso, abertura + tempo - valorDeSensibilidade(iso)};
+static double brilhoDaLuminancia(double luminancia) {
+    double fracao = limitarNaFaixa(luminancia, kFaixaDaLuminancia);
+    return kFaixaDoBrilho.minimo + (kFaixaDoBrilho.maximo - kFaixaDoBrilho.minimo) * fracao;
+}
+
+static ExposicaoDaCena exposicaoDaCena(double luminancia, LenteDoAparelho lente) {
+    AlvoDeExposicao alvo = {brilhoDaLuminancia(luminancia), 2.0 * log2(lente.numeroF)};
+    double tempo = valorDeTempoParaOAlvo(alvo);
+    int iso = (int)lround(3.125 * pow(2.0, valorDeSensibilidadeParaOAlvo(alvo, tempo)));
+    return (ExposicaoDaCena){pow(2.0, -tempo), iso, alvo.abertura + tempo - valorDeSensibilidade(iso)};
 }
 
 static BOOL ehOitoPlus(NSString *aparelho) {
@@ -67,7 +79,7 @@ static LenteDoAparelho lenteDoOitoPlus(NSString *porta) {
 static NSDictionary *metadadosDeExposicao(NSString *aparelho, NSString *porta, double luminancia) {
     if (!ehOitoPlus(aparelho)) return @{};
     LenteDoAparelho lente = lenteDoOitoPlus(porta);
-    ExposicaoDaCena exposicao = exposicaoDaCena(luminancia, lente.numeroF);
+    ExposicaoDaCena exposicao = exposicaoDaCena(luminancia, lente);
     return @{
         @"ExposureTime": @(exposicao.tempo), @"ISOSpeedRating": @(exposicao.iso), @"BrightnessValue": @(exposicao.brilho),
         @"Fnumber": @(lente.numeroF), @"FocalLength": @(lente.distanciaFocal),
