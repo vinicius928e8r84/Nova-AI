@@ -45,7 +45,7 @@ test('mac: travar segura o lockf do lote por uma conexão só e destravar fecha 
   const maquina = criarMaquina('mac', { iniciar, rodarProcesso: async () => pronto });
   await maquina.travar();
   assert.equal(filhos.length, 1);
-  assert.match(filhos[0].args[2], /^lockf -t 600 \/tmp\/fm-mac\.lock sh -c /);
+  assert.match(filhos[0].args[2], /^lockf -t 3600 \/tmp\/fm-mac\.lock sh -c /);
   assert.equal(filhos[0].stdin.fechado, false);
   maquina.destravar();
   assert.equal(filhos[0].stdin.fechado, true);
@@ -84,12 +84,12 @@ test('windows: se o flock desiste antes de travar, travar falha dizendo qual tra
 
 test('windows: executar roda local com o ambiente isolado por cima do atual, e a plataforma desconhecida falha', async () => {
   const chamadas = [];
-  const maquina = criarMaquina('windows', { rodarProcesso: async (...argumentos) => { chamadas.push(argumentos); return pronto; }, ambiente: { APPDATA: 'C:\\dono' } });
+  const maquina = criarMaquina('windows', { rodarProcesso: async (...argumentos) => { chamadas.push(argumentos); return pronto; }, ambiente: { APPDATA: 'C:\\temporario\\Roaming' }, perfilDoUsuario: () => 'C:\\Users\\usuario' });
   await maquina.executar(['node', '-v'], { cwd: 'C:\\x', env: { NOVA: '1' } });
   assert.deepEqual(chamadas[0].slice(0, 2), ['node', ['-v']]);
   assert.equal(chamadas[0][2].env.NOVA, '1');
-  assert.equal(chamadas[0][2].env.APPDATA, 'C:\\dono');
-  assert.equal(maquina.dadosDoDono(), 'C:\\dono\\nova_dsktp');
+  assert.equal(chamadas[0][2].env.APPDATA, 'C:\\temporario\\Roaming');
+  assert.equal(maquina.dadosDoDono(), 'C:\\Users\\usuario\\AppData\\Roaming\\nova_dsktp');
   assert.throws(() => criarMaquina('linux'), /plataforma desconhecida/);
 });
 

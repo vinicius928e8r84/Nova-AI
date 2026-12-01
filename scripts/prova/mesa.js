@@ -6,11 +6,11 @@ const { criarAparelho } = require('./aparelho');
 const { criarEvidencia } = require('./evidencia');
 const { prepararANota } = require('./nota-da-prova');
 const { jaPassouNaPlataforma } = require('./pendentes');
-const { montarAMain, montarOHead } = require('./preparo');
+const { montarAMain, montarOHead, versaoDoNode } = require('./preparo');
 const { executarOuFalhar } = require('./processo');
 const { pacotesTocados, preverificar, provarOIphone, limparOAparelho } = require('./prova-do-iphone');
 const { publicarAProva } = require('./publicar');
-const { abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
+const { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp } = require('./roteiro-comum');
 const { rodarOsItensProprios, roteiroDoHead } = require('./roteiro-proprio');
 
 const carimbo = agora => agora.toISOString().replace(/[-:T]/g, '').slice(0, 14).replace(/^(\d{8})(\d{6})$/, '$1-$2');
@@ -34,12 +34,13 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
   const data = carimbo(agora());
   const raiz = maquina.caminho.join(maquina.pastaTemporaria, `nova-lote-${data}`);
   try {
+    const node = await versaoDoNode(maquina);
     const home = await maquina.home();
     const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
-    const fumaca = await abrirSemMexerNosDadosDoDono(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
+    const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
-    return { maquina, raiz, main, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };
+    return { maquina, raiz, main, node, fumaca, iphone, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
     await usarOsArquivos(maquina).remover([raiz]).catch(() => null);
     maquina.destravar();
@@ -118,7 +119,7 @@ async function provarAPr(mesa, opcoes, dependencias, pr) {
   const { itens, roteiro } = await itensDaPr(mesa, pr, evidencia);
   evidencia.gravarItens(itens);
   evidencia.gravarTexto('corpo-anterior.md', pr.corpo);
-  const preparada = prepararANota({ pr: { ...pr, roteiro }, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit });
+  const preparada = prepararANota({ pr: { ...pr, roteiro }, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit, node: mesa.node });
   evidencia.gravarTexto('nota.md', preparada.nota);
   const publicacao = await publicarAProva({ pr, cobertura: preparada.cobertura, arquivoDaNota: path.join(evidencia.pasta, 'nota.md'), opcoes }, dependencias.rodarLocal);
   evidencia.gravarTexto('publicacao.txt', publicacao.saida);
