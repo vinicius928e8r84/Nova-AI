@@ -8,7 +8,7 @@ const { capturaDe } = require('./toques');
 
 const PORTA_DO_IPHONE = '2222';
 const ALVO = 'mobile@127.0.0.1';
-const CAMINHO_NO_IPHONE = '/var/jb/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin';
+const CAMINHO_NO_IPHONE = '/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/bin:/usr/sbin:/sbin';
 const ESTADO = '/var/tmp/obs-graph-bridge-status.json';
 const PASTA_DA_MIDIA = '/var/mobile/Media/DCIM';
 const INTERVALO_DO_VIGIA = 1500;
