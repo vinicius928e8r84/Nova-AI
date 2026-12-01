@@ -44,6 +44,8 @@ function primeirasLinhas(texto, quantas) {
   return texto.split('\n').slice(0, quantas).join('\n');
 }
 
+const ehLogForaDosBancos = (caminho) => caminho.endsWith('.log') && !PASTAS_DE_BANCO.test(caminho);
+
 function logsDoApp(dadosDoApp) {
   if (!fs.existsSync(dadosDoApp)) return 'pasta de dados do app não existe';
   const arquivos = [];
@@ -51,7 +53,7 @@ function logsDoApp(dadosDoApp) {
     for (const item of fs.readdirSync(pasta, { withFileTypes: true })) {
       const completo = path.join(pasta, item.name);
       if (item.isDirectory() && fundo < 2) visitar(completo, fundo + 1);
-      else if (item.isFile() && item.name.endsWith('.log') && !PASTAS_DE_BANCO.test(completo)) arquivos.push(completo);
+      else if (item.isFile() && ehLogForaDosBancos(completo)) arquivos.push(completo);
     }
   };
   visitar(dadosDoApp, 0);
