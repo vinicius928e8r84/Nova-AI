@@ -33,6 +33,7 @@ static OBSBridgeContext *contextForGraphAndPhysical(id graph, id physical) {
         if (g_contexts.count >= 4) {
             g_contextLimitHits++;
             g_faulted = YES;
+            registrarQueda(@"falhou", @"limite de contextos", graph);
             return nil;
         }
         ctx = [OBSBridgeContext new];
@@ -121,10 +122,11 @@ static id outputForPort(id source, NSString *port) {
     return ((id (*)(id, SEL, id))objc_msgSend)(source, sel_registerName("outputForPortType:"), port);
 }
 
-static BOOL refuseWithFault(void) {
+static BOOL refuseWithFault(const ConnectCall *call, NSString *motivo) {
     [g_lock lock];
     g_faulted = YES;
     [g_lock unlock];
+    registrarQueda(@"falhou", motivo, call->graph);
     return NO;
 }
 
@@ -244,7 +246,7 @@ static void markRoleConnected(OBSBridgeContext *ctx, NSString *role) {
 
 static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext *ctx, NSString *role) {
     id replacement = replacementOutputForRole(ctx, role, call);
-    if (!replacement) return refuseWithFault();
+    if (!replacement) return refuseWithFault(call, [NSString stringWithFormat:@"sem fonte substituta para %@", role]);
     BOOL connected = forwardConnectBetween(call, replacement, call->input);
     [g_lock lock];
     if (connected) {
@@ -252,12 +254,13 @@ static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext 
         g_redirected++;
     } else g_faulted = YES;
     [g_lock unlock];
+    if (!connected) registrarQueda(@"falhou", [NSString stringWithFormat:@"o grafo recusou a conexão de %@", role], call->graph);
     return connected;
 }
 
 static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     NSString *role = roleForOutput(physical, call->output);
-    if (!role) return refuseWithFault();
+    if (!role) return refuseWithFault(call, @"saída física sem papel conhecido");
     [g_lock lock];
     OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
     [g_lock unlock];
@@ -265,7 +268,7 @@ static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     @try {
         return connectThroughReplacement(call, ctx, role);
     } @catch (NSException *exception) {
-        return refuseWithFault();
+        return refuseWithFault(call, [NSString stringWithFormat:@"exceção na conexão: %@: %@", exception.name, exception.reason ?: @""]);
     }
 }
 

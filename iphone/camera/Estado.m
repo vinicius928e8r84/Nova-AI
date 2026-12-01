@@ -16,7 +16,7 @@ static NSArray *estadoDasSessoes(void) {
 
 static NSDictionary *estadoDaIdentidade(void) {
     return @{
-        @"version":@"0.1-41", @"pid":@([NSProcessInfo processInfo].processIdentifier),
+        @"version":@"0.1-41+quedas1", @"pid":@([NSProcessInfo processInfo].processIdentifier),
         @"timestamp":@([[NSDate date] timeIntervalSince1970]),
         @"observedAppIDs":g_observedAppIDs.allObjects,
         @"allowedAppIDs":g_allowedAppIDs.allObjects,
@@ -113,9 +113,13 @@ static NSDictionary *estadoDaFilaRemota(void) {
     };
 }
 
+static NSDictionary *estadoDasQuedas(void) {
+    return @{@"quedas":quedasParaOEstado()};
+}
+
 static NSDictionary *(*const partesDoEstado[])(void) = {
     estadoDaIdentidade, estadoDoAudio, estadoDaGravacao, estadoDoPreparoDaFoto, estadoDaMaquinaDoTempoDaFoto,
-    estadoDoCoordenadorDaFoto, estadoDaConcessao, estadoDoGrafo, estadoDaFilaRemota
+    estadoDoCoordenadorDaFoto, estadoDaConcessao, estadoDoGrafo, estadoDaFilaRemota, estadoDasQuedas
 };
 
 static NSDictionary *estadoCompleto(void) {

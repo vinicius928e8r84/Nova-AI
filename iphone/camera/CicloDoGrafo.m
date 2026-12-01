@@ -164,12 +164,13 @@ BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
     return started;
 }
 
-static void registrarExcecaoDoCommit(NSException *exception, id *error) {
+static void registrarExcecaoDoCommit(NSException *exception, id *error, id graph) {
     NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
     [g_lock lock];
     g_faulted = YES;
     g_lastCommitError = reason;
     [g_lock unlock];
+    registrarQueda(@"falhou", [@"exceção no commit: " stringByAppendingString:reason], graph);
     if (error) *error = [NSError errorWithDomain:@"com.aquiles.obsgraphbridge" code:1
         userInfo:@{NSLocalizedDescriptionKey:reason}];
 }
@@ -200,7 +201,7 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
         committed = g_originalGraphCommit(graph, selector, configurationID, error);
     } @catch (NSException *exception) {
         if (!mapped) @throw;
-        registrarExcecaoDoCommit(exception, error);
+        registrarExcecaoDoCommit(exception, error, graph);
     }
     if (mapped) contarCommit(committed, error);
     return committed;
@@ -210,8 +211,10 @@ void bridgeInitialSemaphore(id node, SEL selector, int32_t capacity) {
     id graph = getObject(node, "graph");
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
-    if (mapped && capacity == 0) { capacity = 1; g_minimumBufferBudgets++; }
+    BOOL orcamentoTrocado = mapped && capacity == 0;
+    if (orcamentoTrocado) { capacity = 1; g_minimumBufferBudgets++; }
     [g_lock unlock];
+    if (orcamentoTrocado) registrarQueda(@"orcamento-de-buffers", @"orçamento trocado de 0 para 1", graph);
     g_originalInitialSemaphore(node, selector, capacity);
 }
 
@@ -261,6 +264,7 @@ BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
     BOOL pularOriginal = mapped && ![getObject(graph, "applicationID") isEqual:kCameraApp];
     NSArray<NSValue *> *keys = pararContextosDoGrafo(graph);
     [g_lock unlock];
+    if (pularOriginal) registrarQueda(@"parada-pulada", @"parada do grafo fora da Câmera não repassada ao original", graph);
     BOOL stopped = pararGrafoOuPular(graph, selector, error, pularOriginal);
     esquecerGrafo(graph, keys);
     return stopped;

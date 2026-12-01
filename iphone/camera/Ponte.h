@@ -127,6 +127,8 @@ extern void (*g_originalOutputEmit)(id, SEL, CMSampleBufferRef);
 extern void (*g_originalCoordinatorRender)(id, SEL, CMSampleBufferRef, id);
 extern void (*g_originalGNRRender)(id, SEL, CMSampleBufferRef, id);
 extern NSString *g_lastCommitError;
+extern NSMutableArray<NSDictionary *> *g_quedas;
+extern NSString *g_caminhoDoRegistroDeQuedas;
 extern BOOL (*g_originalConnect)(id, SEL, id, id, id);
 extern BOOL (*g_originalPhysicalStart)(id, SEL, void *);
 extern BOOL (*g_originalPhysicalStop)(id, SEL, void *);
@@ -151,6 +153,8 @@ NSData *httpGetOverUnix(NSString *socketPath, NSString *requestPath, NSTimeInter
 BOOL appAllowed(id appID);
 void readControl(void);
 void saveStatus(void);
+void registrarQueda(NSString *tipo, NSString *motivo, id graph);
+NSArray<NSDictionary *> *quedasParaOEstado(void);
 void startProducer(OBSBridgeContext *ctx);
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage);
 id physicalClockOverride(id node, SEL selector);

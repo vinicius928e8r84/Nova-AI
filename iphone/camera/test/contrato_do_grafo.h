@@ -159,6 +159,7 @@ static void zerarEstadoDaPonte(void) {
     g_enabled = YES;
     g_continuous = YES;
     g_faulted = NO;
+    g_quedas = nil;
     g_expires = 0;
     g_directRecording = NO;
     g_redirected = 0;
@@ -497,6 +498,7 @@ static void saidaSemPapel(void) {
     Cena *cena = [Cena comSaida:desconhecida entrada:novaEntrada(nil)];
     conferir(@"grafo: saída que não tem papel recusa", [cena ligar], NO);
     conferir(@"grafo: saída que não tem papel marca falha", g_faulted, YES);
+    conferir(@"grafo: saída que não tem papel registra a queda", [quedasParaOEstado().lastObject[@"motivo"] isEqual:@"saída física sem papel conhecido"] && quedasParaOEstado().count == 1, YES);
     conferir(@"grafo: saída que não tem papel não chama o original", chamadasAoOriginal.count == 0, YES);
     conferir(@"grafo: saída que não tem papel não cria contexto", g_contexts.count == 0, YES);
     conferir(@"grafo: saída que não tem papel marca o grafo como redirecionado", [g_redirectedGraphs containsObject:chaveDe(cena.grafo)], YES);
@@ -508,6 +510,7 @@ static void originalQueRecusa(void) {
     FalsoFisico *fisico = novoFisico(nil, nil);
     conferir(@"grafo: original que recusa devolve não", ligarNoGrafo(novoGrafo(), fisico.videoCaptureOutput, novaEntrada(nil)), NO);
     conferir(@"grafo: original que recusa marca falha", g_faulted, YES);
+    conferir(@"grafo: original que recusa registra a queda com o aplicativo", [quedasParaOEstado().lastObject[@"motivo"] isEqual:@"o grafo recusou a conexão de video"] && [quedasParaOEstado().lastObject[@"aplicativo"] isEqual:@"teste.camera"], YES);
     conferir(@"grafo: original que recusa deixa a ligação sem marca", contextoDe(fisico).videoConnected, NO);
     conferir(@"grafo: original que recusa não conta redirecionamento", g_redirected == 0, YES);
 }
@@ -526,6 +529,7 @@ static void fonteQueNaoNasce(void) {
     criacaoDeNoFalha = YES;
     conferir(@"grafo: fonte que não nasce recusa", ligarNoGrafo(novoGrafo(), novoFisico(nil, nil).stillImageOutput, novaEntrada(nil)), NO);
     conferir(@"grafo: fonte que não nasce marca falha", g_faulted, YES);
+    conferir(@"grafo: fonte que não nasce registra a queda", [quedasParaOEstado().lastObject[@"motivo"] isEqual:@"sem fonte substituta para still"], YES);
     conferir(@"grafo: fonte que não nasce não chama o original", chamadasAoOriginal.count == 0, YES);
     prepararGrafoDeTeste();
     criacaoDeNoFalha = YES;
@@ -539,6 +543,7 @@ static void excecaoDoOriginal(void) {
     originalLanca = YES;
     conferir(@"grafo: exceção do original recusa", ligarNoGrafo(novoGrafo(), novoFisico(nil, nil).videoCaptureOutput, novaEntrada(nil)), NO);
     conferir(@"grafo: exceção do original marca falha", g_faulted, YES);
+    conferir(@"grafo: exceção do original registra a queda", [quedasParaOEstado().lastObject[@"motivo"] hasPrefix:@"exceção na conexão: "], YES);
     conferir(@"grafo: exceção do original chamou o original uma vez", chamadasAoOriginal.count == 1, YES);
 }
 
@@ -552,6 +557,7 @@ static void limiteDeContextos(void) {
     conferir(@"grafo: o quinto contexto é recusado", ligarNoGrafo(novoGrafo(), quinto.videoCaptureOutput, novaEntrada(nil)), NO);
     conferir(@"grafo: o quinto contexto conta o limite", g_contextLimitHits == 1, YES);
     conferir(@"grafo: o quinto contexto marca falha", g_faulted, YES);
+    conferir(@"grafo: o quinto contexto registra a queda com os quatro contextos", [quedasParaOEstado().lastObject[@"motivo"] isEqual:@"limite de contextos"] && [quedasParaOEstado().lastObject[@"contextos"] isEqual:@4], YES);
     conferir(@"grafo: o quinto contexto não entra", contextoDe(quinto) == nil, YES);
     conferir(@"grafo: os quatro contextos ficam", g_contexts.count == 4, YES);
 }
