@@ -6,13 +6,13 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com uma variante s
 
 ## Resposta curta
 
-- **O formato muda por modo e por câmera, não por app.** O mesmo sensor entrega, ao mesmo app, tamanhos e cores diferentes conforme o modo (foto, vídeo, câmera lenta) e a câmera (traseira, frontal). Uma tabela por modelo basta; não precisa de uma por app.
+- **O formato muda por modo e por câmera, não por app.** O mesmo sensor entrega, ao mesmo app, tamanhos e cores diferentes conforme o modo (foto, vídeo, câmera lenta) e a câmera (traseira, frontal). Uma tabela por modelo basta; não precisa de uma por app. Mudou com o ticket #423: o WhatsApp recebe `420v` sRGB/709 e o TikTok `420f` sRGB/601, então o pixel e a cor da entrada também mudam por app (seção "TikTok e WhatsApp").
 - **Câmera, modo Foto, traseira**: prévia 1584×1188, foto 4032×3024, as duas em `420f` com cor "P3/601" (primárias P3, matriz 601). A foto salva é HEIC 4032×3024.
 - **Câmera, modo Foto, frontal**: prévia 1440×1080, foto 3088×2320 (7 MP), mesma cor. A ponte hoje usa 4032×3024 e rótulo de traseira também na frontal.
 - **Câmera, modo Vídeo**: o sensor entrega 2304×1296 na traseira e 1920×1080 na frontal, em `420v` com cor "sRGB/709". O arquivo sai sempre em HEVC 1920×1080, 30 quadros por segundo, etiquetas 709/709/709, faixa limitada. A foto tirada nesse modo muda de tamanho: 3520×1980 (traseira) e 3840×2160 (frontal), `420f`, "sRGB/601".
 - **O pedido de foto não traz o tamanho.** Traz o tipo de captura, as portas e a escala; o tamanho vem da saída física do nó, que o app e o modo já fixaram.
 - **Safari** (câmera pedida por um site): o tamanho é o que o site pede, de 352×288 até 3840×2160, e chega em `420f` com cor "sRGB/601". **Instagram**: a prévia chega **já girada**, 720×1280 `420f`, e o som chega por um caminho de dados de áudio, não pelo arquivo de filme.
-- **Rotação e espelho**: a rotação do arquivo é só uma marca (matriz de rotação de 90° no vídeo, orientação 6 na foto); o buffer não é girado, **exceto no Instagram**, que tem um nó de rotação no grafo. Espelho não foi medido: nenhum nó de espelho apareceu em nenhum grafo.
+- **Rotação e espelho**: a rotação do arquivo é só uma marca (matriz de rotação de 90° no vídeo, orientação 6 na foto); o buffer não é girado, **exceto no Instagram**, que tem um nó de rotação no grafo. Espelho não foi medido: nenhum nó de espelho apareceu em nenhum grafo. Mudou com o ticket #423: o espelho foi medido com a injeção ligada (seção "TikTok e WhatsApp").
 
 ## Como se mediu
 
