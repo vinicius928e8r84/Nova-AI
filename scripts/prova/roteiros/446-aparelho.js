@@ -10,7 +10,9 @@ const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
 const CASA = os.userInfo().homedir;
 const HOMEBREW = '/opt/homebrew/bin';
 const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstaller'];
-const AUTOMACAO = path.join(RAIZ, 'iphone', 'automacao-de-prova', 'iphone.sh');
+const PASTA_DA_AUTOMACAO = process.env.IPHONE_AUTO_DIR || path.join(CASA, '.local', 'share', 'iphone-auto');
+const AUTOMACAO = path.join(PASTA_DA_AUTOMACAO, 'iphone.sh');
+const ESPERA_DA_GRAVACAO_MS = 20000;
 const QUADRO = fs.readFileSync(path.join(RAIZ, 'test', 'cam-live', 'fixtures', 'tiny.jpg'));
 const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
 const MINIMO_DE_QPS = 27;
@@ -61,7 +63,13 @@ function alimentarAFonte(camLive, periodo) {
 }
 
 const lerEstado = async camera => JSON.parse(await camera.ssh('cat /var/tmp/obs-graph-bridge-status.json'));
-const gesto = (...argumentos) => execFileSync('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore' });
+const automacaoInstalada = () => fs.existsSync(AUTOMACAO) && fs.existsSync(path.join(PASTA_DA_AUTOMACAO, 'venv', 'bin', 'python'));
+const ambienteDoGesto = () => ({
+  ...process.env,
+  IPHONE_SSH_IDENTITY: path.join(CASA, '.ssh', 'id_ed25519'),
+  IPHONE_SSH_KNOWN_HOSTS: path.join(CASA, '.ssh', 'known_hosts_iphone')
+});
+const gesto = (...argumentos) => execFileSync('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore', env: ambienteDoGesto(), cwd: PASTA_DA_AUTOMACAO });
 
 async function quadrosPorSegundoDaPonte(camera, segundos) {
   const antes = Number((await lerEstado(camera)).emittedVideo || 0);
@@ -70,13 +78,32 @@ async function quadrosPorSegundoDaPonte(camera, segundos) {
   return (depois - antes) / segundos;
 }
 
-function lerGravacaoDoAparelho(camera, pasta) {
+function opcoesDoSsh() {
   const ssh = require(path.join(SERVICOS, 'tool-paths')).exigirOpenssh('ssh');
   const base = ['-p', '2222', ...require(path.join(SERVICOS, 'iphone-ssh')).sshOptions(), '-o', 'BatchMode=yes', 'mobile@127.0.0.1'];
-  const lista = execFileSync(ssh, [...base, 'ls -t /var/mobile/Media/DCIM/*/*.MOV | head -1']).toString().trim();
-  if (!lista) return null;
+  return { ssh, base };
+}
+
+function gravacoesNoAparelho() {
+  const { ssh, base } = opcoesDoSsh();
+  const lista = execFileSync(ssh, [...base, 'ls /var/mobile/Media/DCIM/*/*.MOV 2>/dev/null || true']).toString();
+  return new Set(lista.split('\n').map(linha => linha.trim()).filter(Boolean));
+}
+
+async function esperarUmaGravacaoNova(antes) {
+  const limite = Date.now() + ESPERA_DA_GRAVACAO_MS;
+  while (Date.now() < limite) {
+    const novas = [...gravacoesNoAparelho()].filter(arquivo => !antes.has(arquivo));
+    if (novas.length) return novas;
+    await esperar(1000);
+  }
+  return [];
+}
+
+function copiarDoAparelho(remoto, pasta) {
+  const { ssh, base } = opcoesDoSsh();
   const destino = path.join(pasta, 'gravacao.mov');
-  fs.writeFileSync(destino, execFileSync(ssh, [...base, `cat ${lista}`], { maxBuffer: 512 * 1024 * 1024 }));
+  fs.writeFileSync(destino, execFileSync(ssh, [...base, `cat '${remoto}'`], { maxBuffer: 512 * 1024 * 1024 }));
   return destino;
 }
 
@@ -88,7 +115,8 @@ function medirComFfprobe(arquivo) {
   return { quadros, duracao: Number(dados.format.duration), qps: quadros / Number(dados.format.duration) };
 }
 
-async function gravar(camera, pasta) {
+async function gravar(pasta) {
+  const antes = gravacoesNoAparelho();
   gesto('abrir', 'com.apple.camera');
   await esperar(4000);
   gesto('swipe', 900, 1000, 300, 1000);
@@ -96,8 +124,10 @@ async function gravar(camera, pasta) {
   gesto('tap', 621, 1950);
   await esperar(SEGUNDOS_GRAVADOS * 1000);
   gesto('tap', 621, 1950);
-  await esperar(3000);
-  return lerGravacaoDoAparelho(camera, pasta);
+  const novas = await esperarUmaGravacaoNova(antes);
+  if (novas.length !== 1) return { motivo: `${novas.length} gravação(ões) nova(s) no rolo, esperava 1` };
+  await esperar(2000);
+  return { arquivo: copiarDoAparelho(novas[0], pasta) };
 }
 
 async function provarAFase(servico, fase, pasta) {
@@ -110,8 +140,8 @@ async function provarAFase(servico, fase, pasta) {
     await esperar(3000);
     const qps = await quadrosPorSegundoDaPonte(servico.camera, 8);
     conferir(`a ponte entrega o vídeo a ~30 qps com a fonte a ${fase.nome}`, qps >= MINIMO_DE_QPS, `${qps.toFixed(1)} qps`);
-    const arquivo = await gravar(servico.camera, pasta);
-    if (!arquivo) return naoDeu(`gravação com a fonte a ${fase.nome}`, 'nenhum .MOV novo no aparelho');
+    const { arquivo, motivo } = await gravar(pasta);
+    if (!arquivo) return naoDeu(`gravação com a fonte a ${fase.nome}`, motivo);
     const medida = medirComFfprobe(arquivo);
     conferir(`o vídeo gravado roda a ~30 qps com a fonte a ${fase.nome}`, medida.qps >= MINIMO_DE_QPS, `${medida.quadros} quadros em ${medida.duracao.toFixed(1)} s (${medida.qps.toFixed(1)} qps)`);
     await servico.camera.setCameraInjection(false);
@@ -121,6 +151,7 @@ async function provarAFase(servico, fase, pasta) {
 }
 
 async function provarNoMac() {
+  if (!automacaoInstalada()) return naoDeu('toques e gravação na Câmera do iPhone', `a ferramenta de toque não está instalada em ${PASTA_DA_AUTOMACAO} (iphone.sh e venv)`);
   const pasta = prepararOAmbiente();
   const servico = montarOServico();
   try {
