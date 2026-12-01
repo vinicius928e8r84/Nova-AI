@@ -11,6 +11,7 @@ test('idioma-ipc registra sozinho os canais de idioma que a interface usa', () =
     const canais = [];
     idioma.register({ log() {} }, { handle: (canal) => canais.push(canal) }, { exec: async () => ({ code: 0, stdout: '', stderr: '' }) });
     for (const canal of ['spoofer:get-language', 'spoofer:apply-language', 'spoofer:revert-language']) assert.ok(canais.includes(canal), canal);
+    assert.ok(!canais.includes('spoofer:set-language'));
 });
 
 test('main.js registra idioma-ipc e não referencia mais identidade-ipc', () => {
