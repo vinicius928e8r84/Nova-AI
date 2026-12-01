@@ -58,10 +58,11 @@ function logsDoApp(dadosDoApp) {
   return arquivos.map((arquivo) => `--- ${path.relative(dadosDoApp, arquivo)} (${fs.statSync(arquivo).size} bytes)\n${ultimasLinhas(fs.readFileSync(arquivo, 'utf8'), LINHAS_POR_ARQUIVO_DE_LOG)}`).join('\n');
 }
 
-async function portaDeDepuracaoResponde(porta) {
+async function estadoDaPortaDeDepuracao(porta) {
   try {
-    const resposta = await fetch(`http://127.0.0.1:${porta}/json/version`, { signal: AbortSignal.timeout(3000) });
-    return `responde (${resposta.status})`;
+    const resposta = await fetch(`http://127.0.0.1:${porta}/json/list`, { signal: AbortSignal.timeout(3000) });
+    const alvos = (await resposta.json()).map((alvo) => `${alvo.type} url=${alvo.url} título=${JSON.stringify(alvo.title)}`);
+    return `responde (${resposta.status}); alvos: ${alvos.join(' | ') || 'nenhum'}`;
   } catch (erro) {
     return `não responde (${erro.cause?.code || erro.message})`;
   }
@@ -77,15 +78,15 @@ function secoesDoProcesso(pid, porta) {
   ];
 }
 
-async function diagnosticarOAppNovo({ caminhos, pids, motivo }) {
+async function diagnosticarOApp({ caminhos, pids, motivo }) {
   const porta = portasDaProva(caminhos.trabalho).cdp;
-  registrar(`##### diagnóstico do app novo (${motivo}): pids ${pids.join(', ') || 'nenhum'}`);
-  registrar(`porta de depuração ${porta}: ${await portaDeDepuracaoResponde(porta)}`);
+  registrar(`##### diagnóstico do app (${motivo}): pids ${pids.join(', ') || 'nenhum'}`);
+  registrar(`porta de depuração ${porta}: ${await estadoDaPortaDeDepuracao(porta)}`);
   for (const pid of pids) {
     for (const [titulo, texto] of secoesDoProcesso(pid, porta)) registrar(`--- pid ${pid}: ${titulo}\n${texto}`);
   }
-  registrar(`--- log do app novo\n${logsDoApp(caminhos.dadosDoApp)}`);
+  registrar(`--- log do app\n${logsDoApp(caminhos.dadosDoApp)}`);
   registrar('##### fim do diagnóstico');
 }
 
-module.exports = { diagnosticarOAppNovo, resumirAmbiente };
+module.exports = { diagnosticarOApp, resumirAmbiente };

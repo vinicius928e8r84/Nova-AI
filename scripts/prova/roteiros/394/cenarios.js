@@ -3,9 +3,6 @@
 const { registrar, dormir, esperar } = require('./ambiente');
 const { versaoDoPlist, pidsDoApp, abrirOApp, pararOsPidsSalvos, sobrasNaPastaDoApp } = require('./aplicativo');
 const { publicarNoFeed } = require('./pacotes');
-const { diagnosticarOAppNovo } = require('./diagnostico');
-
-const ESPERA_ATE_O_PRIMEIRO_DIAGNOSTICO = 90000;
 
 const mensagensDeErro = (eventos) => eventos.filter(([canal]) => canal === 'update-error').map(([, dado]) => dado.message);
 
@@ -43,16 +40,7 @@ async function esperarOAppNovo({ caminhos, pidAntigo, pidsSalvos }) {
   registrar(`app antigo (pid ${pidAntigo}) fechou`);
   await esperar('o app novo abrir', () => pidsDoApp(caminhos).some((pid) => pid !== pidAntigo), 120000);
   pidsDoApp(caminhos).forEach((pid) => pidsSalvos.add(pid));
-  const diagnosticar = (motivo) => diagnosticarOAppNovo({ caminhos, pids: pidsDoApp(caminhos), motivo });
-  const aviso = setTimeout(() => diagnosticar('ainda sem a porta de depuração depois de 90 s').catch((erro) => registrar(`diagnóstico falhou: ${erro.message}`)), ESPERA_ATE_O_PRIMEIRO_DIAGNOSTICO);
-  try {
-    return await abrirOApp(caminhos, pidsSalvos);
-  } catch (erro) {
-    await diagnosticar(`a janela não apareceu: ${erro.message.split('\n')[0]}`);
-    throw erro;
-  } finally {
-    clearTimeout(aviso);
-  }
+  return abrirOApp(caminhos, pidsSalvos);
 }
 
 function eventosDeAtualizacao(eventos) {

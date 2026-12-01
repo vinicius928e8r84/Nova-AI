@@ -6,6 +6,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { NOME_DO_APP, portasDaProva, executar, esperar, registrar } = require('./ambiente');
 const { conectarNaJanela } = require('./cdp');
+const { diagnosticarOApp } = require('./diagnostico');
+
+const ESPERA_ATE_O_PRIMEIRO_DIAGNOSTICO = 90000;
 
 function versaoDoPlist(app) {
   return executar('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), 'CFBundleShortVersionString']);
@@ -32,6 +35,19 @@ function instalarONaPastaDeProva({ caminhos, saida }) {
   registrar(`app instalado fora de /Applications, em ${caminhos.instalado}: versão do pacote ${versaoDoPlist(caminhos.instalado)}`);
 }
 
+async function conectarNaJanelaComDiagnostico(caminhos) {
+  const diagnosticar = (motivo) => diagnosticarOApp({ caminhos, pids: pidsDoApp(caminhos), motivo });
+  const aviso = setTimeout(() => diagnosticar('ainda sem a página do app depois de 90 s').catch((erro) => registrar(`diagnóstico falhou: ${erro.message}`)), ESPERA_ATE_O_PRIMEIRO_DIAGNOSTICO);
+  try {
+    return await conectarNaJanela(portasDaProva(caminhos.trabalho).cdp);
+  } catch (erro) {
+    await diagnosticar(`a janela não apareceu: ${erro.message.split('\n')[0]}`);
+    throw erro;
+  } finally {
+    clearTimeout(aviso);
+  }
+}
+
 async function abrirOApp(caminhos, pidsSalvos) {
   executar('/usr/bin/open', [caminhos.instalado]);
   const pids = await esperar('o processo do app', () => (pidsDoApp(caminhos).length ? pidsDoApp(caminhos) : null), 60000)
@@ -39,7 +55,7 @@ async function abrirOApp(caminhos, pidsSalvos) {
       throw new Error(`${erro.message}\nprocessos: ${descreverProcessos()}\nexecutável: ${caminhos.executavel} (real: ${fs.realpathSync(caminhos.executavel)})`);
     });
   pids.forEach((pid) => pidsSalvos.add(pid));
-  const janela = await conectarNaJanela(portasDaProva(caminhos.trabalho).cdp);
+  const janela = await conectarNaJanelaComDiagnostico(caminhos);
   const versaoEmExecucao = await janela.invocar('get-app-version');
   registrar(`app aberto: pid ${pids[0]}, versão em execução ${versaoEmExecucao}, versão do pacote ${versaoDoPlist(caminhos.instalado)}`);
   return { pid: pids[0], janela, versaoEmExecucao };
