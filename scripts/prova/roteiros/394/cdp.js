@@ -7,7 +7,7 @@ const CANAIS_DA_ATUALIZACAO = ['update-available', 'update-not-available', 'upda
 
 async function acharAJanela(porta) {
   const lista = await (await fetch(`http://127.0.0.1:${porta}/json/list`, { signal: AbortSignal.timeout(5000) })).json();
-  return lista.find((alvo) => alvo.type === 'page' && alvo.webSocketDebuggerUrl && alvo.url !== 'about:blank');
+  return lista.find((alvo) => alvo.type === 'page' && alvo.webSocketDebuggerUrl);
 }
 
 function abrirSoquete(endereco) {
@@ -42,7 +42,7 @@ async function conectarNaJanela(porta) {
   const alvo = await esperar('a janela do app com a porta de depuração', () => acharAJanela(porta), ESPERA_DA_PRIMEIRA_ABERTURA);
   const soquete = await abrirSoquete(alvo.webSocketDebuggerUrl);
   const avaliar = criarAvaliador(soquete);
-  await esperar('a página do app carregada com window.electronAPI', async () => (await avaliar("document.readyState === 'complete' && typeof window.electronAPI?.invoke === 'function'")) === true);
+  await esperar('a página do app carregada com window.electronAPI', async () => (await avaliar("location.href !== 'about:blank' && document.readyState === 'complete' && typeof window.electronAPI?.invoke === 'function'")) === true, ESPERA_DA_PRIMEIRA_ABERTURA);
   await avaliar(`window.__eventos = []; for (const canal of ${JSON.stringify(CANAIS_DA_ATUALIZACAO)}) window.electronAPI.on(canal, (dado) => window.__eventos.push([canal, dado])); true`);
   return {
     invocar: (canal) => avaliar(`window.electronAPI.invoke(${JSON.stringify(canal)})`),
