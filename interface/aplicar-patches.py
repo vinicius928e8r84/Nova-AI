@@ -14,6 +14,7 @@ IPHONE = CONTROLE / 'iphone'
 LOCALIZACAO = CONTROLE / 'localizacao-pela-proxy'
 SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
+AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
 
 
 class Falha(Exception):
@@ -103,6 +104,11 @@ ETAPAS = (
         '},[l]);const fe=async()=>{wI(!0),Gl("")',
         'onStatus:e=>G("virtual-cam:status",e),streamChunk:e=>{}',
     ), no_lugar(SEM_CANAL / 'remover.py')),
+    Etapa('aviso-do-gps', ('localizacao-pela-proxy',), (
+        'pPararComAviso=async()=>{',
+        'onClick:pPararComAviso,',
+        '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
+    ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
