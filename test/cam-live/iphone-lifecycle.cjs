@@ -52,7 +52,7 @@ test('fonte parada desliga o AO VIVO; perda do túnel encerra a sessão',async()
  const {service,children,events}=setup();await service.start();service.frame(tinyJpeg);await service.pcm({data:Buffer.alloc(4096),sampleRate:48000});children[1].stdout.write(adts(Buffer.from([1])));await new Promise(r=>setTimeout(r,20));
  assert.equal(service.active,true);
  service.media.frameAt=Date.now()-3000;service._updateSource(service.generation);assert.equal(service.active,false);assert.equal(service.status,'Aguardando fonte');
- children[0].emit('exit',1);await new Promise(r=>setTimeout(r,20));assert.equal(service.running,false);assert(events.some(e=>e.data.finished&&e.data.error));
+ service.mobile.iosSsh=async()=>({ok:false,error:'sem aparelho'});service.recuperacao.limites.esperaDoUsbMs=0;children[0].emit('exit',1);await new Promise(r=>setTimeout(r,20));assert.equal(service.running,false);assert(events.some(e=>e.data.finished&&e.data.error));
 });
 test('PCM tem limites e backpressure explícita',async()=>{
  const {service}=setup();await service.start();assert.equal((await service.pcm({data:Buffer.alloc(4096),sampleRate:44100})).ok,false);assert.equal((await service.pcm({data:Buffer.alloc(65538),sampleRate:48000})).ok,false);service.pcmBlocked=true;assert.equal((await service.pcm({data:Buffer.alloc(100),sampleRate:48000})).backpressure,true);await service.stop();
