@@ -16,7 +16,18 @@ function pedirOLoginDoProxy(requisicao, respostas) {
   }
 }
 
+const respostaFoiLidaOuAbortada = (requisicao) => requisicao.respostas.some((resposta) => resposta.listenerCount('data') > 0) || requisicao.abortada;
+
 const CASOS = [
+  {
+    nome: 'Testar proxy: a resposta 407 de proxy com senha, sem usuário no perfil, é lida ou a requisição é abortada',
+    roteiro: responder(407),
+    consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
+    confere: (resultado, rede) => {
+      assert.deepStrictEqual(resultado, { ok: false, error: 'Bad status code: 407' });
+      assert.strictEqual(respostaFoiLidaOuAbortada(rede.requisicoes[0]), true);
+    },
+  },
   {
     nome: 'Testar proxy: sem resposta em 5 s aborta a requisição e avisa o tempo esgotado',
     consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
