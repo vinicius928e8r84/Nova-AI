@@ -66,6 +66,24 @@ o app executa Python, ffmpeg e outros arquivos de dentro da própria pasta. O `.
 
 Passo a passo completo do Windows: [`../docs/windows.md`](../docs/windows.md).
 
+## Atualização do app
+
+No Windows, o `electron-updater` instala a versão nova como sempre. No Mac, sem certificado Apple, ele não consegue
+instalar; por isso o Mac usa um atualizador próprio (`electron/services/atualizador-mac*.js`). Ele acha a versão pelo
+mesmo feed (`latest-mac.yml` e o `.zip`), baixa, confere a assinatura do pacote com a chave pública que vai dentro do
+app, extrai ao lado do app instalado e, ao pedir "instalar", um script, entregue ao launchd para não morrer junto com o app, espera o Nova fechar, troca o `.app`, tira a
+quarentena e reabre. Se qualquer passo falhar, o app antigo fica como estava e a janela mostra a mensagem em português.
+A decisão está em `docs/adr/0102-no-mac-o-app-se-atualiza-por-um-atualizador-proprio-com-assinatura-nossa.md`.
+
+Para publicar uma versão no Mac, quem faz o release:
+
+1. Uma vez só: `node scripts/atualizacao/gerar-chave.js <pasta fora do repositório>` guarda a chave privada na pasta e
+   grava a pública em `electron/services/atualizacao-chave-publica.pem`, que entra no repositório e no app. A privada
+   nunca entra no repositório. Sem a chave pública no app, o Mac recusa baixar a atualização.
+2. A cada versão: gere o `.zip` do Mac (`electron-builder --mac zip`), assine com
+   `node scripts/atualizacao/assinar.js <pacote.zip> <versão> <chave-privada.pem>` e publique o `<pacote>.zip.sig` na
+   mesma pasta do `.zip` e do `latest-mac.yml`.
+
 ## O que o app precisa em runtime e fica fora do git
 
 Onde o código procura, em produção, é `process.resourcesPath` (= `Contents/Resources` no Mac, `resources\` no
