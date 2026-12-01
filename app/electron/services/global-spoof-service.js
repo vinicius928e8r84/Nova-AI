@@ -5,7 +5,6 @@ const toolPaths = require('./tool-paths');
 const path  = require('path');
 const fs    = require('fs');
 const os    = require('os');
-const { encerrarChrome } = require('./global-spoof-abertura');
 const { ligarCdp, pararVigiaDeEmail, fecharCdp } = require('./global-spoof-cdp');
 const { caminhoDosPerfis, ehNomeLivre, criarPerfilDeNomeLivre, carregarPerfilSalvo, criarPerfilTemporario, listarPerfis } = require('./global-spoof-perfil');
 const { resolverIdentidade, lerProxy, ehCelular, tamanhoDaJanela, tamanhoDaCamera } = require('./global-spoof-identidade');
@@ -13,7 +12,7 @@ const { gerarY4M, converterClipe } = require('./global-spoof-y4m');
 const { prepararProxyDoChrome, fecharRepasseDoProxy } = require('./global-spoof-proxy');
 const { valoresDoDisfarce, montarScriptDaPagina, gravarExtensao } = require('./global-spoof-pagina');
 const {
-    limparChromesOrfaos, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
+    limparChromesOrfaos, encerrarChrome, acharNavegador, prepararPastaDoPerfil, argumentosBasicosDoChrome, argumentosDoPerfil,
     iniciarAudioFalso, portaDeDepuracao, abrirChrome,
 } = require('./global-spoof-chrome');
 
@@ -67,9 +66,6 @@ class GlobalSpoofService {
         this.chromeProcess  = null;
         this.ffmpegProcess  = null;
         this.ffplayProcess  = null;
-
-        this.registrySpoofed     = false;
-        this.isInstallingDriver  = false;
 
         this.currentDevice   = null;
         this.currentRegional = null;
@@ -213,24 +209,9 @@ class GlobalSpoofService {
         return acharNavegador(this, browserChoice);
     }
 
-    async spoofRegistryName() {
-        return { success: true, message: 'Falsificação de registro não necessária no modo Y4M do Chrome.' };
-    }
-
-    async revertRegistryName() { }
-    async installOBSVirtualCam() {
-        return { success: false, message: 'Driver OBS não necessário. Usando modo Y4M do Chrome.' };
-    }
-
-    async broadcastTransform(zoom, rotate, mirror) {
-    }
-
     async updateRegional(regional) {
         this.currentRegional = regional;
         return { success: true };
-    }
-
-    writeChunk(buffer) {
     }
 
     _emitStatus() {
@@ -260,7 +241,6 @@ class GlobalSpoofService {
             mode:               this.activeMode,
             deviceName:         this.activeDeviceName,
             pid:                this.chromePid,
-            isInstallingDriver: this.isInstallingDriver,
         };
     }
 }

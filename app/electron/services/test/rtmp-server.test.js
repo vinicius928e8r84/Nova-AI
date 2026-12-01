@@ -36,7 +36,14 @@ function ffmpegFalso(pid = 4321) {
   return processo;
 }
 
-function montar({ plataforma = 'linux', caminhoDoFfmpeg = process.execPath, execucao } = {}) {
+function execFileFalso(registro, execucaoDoAdb) {
+  return (...argumentos) => {
+    registro.execFile.push(argumentos.slice(0, 3));
+    argumentos.at(-1)(execucaoDoAdb ? execucaoDoAdb(argumentos) : null);
+  };
+}
+
+function montar({ plataforma = 'linux', caminhoDoFfmpeg = process.execPath, execucao, execucaoDoAdb } = {}) {
   const registro = { spawn: [], opcoesDoSpawn: [], exec: [], execFile: [], servidores: [], mensagens: [] };
   const processos = [];
   const NodeMediaServer = class {
@@ -58,7 +65,7 @@ function montar({ plataforma = 'linux', caminhoDoFfmpeg = process.execPath, exec
       return processo;
     },
     exec: execucao || ((comando, retorno) => { registro.exec.push(comando); retorno(null); }),
-    execFile: (...argumentos) => registro.execFile.push(argumentos.slice(0, 3)),
+    execFile: execFileFalso(registro, execucaoDoAdb),
   };
   falsos['./tool-paths'] = { ffmpeg: () => caminhoDoFfmpeg };
   const originalDaPlataforma = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -256,4 +263,63 @@ test('iniciar de novo com transmissão aberta para a anterior antes de abrir a n
   servico.receiveVideoChunk(Buffer.from([8]));
   await proximoTurno();
   assert.deepEqual(processos.map((p) => p.entrada), [[], [[8]]]);
+}));
+
+const REVERSE = ['reverse', 'tcp:1935', 'tcp:11935'];
+const REVERSE_REMOVIDO = ['reverse', '--remove', 'tcp:1935'];
+const OPCOES_DO_REMOVER = { windowsHide: true, timeout: 5000 };
+
+test('parar a transmissão desfaz o adb reverse com o mesmo adb que o fez', () => comServico({}, async ({ servico, registro, processos }) => {
+  await servico.startBroadcast(process.execPath);
+  const parada = servico.stopBroadcast();
+  processos[0].emit('close', 0);
+  assert.equal(await parada, true);
+  assert.deepEqual(registro.execFile, [
+    [process.execPath, REVERSE, { windowsHide: true }],
+    [process.execPath, REVERSE_REMOVIDO, OPCOES_DO_REMOVER],
+  ]);
+}));
+
+test('parar a transmissão sem adb informado desfaz o reverse pelo adb do PATH', () => comServico({}, async ({ servico, registro, processos }) => {
+  await servico.startBroadcast();
+  const parada = servico.stopBroadcast();
+  processos[0].emit('close', 0);
+  await parada;
+  assert.deepEqual(registro.execFile.map(([arquivo, argumentos]) => [arquivo, argumentos]), [['adb', REVERSE], ['adb', REVERSE_REMOVIDO]]);
+}));
+
+test('parar duas vezes ou sem ter transmitido só desfaz o reverse uma vez', () => comServico({}, async ({ servico, registro, processos }) => {
+  assert.equal(await servico.stopBroadcast(), true);
+  assert.deepEqual(registro.execFile, []);
+  await servico.startBroadcast(process.execPath);
+  const parada = servico.stopBroadcast();
+  processos[0].emit('close', 0);
+  await parada;
+  assert.equal(await servico.stopBroadcast(), true);
+  assert.equal(registro.execFile.filter(([, argumentos]) => argumentos[1] === '--remove').length, 1);
+}));
+
+test('o ffmpeg que caiu sozinho não deixa o adb reverse de pé no próximo stop', () => comServico({}, async ({ servico, registro, processos }) => {
+  await servico.startBroadcast(process.execPath);
+  processos[0].emit('close', 1);
+  assert.equal(await servico.stopBroadcast(), true);
+  assert.deepEqual(registro.execFile.at(-1), [process.execPath, REVERSE_REMOVIDO, OPCOES_DO_REMOVER]);
+}));
+
+test('o adb reverse que não se desfaz só avisa e o stop responde mesmo assim', () => comServico({
+  execucaoDoAdb: ([, argumentos]) => (argumentos[1] === '--remove' ? new Error('sem aparelho') : null),
+}, async ({ servico, registro, processos }) => {
+  await servico.startBroadcast(process.execPath);
+  const parada = servico.stopBroadcast();
+  processos[0].emit('close', 0);
+  assert.equal(await parada, true);
+  assert.deepEqual(registro.mensagens.at(-1), ['warn', '[RTMP-ADB] adb reverse --remove não feito:', 'sem aparelho']);
+}));
+
+test('iniciar de novo desfaz o reverse antes de refazê-lo, nessa ordem', () => comServico({}, async ({ servico, registro, processos }) => {
+  await servico.startBroadcast(process.execPath);
+  const segunda = servico.startBroadcast(process.execPath);
+  processos[0].emit('close', 0);
+  await segunda;
+  assert.deepEqual(registro.execFile.map(([, argumentos]) => argumentos), [REVERSE, REVERSE_REMOVIDO, REVERSE]);
 }));

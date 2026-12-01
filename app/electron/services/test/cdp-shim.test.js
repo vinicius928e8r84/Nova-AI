@@ -158,6 +158,20 @@ test('descoberta com navegador: versão com o nosso websocket, lista repassada, 
   cena.cdpPort = real;
 });
 
+test('descoberta aceita /json/version, /json e /json/list com e sem a barra final', async () => {
+  cena.rodando = true;
+  cena.versao = { Browser: 'Chrome/131', webSocketDebuggerUrl: 'ws://127.0.0.1:1/devtools/browser/guid-1' };
+  const url = `ws://127.0.0.1:${porta}/devtools/browser/stonic`;
+  const versao = json(200, 'OK', JSON.stringify({ Browser: 'Chrome/131', webSocketDebuggerUrl: url }));
+  assert.strictEqual(await pedir(porta, 'GET /json/version/'), versao);
+  assert.strictEqual(await pedir(porta, 'GET /json/version/?x=1'), versao);
+  assert.strictEqual(await pedir(porta, 'GET /json/'), await pedir(porta, 'GET /json'));
+  assert.strictEqual(await pedir(porta, 'GET /json/list/'), await pedir(porta, 'GET /json/list'));
+  assert.deepStrictEqual(cena.chromium.slice(0, 2), ['GET /json/version', 'GET /json/version']);
+  assert.strictEqual(await pedir(porta, 'GET /json/new/'), json(404, 'Not Found', '{"error":"Not found"}'));
+  assert.strictEqual(await pedir(porta, 'GET /json/version//'), json(404, 'Not Found', '{"error":"Not found"}'));
+});
+
 test('upgrade recusado: Host, Origin, URL, caminho e navegador que não sobe', async () => {
   const casos = [
     [upgrade(porta, '/devtools/browser/stonic').replace(`Host: 127.0.0.1:${porta}`, 'Host: 192.0.2.2'), '403 Forbidden', 'non-loopback Host'],

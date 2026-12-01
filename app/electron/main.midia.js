@@ -138,11 +138,10 @@ function abrirGuiaDoDriverDaCamera() {
 
 const ACOES_DA_CAMERA_VIRTUAL = new Map([
   ['detect', (cam) => cam.detectDriver()],
-  ['list-profiles', (cam) => cam.globalSpoof.listProfiles()],
+  ['list-profiles', (cam) => cam.listProfiles()],
   ['hijack', (cam, { buffer, settings }) => cam.startHijack(buffer, settings)],
   ['restore', (cam) => cam.stopHijack()],
   ['status', (cam) => cam.getStatus()],
-  ['install-driver', (cam) => cam.installDriver()],
   ['install-guide', abrirGuiaDoDriverDaCamera],
 ]);
 
@@ -183,7 +182,7 @@ async function atualizarRegionalDaCamera(evento, regional) {
   const cam = camera();
   if (!cam) return { success: false, error: SERVICO_NAO_INICIADO };
   try {
-    const resultado = await cam.globalSpoof.updateRegional(regional);
+    const resultado = await cam.updateRegional(regional);
     await atualizarRegionalDoNavegador(regional);
     return resultado;
   } catch (err) {
@@ -191,32 +190,8 @@ async function atualizarRegionalDaCamera(evento, regional) {
   }
 }
 
-async function atualizarTransformacaoDaCamera(evento, { zoom, rotate, mirror }) {
-  const cam = camera();
-  if (!cam) return { success: false };
-  try {
-    cam.globalSpoof.broadcastTransform(zoom, rotate, mirror);
-    return { success: true };
-  } catch (err) {
-    return falhaDoServico(err);
-  }
-}
-
-async function disfarcarNomeDaCameraNoRegistro() {
-  const cam = camera();
-  if (!cam) return { success: false, error: SERVICO_NAO_INICIADO };
-  try {
-    const resultado = await cam.globalSpoof.spoofRegistryName();
-    if (resultado.success) cam.globalSpoof.registrySpoofed = true;
-    return resultado;
-  } catch (err) {
-    return falhaDoServico(err);
-  }
-}
-
-function receberQuadroDaCameraVirtual(evento, arrayBuffer) {
-  const cam = camera();
-  if (cam) cam.writeChunk(Buffer.from(arrayBuffer));
+async function atualizarTransformacaoDaCamera() {
+  return { success: Boolean(camera()) };
 }
 
 function reduzirCapturaGrande(imagem) {
@@ -273,8 +248,6 @@ function registrarMidia(contextoDoMain) {
   ipcMain.handle('virtual-cam:control', controlarCameraVirtual);
   ipcMain.handle('virtual-cam:update-regional', atualizarRegionalDaCamera);
   ipcMain.handle('virtual-cam:update-transform', atualizarTransformacaoDaCamera);
-  ipcMain.handle('virtual-cam:spoof-registry', disfarcarNomeDaCameraNoRegistro);
-  ipcMain.on('virtual-cam:stream-chunk', receberQuadroDaCameraVirtual);
   ipcMain.handle('take-screenshot', tirarCapturaDaTela);
   ipcMain.handle('get-screen-sources', listarTelas);
 }

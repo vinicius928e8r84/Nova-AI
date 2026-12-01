@@ -84,8 +84,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.on('virtual-cam:install-progress', sub);
             return () => ipcRenderer.removeListener('virtual-cam:install-progress', sub);
         },
-        streamChunk: (arrayBuffer) => ipcRenderer.send('virtual-cam:stream-chunk', arrayBuffer),
-        spoofRegistry: () => ipcRenderer.invoke('virtual-cam:spoof-registry'),
     },
 
     screenRecorder: {
