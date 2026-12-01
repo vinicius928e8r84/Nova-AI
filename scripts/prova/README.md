@@ -11,7 +11,7 @@ Uma plataforma por vez:
 
 Sem o WSL preparado, ou com `--sem-iphone`, os itens do iPhone ficam como não rodados.
 
-O pacote da câmera e o do modelo dependem de `mobilesubstrate` (ElleKit): o aparelho precisa tê-lo, senão o `dpkg -i` recusa e o item do iPhone falha com a dependência no motivo. A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.
+O pacote da câmera e o do modelo dependem de `mobilesubstrate` (ElleKit): o aparelho precisa tê-lo, senão o `dpkg -i` recusa e o item do iPhone falha com a dependência no motivo. No iPhone 8 do PC está o ElleKit 1.2 (`iphoneos-arm64`, o mesmo do iPhone 8 Plus do Mac), instalado em 01/12/2026 com `apt-get install ellekit=1.2` a partir do repositório oficial `https://ellekit.space` (assinado, conferido pelo apt), sob a trava `/tmp/iphone8-pc.lock`; o `.deb` baixado tem sha256 `e21dc91bdc1be193dc915daecfff45256239b4fe583a36861e662ab1f43906dc`. O lote não instala nem remove o ElleKit. A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.config/iphone8-sudo` (windows), ou de `--senha-iphone`. Ela viaja só pela entrada do `ssh`, nunca em argumento, e é mascarada em tudo o que o lote grava.
 
 ## O roteiro comum
 
