@@ -37,7 +37,7 @@ function carregar({ resources, userData, home }) {
   };
   delete require.cache[macNativePath];
   const modulo = require(macNativePath);
-  return { modulo, restaurar() { fs.existsSync = originalExists; Module._load = originalLoad; process.env.HOME = originalHome; restaurarVariavel('USERPROFILE', originalPerfil); delete process.resourcesPath; delete require.cache[macNativePath]; } };
+  return { modulo, restaurar() { fs.existsSync = originalExists; Module._load = originalLoad; restaurarVariavel('HOME', originalHome); restaurarVariavel('USERPROFILE', originalPerfil); delete process.resourcesPath; delete require.cache[macNativePath]; } };
 }
 
 test('navegador embutido em resources/browsers/<nome>/<App>.app', () => {
