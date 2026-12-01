@@ -26,10 +26,10 @@ function chromiumDaProva(pasta) {
   return spawnSync(process.execPath, ['-e', descobrir], { env, encoding: 'utf8', cwd: path.join(raiz, 'app') }).stdout;
 }
 
-function conduzir(pasta) {
+function conduzir(pasta, fases) {
   const eletron = require(path.join(raiz, 'app', 'node_modules', 'electron'));
-  const saida = path.join(pasta, 'saida.json');
-  const args = [CONDUTOR, '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromiumDaProva(pasta), '--dados', path.join(pasta, 'dados')];
+  const saida = path.join(pasta, `saida-${fases}.json`);
+  const args = [CONDUTOR, '--servico', path.join(raiz, ARQUIVO_DO_SERVICO), '--saida', saida, '--chromium', chromiumDaProva(pasta), '--dados', path.join(pasta, `dados-${fases}`), '--fases', fases];
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
   const feito = spawnSync(eletron, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, timeout: ESPERA_DO_ELECTRON_EM_MS, killSignal: 'SIGKILL' });
@@ -62,7 +62,7 @@ function conferirASenhaNaGeolocalizacao({ geo, login }) {
 function principal() {
   const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'nova-prova-367-'));
   try {
-    const visto = conduzir(pasta);
+    const visto = { ...conduzir(pasta, 'checagens,geo'), ...conduzir(pasta, 'login') };
     for (const [nome, caso] of Object.entries(visto.checagens)) console.log(`checagem ${nome}: ${JSON.stringify(caso.resposta || caso.rejeitou)}`);
     for (const [nome, caso] of Object.entries(visto.geo)) console.log(`geo ${nome}: ${JSON.stringify(caso.resposta || caso.rejeitou)}`);
     conferirOTestarProxy(visto);
