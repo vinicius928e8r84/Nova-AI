@@ -159,6 +159,8 @@ static void zerarEstadoDaPonte(void) {
     g_enabled = YES;
     g_continuous = YES;
     g_faulted = NO;
+    g_grafosComFalha = [NSMutableSet new];
+    g_faultsCleared = 0;
     g_expires = 0;
     g_directRecording = NO;
     g_redirected = 0;
@@ -556,6 +558,80 @@ static void limiteDeContextos(void) {
     conferir(@"grafo: os quatro contextos ficam", g_contexts.count == 4, YES);
 }
 
+static void pararGrafoDeTeste(FalsoGrafo *grafo) {
+    bridgeGraphStop(grafo, sel_registerName("stop:"), NULL);
+}
+
+static Cena *cenaDeSaidaSemPapel(void) {
+    FalsaSaida *desconhecida = [FalsaSaida new];
+    desconhecida.node = novoFisico(nil, nil);
+    return [Cena comSaida:desconhecida entrada:novaEntrada(nil)];
+}
+
+static void marcaDeFalhaCuradaPeloGrafoSolto(void) {
+    prepararGrafoDeTeste();
+    Cena *cena = cenaDeSaidaSemPapel();
+    [cena ligar];
+    conferir(@"falha: saída sem papel liga a marca", g_faulted, YES);
+    conferir(@"falha: com a marca ligada a concessão recusa", leaseValid(), NO);
+    conferir(@"falha: a marca guarda o grafo que falhou", g_grafosComFalha.count == 1, YES);
+    pararGrafoDeTeste(cena.grafo);
+    conferir(@"falha: soltar o grafo que falhou desliga a marca", g_faulted, NO);
+    conferir(@"falha: depois de soltar a concessão volta", leaseValid(), YES);
+    conferir(@"falha: nenhum grafo fica marcado", g_grafosComFalha.count == 0, YES);
+    conferir(@"falha: a cura conta uma vez", g_faultsCleared == 1, YES);
+    FalsoFisico *novo = fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
+    conferir(@"falha: depois da cura a injeção aceita um grafo novo", contextoDe(novo).videoConnected, YES);
+    conferir(@"falha: depois da cura a marca segue desligada", g_faulted, NO);
+}
+
+static void marcaDeFalhaContinuaEnquantoOGrafoVive(void) {
+    prepararGrafoDeTeste();
+    Cena *primeira = cenaDeSaidaSemPapel();
+    [primeira ligar];
+    Cena *segunda = cenaDeSaidaSemPapel();
+    [segunda ligar];
+    conferir(@"falha: dois grafos com falha", g_grafosComFalha.count == 2, YES);
+    FalsoGrafo *semFalha = novoGrafo();
+    fisicoLigadoPeloVideo(semFalha, nil, nil);
+    pararGrafoDeTeste(semFalha);
+    conferir(@"falha: soltar um grafo sem falha não desliga a marca", g_faulted, YES);
+    pararGrafoDeTeste(primeira.grafo);
+    conferir(@"falha: soltar só um dos dois mantém a marca", g_faulted && g_grafosComFalha.count == 1, YES);
+    conferir(@"falha: enquanto a marca vale a concessão recusa", leaseValid(), NO);
+    conferir(@"falha: enquanto a marca vale nada foi curado", g_faultsCleared == 0, YES);
+    pararGrafoDeTeste(segunda.grafo);
+    conferir(@"falha: soltar o último grafo com falha desliga a marca", g_faulted, NO);
+    conferir(@"falha: a cura conta uma vez só", g_faultsCleared == 1, YES);
+}
+
+static void limiteDeContextosCuradoPeloQuintoGrafo(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *dosQuatro[4];
+    for (int i = 0; i < 4; i++) {
+        dosQuatro[i] = novoGrafo();
+        fisicoLigadoPeloVideo(dosQuatro[i], nil, nil);
+    }
+    FalsoGrafo *quinto = novoGrafo();
+    ligarNoGrafo(quinto, novoFisico(nil, nil).videoCaptureOutput, novaEntrada(nil));
+    conferir(@"falha: o quinto contexto liga a marca", g_faulted && g_grafosComFalha.count == 1, YES);
+    pararGrafoDeTeste(dosQuatro[0]);
+    conferir(@"falha: soltar um dos quatro contextos não desliga a marca", g_faulted, YES);
+    pararGrafoDeTeste(quinto);
+    conferir(@"falha: soltar o quinto grafo desliga a marca", g_faulted, NO);
+    conferir(@"falha: os três contextos restantes ficam", g_contexts.count == 3, YES);
+}
+
+static void marcaDeFalhaPeloOriginalQueRecusaECuradaPeloGrafo(void) {
+    prepararGrafoDeTeste();
+    retornoDoOriginal = NO;
+    FalsoGrafo *grafo = novoGrafo();
+    ligarNoGrafo(grafo, novoFisico(nil, nil).videoCaptureOutput, novaEntrada(nil));
+    conferir(@"falha: original que recusa liga a marca", g_faulted, YES);
+    pararGrafoDeTeste(grafo);
+    conferir(@"falha: soltar o grafo do original que recusa desliga a marca", g_faulted, NO);
+}
+
 static void fonteMestre(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
@@ -715,6 +791,10 @@ static void contratoDasFalhasDoGrafo(void) {
     fonteQueNaoNasce();
     excecaoDoOriginal();
     limiteDeContextos();
+    marcaDeFalhaCuradaPeloGrafoSolto();
+    marcaDeFalhaContinuaEnquantoOGrafoVive();
+    limiteDeContextosCuradoPeloQuintoGrafo();
+    marcaDeFalhaPeloOriginalQueRecusaECuradaPeloGrafo();
     fonteMestre();
 }
 
