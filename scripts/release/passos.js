@@ -9,6 +9,8 @@ const { assinarZip } = require('../atualizacao/assinar');
 const { aspas } = require('../prova/processo');
 const { itensQueFaltam, copiarInsumos, OBRIGATORIOS } = require('./insumos');
 const { lerVersao, compararVersoes } = require('./versao');
+const { prepararPythonEmbutido } = require('./python-embutido-windows');
+const { conferirPacoteWindows } = require('./pacote-windows');
 
 const SERVIDOR_PONTE = 'vps';
 const SERVIDOR_DO_MAC = 'fm-mac';
@@ -48,7 +50,7 @@ function rodarRegistrando({ comando, args, cwd, env, entrada, tempo = TEMPO_DO_C
   });
 }
 
-function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arquivoDaChavePrivada, arquivoDeLog, registrar, executar = rodarRegistrando }) {
+function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arquivoDaChavePrivada, arquivoDeLog, registrar, executar = rodarRegistrando, baixar }) {
   const fonte = path.join(pastas.cache, 'fonte');
   const app = path.join(fonte, 'app');
   const saidas = path.join(pastas.cache, 'saidas');
@@ -122,12 +124,21 @@ function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arqui
     return saida.split('\n').map((linha) => linha.trim()).filter(Boolean);
   }
 
+  async function incluirPythonEChromium() {
+    const rodarLongo = (comando, args) => rodar(comando, args, { tempo: TEMPO_DO_BUILD });
+    const embutido = await prepararPythonEmbutido({ cache: pastas.cache, requisitos: path.join(app, 'requirements.txt'), rodar: rodarLongo, baixar });
+    fs.cpSync(embutido, path.join(app, 'resources', 'python'), { recursive: true });
+    await rodar(process.execPath, ['scripts/baixar-navegador.js'], { cwd: app, tempo: TEMPO_DO_BUILD });
+  }
+
   async function construirWindows({ versao }) {
     const saida = path.join(saidas, versao, 'windows');
     fs.rmSync(saida, { recursive: true, force: true });
     copiarInsumos(insumosDoWindows, path.join(app, 'resources'));
+    await incluirPythonEChromium();
     const cli = path.join(app, 'node_modules', 'electron-builder', 'cli.js');
     await rodar(process.execPath, [cli, '--win', 'nsis', '--x64', '--publish', 'never', '--config.npmRebuild=false', `--config.extraMetadata.version=${versao}`, `--config.directories.output=${saida}`], { cwd: app, tempo: TEMPO_DO_BUILD });
+    conferirPacoteWindows(path.join(saida, 'win-unpacked', 'resources'));
     const instalador = `Nova-AI-Setup-${versao}.exe`;
     fs.copyFileSync(path.join(saida, `Nova AI-Setup-${versao}.exe`), path.join(saida, instalador));
     fs.copyFileSync(path.join(saida, `Nova AI-Setup-${versao}.exe.blockmap`), path.join(saida, `${instalador}.blockmap`));
