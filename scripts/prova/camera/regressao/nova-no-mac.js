@@ -46,14 +46,34 @@ function alimentarAFonte(camLive) {
   };
 }
 
-async function ligarAInjecao(casa) {
-  const pasta = prepararOAmbiente(casa);
+function montarOsServicos() {
   const PhysicalMobileService = doApp('physicalMobileService');
   const { CamLiveIphone } = doApp('cam-live-iphone');
   const celular = new PhysicalMobileService(null, { getPath: () => process.env.NOVA_USER_DATA });
   const camLive = new CamLiveIphone({ getMobileService: () => celular, ffmpegPath: path.join(HOMEBREW, 'ffmpeg') });
   celular.camLiveIphone = camLive;
-  const camera = celular.iosCamera();
+  return { celular, camLive, camera: celular.iosCamera() };
+}
+
+async function acharOIphone(celular) {
+  const aparelhos = (await celular.getIosDevices()).filter(aparelho => aparelho.ios);
+  if (aparelhos.length !== 1) throw new Error(`${aparelhos.length} iPhone(s) por USB; a prova espera um`);
+  return aparelhos[0];
+}
+
+async function partirACamLive(camLive, aparelho) {
+  const partida = await camLive.start({ target: 'iphone', sampleRate: TAXA_DO_SOM, fps: QUADROS_POR_SEGUNDO, deviceId: aparelho.id });
+  if (partida.ok !== true) throw new Error(`o CAM LIVE não partiu: ${partida.error}`);
+}
+
+async function ligarACamera(camera) {
+  const ligada = await camera.setCameraInjection(true);
+  if (ligada.success !== true) throw new Error(`a injeção não ligou: ${ligada.message || ligada.error}`);
+}
+
+async function ligarAInjecao(casa) {
+  const pasta = prepararOAmbiente(casa);
+  const { celular, camLive, camera } = montarOsServicos();
   let pararAFonte = () => null;
   const desligar = async () => {
     pararAFonte();
@@ -63,13 +83,9 @@ async function ligarAInjecao(casa) {
     fs.rmSync(pasta, { recursive: true, force: true });
   };
   try {
-    const aparelhos = (await celular.getIosDevices()).filter(aparelho => aparelho.ios);
-    if (aparelhos.length !== 1) throw new Error(`${aparelhos.length} iPhone(s) por USB; a prova espera um`);
-    const partida = await camLive.start({ target: 'iphone', sampleRate: TAXA_DO_SOM, fps: QUADROS_POR_SEGUNDO, deviceId: aparelhos[0].id });
-    if (partida.ok !== true) throw new Error(`o CAM LIVE não partiu: ${partida.error}`);
+    await partirACamLive(camLive, await acharOIphone(celular));
     pararAFonte = alimentarAFonte(camLive);
-    const ligada = await camera.setCameraInjection(true);
-    if (ligada.success !== true) throw new Error(`a injeção não ligou: ${ligada.message || ligada.error}`);
+    await ligarACamera(camera);
   } catch (erro) {
     await desligar();
     throw erro;
