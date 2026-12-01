@@ -16,22 +16,25 @@ const ANALISADAS = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'py', 'c', '
 const config = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/regras/configuracao.json'), 'utf8'));
 const isentoNasRegras = caminho => casaAlgum(config.ignorarCodigo, caminho);
 
-function exclusoesDoCodeScene() {
-  const texto = fs.readFileSync(path.join(RAIZ, LISTA), 'utf8');
-  const bloco = /```text\n([\s\S]*?)```/.exec(texto);
+function exclusoesDoTexto(texto) {
+  const bloco = /```text\r?\n([\s\S]*?)```/.exec(texto);
   assert.ok(bloco, `${LISTA} precisa de um bloco \`\`\`text com a lista`);
-  return bloco[1].split('\n').map(linha => linha.trim()).filter(Boolean).map(linha => {
+  return bloco[1].split(/\r?\n/).map(linha => linha.trim()).filter(Boolean).map(linha => {
     assert.ok(linha.startsWith(PREFIXO), `${LISTA}: "${linha}" precisa começar com ${PREFIXO}`);
     return linha.slice(PREFIXO.length);
   });
 }
 
-function filtroPorExtensao() {
-  const texto = fs.readFileSync(path.join(RAIZ, LISTA), 'utf8');
-  const secao = /## Filtro por extensão[\s\S]*?```text\n([\s\S]*?)```/.exec(texto);
+function filtroDoTexto(texto) {
+  const secao = /## Filtro por extensão[\s\S]*?```text\r?\n([\s\S]*?)```/.exec(texto);
   assert.ok(secao, `${LISTA} precisa de um bloco \`\`\`text na seção "Filtro por extensão"`);
-  return secao[1].split('\n').map(linha => linha.trim()).filter(Boolean);
+  return secao[1].split(/\r?\n/).map(linha => linha.trim()).filter(Boolean);
 }
+
+const textoDaLista = fs.readFileSync(path.join(RAIZ, LISTA), 'utf8');
+const exclusoesDoCodeScene = () => exclusoesDoTexto(textoDaLista);
+const filtroPorExtensao = () => filtroDoTexto(textoDaLista);
+const emCrlf = texto => texto.replace(/\r?\n/g, '\r\n');
 
 const exclusoes = exclusoesDoCodeScene();
 const excluidoNoCodeScene = caminho => exclusoes.some(glob => casa(glob, caminho));
@@ -80,4 +83,9 @@ test('comentário novo em app/dist/cam-live.js falha; em app/dist/assets/ passa'
   assert.equal(r.codigo, 1, r.saida);
   assert.ok(r.saida.includes('app/dist/cam-live.js'), r.saida);
   assert.ok(!r.saida.includes('app/dist/assets/a.js'), r.saida);
+});
+
+test('a lista e o filtro leem igual com finais de linha LF e CRLF', () => {
+  assert.deepEqual(exclusoesDoTexto(emCrlf(textoDaLista)), exclusoes);
+  assert.deepEqual(filtroDoTexto(emCrlf(textoDaLista)), filtroPorExtensao());
 });
