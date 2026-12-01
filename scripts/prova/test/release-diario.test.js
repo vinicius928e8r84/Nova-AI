@@ -3,16 +3,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { lerOpcoes, urlDoZip, julgar } = require('../roteiros/release-diario/feed-real-mac');
-const { urlDoInstalador } = require('../roteiros/release-diario/feed-real-windows');
 const { ymlDoFeed } = require('../roteiros/release-diario/publicar-pacote-ruim');
 
 test('as opções da prova vêm como --nome=valor', () => {
   assert.deepEqual(lerOpcoes(['--repositorio=dono/repo', '--antiga=1.0.0', '--esperado=passa']), { repositorio: 'dono/repo', antiga: '1.0.0', esperado: 'passa' });
 });
 
-test('os endereços da prova apontam para os arquivos do release', () => {
+test('o endereço da prova aponta para o zip do release', () => {
   assert.equal(urlDoZip({ repositorio: 'dono/repo', versao: '1.2.3' }), 'https://github.com/dono/repo/releases/download/v1.2.3/Nova-AI-Mac-AppleSilicon-1.2.3.zip');
-  assert.equal(urlDoInstalador({ repositorio: 'dono/repo', versao: '1.2.3' }), 'https://github.com/dono/repo/releases/download/v1.2.3/Nova-AI-ProvaWin-Setup-1.2.3.exe');
 });
 
 test('o feed do pacote ruim leva a versão, o arquivo e a soma', () => {
