@@ -3,7 +3,8 @@
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { app, ipcMain, shell } = require('electron');
+const { app, ipcMain, shell, systemPreferences } = require('electron');
+const { pedirComAChaveDaProva } = require('./camera-negada');
 
 const RAIZ = process.env.NOVA_LOTE_RAIZ;
 const SAIDA = process.env.NOVA_LOTE2_SAIDA;
@@ -120,6 +121,13 @@ async function usarORtmp(daJanela, android) {
   return { inicio, adb, id: android.id, haviaRegra };
 }
 
+async function usarACameraNegada() {
+  const chave = process.env.NOVA_LOTE2_CHAVE_DA_CAMERA;
+  if (!chave) return null;
+  const camera = { liberar: doApp('camera-acesso').liberar, lerAjuste: doApp('camera-ajuste-desktop').lerAjusteDosAppsDaAreaDeTrabalho };
+  return pedirComAChaveDaProva({ camera, chave, systemPreferences });
+}
+
 async function medir(fase, tarefa) {
   const inicio = Date.now();
   const resposta = await tarefa();
@@ -158,6 +166,7 @@ async function conduzir() {
   };
   resultado.rtmp = await medir('rtmp', () => usarORtmp(daJanela, resultado.android));
   resultado.camera = await chamar('enable-physical-cameras', daJanela);
+  resultado.cameraNegada = await usarACameraNegada();
   resultado.pedidosAoSistema = pedidosAoSistema;
   resultado.pidDoNova = process.pid;
   resultado.filhos = descendentes(await listarOsFilhos(), process.pid);
