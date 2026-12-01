@@ -42,6 +42,19 @@ Plataformas: mac, windows
 - Cada item é `- nome: \`comando\``. O comando roda na raiz do head (e na da main, só para a evidência), sem shell, e o programa tem de ser `node`, `npm`, `npx`, `bash` ou `python3`. O item passa quando o comando sai com 0 no head. Se o item cita um arquivo que existe no head e não existe na main (um teste novo da PR), o comando não roda na main e o detalhe diz "main: não se aplica". O ambiente leva `NOVA_LOTE_RAIZ`, `NOVA_LOTE_DADOS` e `NOVA_LOTE_PLATAFORMA`.
 - Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
 
+## As variáveis do PC
+
+Na rodada `windows`, antes de montar a main, o lote procura no PC os recursos que os roteiros do Windows precisam e põe o caminho de cada um no ambiente dos itens (na main e no head):
+
+| Variável | Onde o lote procura |
+| --- | --- |
+| `NOVA_PROVA_CHAVE_IPHONE` | `~/.ssh/id_ed25519_iphone8` |
+| `NOVA_PROVA_RECURSOS_EMPACOTADOS` | `~\AppData\Local\Programs\Nova AI\resources`, a pasta do app instalado |
+| `NOVA_PROVA_FERRAMENTAS_USB` | `ios-tools\bin` dentro dessa pasta |
+| `NOVA_PROVA_APK` | `nova-cam-spoofer.apk` dentro dessa pasta |
+
+Uma variável que já está no ambiente do lote vale no lugar do caminho de sempre. Recurso que não existe fica fora do ambiente. Se um item sai com código diferente de 0 e a saída cita a variável que falta, ou termina em `TypeError ... Received undefined` (valor ausente usado como caminho), a nota ganha um `NÃO DEU` por recurso que falta, com o conserto; o item continua `falhou`, como todo item com `NÃO DEU`. Item que passa, ou que falha por outro motivo, não leva esse aviso. No Mac o lote não preenche nenhuma delas.
+
 ## O que fica registrado
 
 Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de itens do Mac e o que faltou para o merge. Os detalhes do Windows ficam na evidência local. Para registrar as duas plataformas pelo lote na mesma PR, rode Windows primeiro: a rodada do Mac fecha a cobertura e o lote não seleciona uma PR que já tem prova válida. Uma prova parcial que um revisor escreveu à mão para o mesmo head continua na seção, em citação.
