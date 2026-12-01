@@ -5,7 +5,7 @@ const {
   getSecretKeyPath, getGroqKeyPath, getOpenRouterKeyPath, getThinkingSettingsPath,
   getGeminiPreferencePath, getChildAgentModelPath, getChildAgentKeyPath, getNovaVoicePath,
   getCustomModelsPath, getGoogleKeyPath, getVisualSettingsPath, getElevenLabsSettingsPath,
-  getWaApiKeyPath, syncConfigurationBackup, restoreConfigurationBackup,
+  syncConfigurationBackup, restoreConfigurationBackup,
 } = require('./main.caminhos');
 
 const URL_DOS_MODELOS_DO_OPENROUTER = 'https://openrouter.ai/api/v1/models';
@@ -84,18 +84,10 @@ const lerChaveDaApi = (caminho, semArquivo) => criarLeitor({
 const lerChaveDoGroq = lerChaveDaApi(getGroqKeyPath, doAmbienteOuNulo('GROQ_API_KEY'));
 const lerChaveDoOpenRouter = lerChaveDaApi(getOpenRouterKeyPath, doAmbienteOuNulo('OPENROUTER_API_KEY'));
 const lerChaveDoGoogle = lerChaveDaApi(getGoogleKeyPath, doAmbienteOuNulo('GOOGLE_API_KEY'));
-const lerChaveDaApiDoWhatsApp = lerChaveDaApi(getWaApiKeyPath, sempre(null));
 
 const gravarChaveDoGroq = criarGravador(getGroqKeyPath, comDataDaGravacao('apiKey'));
 const gravarChaveDoOpenRouter = criarGravador(getOpenRouterKeyPath, comDataDaGravacao('apiKey'));
 const gravarChaveDoGoogle = criarGravador(getGoogleKeyPath, comDataDaGravacao('apiKey'));
-const gravarChaveDaApiDoWhatsApp = criarGravador(getWaApiKeyPath, comDataDaGravacao('apiKey'));
-
-async function gravarChaveDoWhatsApp(evento, apiKey) {
-  const gravou = await gravarChaveDaApiDoWhatsApp(evento, apiKey);
-  if (gravou) console.info('[Main] WhatsApp dedicated API key saved.');
-  return gravou;
-}
 
 const lerPreferenciaLigadaPorPadrao = (caminho, campo) => criarLeitor({
   caminho,
@@ -190,8 +182,6 @@ function registrarChaves() {
   ipcMain.handle('save-gemini-token', gravarChaveDoGemini);
   ipcMain.handle('get-groq-token', lerChaveDoGroq);
   ipcMain.handle('save-groq-token', gravarChaveDoGroq);
-  ipcMain.handle('get-wa-api-key', lerChaveDaApiDoWhatsApp);
-  ipcMain.handle('save-wa-api-key', gravarChaveDoWhatsApp);
   ipcMain.handle('get-openrouter-token', lerChaveDoOpenRouter);
   ipcMain.handle('save-openrouter-token', gravarChaveDoOpenRouter);
   ipcMain.handle('get-google-token', lerChaveDoGoogle);

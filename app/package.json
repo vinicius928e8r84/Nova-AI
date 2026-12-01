@@ -20,7 +20,6 @@
     "@cliqz/adblocker-playwright": "^1.34.0",
     "@google/genai": "^1.41.0",
     "@google/generative-ai": "^0.24.1",
-    "@jitsi/robotjs": "^0.6.21",
     "@mediapipe/camera_utils": "^0.3.1675466862",
     "@mediapipe/face_detection": "^0.4.1646425229",
     "@mediapipe/face_mesh": "^0.4.1633559619",
@@ -33,7 +32,6 @@
     "better-sqlite3": "^12.9.0",
     "bplist-parser": "^0.3.2",
     "chrome-remote-interface": "^0.34.0",
-    "cloudflared": "^0.7.1",
     "clsx": "^2.1.1",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
@@ -66,13 +64,10 @@
     "remark-gfm": "^4.0.1",
     "screenshot-desktop": "^1.15.3",
     "selfsigned": "^5.5.0",
-    "socket.io": "^4.8.3",
     "socks-proxy-agent": "^8.0.5",
     "systeminformation": "^5.30.5",
     "tailwind-merge": "^3.4.0",
-    "telegram": "^2.26.22",
     "tesseract.js": "^7.0.0",
-    "whatsapp-web.js": "^1.34.6",
     "ws": "^8.20.1",
     "youtube-dl-exec": "^3.1.4",
     "yt-search": "^2.13.1"
@@ -83,10 +78,8 @@
     "electron-builder": "26.18.0"
   },
   "allowScripts": {
-    "@jitsi/robotjs": true,
     "better-sqlite3": true,
     "bufferutil": true,
-    "cloudflared": true,
     "electron": true,
     "utf-8-validate": true,
     "youtube-dl-exec": true

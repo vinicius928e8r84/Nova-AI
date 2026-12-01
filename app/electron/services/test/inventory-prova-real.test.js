@@ -108,12 +108,12 @@ function instalarPowershellNoPath(raiz) {
   process.env.PATH = bin + path.delimiter + process.env.PATH;
 }
 
-function iniciarGerente(raiz, pastaAtual, vault) {
+function iniciarGerente(raiz, vault) {
   instalarPowershellNoPath(raiz);
   const carregado = carregarGerente(raiz);
   vault.desfazer = carregado.desfazer;
   vault.gerente = carregado.inventoryManager;
-  vault.gerente.init(() => pastaAtual.whatsapp);
+  vault.gerente.init();
 }
 
 function encerrarVault(vault) {
@@ -123,13 +123,13 @@ function encerrarVault(vault) {
   fs.rmSync(vault.raiz, { recursive: true, force: true });
 }
 
-function prepararVault(pastaAtual) {
+function prepararVault() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-prova-real-'));
   const imagens = path.join(raiz, 'documents', 'Nova_Vault', 'inventory', 'product_images');
   const vault = { raiz, imagens, gerente: null, desfazer: () => {}, pathOriginal: process.env.PATH };
   vault.encerrar = () => encerrarVault(vault);
   try {
-    iniciarGerente(raiz, pastaAtual, vault);
+    iniciarGerente(raiz, vault);
   } catch (erro) {
     vault.encerrar();
     throw erro;
@@ -231,7 +231,7 @@ function semearImagem(vault) {
 }
 
 test('backup em zip de verdade e restauração a partir dele', async () => {
-  const vault = prepararVault({});
+  const vault = prepararVault();
   try {
     semearImagem(vault);
     gravarAjuste(vault.gerente, 'marcador', 'antes');
@@ -255,7 +255,7 @@ test('backup em zip de verdade e restauração a partir dele', async () => {
 
 test('backup automático chega por SMTP local com o zip do vault anexado', async () => {
   const smtp = await abrirServidorSmtp();
-  const vault = prepararVault({});
+  const vault = prepararVault();
   try {
     semearImagem(vault);
     const ajustes = {
@@ -282,39 +282,5 @@ test('backup automático chega por SMTP local com o zip do vault anexado', async
   } finally {
     vault.encerrar();
     smtp.servidor.close();
-  }
-});
-
-test('recibo do WhatsApp sai com o número, a loja e os itens da venda', async () => {
-  const enviados = [];
-  const whatsapp = {
-    client: {},
-    isReady: true,
-    sendReply: async (...argumentos) => { enviados.push(argumentos); return true; },
-  };
-  const vault = prepararVault({ whatsapp });
-  try {
-    const vendas = require(path.join(PASTA_DOS_SERVICOS, 'inventory-vendas.js'));
-    vault.gerente.gravarPerfil({ name: 'Mercearia Prova', type: 'Mercado', details: '', contact: '' });
-    const resposta = await vendas.enviarRecibo(vault.gerente, {
-      invoiceId: 77,
-      items: [{ name: 'Chai', quantity: 2, price: 12.5 }],
-      total: 25,
-      discount: 0,
-      paymentMethod: 'Cash',
-      customerPhone: '0300-1234567',
-    });
-
-    assert.deepStrictEqual(resposta, { success: true });
-    assert.strictEqual(enviados.length, 1);
-    const [jid, texto, citar] = enviados[0];
-    assert.strictEqual(jid, '923001234567@c.us');
-    assert.strictEqual(citar, true);
-    assert.match(texto, /^🧾 \*RECEIPT: MERCEARIA PROVA\*$/m);
-    assert.match(texto, /\*Invoice ID:\* #77/);
-    assert.match(texto, /\*Chai\* \(x2\) — Rs\. 25\.00/);
-    assert.match(texto, /\*Grand Total:\* \*Rs\. 25\.00\*/);
-  } finally {
-    vault.encerrar();
   }
 });

@@ -19,7 +19,6 @@ const ERRO_AO_GRAVAR_O_CLIENT_SECRET = 'Failed to write client_secret.json. Perm
 const ERRO_SEM_PIPELINE = 'The original installer does not include youtube_auto/pipeline.py.';
 const ERRO_SEM_ORIGEM_DO_KLING = 'Arquivo de origem não encontrado.';
 const ERRO_SEM_CONTROLADOR_HUMANO = 'Controller not initialized';
-const CHAT_PADRAO_DO_DOWNLOAD = 'self';
 const TENTATIVA_DO_REENVIO = 2;
 const MARCA_DE_METADADOS = '[[METADATA_JSON]]';
 const MARCA_DO_VIDEO = '[[VIDEO_PATH]]';
@@ -32,9 +31,9 @@ async function estatisticasDoYtdl() {
   return { totalDownloads: 0 };
 }
 
-async function baixarAutomaticamente(evento, { searchQuery, format, type, chatId }) {
+async function baixarAutomaticamente(evento, { searchQuery, format, type }) {
   if (!app.ytdlpManager) return false;
-  await app.ytdlpManager.smartDownload(searchQuery, format, type, chatId || CHAT_PADRAO_DO_DOWNLOAD);
+  await app.ytdlpManager.smartDownload(searchQuery, format, type);
   return true;
 }
 

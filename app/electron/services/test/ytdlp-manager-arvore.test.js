@@ -48,11 +48,11 @@ test('Windows: novo download manual mata a árvore do anterior', async () => {
   assert.deepStrictEqual(vistos, [TASKKILL_DA_ARVORE]);
 });
 
-test('Windows: trocar o download pelo WhatsApp mata a árvore do atual', async () => {
+test('Windows: trocar o download em andamento mata a árvore do atual', async () => {
   const vistos = await encerramentosDaCena(async palco => {
     palco.resultados.nova = { videos: [{ url: 'https://yt/n', title: 'Nova' }] };
     await baixarComPid(palco, 'https://yt/atual');
-    await palco.manager.smartDownload('nova', 'mp3', 'video', 'chat-1');
+    await palco.manager.smartDownload('nova', 'mp3', 'video');
     await noSistema('win32', () => palco.manager.handleConfirmation('haan'));
   });
   assert.deepStrictEqual(vistos, [TASKKILL_DA_ARVORE]);

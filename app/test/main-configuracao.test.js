@@ -46,12 +46,6 @@ const LEITORES = [
     ['{}', 'do-ambiente', null],
     ['{quebrado', 'do-ambiente', null],
   ] },
-  { canal: 'get-wa-api-key', arquivo: 'wa_api_key.json', ambiente: 'WA_API_KEY', cenas: [
-    [AUSENTE, 'do-ambiente', null],
-    ['{"apiKey":"a"}', 'do-ambiente', 'a'],
-    ['{}', 'do-ambiente', null],
-    ['{quebrado', 'do-ambiente', null],
-  ] },
   { canal: 'get-thinking-enabled', arquivo: 'thinking_settings.json', cenas: [
     [AUSENTE, undefined, true],
     ['{"enabled":false}', undefined, false],
@@ -114,7 +108,6 @@ const GRAVADORES = [
   ['save-groq-token', 'k', 'groq_key.json', { apiKey: 'k', updatedAt: AGORA }],
   ['save-openrouter-token', 'k', 'openrouter_key.json', { apiKey: 'k', updatedAt: AGORA }],
   ['save-google-token', 'k', 'google_key.json', { apiKey: 'k', updatedAt: AGORA }],
-  ['save-wa-api-key', 'k', 'wa_api_key.json', { apiKey: 'k', updatedAt: AGORA }],
   ['save-thinking-enabled', false, 'thinking_settings.json', { enabled: false, updatedAt: AGORA }],
   ['save-visual-feed-enabled', false, 'visual_settings.json', { enabled: false, updatedAt: AGORA }],
   ['save-prefer-direct-gemini', true, 'gemini_preference.json', { preferDirect: true, updatedAt: AGORA }],
@@ -125,7 +118,7 @@ const GRAVADORES = [
   ['save-custom-models', { openRouter: ['a'], gemini: [] }, 'custom_models.json', { openRouter: ['a'], gemini: [] }],
 ];
 
-const VARIAVEIS_DE_AMBIENTE = ['GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'GOOGLE_API_KEY', 'WA_API_KEY'];
+const VARIAVEIS_DE_AMBIENTE = ['GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'GOOGLE_API_KEY'];
 
 function guardarAmbiente() {
   return Object.fromEntries(VARIAVEIS_DE_AMBIENTE.map((nome) => [nome, process.env[nome]]));
@@ -224,20 +217,6 @@ test('save-elevenlabs-settings sem configurações não grava e devolve false', 
   assert.ok(!fs.existsSync(path.join(main.pasta('userData'), 'elevenlabs_settings.json')));
 });
 
-test('save-wa-api-key avisa no console só depois de gravar', async (t) => {
-  relogioFixo(t);
-  const main = carregarMain();
-  const gravou = await anotandoConsole('log', () => chamarDireto(main, 'save-wa-api-key', 'k'));
-  assert.strictEqual(gravou.resultado, true);
-  assert.deepStrictEqual(gravou.chamadas, [['[Main] WhatsApp dedicated API key saved.']]);
-
-  const bloqueado = carregarMain();
-  fs.mkdirSync(path.join(bloqueado.pasta('userData'), 'wa_api_key.json'), { recursive: true });
-  const falhou = await anotandoConsole('log', () => chamarDireto(bloqueado, 'save-wa-api-key', 'k'));
-  assert.strictEqual(falhou.resultado, false);
-  assert.deepStrictEqual(falhou.chamadas, []);
-});
-
 test('save-gemini-token: grava apiKey e geminiKey, mantém os outros campos e ignora JSON quebrado', async (t) => {
   relogioFixo(t);
   const main = carregarMain();
@@ -266,7 +245,7 @@ test('cada gravador seguido do leitor devolve o que foi gravado', async (t) => {
   const main = carregarMain();
   const pares = [
     ['save-groq-token', 'get-groq-token', 'k1'], ['save-openrouter-token', 'get-openrouter-token', 'k2'],
-    ['save-google-token', 'get-google-token', 'k3'], ['save-wa-api-key', 'get-wa-api-key', 'k4'],
+    ['save-google-token', 'get-google-token', 'k3'],
     ['save-gemini-token', 'get-gemini-token', 'k5'], ['save-thinking-enabled', 'get-thinking-enabled', false],
     ['save-visual-feed-enabled', 'get-visual-feed-enabled', false], ['save-prefer-direct-gemini', 'get-prefer-direct-gemini', true],
     ['save-child-agent-model', 'get-child-agent-model', 'm'], ['save-child-agent-key', 'get-child-agent-key', 'k6'],
