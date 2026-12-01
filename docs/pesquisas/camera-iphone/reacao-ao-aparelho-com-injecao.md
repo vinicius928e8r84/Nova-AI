@@ -54,9 +54,11 @@ Câmera, traseira. Foco, exposição e flash foram medidos com a injeção desli
 
 | Modo | Desligada | Ligada |
 |---|---|---|
-| Sim | não medido (EXIF dessas fotos não foi guardado); o pedido indica disparo: `captureFlags` 0, `captureType` 2 | 0 |
-| Automático (sala escura) | não medido (EXIF dessas fotos não foi guardado); o pedido indica disparo: `isFlashScene` "YES", `captureFlags` 0, `captureType` 2 | 16 |
+| Sim | 9 | 0 |
+| Automático (sala escura) | 9 | 16 |
 | Não | 16 | 16 |
+
+Traseira, 3 fotos por célula, os 3 valores iguais em todas. Valores do campo: 9 = disparou, 16 = desligado e não disparou, 0 = não disparou. Como mediu: Câmera em Foto, traseira 1x, sala escura, 01/12/2026, 18 fotos (9 sem a injeção e 9 com); o `Flash` foi lido do EXIF do arquivo salvo com o ImageIO, depois de escolher o modo no menu do raio. Com a injeção o arquivo também sai sem os campos de exposição (tempo, ISO e brilho); sem ela, o tempo foi de 1/4 s com ISO 1250 sem flash e de 1/12 s com ISO 100 com flash.
 
 Frontal, desligada: flash Sim deu `Flash` 9 e Não deu 16, com o mesmo modo de flash nas chamadas (1 e 0). Frontal ligada não foi medida para flash (a foto frontal não salva com a injeção).
 
