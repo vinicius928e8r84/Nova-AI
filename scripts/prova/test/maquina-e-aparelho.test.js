@@ -43,7 +43,7 @@ test('mac: travar segura o lockf do lote por uma conexão só e destravar fecha 
   const maquina = criarMaquina('mac', { iniciar, rodarProcesso: async () => pronto });
   await maquina.travar();
   assert.equal(filhos.length, 1);
-  assert.match(filhos[0].args[2], /^lockf -t 600 \/tmp\/fm-mac\.lock sh -c /);
+  assert.match(filhos[0].args[2], /^lockf -t 3600 \/tmp\/fm-mac\.lock sh -c /);
   assert.equal(filhos[0].stdin.fechado, false);
   maquina.destravar();
   assert.equal(filhos[0].stdin.fechado, true);
