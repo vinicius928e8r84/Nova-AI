@@ -22,10 +22,11 @@ function clonarNodeModules(destino) {
   }
 }
 
-function gravarEntradaDaProva({ repo, dadosDoApp, trabalho }) {
+function gravarEntradaDaProva({ repo, dadosDoApp, documentosDoApp, trabalho }) {
   const linhas = [
     "const { app } = require('electron');",
     `app.setPath('userData', ${JSON.stringify(dadosDoApp)});`,
+    `app.setPath('documents', ${JSON.stringify(documentosDoApp)});`,
     `app.commandLine.appendSwitch('remote-debugging-port', '${portasDaProva(trabalho).cdp}');`,
     "require('./main.js');",
   ];
@@ -51,7 +52,7 @@ function prepararFonte(caminhos) {
   clonarNodeModules(caminhos.repo);
   gravarChaves(caminhos);
   gravarEntradaDaProva(caminhos);
-  registrar('fonte do app copiada, node_modules clonado, par de chaves de teste gerado e pasta de dados do app apontada para a pasta da prova');
+  registrar('fonte do app copiada, node_modules clonado, par de chaves de teste gerado e pastas de dados e de documentos do app apontadas para a pasta da prova');
 }
 
 function ambienteDoEmpacotador() {
@@ -123,4 +124,4 @@ function criarZipAdulterado({ caminhos, zip }) {
   return adulterado;
 }
 
-module.exports = { prepararFonte, empacotar, acharOZip, assinarCopia, publicarNoFeed, criarZipAdulterado };
+module.exports = { gravarEntradaDaProva, prepararFonte, empacotar, acharOZip, assinarCopia, publicarNoFeed, criarZipAdulterado };

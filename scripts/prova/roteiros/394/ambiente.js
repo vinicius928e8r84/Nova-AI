@@ -36,6 +36,7 @@ function caminhosDaProva(trabalho = pastaDeTrabalho()) {
     feed: path.join(trabalho, 'feed'),
     chaves: path.join(trabalho, 'chaves'),
     dadosDoApp: path.join(trabalho, 'dados-do-app'),
+    documentosDoApp: path.join(trabalho, 'documentos-do-app'),
     saidaAntiga: path.join(trabalho, 'saida-antiga'),
     saidaNova: path.join(trabalho, 'saida-nova'),
     adulterado: path.join(trabalho, 'adulterado'),

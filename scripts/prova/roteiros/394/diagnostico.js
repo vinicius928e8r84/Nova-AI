@@ -7,11 +7,12 @@ const { portasDaProva, registrar } = require('./ambiente');
 
 const NOMES_SECRETOS = /KEY|TOKEN|SECRET|PASS|AUTH|COOKIE|CREDENTIAL|SESSION|PRIVATE/i;
 const VALORES_MOSTRADOS = new Set(['HOME', 'TMPDIR', 'XPC_SERVICE_NAME', 'LAUNCH_INSTANCEID', '__CF_USER_TEXT_ENCODING', 'ELECTRON_RUN_AS_NODE', 'ELECTRON_ENABLE_LOGGING', 'ELECTRON_NO_ATTACH_CONSOLE']);
+const PASTAS_DE_BANCO = /Storage|leveldb|Cache|IndexedDB/;
 const LINHAS_POR_ARQUIVO_DE_LOG = 25;
 const LINHAS_DO_SAMPLE = 45;
 
 const JANELAS_DO_PROCESSO = `ObjC.import('CoreGraphics');
-const lista = ObjC.deepUnwrap($.CGWindowListCopyWindowInfo(1, 0));
+const lista = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionAll, $.kCGNullWindowID)));
 const pid = Number($.NSProcessInfo.processInfo.environment.objectForKey('PID_DO_APP').js);
 JSON.stringify(lista.filter((janela) => janela.kCGWindowOwnerPID === pid).map((janela) => ({ camada: janela.kCGWindowLayer, tela: janela.kCGWindowIsOnscreen === 1, tamanho: janela.kCGWindowBounds })));`;
 
@@ -50,11 +51,11 @@ function logsDoApp(dadosDoApp) {
     for (const item of fs.readdirSync(pasta, { withFileTypes: true })) {
       const completo = path.join(pasta, item.name);
       if (item.isDirectory() && fundo < 2) visitar(completo, fundo + 1);
-      else if (item.isFile() && /\.(log|txt)$/i.test(item.name)) arquivos.push(completo);
+      else if (item.isFile() && item.name.endsWith('.log') && !PASTAS_DE_BANCO.test(completo)) arquivos.push(completo);
     }
   };
   visitar(dadosDoApp, 0);
-  if (!arquivos.length) return `nenhum .log nem .txt em ${dadosDoApp}`;
+  if (!arquivos.length) return `nenhum .log em ${dadosDoApp}`;
   return arquivos.map((arquivo) => `--- ${path.relative(dadosDoApp, arquivo)} (${fs.statSync(arquivo).size} bytes)\n${ultimasLinhas(fs.readFileSync(arquivo, 'utf8'), LINHAS_POR_ARQUIVO_DE_LOG)}`).join('\n');
 }
 
