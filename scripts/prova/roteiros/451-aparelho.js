@@ -15,7 +15,7 @@ const ESTADO = '/var/tmp/obs-graph-bridge-status.json';
 const QUADRO = fs.readFileSync(path.join(RAIZ, 'test', 'cam-live', 'fixtures', 'tiny.jpg'));
 const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
 const CAMPOS_DESTA_PR = ['ExposureTime', 'FNumber', 'ISO', 'BrightnessValue', 'FocalLength', 'FocalLengthIn35mmFormat', 'LensModel'];
-const CAMPOS_DE_FORA = ['ApertureValue', 'ShutterSpeedValue', 'ExposureProgram', 'ExposureMode', 'ExposureCompensation', 'LensInfo', 'SubjectArea', 'WhiteBalance'];
+const CAMPOS_DE_FORA = ['ApertureValue', 'ShutterSpeedValue', 'ExposureProgram', 'ExposureMode', 'LensInfo', 'SubjectArea', 'WhiteBalance'];
 const LENTE_DA_PESQUISA = 'iPhone 8 Plus back dual camera 3.99mm f/1.8';
 const conferencias = [];
 
@@ -100,7 +100,7 @@ function conferirADesligada(foto) {
   conferir('injeção desligada: a foto sai do sensor real, com a lente da pesquisa', foto.arquivo !== null && lerExif(foto.arquivo).LensModel === LENTE_DA_PESQUISA, foto.arquivo ? lerExif(foto.arquivo).LensModel : 'sem foto');
 }
 
-const valoresDoModelo = exif => identidadeApex(exif) && exif.ISO >= 20 && exif.ISO <= 2000 && exif.ExposureBiasValue === 0;
+const valoresDoModelo = exif => identidadeApex(exif) && exif.ISO >= 20 && exif.ISO <= 2000 && exif.ExposureCompensation === 0;
 const identidadeDaLinhaDeBase = exif => exif.Make === 'Apple' && exif.Model === 'iPhone 8 Plus';
 const tamanhoDaLinhaDeBase = exif => exif.ImageWidth === 4032 && exif.ImageHeight === 3024 && exif.Orientation === 6;
 const temFuso = exif => typeof exif.OffsetTimeOriginal === 'string' && exif.OffsetTimeOriginal.length > 0;
@@ -123,8 +123,10 @@ function conferirOQueNaoMudou(exif) {
   conferir('injeção ligada: o horário tem fuso', temFuso(exif), `${exif.DateTimeOriginal} ${exif.OffsetTimeOriginal}`);
 }
 
+const camposDeForaQueFaltam = exif => CAMPOS_DE_FORA.filter(campo => exif[campo] === undefined);
+
 function mostrarOQueFalta(exif) {
-  const faltam = CAMPOS_DE_FORA.filter(campo => exif[campo] === undefined);
+  const faltam = camposDeForaQueFaltam(exif);
   console.log(`info | campos de fora desta PR que ainda faltam: ${faltam.join(', ') || 'nenhum'}; MeteringMode ${exif.MeteringMode} (real 5)`);
 }
 
@@ -168,7 +170,11 @@ async function principal() {
   process.exitCode = conferencias.length && conferencias.every(Boolean) ? 0 : 1;
 }
 
-principal().catch(erro => {
-  console.error(`FALHOU | a prova parou | ${erro.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  principal().catch(erro => {
+    console.error(`FALHOU | a prova parou | ${erro.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { valoresDoModelo, camposDeForaQueFaltam };
