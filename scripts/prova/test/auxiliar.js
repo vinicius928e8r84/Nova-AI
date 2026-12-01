@@ -58,7 +58,9 @@ const respostasDoApp = (argv, opcoes, configuracao) => (ehNode(argv, 'node_modul
 
 const respostasDosItens = (argv, opcoes, configuracao) => (ehNode(argv, '--test') ? { ...PRONTO, codigo: configuracao.itemFalha(opcoes) ? 1 : 0, saida: 'ok' } : null);
 
-const RESPONDEDORES = [respostasDoGit, respostasDoNodeComScript, respostasDoApp, respostasDosItens];
+const respostasDaVersaoDoNode = (argv, _, configuracao) => (ehNode(argv, '-p') ? { ...PRONTO, saida: `${configuracao.versaoDoNode}\n` } : null);
+
+const RESPONDEDORES = [respostasDaVersaoDoNode, respostasDoGit, respostasDoNodeComScript, respostasDoApp, respostasDosItens];
 
 function responder(argv, opcoes, configuracao) {
   const doPrimeiro = RESPONDEDORES.map(responde => responde(argv, opcoes, configuracao)).find(Boolean);
@@ -68,7 +70,7 @@ function responder(argv, opcoes, configuracao) {
 function criarMaquinaFalsa(configuracao = {}) {
   const chamadas = [];
   const travas = { travou: 0, destravou: 0 };
-  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, appFalha: () => false, itemFalha: () => false, ...configuracao };
+  const completa = { commitDe: () => sha('0'), roteiroDe: () => '', semResultado: () => false, versaoDoNode: '24.1.0', appFalha: () => false, itemFalha: () => false, ...configuracao };
   const maquina = {
     nome: 'mac',
     caminho: path.posix,

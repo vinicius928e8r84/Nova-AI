@@ -41,12 +41,14 @@ function registroAnterior(corpo, head) {
   return trecho.filter(linha => !descartar(linha)).map(linha => linha.crua).join('\n').trim();
 }
 
-function montarANota({ pr, plataforma, itens, data, main, estados }) {
+const versaoDoNodeNaNota = node => (node ? `node ${node}` : 'node não medido');
+
+function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
   const itensDoMac = plataforma === 'mac' ? itens : [];
   const faltou = oQueFaltou(pr, estados, itensDoMac);
   const anterior = registroAnterior(pr.corpo, pr.head);
   return [
-    `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}.`,
+    `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}; ${versaoDoNodeNaNota(node)}.`,
     '',
     ...PLATAFORMAS.map(nome => `Plataforma ${nome}: ${estados[nome]}`),
     '',

@@ -13,6 +13,8 @@ A senha do sudo do iPhone vem do arquivo `~/.config/iphone-sudo` (mac) ou `~/.co
 
 ## O roteiro comum
 
+0. Antes de tudo, o lote lê a versão do node da máquina e a grava na nota ("node X"). No Mac, node abaixo do 24 (o do CI) para o lote antes de montar a main; no Windows só se registra.
+
 1. A main e cada head são montados uma vez (`git clone` e um `git worktree` por head; o `node_modules` da main é reaproveitado quando o `package-lock.json` não mudou).
 2. O app abre com `NOVA_SMOKE_TEST=1`, pasta de dados, `HOME` e `TMPDIR` temporários. Passa quando a janela carrega e a pasta de dados do dono não muda.
 3. A tela principal carrega com o mesmo menu da main.
