@@ -4,6 +4,8 @@ const { registrar, dormir, esperar } = require('./ambiente');
 const { versaoDoPlist, pidsDoApp, abrirOApp, pararOsPidsSalvos, sobrasNaPastaDoApp } = require('./aplicativo');
 const { publicarNoFeed } = require('./pacotes');
 
+const ESPERA_DA_LIMPEZA_DA_TROCA = 60000;
+
 const mensagensDeErro = (eventos) => eventos.filter(([canal]) => canal === 'update-error').map(([, dado]) => dado.message);
 
 function recusouDeVerdade({ resultado, versaoAntiga }) {
@@ -57,6 +59,7 @@ async function cenarioBom({ caminhos, pidsSalvos, pacote }) {
   registrar('install-update:', JSON.stringify(await janela.invocar('install-update')));
   janela.fechar();
   const novo = await esperarOAppNovo({ caminhos, pidAntigo: pid, pidsSalvos });
+  await esperar('o script da troca terminar e apagar a pasta de trabalho', () => sobrasNaPastaDoApp(caminhos).length === 0, ESPERA_DA_LIMPEZA_DA_TROCA).catch(() => null);
   const resultado = { versaoAntes: versaoEmExecucao, versaoNova: novo.versaoEmExecucao, pacote: versaoDoPlist(caminhos.instalado), pidNovo: novo.pid, sobras: sobrasNaPastaDoApp(caminhos) };
   registrar('resultado:', JSON.stringify(resultado));
   novo.janela.fechar();
