@@ -1,4 +1,4 @@
-# A pista do PC monta os pacotes do iPhone no WSL e só informa; quem fecha o merge continua sendo o Mac
+# A pista do PC monta os pacotes do iPhone no WSL; o Mac fecha o merge, e o PC só fecha o que o roteiro declara genérico
 
 O iPhone 8 ligado por USB no PC passa a ser uma segunda pista de prova da câmera, que roda em paralelo com o Mac (issue 427). Até aqui o lote `windows` pulava os itens do iPhone porque o PC não montava os pacotes.
 
@@ -6,9 +6,11 @@ O que muda: o lote `windows` clona a main e o head no WSL (Ubuntu, `~/nova-lote-
 
 O que não muda:
 
-- **A regra das pistas.** Só o Mac condiciona o merge. O resultado do Windows é registrado e nunca bloqueia, inclusive o dos itens do iPhone. A exceção do roteiro `Plataformas: windows` continua valendo; a diferença é que os pacotes do iPhone passam a poder passar nela em vez de ficar sempre como pulados.
+- **A regra das pistas.** Com `mac` no roteiro, só o Mac condiciona o merge: o resultado do Windows é registrado e nunca bloqueia, inclusive o dos itens do iPhone.
 - **As travas.** O PC segura só `/tmp/iphone8-pc.lock` na VPS; o Mac, só `/tmp/fm-mac.lock`. Nenhuma pista pega a trava da outra, então as duas rodam ao mesmo tempo, cada uma no seu aparelho.
-- **Os lotes do Mac.** O caminho do Mac não foi mexido: sem `maquina.pacotes`, o lote monta no clone da própria máquina.
+- **A montagem do Mac.** Sem `maquina.pacotes`, o lote monta no clone da própria máquina, como antes. Mudaram, porém, dois pontos que o Mac também passa: a impressão do estado do aparelho agora diz `pacote ausente <pacote>` quando o pacote não está instalado, e a guarda do pacote anterior, nesse caso, guarda só a configuração e a volta remove o pacote (`dpkg -P`). Com o pacote instalado, como no iPhone 8 Plus, a guarda e a volta são as de antes, e os testes de `prova-do-iphone` cobrem os dois casos.
+
+O que muda na regra, por ordem do dono (firstmate, 01/12/2026): o objetivo da pista é dividir os lotes de câmera entre o Mac e o PC. Por isso a prova do iPhone 8 do PC pode fechar a prova de uma PR do iPhone, sem o Mac, quando o roteiro da PR traz uma única linha `Plataformas: windows` e todos os itens, inclusive os do iPhone, passam na rodada `windows` do head. A condição é que o roteiro declare o que depende do modelo: um item que só vale no iPhone 8 Plus do Mac (o EXIF do 8 Plus, da #451, por exemplo) leva `[só Mac]` no começo do nome. O lote do PC não roda esse item, marca-o `so-mac`, diz na nota que ele só vale no Mac, o roteiro deixa de contar como só de Windows (o Mac volta a ser a plataforma que conta) e a cobertura não fecha sem o Mac passar o item. Os testes cobrem os dois casos: item genérico fecha no PC, item preso ao 8 Plus não fecha.
 
 O iPhone 8 do PC é um aparelho de prova limpo: não tem nenhum pacote nosso instalado, então a prova guarda só a configuração e a volta remove o pacote. Para os pacotes que dependem de `mobilesubstrate` (câmera e modelo) ele recebeu uma vez o ElleKit 1.2 rootless, do repositório oficial `ellekit.space` (sha256 do `.deb`: `e21dc91bdc1be193dc915daecfff45256239b4fe583a36861e662ab1f43906dc`), a mesma versão do iPhone 8 Plus do Mac. Mais nada foi mudado no aparelho.
 
