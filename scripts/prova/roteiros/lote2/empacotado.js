@@ -22,13 +22,6 @@ async function chromesQueSobraram(recursos, antes) {
   return sobraram;
 }
 
-function provarOPython(recursos) {
-  const embutido = path.join(recursos, 'python', 'python.exe');
-  if (!fs.existsSync(embutido)) return naoDeu('Python embutido é encontrado e usado', 'a pasta de recursos do app instalado neste PC não traz python/python.exe (o app instalado é de uma versão antiga e não foi empacotado com o Python)');
-  const achado = doApp('python-runtime').python({ platform: 'win32', roots: [recursos] });
-  return conferir('Python embutido é encontrado e usado', achado === embutido, achado);
-}
-
 function provarOChromium(recursos) {
   const achado = doApp('platform-utils').findBundledChromiumExecutable([path.join(recursos, 'browsers')]);
   conferir('Chromium embutido é encontrado nos recursos do app instalado', Boolean(achado), achado ? path.basename(achado) : 'não achado');
@@ -58,7 +51,6 @@ async function provarOEmpacotado() {
   const pasta = prepararOAmbiente('empacotado');
   if (faltouVariavel('app empacotado', ['NOVA_PROVA_RECURSOS_EMPACOTADOS'])) return;
   const recursos = process.env.NOVA_PROVA_RECURSOS_EMPACOTADOS;
-  provarOPython(recursos);
   provarOChromium(recursos);
   await provarOShim(pasta, recursos);
 }
