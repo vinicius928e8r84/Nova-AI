@@ -1,7 +1,7 @@
 'use strict';
 
 const { git, usarOsArquivos } = require('./arquivos-da-maquina');
-const { lerRoteiro } = require('./roteiro-da-pr');
+const { ESTADO_SO_MAC, lerRoteiro } = require('./roteiro-da-pr');
 
 const TEMPO_DO_ITEM = 900000;
 const LINHA_NAO_DEU = /^[ \t]*NÃO DEU\b[ \t]*\|?([^\r\n]*)/gm;
@@ -52,6 +52,7 @@ async function rodarNaMain(maquina, item, pastas) {
 }
 
 async function rodarItem(maquina, item, pastas) {
+  if (item.soMac && maquina.nome !== 'mac') return { nome: item.nome, origem: 'pr', estado: ESTADO_SO_MAC, detalhe: 'depende do modelo do aparelho (8 Plus): só vale no Mac, o PC não roda este item' };
   if (item.recusa) return { nome: item.nome, origem: 'pr', estado: 'falhou', detalhe: item.recusa };
   const noHead = await rodarNoCheckout(maquina, item.argv, ambienteDoItem(maquina, pastas, pastas.head));
   const naMain = await rodarNaMain(maquina, item, pastas);

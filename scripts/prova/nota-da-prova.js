@@ -2,7 +2,7 @@
 
 const { BLOQUEADA, FRASE, SECAO_DA_PROVA, marcaDeProvaParcial } = require('../regras/registro-da-pr');
 const { linhasDoCorpo, trechoDaSecao, valoresDe } = require('../regras/corpo-da-pr');
-const { PLATAFORMAS } = require('./roteiro-da-pr');
+const { ESTADO_SO_MAC, PLATAFORMAS } = require('./roteiro-da-pr');
 
 const MARCA_DO_LOTE = 'Prova do lote (scripts/prova/lote)';
 
@@ -11,7 +11,8 @@ const NAO_SE_APLICA = 'NÃO SE APLICA';
 const soWindows = pr => Boolean(pr.roteiro && pr.roteiro.soWindows);
 const plataformaQueConta = pr => (soWindows(pr) ? 'windows' : 'mac');
 
-const estadoDaPlataforma = itens => {
+const estadoDaPlataforma = todos => {
+  const itens = todos.filter(item => item.estado !== ESTADO_SO_MAC);
   if (itens.some(item => item.estado === 'falhou')) return 'FALHOU';
   return itens.every(item => item.estado === 'passou') ? 'PASSOU' : 'INCOMPLETA';
 };
@@ -24,9 +25,10 @@ function plataformasDaRodada(pr, plataforma, itens) {
 
 const itensDaPlataformaQueConta = (pr, plataforma, itens) => (plataforma === plataformaQueConta(pr) ? itens : []);
 
-function oQueFaltou(pr, estados, itensQueContam) {
+function oQueFaltou(pr, estados, itensQueContam, itensDaRodada) {
   const conta = plataformaQueConta(pr);
-  const faltas = itensQueContam.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`);
+  const soMac = estados.mac === 'PASSOU' ? [] : itensDaRodada.filter(item => item.estado === ESTADO_SO_MAC).map(item => `${item.nome}: só vale no Mac (8 Plus), não rodou no PC`);
+  const faltas = [...itensQueContam.filter(item => item.estado !== 'passou').map(item => `${item.nome}: ${item.detalhe || item.estado}`), ...soMac];
   const semBloco = pr.roteiro ? [] : ['o head não tem o arquivo do roteiro de prova: só o roteiro comum rodou'];
   const plataforma = estados[conta] === 'PASSOU' ? [] : [`plataforma ${conta} (${estados[conta].toLowerCase()})`];
   return [...faltas, ...semBloco, ...plataforma];
@@ -66,7 +68,7 @@ const fechamentoDaNota = (pr, faltou) => (faltou.length ? `O que faltou: ${falto
 
 function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
   const conta = plataformaQueConta(pr);
-  const faltou = oQueFaltou(pr, estados, itensDaPlataformaQueConta(pr, plataforma, itens));
+  const faltou = oQueFaltou(pr, estados, itensDaPlataformaQueConta(pr, plataforma, itens), itens);
   const anterior = registroAnterior(pr.corpo, pr.head);
   return [
     `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}; ${versaoDoNodeNaNota(node)}.`,
@@ -97,7 +99,7 @@ function prepararANota(entrada) {
   const nota = montarANota(dados);
   const marca = total && marcaDeProvaParcial(nota);
   const aviso = marca ? `\n\nA nota cita "${marca}", e isso é cobertura parcial.` : '';
-  const faltou = oQueFaltou(entrada.pr, estados, itensDaPlataformaQueConta(entrada.pr, entrada.plataforma, entrada.itens));
+  const faltou = oQueFaltou(entrada.pr, estados, itensDaPlataformaQueConta(entrada.pr, entrada.plataforma, entrada.itens), entrada.itens);
   return { nota: `${nota}${aviso}`, estados, cobertura: total && !marca ? 'total' : 'parcial', faltou };
 }
 
