@@ -2,7 +2,7 @@
 
 Pesquisa do ticket "Pesquisa: o que o aparelho faz hoje com flash, lanterna, foco, exposição e troca nos cinco apps", do mapa "Câmera do iPhone estável e realista: o mapa até a spec". Pergunta: com a injeção ligada no iPhone 8 Plus, o que o aparelho faz quando o app pede flash, lanterna, foco, exposição e troca de câmera, e algum desses pedidos derruba a injeção.
 
-Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com variantes só de leitura do pacote de teste (`0.1-41+medicao2` e `+medicao3`: ganchos que chamam o original primeiro e só depois registram o pedido) e a injeção do Nova ligada por um serviço de teste. **Só a Câmera e o Safari foram medidos. TikTok e WhatsApp não estão instalados; no Instagram não houve pedido de foco, flash ou lanterna.**
+Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com variantes só de leitura do pacote de teste (`0.1-41+medicao2` e `+medicao3`: ganchos que chamam o original primeiro e só depois registram o pedido) e a injeção do Nova ligada por um serviço de teste. **Na primeira medição só a Câmera e o Safari foram medidos; TikTok e WhatsApp foram medidos depois (ticket #423, seções "TikTok e WhatsApp" e "A luz da tela durante a captura"). No Instagram não houve pedido de foco, flash ou lanterna.**
 
 ## Resposta curta
 
@@ -77,6 +77,39 @@ Frontal, desligada: flash Sim deu `Flash` 9 e Não deu 16, com o mesmo modo de f
 - Ficou sem medir: dez trocas por app (foram quatro, por um pedido de menos carga no aparelho, que caiu do USB mais de uma vez), a troca por `facingMode` no Safari e no Instagram, se a imagem congela depois da troca e qual contexto é o mestre depois dela.
 - Na gravação de vídeo frontal com a injeção ligada, o serviço de mídia gravou um relatório "Timed out waiting for the capture graph to stop" (o grafo não parou a tempo). É a mesma família da pesquisa das quedas.
 
+## TikTok e WhatsApp (ticket #423)
+
+Medido em 01/12/2026 com a variante só de leitura `0.1-41+medicao3`, com a injeção desligada e ligada (as mesmas chamadas nos dois casos). Os apps foram só abertos na tela da câmera; nada foi publicado, enviado ou postado.
+
+| Pedido do app | TikTok (câmera do "+") | WhatsApp (câmera de Novedades) |
+|---|---|---|
+| Abrir a câmera | lanterna 0 e teto 1, lanterna automática desligada, flash automático desligado, exposição na área 0,9×0,9, foco contínuo | o mesmo, mais o modo de flash **2 (automático)** com `qualityPrioritization` 1 |
+| Toque para focar | exposição na área 0,35×0,47 em volta do toque e viés 0; sem pedido de foco por área além do contínuo de sempre | foco por área (0,19×0,25, **contínuo desligado**), exposição 0,35×0,47 e viés 0: as três chamadas da Câmera |
+| Ícone de flash | modo de flash **1 (ligado)** chega ao dispositivo na hora; ao voltar, 0 | o ícone muda o estado do app; o modo chega ao dispositivo ao abrir o grafo, ao trocar e ao fotografar (2 ou 0) |
+| Lanterna (nível acima de 0) | **nenhum pedido**, nem com o ícone de flash ligado na foto e num clipe de 7 s (sem a injeção); só a redefinição para 0 e o teto 1 | nenhum pedido |
+| Trocar a câmera | a primeira troca com a injeção ligada derrubou o serviço de mídia (ver o documento das quedas); a seguinte não | 2 trocas e 1 toque na lente 1x: sem queda |
+
+- **Os pedidos chegam ao dispositivo com a injeção ligada nos dois apps**, como na Câmera. Nenhum pedido de foco, exposição, flash ou lanterna derrubou a injeção. A única queda dos dois apps é a da primeira troca do TikTok, que a Câmera já tinha mostrado em vídeo na frontal.
+- **Nenhum dos dois apps pediu lanterna acima de 0** no roteiro (o WhatsApp só teve o ícone de flash tocado na foto). O LED não foi visto; só os pedidos ao dispositivo.
+- O flash do WhatsApp na foto passou pelo caminho sintético da ponte (1 pedido, 1 conclusão); o `Flash` do arquivo não foi lido (o arquivo some ao cancelar).
+- O que o app mostra de volta (quadrado de foco, `isAdjustingFocus`) não foi medido, como antes.
+
+## A luz da tela durante a captura (Safari, para a frente das telas coloridas da #393)
+
+Pergunta: uma página que pinta a tela inteira de cores durante a captura da câmera frontal vê essa luz? Página de teste local no Safari: cobre toda a área da página com preto, vermelho, verde, azul, branco, preto, 0,7 s por cor, 3 vezes (27 trocas, cerca de 19 s), e lê a câmera frontal (480×640, 30 quadros por segundo) 20 vezes por segundo numa grade de 32×24 pixels, somando a média de vermelho, verde e azul. O aparelho estava parado, olhando a cena de sempre; os valores abaixo dependem do que a câmera enxerga, e o que vale é a diferença entre as cores.
+
+| Cor na tela | Média R, G, B com a injeção **desligada** (câmera real) | Média R, G, B com a injeção **ligada** |
+|---|---|---|
+| preto | 126,0 / 117,3 / 109,6 | 98,5 / 94,1 / 90,3 |
+| vermelho | **164,1** / 116,4 / 110,7 | 98,5 / 94,1 / 90,3 |
+| verde | 135,4 / **148,6** / 111,2 | 98,5 / 94,1 / 90,3 |
+| azul | 133,8 / 124,4 / **139,4** | 98,5 / 94,1 / 90,3 |
+| branco | 147,5 / 137,0 / 128,5 | 98,5 / 94,1 / 90,3 |
+
+- **Com a câmera real, a página vê a própria luz da tela**: cada cor eleva o canal dela em cerca de 30 a 38 pontos de 255 em relação ao preto (vermelho +38 em R, verde +31 em G, azul +30 em B) e o branco eleva os três em 19 a 21. A câmera também ajusta a exposição ao longo do teste (a soma R+G+B varia 340 pontos de pico a pico), então a luz de cor aparece sobre uma base que se mexe.
+- **Com a injeção ligada a página não vê nada da tela**: as 371 amostras deram o mesmo valor, sem variação (0,0 de pico a pico), porque a imagem injetada é fixa. Uma verificação que comparasse a cor da tela com a cor do rosto ou da cena **perceberia** que a imagem não reage.
+- Para a spec das telas coloridas: o conteúdo injetado teria de somar a cada janela de cor um acréscimo parecido, no canal certo (cerca de 30 pontos de 255, e menos no branco), seguindo o ritmo da tela, sobre uma imagem que também mexe um pouco com a exposição. O ritmo e a duração reais de uma verificação de identidade (as cores, a ordem, o tempo de cada uma) **não foram medidos**: o app de verificação previsto saiu do escopo da medição.
+
 ## O que isto diz das reações da pesquisa anterior
 
 | # | Reação | Veredito com a medição |
@@ -91,7 +124,7 @@ Frontal, desligada: flash Sim deu `Flash` 9 e Não deu 16, com o mesmo modo de f
 
 ## O que não foi medido
 
-- TikTok e WhatsApp (apps ausentes) e os pedidos de foco, flash e lanterna no Instagram.
+- Os pedidos de foco, flash e lanterna no Instagram; a lanterna e o flash de vídeo no TikTok e no WhatsApp (o roteiro só mexeu no flash da foto); as dez trocas por app nos dois (o TikTok teve 3, o WhatsApp 2).
 - O que o app recebe de volta: `isTorchAvailable`, `isAdjustingFocus`, `isFlashEnabled`, o quadrado de foco. Exige um app de prova, fora da regra do mapa.
 - Se o LED da lanterna e do flash realmente acende (visto só pelo estado do dispositivo).
 - Dez trocas por app e a imagem depois da troca.
