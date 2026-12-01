@@ -16,16 +16,14 @@ function pedirOLoginDoProxy(requisicao, respostas) {
   }
 }
 
-const respostaFoiLidaOuAbortada = (requisicao) => requisicao.respostas.some((resposta) => resposta.listenerCount('data') > 0) || requisicao.abortada;
-
 const CASOS = [
   {
-    nome: 'Testar proxy: a resposta 407 de proxy com senha, sem usuário no perfil, é lida ou a requisição é abortada',
+    nome: 'Testar proxy: a resposta 407 de proxy com senha, sem usuário no perfil, aborta a requisição depois da resposta',
     roteiro: responder(407),
     consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
     confere: (resultado, rede) => {
       assert.deepStrictEqual(resultado, { ok: false, error: 'Bad status code: 407' });
-      assert.strictEqual(respostaFoiLidaOuAbortada(rede.requisicoes[0]), true);
+      assert.strictEqual(rede.requisicoes[0].abortada, true);
     },
   },
   {
@@ -38,13 +36,12 @@ const CASOS = [
     },
   },
   {
-    nome: 'Testar proxy: resposta dentro do prazo não aborta e proxy sem usuário não responde ao login',
+    nome: 'Testar proxy: resposta dentro do prazo vale como resultado e proxy sem usuário não responde ao login',
     roteiro: responder(204),
     consultar: (rede) => rede.verificarProxy(PROXY_SEM_SENHA),
     prazo: true,
     confere: (resultado, rede) => {
       assert.deepStrictEqual(resultado, { ok: true });
-      assert.strictEqual(rede.requisicoes[0].abortada, false);
       assert.strictEqual(rede.requisicoes[0].listenerCount('login'), 0);
     },
   },

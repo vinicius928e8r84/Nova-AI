@@ -11,7 +11,6 @@ class RequisicaoComoNoElectron extends EventEmitter {
     super();
     this.roteiro = roteiro;
     this.abortada = false;
-    this.respostas = [];
   }
 
   end() { setImmediate(() => this.roteiro(this)); }
@@ -44,16 +43,11 @@ function prepararARede(roteiro = () => {}) {
 
 const respostaComStatus = (statusCode) => Object.assign(new EventEmitter(), { statusCode });
 
-function entregarARespostaDe(requisicao, resposta) {
-  requisicao.respostas.push(resposta);
-  requisicao.emit('response', resposta);
-}
-
-const responder = (statusCode) => (requisicao) => entregarARespostaDe(requisicao, respostaComStatus(statusCode));
+const responder = (statusCode) => (requisicao) => requisicao.emit('response', respostaComStatus(statusCode));
 
 function entregarOGeo(requisicao) {
   const resposta = respostaComStatus(200);
-  entregarARespostaDe(requisicao, resposta);
+  requisicao.emit('response', resposta);
   resposta.emit('data', Buffer.from(CORPO_DO_GEO));
   resposta.emit('end');
 }

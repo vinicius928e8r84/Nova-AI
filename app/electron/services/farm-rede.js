@@ -74,8 +74,8 @@ function pedirAChecagem(ses, parsed) {
     };
     responderAoLoginDaRequisicao(req, parsed);
     req.on('response', (res) => {
-      res.on('data', () => {});
       concluir(resultadoDaChecagem(res.statusCode));
+      req.abort();
     });
     req.on('error', (err) => concluir({ ok: false, error: err.message || 'Connection failed' }));
     req.end();
