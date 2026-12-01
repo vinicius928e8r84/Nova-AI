@@ -13,7 +13,7 @@ Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com a variante só
 - **Marca, modelo, versão do iOS, `HostComputer`, horário local com fuso, subsegundos, tamanho 4032×3024, espaço de cor Display P3, orientação e `Flash` saem iguais** aos de uma foto real.
 - **A Câmera geomarca igual com a injeção**: os 14 campos de GPS que a foto real leva (latitude, longitude, altitude, velocidade, direção, direção de destino, erro horizontal, data) saem iguais com a injeção ligada. A localização vem do sistema, não da ponte. Em HEIC do iOS 16 **não há hora UTC do GPS** (só a data), então a conta "hora UTC mais fuso = hora local" não dá para fazer neste aparelho.
 - **O vídeo com a injeção mantém as chaves `com.apple.quicktime`** (marca, modelo, versão, data de criação com fuso, posição e precisão), mas **muda o resto**: 11 a 12 quadros por segundo (real: 30), etiquetas de cor `smpte170m/smpte432/bt709` (real: `bt709` nas três) e **perde a trilha de metadados por quadro** (3 trilhas de metadados viram 1).
-- **O som do vídeo entra** (ver pesquisa do som), no mesmo formato do real: AAC-LC, 44,1 kHz, mono.
+- **O som do vídeo entra** (ver pesquisa do som), no mesmo formato do real (AAC-LC, 44,1 kHz, mono), mas com taxa de bits de 9 a 16 kbps contra 89 a 95 kbps do real.
 - **A foto frontal com a injeção não foi salva** (um pedido e uma amostra de 4032×3024 entregue, nenhum arquivo) e o vídeo frontal saiu com 15 quadros em 0,67 s e 1,9 s de som. Causa não provada; uma pista: a amostra tem o tamanho fixo da traseira, e a saída frontal pede 3088×2320.
 
 ## Foto: com a injeção desligada e ligada
@@ -40,7 +40,8 @@ Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo n
 | Quadro | HEVC Main 1920×1080, rotação 90° | igual |
 | Quadros por segundo | 30,0 (traseira), 29,97 (frontal) | 11,2 (traseira), 11,7 (traseira 2x); frontal 15 quadros em 0,67 s |
 | Cor | `bt709`, `bt709`, `bt709`, faixa limitada | matriz `smpte170m`, primárias `smpte432` (P3), transferência `bt709` |
-| Som | AAC-LC, 44,1 kHz, mono, cerca de 90 kbps | igual |
+| Som | AAC-LC, 44,1 kHz, mono, 89 a 95 kbps | AAC-LC, 44,1 kHz, mono, 9 a 16 kbps (o som injetado é quase silêncio entre os tons) |
+| Taxa de bits do vídeo | 7,7 a 7,8 Mbps | 0,26 a 0,30 Mbps (imagem parada, poucos quadros) |
 | Chaves `com.apple.quicktime` | `make` Apple, `model` iPhone 8 Plus, `software` 16.7.16, `creationdate` com `-0300`, posição e precisão horizontal | iguais |
 | Trilhas de metadados (`mebx`) | 3, uma com um item por quadro | 1 (sem a de quadros) |
 
