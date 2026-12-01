@@ -28,19 +28,19 @@ function lerAparelhosDoAdb(saida) {
 function listarAparelhosAdb(adb) {
   if (!fs.existsSync(adb)) return Promise.resolve([]);
   return new Promise((resolve) => {
-    exec(`"${adb}" devices -l`, (erro, saida) => resolve(erro || !saida ? [] : lerAparelhosDoAdb(saida)));
+    exec(`"${adb}" devices -l`, { windowsHide: true }, (erro, saida) => resolve(erro || !saida ? [] : lerAparelhosDoAdb(saida)));
   });
 }
 
 function executarComando(comando) {
   return new Promise((resolve) => {
-    exec(comando, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
+    exec(comando, { windowsHide: true }, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
   });
 }
 
 function executarComandoComLimite(comando, timeout) {
   return new Promise((resolve) => {
-    exec(comando, { timeout }, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
+    exec(comando, { timeout, windowsHide: true }, (erro, saida, erroPadrao) => resolve({ erro, saida, erroPadrao }));
   });
 }
 

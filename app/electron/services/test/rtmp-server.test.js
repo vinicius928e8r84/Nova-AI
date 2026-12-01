@@ -44,7 +44,7 @@ function execFileFalso(registro, execucaoDoAdb) {
 }
 
 function montar({ plataforma = 'linux', caminhoDoFfmpeg = process.execPath, execucao, execucaoDoAdb } = {}) {
-  const registro = { spawn: [], exec: [], execFile: [], servidores: [], mensagens: [] };
+  const registro = { spawn: [], opcoesDoSpawn: [], exec: [], execFile: [], servidores: [], mensagens: [] };
   const processos = [];
   const NodeMediaServer = class {
     constructor(configuracao) {
@@ -57,7 +57,8 @@ function montar({ plataforma = 'linux', caminhoDoFfmpeg = process.execPath, exec
   };
   falsos['node-media-server'] = NodeMediaServer;
   falsos.child_process = {
-    spawn: (arquivo, argumentos) => {
+    spawn: (arquivo, argumentos, opcoes) => {
+      registro.opcoesDoSpawn.push(opcoes);
       const processo = ffmpegFalso(4321 + processos.length);
       processos.push(processo);
       registro.spawn.push([arquivo, argumentos]);
@@ -128,6 +129,11 @@ test('a transmissão abre o ffmpeg com os argumentos de sempre e leva o adb reve
   assert.deepEqual(registro.execFile, [[process.execPath, ['reverse', 'tcp:1935', 'tcp:11935'], { windowsHide: true }]]);
   assert.deepEqual(registro.mensagens, [['log', '[RTMP] Starting FFmpeg broadcaster stream to rtmp://127.0.0.1:11935/live/nova']]);
   assert.equal(processos.length, 1);
+}));
+
+test('o ffmpeg abre sem janela no Windows', () => comServico({ plataforma: 'win32' }, async ({ servico, registro }) => {
+  await servico.startBroadcast();
+  assert.deepEqual(registro.opcoesDoSpawn, [{ windowsHide: true }]);
 }));
 
 test('sem ffmpeg achado ou com o caminho inexistente a transmissão cai no ffmpeg do PATH', async () => {
