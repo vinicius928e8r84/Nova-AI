@@ -121,6 +121,7 @@ static NSDictionary *preencherListasEUltimosEstados(void) {
     g_photoRoute = [@[@"rota-a", @"rota-b"] mutableCopy];
     g_remoteQueuePortType = @"PortTypeFront";
     g_lastCommitError = @"erro de teste";
+    g_quedas = [@[@{@"tipo": @"falhou", @"motivo": @"motivo de teste", @"contextos": @1}] mutableCopy];
     return @{
         @"observedAppIDs": @[@"teste.observado"], @"allowedAppIDs": @[@"teste.permitido"],
         @"graphClasses": @[@"BWGraphDeTeste"], @"audioQueued": @3, @"audioSequence": @4294967299ULL,
@@ -128,6 +129,7 @@ static NSDictionary *preencherListasEUltimosEstados(void) {
         @"lastCoordinatorState": @{@"coordenador": @3}, @"lastGNRFrame": @{@"gnr": @4},
         @"photoRoute": @[@"rota-a", @"rota-b"], @"remoteQueuePortType": @"PortTypeFront",
         @"lastCommitError": @"erro de teste",
+        @"quedas": @[@{@"tipo": @"falhou", @"motivo": @"motivo de teste", @"contextos": @1}],
     };
 }
 
@@ -146,7 +148,7 @@ static void zerarEstadoDeTeste(void) {
     g_enabled = NO; g_faulted = NO; g_expires = 0; g_frameRate = 5;
     g_audioPackets = nil; g_audioSequence = 0; g_contexts = nil;
     g_lastPhotoStreamSettings = nil; g_lastTimeMachineFrame = nil; g_lastCoordinatorState = nil; g_lastGNRFrame = nil;
-    g_photoRoute = nil; g_remoteQueuePortType = nil; g_lastCommitError = nil;
+    g_photoRoute = nil; g_remoteQueuePortType = nil; g_lastCommitError = nil; g_quedas = nil;
 }
 
 static void conferirCadaChaveTemValor(NSDictionary *estado, NSArray<NSDictionary *> *gruposConferidos) {
@@ -186,7 +188,7 @@ static void padroesDoEstado(void) {
     NSDictionary *padroes = @{
         @"observedAppIDs": @[], @"allowedAppIDs": @[], @"graphClasses": @[], @"audioQueued": @0, @"audioSequence": @0,
         @"lastPhotoStreamSettings": @{}, @"lastTimeMachineFrame": @{}, @"lastCoordinatorState": @{}, @"lastGNRFrame": @{},
-        @"photoRoute": @[], @"remoteQueuePortType": @"", @"lastCommitError": @"", @"sessions": @[], @"contextCount": @0,
+        @"photoRoute": @[], @"remoteQueuePortType": @"", @"lastCommitError": @"", @"quedas": @[], @"sessions": @[], @"contextCount": @0,
         @"enabled": @NO, @"faulted": @NO, @"expiresAt": @0, @"targetFPS": @5,
     };
     conferirValores(@"padrões sem nada preenchido", estadoGravadoPelaPonte(), padroes);
