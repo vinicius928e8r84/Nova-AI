@@ -14,6 +14,7 @@ IPHONE = CONTROLE / 'iphone'
 LOCALIZACAO = CONTROLE / 'localizacao-pela-proxy'
 SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
+SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
 
 
 class Falha(Exception):
@@ -103,6 +104,14 @@ ETAPAS = (
         '},[l]);const fe=async()=>{wI(!0),Gl("")',
         'onStatus:e=>G("virtual-cam:status",e),streamChunk:e=>{}',
     ), no_lugar(SEM_CANAL / 'remover.py')),
+    Etapa('sem-mensageria-e-acesso-remoto', (), (
+        'cz=[{name:"send_noti',
+        '}),EI});try{lI();let wI="";if',
+        'x(Km,{size:11}),WI==="licens',
+        '"Registros"})]})]}),G==="cha',
+        'serModalOpen:FI,isVirtualCam',
+        'ose:()=>B(!1)}),g&&b.jsx(gQ,',
+    ), no_lugar(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

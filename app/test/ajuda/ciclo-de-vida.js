@@ -113,9 +113,6 @@ function servicosFalsos(estado) {
     './services/nova-studio-controller': classe('estudio'),
     './services/physicalMobileService': classe('celular-fisico'),
     './services/live-cam-bridge': classe('ponte-da-camera', ['stopServer']),
-    './services/whatsapp-manager': classe('whatsapp', ['initialize', 'updateMainWindow', 'shutdown']),
-    './services/telegram-manager': classe('telegram', ['autoConnect', 'updateMainWindow', 'stopConnectionCheck']),
-    './services/remote-access': classe('acesso-remoto', ['setDesktopCallback', 'start', 'stop']),
     './services/browserFarmService': classe('farm', ['loadProfiles', 'registerIPC']),
     './services/ios-bridge': { PORT: 4321, start: evento('ios-bridge.start'), stop: evento('ios-bridge.stop') },
     './services/cam-live-service': {
@@ -185,15 +182,11 @@ function propriedadesDoApp() {
   };
 }
 
-function prepararArquivos({ semIcone, whatsapp }) {
+function prepararArquivos({ semIcone }) {
   return (raiz) => {
     if (!semIcone) {
       fs.mkdirSync(path.join(raiz, 'public'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'public', ICONE_EMPACOTADO), 'icone');
-    }
-    if (whatsapp) {
-      fs.mkdirSync(path.join(raiz, 'userData'), { recursive: true });
-      fs.writeFileSync(path.join(raiz, 'userData', 'whatsapp_settings.json'), typeof whatsapp === 'string' ? whatsapp : JSON.stringify(whatsapp));
     }
   };
 }
@@ -222,7 +215,7 @@ function capturarConsole(t, estado) {
 }
 
 function carregarCompleto(t, opcoes = {}) {
-  const { plataforma = 'darwin', ambiente = {}, modulos = {}, electron = {}, semIcone = false, whatsapp = null, falhas = {}, iosDisponivel = true, instanciaUnica = true } = opcoes;
+  const { plataforma = 'darwin', ambiente = {}, modulos = {}, electron = {}, semIcone = false, falhas = {}, iosDisponivel = true, instanciaUnica = true } = opcoes;
   const estado = { ...novoEstado(), falhas, iosDisponivel };
   comAmbiente(t, ambiente);
   capturarConsole(t, estado);
@@ -230,7 +223,7 @@ function carregarCompleto(t, opcoes = {}) {
   const main = comPlataforma(plataforma, () => carregarMain({
     arranqueCompleto: true,
     instanciaUnica,
-    preparar: prepararArquivos({ semIcone, whatsapp }),
+    preparar: prepararArquivos({ semIcone }),
     modulos: { ...servicosFalsos(estado), ...modulos },
     electron: { ...electronFalso(estado), ...electron },
     propriedadesDoApp: propriedadesDoApp(),

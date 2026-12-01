@@ -3,7 +3,6 @@
 const { avisarSeFalhar, copiaDaLinha, copiarParaANuvem, copiarUltimoMovimento, sincronizar, trazerDaNuvem } = require('./inventory-nuvem');
 
 const FORMAS_DE_FIADO = new Set(['Credit', 'Udhaar']);
-const SEPARADOR_DO_RECIBO = '----------------------------------------------';
 
 const PUXAR_VENDAS = {
     consulta: supabase => supabase.from('transactions').select('*'),
@@ -202,9 +201,6 @@ async function fecharVenda(gerente, { items, paymentMethod, discount, customerId
         const transaction = gerente.db.transaction(() => registrarVenda(gerente.db, venda));
         const invoiceId = transaction();
         if (gerente.supabase) espelharVenda(gerente, invoiceId, venda);
-        for (const item of items) {
-            gerente.checkLowStockAlert(item.productId);
-        }
         gerente.agendarBackup();
         return { success: true, invoiceId };
     });
@@ -253,47 +249,6 @@ async function lancarDespesa(gerente, { amount, category, notes }) {
                 notes
             }), '[Inventory Sync] Expense sync failed:');
         }
-        return { success: true };
-    });
-}
-
-function contatoNoWhatsApp(customerPhone) {
-    let targetPhone = String(customerPhone).trim().replace(/\D/g, '');
-    if (targetPhone.startsWith('0')) {
-        targetPhone = '92' + targetPhone.substring(1);
-    }
-    return targetPhone + '@c.us';
-}
-
-function textoDoRecibo(shopName, { invoiceId, items, total, discount, paymentMethod }) {
-    let itemsList = '';
-    for (const item of items) {
-        itemsList += `• *${item.name}* (x${item.quantity}) — Rs. ${(item.price * item.quantity).toFixed(2)}\n`;
-    }
-    return `🧾 *RECEIPT: ${shopName.toUpperCase()}*\n` +
-        `${SEPARADOR_DO_RECIBO}\n` +
-        `*Invoice ID:* #${invoiceId}\n` +
-        `*Date:* ${new Date().toLocaleString()}\n` +
-        `*Payment:* ${paymentMethod}\n` +
-        `${SEPARADOR_DO_RECIBO}\n` +
-        `*Items:* \n${itemsList}` +
-        `${SEPARADOR_DO_RECIBO}\n` +
-        (discount > 0 ? `*Discount:* Rs. ${discount.toFixed(2)}\n` : '') +
-        `*Grand Total:* *Rs. ${total.toFixed(2)}*\n` +
-        `${SEPARADOR_DO_RECIBO}\n` +
-        `*Shukriya! Hamari shop par aane ke liye.* 🙏\n` +
-        `Nova Desktop Assistant`;
-}
-
-async function enviarRecibo(gerente, { invoiceId, items, total, discount, paymentMethod, customerPhone }) {
-    return gerente.tentarAssincrono(async () => {
-        const wm = gerente.whatsapp();
-        if (!wm) return { success: false, error: 'WhatsApp client is not running or connected' };
-        const profile = gerente.db.prepare('SELECT name FROM shop_profile LIMIT 1').get();
-        const shopName = profile ? profile.name : 'Nova Store';
-        const targetJid = contatoNoWhatsApp(customerPhone);
-        const msg = textoDoRecibo(shopName, { invoiceId, items, total, discount, paymentMethod });
-        await wm.sendReply(targetJid, msg, true);
         return { success: true };
     });
 }
@@ -396,7 +351,6 @@ module.exports = {
     obterMovimentos,
     obterLancamentos,
     lancarDespesa,
-    enviarRecibo,
     obterClientesDoKhata,
     adicionarClienteDoKhata,
     lancarNoKhata,

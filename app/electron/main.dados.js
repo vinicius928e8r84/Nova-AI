@@ -11,8 +11,6 @@ const MODELO_DO_PAINEL = 'gemini-3.8-flash';
 const CIDADE_PADRAO_DO_PAINEL = 'Pakistan';
 const GRAVACOES_ENTRE_ANALISES_DO_PERFIL = 10;
 const MENSAGENS_PADRAO_DO_RESUMO = 5;
-const LETRAS_DO_TITULO_DA_NOTA = 40;
-const LETRAS_DO_AVISO_DA_NOTA = 50;
 
 const lerJson = (arquivo) => JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const listaVazia = () => [];
@@ -153,45 +151,6 @@ async function sincronizarContextoDoUsuario(evento, chats) {
   }
 }
 
-function notasSalvas(arquivo) {
-  if (!fs.existsSync(arquivo)) return [];
-  try {
-    return lerJson(arquivo);
-  } catch (erro) {
-    return [];
-  }
-}
-
-function tituloDaNota(texto) {
-  return texto.length > LETRAS_DO_TITULO_DA_NOTA ? texto.substring(0, LETRAS_DO_TITULO_DA_NOTA) + '...' : texto;
-}
-
-function montarNotaRapida(texto, timestamp) {
-  return {
-    id: `qn_${Date.now()}`,
-    title: tituloDaNota(texto),
-    content: texto,
-    timestamp: timestamp || Date.now(),
-    createdAt: new Date().toISOString(),
-    source: 'whatsapp',
-  };
-}
-
-async function guardarNotaRapida(evento, { text, timestamp }) {
-  try {
-    const arquivo = getNotesPath();
-    const notas = notasSalvas(arquivo);
-    const nota = montarNotaRapida(text, timestamp);
-    notas.unshift(nota);
-    fs.writeFileSync(arquivo, JSON.stringify(notas, null, 2));
-    console.info('[Main] Quick note saved via WhatsApp:', text.substring(0, LETRAS_DO_AVISO_DA_NOTA));
-    return { success: true, note: nota };
-  } catch (erro) {
-    console.error('[Main] save-quick-note error:', erro);
-    return { success: false, error: erro.message };
-  }
-}
-
 async function guardarInsight(evento, { content, category }) {
   try {
     const arquivo = getMemoryPath();
@@ -256,7 +215,6 @@ function registrarContatosNotasETarefas() {
   ipcMain.handle('save-contacts', gravarContatos);
   ipcMain.handle('load-notes', lerNotas);
   ipcMain.handle('save-notes', gravarNotas);
-  ipcMain.handle('save-quick-note', guardarNotaRapida);
   ipcMain.handle('load-tasks', lerTarefas);
   ipcMain.handle('save-tasks', gravarTarefas);
 }
