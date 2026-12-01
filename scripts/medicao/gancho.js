@@ -22,7 +22,7 @@ const LEITURA_DA_PAGINA = `(() => {
 })()`;
 
 const estado = { finalizado: false, preparado: false };
-const raizDoApp = path.resolve(process.env.NOVA_MEDICAO_APP);
+const raizDoApp = fs.realpathSync(path.resolve(process.env.NOVA_MEDICAO_APP));
 const relogio = criarRelogio();
 const marcas = criarMarcas(relogio.agora);
 const medidor = criarMedidorDeRequires({ Module, raiz: raizDoApp, agora: relogio.agora });
@@ -38,7 +38,7 @@ function redirecionarPastas(app, pasta) {
 function gravar(concluida) {
   if (estado.finalizado) return;
   estado.finalizado = concluida;
-  const resultado = { concluida, instantes: marcas.instantes(), ...medidor.resultado() };
+  const resultado = { concluida, eletron: process.versions.electron, instantes: marcas.instantes(), ...medidor.resultado() };
   fs.writeFileSync(process.env.NOVA_MEDICAO_SAIDA, JSON.stringify(resultado));
 }
 

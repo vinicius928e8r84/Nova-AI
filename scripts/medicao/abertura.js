@@ -20,22 +20,14 @@ function lerTexto(comando, argumentos, pasta) {
   }
 }
 
-function versaoDoEletron(app) {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(app, 'node_modules', 'electron', 'package.json'), 'utf8')).version;
-  } catch (erro) {
-    return SEM_INFORMACAO;
-  }
-}
-
 function caminhoDoEletron(opcoes) {
   return opcoes.eletron || require(path.join(opcoes.app, 'node_modules', 'electron'));
 }
 
-function descricaoDaMedicao(opcoes) {
+function descricaoDaMedicao(opcoes, rodadas) {
   const commit = lerTexto('git', ['rev-parse', '--short', 'HEAD'], RAIZ_DO_REPO);
   const sistema = `${process.platform} ${process.arch}`;
-  return `${sistema}, Electron ${versaoDoEletron(opcoes.app)}, commit ${commit}, ${opcoes.rodadas} rodadas depois de ${opcoes.aquecimento} de aquecimento, pasta de dados temporária, medianas em milissegundos.`;
+  return `${sistema}, Electron ${rodadas[0].eletron || SEM_INFORMACAO}, commit ${commit}, ${opcoes.rodadas} rodadas depois de ${opcoes.aquecimento} de aquecimento, pasta de dados temporária, medianas em milissegundos.`;
 }
 
 async function medir(opcoes) {
@@ -59,8 +51,8 @@ async function principal(argv) {
   const opcoes = lerArgumentos(argv);
   const rodadas = await medir(opcoes);
   const resumo = resumirRodadas(rodadas);
-  if (opcoes.saida) fs.writeFileSync(opcoes.saida, JSON.stringify({ descricao: descricaoDaMedicao(opcoes), resumo, rodadas }, null, 2));
-  process.stdout.write(`${relatorio({ titulo: `Abertura do Nova${opcoes.rotulo ? `: ${opcoes.rotulo}` : ''}`, descricao: descricaoDaMedicao(opcoes), resumo })}\n`);
+  if (opcoes.saida) fs.writeFileSync(opcoes.saida, JSON.stringify({ descricao: descricaoDaMedicao(opcoes, rodadas), resumo, rodadas }, null, 2));
+  process.stdout.write(`${relatorio({ titulo: `Abertura do Nova${opcoes.rotulo ? `: ${opcoes.rotulo}` : ''}`, descricao: descricaoDaMedicao(opcoes, rodadas), resumo })}\n`);
 }
 
 if (require.main === module) {
