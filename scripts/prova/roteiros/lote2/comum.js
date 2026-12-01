@@ -12,6 +12,7 @@ const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstalle
 const ESTADOS = { passou: 'PASSOU', falhou: 'FALHOU', naoDeu: 'NÃO DEU', achado: 'ACHADO' };
 const PRAZO_DO_ELETRON_EM_MS = 240000;
 const TENTATIVAS_DO_ANDROID = 20;
+const PRAZO_DA_INSTALACAO_EM_MS = 240000;
 const resultados = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
@@ -55,7 +56,15 @@ function copiarChaveDoIphone(dados) {
   executar('icacls', [destino, '/inheritance:r', '/grant:r', `${os.userInfo().username}:F`]);
 }
 
+function garantirOsModulosDoIphone() {
+  const pasta = path.join(SERVICOS, 'iphone-setup');
+  if (fs.existsSync(path.join(pasta, 'node_modules', 'ssh2'))) return;
+  const npm = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  executar(process.execPath, [npm, 'ci', '--omit=dev', '--ignore-scripts', '--prefix', pasta], PRAZO_DA_INSTALACAO_EM_MS);
+}
+
 function prepararOAmbiente(prefixo, { iphone = false } = {}) {
+  garantirOsModulosDoIphone();
   const pasta = fs.mkdtempSync(path.join(criarPasta(os.tmpdir(), 'nova-lote2'), `${prefixo}-`));
   const dados = criarPasta(pasta, 'dados');
   process.env.NOVA_USER_DATA = dados;
@@ -90,6 +99,7 @@ function gerarVideo(pasta) {
 }
 
 function abrirOEletron(condutor, pasta, extras) {
+  garantirOsModulosDoIphone();
   const eletron = require(path.join(RAIZ, 'app', 'node_modules', 'electron'));
   const env = { ...process.env, NOVA_SMOKE_TEST: '1', NOVA_SMOKE_DIR: path.join(pasta, 'dados'), NOVA_LOTE_RAIZ: RAIZ, ...extras };
   delete env.ELECTRON_RUN_AS_NODE;
