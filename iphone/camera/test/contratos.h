@@ -101,9 +101,9 @@ static void contratoDoEstado(NSString *versao) {
         "timestamp hooksReady enabled faulted expiresAt sessions redirected suppressedStarts emittedVideo emittedStill "
         "fetchFailures graphStarts graphStartFailures graphStops contextLimitHits contextCount graphClasses startHookDispatchMisses "
         "graphCommits graphCommitFailures connectionsResumed remoteQueueRenders remoteQueuePortRemaps remoteQueueRenderFailures "
-        "remoteQueuePortType graphStopsSkipped lastCommitError faultedGraphs faultsCleared";
+        "remoteQueuePortType graphStopsSkipped lastCommitError faultedGraphs faultsCleared graphsReleased forgottenGraphRenders";
     NSSet *esperadas = [NSSet setWithArray:[chaves componentsSeparatedByString:@" "]];
-    conferir(@"estado: grava JSON com as 74 chaves", [caminhoGravado isEqual:@"/var/tmp/obs-graph-bridge-status.json"] && estado.count == 74 && [[NSSet setWithArray:estado.allKeys] isEqualToSet:esperadas], YES);
+    conferir(@"estado: grava JSON com as 76 chaves", [caminhoGravado isEqual:@"/var/tmp/obs-graph-bridge-status.json"] && estado.count == 76 && [[NSSet setWithArray:estado.allKeys] isEqualToSet:esperadas], YES);
     conferir(@"estado: versão emitida igual à do pacote", versao.length > 0 && [estado[@"version"] isEqual:versao], YES);
 }
 
