@@ -4,7 +4,7 @@ Pesquisa do ticket "Pesquisa: o que a foto e o vídeo carregam com a injeção l
 
 Medido em 01/12/2026 no iPhone 8 Plus de prova (iOS 16.7.16), com a variante só de leitura do pacote de teste (`0.1-41+medicao1`) e a injeção do Nova ligada por um serviço de teste que mandava uma imagem fixa de 720×1280 e som. Os arquivos foram tirados do aparelho e abertos no Mac com o leitor de imagens do sistema (ImageIO), com um leitor de EXIF de 40 linhas e com `ffprobe`. Valores de localização não foram copiados.
 
-**Ainda não medido (o aparelho caiu do USB antes): o GPS simulado pelo Nova, a leitura de `isSimulatedBySoftware`, Safari/Instagram/TikTok/WhatsApp, e a foto e o vídeo na frontal com a injeção ligada.** TikTok e WhatsApp não estão instalados.
+**Não medido: a leitura de `isSimulatedBySoftware` (exige instalar um app de prova), a mídia que sai do Safari, Instagram, TikTok e WhatsApp, e a foto e o vídeo na frontal com a injeção ligada (falharam).** TikTok e WhatsApp não estão instalados. O GPS simulado pelo Nova foi medido (seção própria), com a mesma ferramenta que o Nova usa.
 
 ## Resposta curta
 
@@ -45,6 +45,23 @@ Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo n
 | Chaves `com.apple.quicktime` | `make` Apple, `model` iPhone 8 Plus, `software` 16.7.16, `creationdate` com `-0300`, posição e precisão horizontal | iguais |
 | Trilhas de metadados (`mebx`) | 3, uma com um item por quadro | 1 (sem a de quadros) |
 
+## Com o GPS simulado pelo Nova
+
+Ponto simulado com `idevicesetlocation` (o serviço do Xcode, o mesmo comando do Nova), uma foto traseira com a injeção desligada e outra com ela ligada.
+
+| Item | Resultado |
+|---|---|
+| A Câmera geomarca | sim, nas duas fotos |
+| Campos `GPS*` | 12 (a foto com o GPS real tinha 14): latitude, longitude e refs, erro horizontal 5, velocidade 0, direção e direção de destino (da bússola real), data. **Sem altitude** (e sem a ref) |
+| Hora UTC do GPS | ausente, como na foto real |
+| Fuso do aparelho | **mudou sozinho para o fuso do ponto simulado** (Europe/Lisbon) em segundos, pelo ajuste automático de fuso do iOS, sem o ajudante `nova-locale` |
+| Horário da foto | `DateTimeOriginal` na hora local do ponto e `OffsetTime*` = `Z` (UTC no inverno de Lisboa), com a injeção desligada e ligada. O ImageIO não mostra o `Z`; o leitor de EXIF mostra |
+| Safari, `getCurrentPosition` | precisão 5 m; altitude, precisão de altitude, rumo e velocidade nulos |
+| Depois de `idevicesetlocation reset` (o que o Nova faz) | a foto seguinte saiu **sem GPS**; o fuso **ficou** no do ponto simulado (continuou Lisboa por pelo menos 4 minutos, até eu refazer o link) e o widget do Clima também. Foi preciso refazer o link do fuso à mão |
+
+- Com o ajuste automático ligado, a coerência de horário com o ponto simulado vem de graça; o que o Nova não faz é **voltar o fuso** depois do `reset`.
+- A localização simulada sai com cara própria: sem altitude na foto; no Safari, também sem rumo e sem velocidade; erro fixo de 5 m. Um site ou app pode usar isso para desconfiar, além da `isSimulatedBySoftware`. A leitura do Safari com o GPS real não foi feita, então a comparação do que o site vê fica em aberto.
+
 ## O que a amostra carrega
 
 | | Amostra real (traseira, prévia) | Amostra injetada |
@@ -55,8 +72,7 @@ Traseira, modo Foto, 1x e 2x (arquivos HEIC). Contagem de chaves de cada grupo n
 
 ## O que ficou sem medir
 
-- **GPS simulado pelo Nova**: se a Câmera geomarca com a localização do Xcode, quais campos saem e se o fuso bate. Precisa da imagem de desenvolvedor montada e de nova sessão no aparelho.
-- **`isSimulatedBySoftware`**: exige um app de prova pequeno; a regra do mapa é não instalar nada além do pacote de teste, então não foi feito.
+- **`isSimulatedBySoftware`**: ver acima; exige um app de prova pequeno; a regra do mapa é não instalar nada além do pacote de teste, então não foi feito.
 - Mídia que sai do Safari (`<input capture>` e câmera pedida por site), Instagram, TikTok e WhatsApp.
 - Foto e vídeo frontal com a injeção ligada (falharam), foto da teleobjetiva real e vídeo em câmera lenta.
 
