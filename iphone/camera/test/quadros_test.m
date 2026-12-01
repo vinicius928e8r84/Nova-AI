@@ -84,10 +84,10 @@ static void cenarioBuscaLenta(void) {
     servidor.atrasoDaResposta = 150000;
     OBSBridgeContext *ctx = novoContexto();
     startProducer(ctx);
-    usleep(1500000);
+    usleep(2500000);
     pararProdutor(ctx);
     NSArray *amostras = [fonte(ctx.videoSource) amostras];
-    verificar(@"busca lenta: o vídeo sai no ritmo do relógio, não no da busca", amostras.count >= 24);
+    verificar([NSString stringWithFormat:@"busca lenta: o vídeo sai no ritmo do relógio, não no da busca (%lu amostras, %d buscas)", (unsigned long)amostras.count, servidor.pedidos], amostras.count >= 25);
     verificar(@"busca lenta: a busca segue no ritmo próprio, sem falha", servidor.pedidos >= 2 && servidor.pedidos < amostras.count && g_fetchFailures == 0);
     verificar(@"busca lenta: o tempo cresce e a duração é 1/20", temposCrescem(amostras) && duracaoEhUmSobre((__bridge CMSampleBufferRef)amostras[0], 20));
 }

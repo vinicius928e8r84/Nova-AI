@@ -28,7 +28,7 @@ clang -fobjc-arc -Wno-unused-function $DEFINE -I "$D/falso" -I "$P" -I "$T" $QUA
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ganchos_test" "$D/ganchos_test.m" "$P/Controle.m" "$P/Estado.m" $OUTRAS
 "$T/ganchos_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
-clang -fsanitize=address -g -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_asan" "$D/ciclo_do_grafo_test.m" $FONTES; ASAN_OPTIONS=detect_leaks=0 "$T/ciclo_asan" 2>&1 | grep -v "^ok" | head -60 || true; "$T/ciclo_do_grafo_test"
+clang -fsanitize=address -g -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_asan" "$D/ciclo_do_grafo_test.m" $FONTES; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do ASAN_OPTIONS=detect_leaks=0 "$T/ciclo_asan" > "$T/asan.txt" 2>&1 || { grep -v "^ok" "$T/asan.txt" | head -60; break; }; done; "$T/ciclo_do_grafo_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_test" "$D/foto_test.m" $OUTRAS
 "$T/foto_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" -I "$T" $QUADROS -o "$T/foto_saida_test" "$D/foto_saida_test.m" $OUTRAS
