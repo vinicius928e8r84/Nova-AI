@@ -295,8 +295,8 @@ test('preview-voice gera a voz com o edge-tts, le a legenda, toca com o ffplay e
   const { raiz } = cenario.main;
   assert.deepStrictEqual(resposta, { success: true });
   assert.deepStrictEqual(cenario.diario.comandos, [
-    `edge-tts(${process.platform},python-teste) --file "${raiz}/nova_prev_txt_${AGORA}.txt" --write-media "${raiz}/nova_prev_${AGORA}.mp3" --write-subtitles "${raiz}/nova_prev_${AGORA}.vtt" --voice en-US-ChristopherNeural`,
-    `ffplay -nodisp -autoexit -loglevel quiet "${raiz}/nova_prev_${AGORA}.mp3"`,
+    `edge-tts(${process.platform},python-teste) --file "${path.join(raiz, `nova_prev_txt_${AGORA}.txt`)}" --write-media "${path.join(raiz, `nova_prev_${AGORA}.mp3`)}" --write-subtitles "${path.join(raiz, `nova_prev_${AGORA}.vtt`)}" --voice en-US-ChristopherNeural`,
+    `ffplay -nodisp -autoexit -loglevel quiet "${path.join(raiz, `nova_prev_${AGORA}.mp3`)}"`,
   ]);
   assert.strictEqual(cenario.diario.textoLido, '﻿Ola mundo');
   assert.deepStrictEqual(cenario.diario.mensagens, [

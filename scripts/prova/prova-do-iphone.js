@@ -1,7 +1,7 @@
 'use strict';
 
 const PACOTES = require('./pacotes-do-iphone.json');
-const { DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
+const { CONFERIR_O_PACOTE, DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
 
 const TENTATIVAS_DO_RESPRING = 20;
 const ESPERA_DO_RESPRING = 3000;
@@ -52,6 +52,12 @@ async function versaoInstalada(aparelho, nome) {
   return resposta.saida.trim();
 }
 
+async function buildInstalado(aparelho, nome, remoto) {
+  const conferencia = ['sh', '-c', CONFERIR_O_PACOTE, 'sh', PACOTES[nome].pacote, remoto, `${remoto}.conferencia`];
+  const resposta = await exigir(`conferir os arquivos de ${nome} contra o deb`, await aparelho.ssh(conferencia, { sudo: true }));
+  return resposta.saida.trim().slice(0, 12);
+}
+
 async function instalar(contexto, nome, deb) {
   const { aparelho } = contexto;
   const remoto = `${aparelho.pasta}/${nome}-${deb.rotulo}.deb`;
@@ -60,7 +66,7 @@ async function instalar(contexto, nome, deb) {
   await exigir(`instalar ${nome} (${deb.rotulo})`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', '-i', remoto], { sudo: true }));
   const instalada = await versaoInstalada(aparelho, nome);
   if (!doDeb || doDeb !== instalada) throw new Error(`${nome} (${deb.rotulo}): o deb é da versão "${doDeb}" e o aparelho ficou com "${instalada}"`);
-  return instalada;
+  return { versao: instalada, build: await buildInstalado(aparelho, nome, remoto) };
 }
 
 async function devolverAConfiguracao(aparelho, nome) {
@@ -99,9 +105,9 @@ function diferencas(main, head) {
 }
 
 async function rodada(contexto, nome, deb) {
-  const versao = await instalar(contexto, nome, deb);
+  const instalado = await instalar(contexto, nome, deb);
   await devolverAConfiguracao(contexto.aparelho, nome);
-  return { versao, respostas: await rodarComandos(contexto.aparelho, nome) };
+  return { ...instalado, respostas: await rodarComandos(contexto.aparelho, nome) };
 }
 
 async function compararComAMain(contexto, nome) {
@@ -110,8 +116,9 @@ async function compararComAMain(contexto, nome) {
   const main = await rodada(contexto, nome, deDe('main'));
   const head = await rodada(contexto, nome, deDe('head'));
   const achadas = diferencas(main.respostas, head.respostas);
-  const texto = rodado => `versão ${rodado.versao}\n${rodado.respostas.map(r => `$ ${r.comando} -> ${r.codigo}\n${r.saida}\n${r.erro}`).join('\n')}`;
-  const iguais = `${main.respostas.length} comandos iguais à main; instalou ${head.versao} no lugar da ${main.versao}`;
+  const pacoteDe = rodado => `${rodado.versao} (build ${rodado.build})`;
+  const texto = rodado => `versão ${pacoteDe(rodado)}\n${rodado.respostas.map(r => `$ ${r.comando} -> ${r.codigo}\n${r.saida}\n${r.erro}`).join('\n')}`;
+  const iguais = `${main.respostas.length} comandos iguais à main; instalou ${pacoteDe(head)} no lugar da ${pacoteDe(main)}`;
   return item(`iPhone ${nome}: o pacote do head instala e os comandos respondem igual à main`, achadas.length ? 'falhou' : 'passou', achadas.length ? achadas.join('; ') : iguais, { main: texto(main), head: texto(head) });
 }
 
@@ -159,7 +166,7 @@ async function provarOsPacotes(contexto, nomes) {
   return itens;
 }
 
-async function provarOIphone(contexto, nomes) {
+async function instalarOHead(contexto, nomes) {
   const guardados = [];
   const itens = [];
   try {
@@ -168,6 +175,11 @@ async function provarOIphone(contexto, nomes) {
   } catch (erro) {
     itens.push(item('iPhone: a prova parou antes do fim', 'falhou', erro.message));
   }
+  return { itens, guardados };
+}
+
+async function devolverOAparelho(contexto, guardados) {
+  const itens = [];
   for (const guardado of guardados) itens.push(await devolver(contexto, guardado));
   return itens;
 }
@@ -176,4 +188,4 @@ async function limparOAparelho(aparelho) {
   await aparelho.ssh(['rm', '-rf', aparelho.pasta], { sudo: true });
 }
 
-module.exports = { diferencas, limparOAparelho, pacotesTocados, preverificar, provarOIphone };
+module.exports = { devolverOAparelho, diferencas, instalarOHead, limparOAparelho, pacotesTocados, preverificar };
