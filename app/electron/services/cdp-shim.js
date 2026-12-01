@@ -93,6 +93,8 @@ function caminhoDoPedido(url) {
     }
 }
 
+const semBarraFinal = (pathname) => (pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname);
+
 const ehPedidoDeDescoberta = (req, pathname) => req.method === 'GET' && ALLOWED_PATHS.has(pathname);
 
 async function handleRequest(req, res) {
@@ -100,8 +102,9 @@ async function handleRequest(req, res) {
         return sendJsonError(res, 403, 'Forbidden');
     }
 
-    const pathname = caminhoDoPedido(req.url);
-    if (pathname === null) return sendJsonError(res, 400, 'Bad request');
+    const caminho = caminhoDoPedido(req.url);
+    if (caminho === null) return sendJsonError(res, 400, 'Bad request');
+    const pathname = semBarraFinal(caminho);
 
     if (!ehPedidoDeDescoberta(req, pathname)) {
         return sendJsonError(res, 404, 'Not found');

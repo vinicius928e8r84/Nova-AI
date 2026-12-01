@@ -10,7 +10,7 @@ const AJUDA = `uso: node scripts/prova/lote.js <mac|windows> [opções]
   --pr <número>        prova só esta PR (pode repetir)
   --publicar           grava a prova no corpo da PR (sem isto é um ensaio: roda tudo e não publica)
   --sem-iphone         não mexe no aparelho: os itens do iPhone ficam como não rodados e a cobertura sai parcial
-  --refazer            roda de novo mesmo quando esta plataforma já passou neste head
+  --refazer            roda de novo mesmo quando esta plataforma já passou neste head; prova escrita à mão não vale, e a PR de --pr entra sempre
   --repo <dono/repo>   repositório (padrão: o remoto origin)
   --senha-iphone <arq> arquivo com a senha do sudo do iPhone (padrão: ~/.config/iphone-sudo no mac, ~/.config/iphone8-sudo no windows)
 

@@ -11,13 +11,14 @@ const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaqu
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [] }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0 }) {
+  let aberturasDaMain = 0;
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
   const maquina = criarMaquinaFalsa({
     commitDe: pasta => cabecas[numeroDoCaminho(pasta)] || sha('0'),
     roteiroDe: pasta => roteiros[numeroDoCaminho(pasta)] || '',
-    appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)),
+    appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)) || (opcoes.cwd.endsWith('/main/app') && aberturasDaMain++ < aberturasDaMainQueFalham),
     existe: caminho => !(caminho.includes('/main/') && ausentesNaMain.some(ausente => caminho.endsWith(ausente))),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
   });
@@ -189,4 +190,24 @@ test('item do roteiro cujo arquivo existe na main e no head roda nos dois', asyn
   await executarOLote(opcoesDoMac(), dependencias);
   assert.equal(rodadasDoItem(maquina, '/pr-12').length, 1);
   assert.equal(rodadasDoItem(maquina, '/main').length, 1);
+});
+
+const aberturasDaMain = maquina => maquina.chamadas.filter(chamada => chamada.argv[1] === 'node_modules/electron/cli.js' && chamada.opcoes.cwd.endsWith('/main/app'));
+
+test('a abertura da main que não carrega é repetida uma vez, em outra pasta de dados, e a segunda vale', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], aberturasDaMainQueFalham: 1 });
+  const { linhas } = await executarOLote(opcoesDoMac({ publicar: false }), dependencias);
+  const aberturas = aberturasDaMain(maquina);
+  assert.equal(aberturas.length, 2);
+  assert.notEqual(aberturas[0].opcoes.env.NOVA_SMOKE_DIR, aberturas[1].opcoes.env.NOVA_SMOKE_DIR);
+  assert.doesNotMatch(linhas[0].faltou.join(' '), /o app não carregou|menu da main/);
+});
+
+test('a abertura da main que carrega de primeira não é repetida, e a que falha duas vezes para na segunda', async () => {
+  const boa = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)] });
+  await executarOLote(opcoesDoMac({ publicar: false }), boa.dependencias);
+  assert.equal(aberturasDaMain(boa.maquina).length, 1);
+  const ruim = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], aberturasDaMainQueFalham: 5 });
+  await executarOLote(opcoesDoMac({ publicar: false }), ruim.dependencias);
+  assert.equal(aberturasDaMain(ruim.maquina).length, 2);
 });
