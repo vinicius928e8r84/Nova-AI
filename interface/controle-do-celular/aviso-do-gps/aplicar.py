@@ -5,14 +5,17 @@ import sys
 PARAR_COM_AVISO = (
     'pPararComAviso=async()=>{if(!(!W||!SI))try{'
     'const pR=await SI.invoke("spoofer:stop-gps",{deviceId:W}).catch(()=>({}));'
-    'await SI.invoke("spoofer:revert-locale",{deviceId:W}).catch(()=>{});'
     'const pAv=pR&&pR.avisoFuso;'
-    'M("idle"),kI("GPS, fuso e idioma restaurados."+(pAv?` ⚠ ${pAv}`:"")),VI(pAv?"error":"idle")'
+    'M("idle"),kI("GPS e fuso restaurados."+(pAv?` ⚠ ${pAv}`:"")),VI(pAv?"error":"idle")'
     '}catch(eI){kI(`Error: ${eI.message}`)}},'
 )
 INICIO_DO_PARAR = 'Ul=async()=>{if(!(!W||!SI))try{await SI.invoke("spoofer:stop-gps"'
 
 SUBSTITUICOES = (
+    (
+        'SI.invoke("spoofer:set-location",{deviceId:W,latitude:pG.lat,longitude:pG.lon})',
+        'SI.invoke("spoofer:set-location",{deviceId:W,latitude:pG.lat,longitude:pG.lon,countryCode:pG.countryCode})',
+    ),
     (
         '`✓ GPS em ${pG.city} / ${pG.country} (IP ${pG.ip})`+pLT),VI("success"))',
         '`✓ GPS em ${pG.city} / ${pG.country} (IP ${pG.ip})`+pLT+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',

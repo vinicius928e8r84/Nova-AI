@@ -305,7 +305,7 @@ test('setSpoofLocation no Android: o erro do adb volta em texto e o iPhone vai p
   assert.deepStrictEqual(servico.arquivosEnviados, []);
   const iphone = servicoDoAndroid();
   iphone.iosSetLocation = async (...argumentos) => ({ success: true, via: 'ios', argumentos });
-  assert.deepStrictEqual(await iphone.setSpoofLocation(ID_DO_IPHONE, 1, 2), { success: true, via: 'ios', argumentos: [ID_DO_IPHONE, 1, 2] });
+  assert.deepStrictEqual(await iphone.setSpoofLocation(ID_DO_IPHONE, 1, 2), { success: true, via: 'ios', argumentos: [ID_DO_IPHONE, 1, 2, undefined] });
   assert.deepStrictEqual(iphone.comandosNoAparelho, []);
 });
 

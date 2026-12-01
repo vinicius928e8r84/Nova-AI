@@ -12,22 +12,23 @@ const OUTRO_IPHONE = 'ios-00008120-FFFF';
 const IDEVICESETLOCATION = '/ferramentas/idevicesetlocation';
 const FUSO_REAL = 'America/Sao_Paulo';
 const FUSO_DO_PONTO = 'Europe/Lisbon';
-const SAIDA_NO_BRASIL = { ip: '203.0.113.7', city: 'Recife', country: 'Brazil', countryCode: 'BR', lat: -8.05, lon: -34.9, timezone: 'America/Recife' };
+const PAIS_DA_SAIDA = 'BR';
 const LISBOA = [38.72, -9.14];
 const RECIFE = [-8.05, -34.9];
 
-const geo = { saida: SAIDA_NO_BRASIL, chamadas: [] };
-SUBSTITUTOS['./geo-proxy'] = { byIp: async (ip) => { geo.chamadas.push(ip); return geo.saida(ip); }, throughProxy: async () => geo.saida() };
 SUBSTITUTOS['./tool-paths'].gpsTool = (nome) => (nome === 'idevicesetlocation' ? IDEVICESETLOCATION : '/ferramentas/pymobiledevice3');
 
-function servicoDoIphone({ fusos = [FUSO_REAL, FUSO_DO_PONTO], ipDeSaida = '203.0.113.7' } = {}) {
-  geo.chamadas = [];
-  geo.saida = async () => SAIDA_NO_BRASIL;
+const leituraEmSequencia = (...fusos) => {
+  const restantes = [...fusos];
+  return async () => (restantes.length > 1 ? restantes.shift() : restantes[0]);
+};
+
+function servicoDoIphone({ fusos = [FUSO_REAL, FUSO_DO_PONTO] } = {}) {
   const servico = novoServico();
-  const leituras = [...fusos];
-  servico.iosDeviceTimeZone = async () => (leituras.length > 1 ? leituras.shift() : leituras[0]);
+  servico.iosDeviceTimeZone = leituraEmSequencia(...fusos);
   servico.mountDeveloperImage = async () => true;
-  servico.iosProxyCheck = async () => (ipDeSaida ? { success: true, ip: ipDeSaida } : { success: false });
+  servico.consultasDeRede = [];
+  servico.iosProxyCheck = async () => { servico.consultasDeRede.push('proxy-check'); return { success: true, ip: '203.0.113.7' }; };
   servico.fusosPedidos = [];
   servico.iosApplyLocale = async (id, fuso) => { servico.fusosPedidos.push([id, fuso]); return { success: true, timezone: fuso }; };
   palco.reiniciar(() => ({}));
@@ -44,7 +45,7 @@ async function comRelogioFalso(t, promessa) {
   return resultado;
 }
 
-const aplicar = (t, servico, [latitude, longitude], id = ID_DO_IPHONE) => comRelogioFalso(t, servico.iosSetLocation(id, latitude, longitude));
+const aplicar = (t, servico, [latitude, longitude], { pais = PAIS_DA_SAIDA, id = ID_DO_IPHONE } = {}) => comRelogioFalso(t, servico.iosSetLocation(id, latitude, longitude, pais));
 
 test('coordenadasNoPais: reconhece o ponto dentro do país, o ponto fora, e devolve nulo quando o país não está na tabela', () => {
   assert.strictEqual(coordenadasNoPais(...RECIFE, 'BR'), true);
@@ -66,38 +67,49 @@ test('aviso: coordenadas fora do país da saída da proxy voltam com o aviso, e 
   const resposta = await aplicar(t, servico, LISBOA);
   assert.strictEqual(resposta.success, true);
   assert.deepStrictEqual([resposta.latitude, resposta.longitude], LISBOA);
-  assert.match(resposta.aviso, /não estão no país da saída da proxy \(Brazil, BR\)/);
-  assert.deepStrictEqual(geo.chamadas, ['203.0.113.7']);
+  assert.match(resposta.aviso, /não estão no país da saída da proxy \(BR\)/);
 });
 
-test('aviso: coordenadas dentro do país da saída não trazem aviso', async (t) => {
+test('aviso: o aviso sai só da comparação, sem ir ao SSH do aparelho nem a serviço de geolocalização', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const resposta = await aplicar(t, servicoDoIphone(), RECIFE);
+  const servico = servicoDoIphone();
+  servico.iosSsh = async () => { servico.consultasDeRede.push('ssh'); return ''; };
+  await aplicar(t, servico, LISBOA);
+  assert.deepStrictEqual(servico.consultasDeRede, []);
+  assert.deepStrictEqual(palco.chamadas.filter((chamada) => chamada.tipo === 'ssh'), []);
+  assert.deepStrictEqual(palco.chamadas.filter((chamada) => chamada.tipo === 'execFile').map((chamada) => chamada.arquivo), [IDEVICESETLOCATION]);
+});
+
+test('aviso: coordenadas dentro do país da saída não trazem aviso, e o código em minúsculas vale', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const resposta = await aplicar(t, servicoDoIphone(), RECIFE, { pais: 'br' });
   assert.strictEqual(resposta.success, true);
   assert.ok(!('aviso' in resposta));
 });
 
-test('aviso: sem IP de saída, com a consulta falhando ou com país fora da tabela não há aviso nem erro', async (t) => {
+test('aviso: sem país da saída, com país fora da tabela ou ilegível não há aviso nem erro', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const semIp = await aplicar(t, servicoDoIphone({ ipDeSaida: null }), LISBOA);
-  assert.ok(semIp.success && !('aviso' in semIp));
-  const consultaCaiu = servicoDoIphone();
-  geo.saida = async () => { throw new Error('sem rede'); };
-  const caiu = await aplicar(t, consultaCaiu, LISBOA);
-  assert.ok(caiu.success && !('aviso' in caiu));
-  const paisDesconhecido = servicoDoIphone();
-  geo.saida = async () => ({ ...SAIDA_NO_BRASIL, countryCode: 'ZZ' });
-  const desconhecido = await aplicar(t, paisDesconhecido, LISBOA);
-  assert.ok(desconhecido.success && !('aviso' in desconhecido));
+  const semPais = await comRelogioFalso(t, servicoDoIphone().iosSetLocation(ID_DO_IPHONE, ...LISBOA));
+  assert.ok(semPais.success && !('aviso' in semPais));
+  for (const pais of [null, '', 'ZZ']) {
+    const resposta = await aplicar(t, servicoDoIphone(), LISBOA, { pais });
+    assert.ok(resposta.success && !('aviso' in resposta), String(pais));
+  }
 });
 
-test('aviso: o GPS que o iPhone recusa não consulta a saída da proxy', async (t) => {
+test('aviso: o GPS que o iPhone recusa não traz aviso', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone();
   servico.mountDeveloperImage = async () => false;
   const resposta = await aplicar(t, servico, LISBOA);
   assert.strictEqual(resposta.success, false);
-  assert.deepStrictEqual(geo.chamadas, []);
+  assert.ok(!('aviso' in resposta));
+});
+
+test('aviso: setSpoofLocation leva o país da saída até o GPS do iPhone', async () => {
+  const servico = servicoDoIphone();
+  servico.iosSetLocation = async (...argumentos) => ({ success: true, argumentos });
+  assert.deepStrictEqual(await servico.setSpoofLocation(ID_DO_IPHONE, 1, 2, 'BR'), { success: true, argumentos: [ID_DO_IPHONE, 1, 2, 'BR'] });
 });
 
 test('fuso: ao desligar o GPS simulado o Nova devolve o fuso que o aparelho tinha antes de simular', async (t) => {
@@ -128,8 +140,8 @@ test('fuso: cada aparelho devolve o seu fuso, e o fuso guardado sobrevive a um s
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
-  servico.iosDeviceTimeZone = async () => 'Asia/Tokyo';
-  await aplicar(t, servico, [35.7, 139.7], OUTRO_IPHONE);
+  servico.iosDeviceTimeZone = leituraEmSequencia('Asia/Tokyo', 'Asia/Seoul');
+  await aplicar(t, servico, [35.7, 139.7], { id: OUTRO_IPHONE });
   const novo = novoServicoNaPasta(servico);
   await novo.iosStopLocation(OUTRO_IPHONE);
   await novo.iosStopLocation(ID_DO_IPHONE);
@@ -144,6 +156,14 @@ function novoServicoNaPasta(servicoAntigo) {
   novo.idevicesetlocationPath = () => IDEVICESETLOCATION;
   return novo;
 }
+
+test('fuso: o fuso que não mudou com o GPS não é guardado como real, porque pode já ser o de um GPS simulado antes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone({ fusos: [FUSO_DO_PONTO] });
+  await aplicar(t, servico, LISBOA);
+  assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: true });
+  assert.deepStrictEqual(servico.fusosPedidos, []);
+});
 
 test('fuso: se o reset do GPS falha o fuso não volta e continua guardado para a próxima tentativa', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

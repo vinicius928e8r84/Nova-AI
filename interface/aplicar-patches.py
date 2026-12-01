@@ -107,6 +107,7 @@ ETAPAS = (
     Etapa('aviso-do-gps', ('localizacao-pela-proxy',), (
         'pPararComAviso=async()=>{',
         'onClick:pPararComAviso,',
+        'longitude:pG.lon,countryCode:pG.countryCode})',
         '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
     ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
 )

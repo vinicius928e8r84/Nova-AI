@@ -110,23 +110,19 @@ async function esperarOFusoMudar(servico, fusoAntes) {
   return fuso;
 }
 
-const textoDoAvisoDePais = (pais, codigo) => `As coordenadas simuladas não estão no país da saída da proxy (${[pais, codigo].filter(Boolean).join(', ')}). Confira a localização ou a proxy salva.`;
+const textoDoAvisoDePais = (codigo) => `As coordenadas simuladas não estão no país da saída da proxy (${codigo}). Confira a localização ou a proxy salva.`;
 
-async function avisoDeGpsForaDoPais(servico, deviceId, { latitude, longitude }) {
-  const ip = await ipDeSaidaDoIphone(servico, deviceId);
-  if (!ip) return null;
-  const saida = await localizarPeloIp(require('./geo-proxy'), ip);
-  if (!saida.success || coordenadasNoPais(latitude, longitude, saida.countryCode) !== false) return null;
-  return textoDoAvisoDePais(saida.country, saida.countryCode);
+function acrescentarAvisoDePais(resposta, ponto, paisDaSaida) {
+  const codigo = String(paisDaSaida || '').trim().toUpperCase();
+  if (!resposta.success || coordenadasNoPais(ponto.latitude, ponto.longitude, codigo) !== false) return resposta;
+  return { ...resposta, aviso: textoDoAvisoDePais(codigo) };
 }
 
-async function concluirGpsNoIphone(servico, deviceId, coordenadas, fusoAntes) {
-  const { latitude, longitude } = coordenadas;
-  guardarFusoReal(servico, deviceId, fusoAntes);
+async function concluirGpsNoIphone(servico, deviceId, { latitude, longitude }, fusoAntes) {
   const timezone = await esperarOFusoMudar(servico, fusoAntes);
-  const aviso = await avisoDeGpsForaDoPais(servico, deviceId, coordenadas);
+  if (timezone !== fusoAntes) guardarFusoReal(servico, deviceId, fusoAntes);
   console.info(`[Geo] iPhone GPS aplicado: ${latitude}, ${longitude} (fuso ${timezone || '?'})`);
-  return { success: true, latitude, longitude, timezone, timezoneBefore: fusoAntes, ...(aviso ? { aviso } : {}) };
+  return { success: true, latitude, longitude, timezone, timezoneBefore: fusoAntes };
 }
 
 async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
@@ -215,8 +211,8 @@ async function aplicarGpsNoAndroid(servico, deviceId, latitude, longitude) {
   }
 }
 
-async function definirLocalizacaoFalsa(servico, deviceId, latitude, longitude) {
-  if (ehIphone(deviceId)) return servico.iosSetLocation(deviceId, latitude, longitude);
+async function definirLocalizacaoFalsa(servico, deviceId, { latitude, longitude, paisDaSaida }) {
+  if (ehIphone(deviceId)) return servico.iosSetLocation(deviceId, latitude, longitude, paisDaSaida);
   return aplicarGpsNoAndroid(servico, deviceId, latitude, longitude);
 }
 
@@ -231,5 +227,5 @@ async function pararLocalizacaoFalsa(servico, deviceId) {
 
 module.exports = {
   localizarPelaSaidaDoProxy, montarImagemDeDesenvolvedor, rodarIdevicesetlocation, aplicarGpsNoIphone, removerGpsDoIphone,
-  definirLocalizacaoFalsa, pararLocalizacaoFalsa,
+  acrescentarAvisoDePais, definirLocalizacaoFalsa, pararLocalizacaoFalsa,
 };
