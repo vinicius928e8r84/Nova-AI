@@ -102,10 +102,13 @@ static void preparar(void) {
     g_continuous = YES;
     g_frameRate = 30;
     g_faulted = NO;
+    g_grafosComFalha = [NSMutableSet new];
+    g_faultsCleared = 0;
     g_lastCommitError = nil;
     g_suppressedStarts = g_graphStarts = g_graphStartFailures = g_graphStops = 0;
     g_graphCommits = g_graphCommitFailures = g_connectionsResumed = 0;
-    g_graphStopsSkipped = g_minimumBufferBudgets = 0;
+    g_graphStopsSkipped = g_minimumBufferBudgets = g_graphsReleased = 0;
+    g_grafosEsquecidos = nil;
     g_originalPhysicalStart = NULL;
     g_originalPhysicalStop = NULL;
     g_originalPhysicalPools = NULL;

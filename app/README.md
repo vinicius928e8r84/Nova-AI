@@ -73,7 +73,7 @@ A decisão está em `docs/adr/0102-no-mac-o-app-se-atualiza-por-um-atualizador-p
 Para publicar uma versão no Mac, quem faz o release:
 
 1. Uma vez só: `node scripts/atualizacao/gerar-chave.js <pasta fora do repositório>` guarda a chave privada na pasta e
-   grava a pública em `electron/services/atualizacao-chave-publica.pem`, que entra no repositório e no app. A privada
+   grava a pública em `electron/services/atualizacao-chave-publica.js` (o texto da chave num módulo, porque o repositório barra arquivo `.pem`), que entra no repositório e no app. A privada
    nunca entra no repositório. Sem a chave pública no app, o Mac recusa baixar a atualização.
 2. A cada versão: gere o `.zip` do Mac (`electron-builder --mac zip`), assine com
    `node scripts/atualizacao/assinar.js <pacote.zip> <versão> <chave-privada.pem>` e publique o `<pacote>.zip.sig` na

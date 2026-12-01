@@ -11,14 +11,50 @@ test('lerRoteiro: lê plataformas e itens da seção, e recusa programa fora da 
   const corpo = corpoComRoteiro([['Câmera abre', 'node --test app/test/a.test.js --nome "dois nomes"'], ['Baixa', 'curl http://exemplo.invalido']], 'mac, windows');
   const roteiro = lerRoteiro(corpo);
   assert.deepEqual(roteiro.plataformas, ['mac', 'windows']);
-  assert.deepEqual(roteiro.itens[0], { nome: 'Câmera abre', argv: ['node', '--test', 'app/test/a.test.js', '--nome', 'dois nomes'], recusa: null });
+  assert.deepEqual(roteiro.itens[0], { nome: 'Câmera abre', soMac: false, argv: ['node', '--test', 'app/test/a.test.js', '--nome', 'dois nomes'], recusa: null });
   assert.match(roteiro.itens[1].recusa, /"curl" não está entre/);
+});
+
+test('lerRoteiro: [só Mac] no começo do nome marca o item, sai do nome e tira o roteiro do só Windows', () => {
+  const corpo = corpoComRoteiro([['[só Mac] EXIF do 8 Plus', 'node --version'], ['[SO MAC] Outro', 'node --version'], ['Genérico', 'node --version']], 'windows');
+  const roteiro = lerRoteiro(corpo);
+  assert.deepEqual(roteiro.itens.map(item => [item.nome, item.soMac]), [['EXIF do 8 Plus', true], ['Outro', true], ['Genérico', false]]);
+  assert.equal(roteiro.soWindows, false);
 });
 
 test('lerRoteiro: sem a seção devolve null, e sem a linha Plataformas o padrão é só o mac', () => {
   assert.equal(lerRoteiro(corpoSemRoteiro), null);
   const semLinha = `${corpoSemRoteiro}\n## Roteiro de prova\n\n- Um: \`node --version\`\n`;
   assert.deepEqual(lerRoteiro(semLinha).plataformas, ['mac']);
+});
+
+test('lerRoteiro: só Windows vale quando a linha Plataformas é única e só diz windows', () => {
+  const lido = plataformas => lerRoteiro(corpoComRoteiro([['Um', 'node --version']], plataformas));
+  assert.equal(lido('windows').soWindows, true);
+  assert.equal(lido('Windows, windows').soWindows, true);
+  for (const outra of ['mac', 'mac, windows', 'windows, mac', 'windows linux', 'windows pc', 'linux', '']) assert.equal(lido(outra).soWindows, false, outra);
+  assert.equal(lerRoteiro(`${corpoSemRoteiro}
+## Roteiro de prova
+
+- Um: \`node --version\`
+`).soWindows, false);
+  const duas = `${corpoSemRoteiro}
+## Roteiro de prova
+
+Plataformas: windows
+Plataformas: mac
+
+- Um: \`node --version\`
+`;
+  assert.equal(lerRoteiro(duas).soWindows, false);
+  const comentada = `${corpoSemRoteiro}
+## Roteiro de prova
+
+<!-- Plataformas: windows -->
+
+- Um: \`node --version\`
+`;
+  assert.equal(lerRoteiro(comentada).soWindows, false);
 });
 
 test('lerRoteiro: comando dentro de bloco de código ou de comentário não conta', () => {

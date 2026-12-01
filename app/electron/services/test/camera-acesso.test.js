@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { liberar } = require('../camera-acesso');
 
-const montar = (estado, platform, concede = true) => {
+const montar = (estado, platform, concede = true, ajusteDesktop = 'Allow') => {
   const abertos = [];
   const pedidos = [];
   return {
@@ -11,6 +11,7 @@ const montar = (estado, platform, concede = true) => {
     pedidos,
     args: {
       platform,
+      lerAjusteDosAppsDeDesktop: async () => ajusteDesktop,
       systemPreferences: {
         getMediaAccessStatus: () => estado,
         askForMediaAccess: async tipo => { pedidos.push(tipo); return concede; },
@@ -76,3 +77,39 @@ test('darwin: negada não pergunta ao sistema de novo', async () => {
   await liberar(m.args);
   assert.deepStrictEqual(m.pedidos, []);
 });
+
+for (const [geral, desktop, esperado] of [
+  ['granted', 'Allow', { success: true, estado: 'granted' }],
+  ['granted', 'Deny', { success: false, estado: 'denied' }],
+  ['denied', 'Allow', { success: false, estado: 'denied' }],
+  ['denied', 'Deny', { success: false, estado: 'denied' }],
+]) {
+  test(`win32: geral ${geral} e apps da área de trabalho ${desktop} responde ${esperado.estado}`, async () => {
+    const m = montar(geral, 'win32', true, desktop);
+    assert.deepStrictEqual(await liberar(m.args), esperado);
+    assert.deepStrictEqual(m.abertos, esperado.success ? [] : [URL_WIN]);
+    assert.deepStrictEqual(m.pedidos, []);
+  });
+}
+
+test('win32: ajuste dos apps da área de trabalho ilegível não nega a câmera', async () => {
+  const m = montar('granted', 'win32', true, null);
+  assert.deepStrictEqual(await liberar(m.args), { success: true, estado: 'granted' });
+  assert.deepStrictEqual(m.abertos, []);
+});
+
+test('win32: o ajuste dos apps da área de trabalho só é lido quando o geral está concedido', async () => {
+  const lidos = [];
+  const m = montar('denied', 'win32');
+  m.args.lerAjusteDosAppsDeDesktop = async () => { lidos.push('lido'); return 'Deny'; };
+  await liberar(m.args);
+  assert.deepStrictEqual(lidos, []);
+});
+
+for (const platform of ['darwin', 'linux']) {
+  test(`${platform}: o ajuste dos apps da área de trabalho do Windows não é lido`, async () => {
+    const m = montar('granted', platform);
+    m.args.lerAjusteDosAppsDeDesktop = async () => { throw new Error('não devia ler'); };
+    assert.deepStrictEqual(await liberar(m.args), { success: true, estado: 'granted' });
+  });
+}

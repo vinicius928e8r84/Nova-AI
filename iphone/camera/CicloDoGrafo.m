@@ -8,6 +8,8 @@ unsigned long g_graphCommits;
 unsigned long g_graphCommitFailures;
 unsigned long g_connectionsResumed;
 unsigned long g_graphStopsSkipped;
+unsigned long g_graphsReleased;
+NSMutableOrderedSet<NSValue *> *g_grafosEsquecidos;
 unsigned long g_minimumBufferBudgets;
 void (*g_originalInitialSemaphore)(id, SEL, int32_t);
 NSString *g_lastCommitError;
@@ -20,6 +22,8 @@ void (*g_originalDeferredStart)(id, SEL);
 void (*g_originalDeferredPrepare)(id, SEL, id);
 BOOL (*g_originalGraphStop)(id, SEL, void *);
 BOOL (*g_originalGraphCommit)(id, SEL, long long, id *);
+
+static const NSUInteger kLimiteDeGrafosEsquecidos = 64;
 
 static NSValue *chaveDe(id objeto) {
     return [NSValue valueWithPointer:(__bridge const void *)objeto];
@@ -164,10 +168,10 @@ BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
     return started;
 }
 
-static void registrarExcecaoDoCommit(NSException *exception, id *error) {
+static void registrarExcecaoDoCommit(id graph, NSException *exception, id *error) {
     NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
     [g_lock lock];
-    g_faulted = YES;
+    marcarFalhaDoGrafo(graph);
     g_lastCommitError = reason;
     [g_lock unlock];
     if (error) *error = [NSError errorWithDomain:@"com.aquiles.obsgraphbridge" code:1
@@ -200,7 +204,7 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
         committed = g_originalGraphCommit(graph, selector, configurationID, error);
     } @catch (NSException *exception) {
         if (!mapped) @throw;
-        registrarExcecaoDoCommit(exception, error);
+        registrarExcecaoDoCommit(graph, exception, error);
     }
     if (mapped) contarCommit(committed, error);
     return committed;
@@ -240,17 +244,51 @@ static NSArray<NSValue *> *pararContextosDoGrafo(id graph) {
     return keys;
 }
 
-static BOOL pararGrafoOuPular(id graph, SEL selector, void *error, BOOL pularOriginal) {
-    if (!pularOriginal)
-        return g_originalGraphStop ? g_originalGraphStop(graph, selector, error) : NO;
-    __atomic_add_fetch(&g_graphStopsSkipped, 1, __ATOMIC_RELAXED);
-    return YES;
+static void registrarExcecaoDaParada(NSException *exception) {
+    [g_lock lock];
+    g_lastCommitError = [NSString stringWithFormat:@"graphStop %@: %@", exception.name, exception.reason ?: @""];
+    [g_lock unlock];
+}
+
+static void contarGrafoSolto(void) {
+    [g_lock lock];
+    g_graphsReleased++;
+    [g_lock unlock];
+}
+
+static BOOL pararGrafo(id graph, SEL selector, void *error, BOOL mapped) {
+    if (!g_originalGraphStop) return NO;
+    BOOL stopped = NO;
+    @try {
+        stopped = g_originalGraphStop(graph, selector, error);
+    } @catch (NSException *exception) {
+        if (!mapped) @throw;
+        registrarExcecaoDaParada(exception);
+    }
+    if (mapped && stopped) contarGrafoSolto();
+    return stopped;
+}
+
+static void lembrarGrafoEsquecido(id graph) {
+    if (!g_grafosEsquecidos) g_grafosEsquecidos = [NSMutableOrderedSet new];
+    [g_grafosEsquecidos removeObject:chaveDe(graph)];
+    [g_grafosEsquecidos addObject:chaveDe(graph)];
+    if (g_grafosEsquecidos.count > kLimiteDeGrafosEsquecidos) [g_grafosEsquecidos removeObjectAtIndex:0];
+}
+
+BOOL grafoJaEsquecido(id graph) {
+    [g_lock lock];
+    BOOL esquecido = [g_grafosEsquecidos containsObject:chaveDe(graph)];
+    [g_lock unlock];
+    return esquecido;
 }
 
 static void esquecerGrafo(id graph, NSArray<NSValue *> *keys) {
     [g_lock lock];
     for (NSValue *key in keys) [g_contexts removeObjectForKey:key];
+    if (grafoRedirecionado(graph)) lembrarGrafoEsquecido(graph);
     [g_redirectedGraphs removeObject:chaveDe(graph)];
+    soltarFalhaDoGrafo(graph);
     [g_lock unlock];
 }
 
@@ -258,10 +296,9 @@ BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
     if (mapped) g_graphStops++;
-    BOOL pularOriginal = mapped && ![getObject(graph, "applicationID") isEqual:kCameraApp];
     NSArray<NSValue *> *keys = pararContextosDoGrafo(graph);
     [g_lock unlock];
-    BOOL stopped = pararGrafoOuPular(graph, selector, error, pularOriginal);
+    BOOL stopped = pararGrafo(graph, selector, error, mapped);
     esquecerGrafo(graph, keys);
     return stopped;
 }

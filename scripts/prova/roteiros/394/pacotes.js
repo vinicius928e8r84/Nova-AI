@@ -7,7 +7,7 @@ const path = require('path');
 const { NOME_DO_APP, raizDoHead, portasDaProva, registrar, executar } = require('./ambiente');
 
 const servicos = (nome) => require(path.join(raizDoHead, 'app', 'electron', 'services', nome));
-const ARQUIVO_DA_CHAVE_PUBLICA = path.join('app', 'electron', 'services', 'atualizacao-chave-publica.pem');
+const ARQUIVO_DA_CHAVE_PUBLICA = path.join('app', 'electron', 'services', 'atualizacao-chave-publica.js');
 const TEMPO_DO_EMPACOTAMENTO = 840000;
 const ENTRADA_DA_PROVA = path.join('electron', 'prova-entrada.js');
 
@@ -38,7 +38,8 @@ function gravarChaves({ repo, chaves }) {
   for (const [nome, par] of [['certa', gerarParDeChaves()], ['errada', gerarParDeChaves()]]) {
     fs.mkdirSync(path.join(chaves, nome), { recursive: true });
     fs.writeFileSync(path.join(chaves, nome, 'privada.pem'), par.privateKey, { mode: 0o600 });
-    if (nome === 'certa') fs.writeFileSync(path.join(repo, ARQUIVO_DA_CHAVE_PUBLICA), par.publicKey);
+    if (nome === 'certa') fs.writeFileSync(path.join(repo, ARQUIVO_DA_CHAVE_PUBLICA), `module.exports = { chavePublica: ${JSON.stringify(par.publicKey)} };
+`);
   }
 }
 

@@ -102,6 +102,9 @@ jobs:
     name: Testes do app
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      FFMPEG_URL: https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz
+      FFMPEG_SHA256: bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
@@ -112,7 +115,45 @@ jobs:
       - name: Instalar as dependências de app/ (sem scripts de instalação)
         working-directory: app
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Cache do ffmpeg estático
+        id: cache-ffmpeg
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/nova-ffmpeg
+          key: ffmpeg-linux-x64-${{ env.FFMPEG_SHA256 }}
+      - name: Baixar o ffmpeg estático
+        id: baixar-ffmpeg
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          mkdir -p ~/.cache/nova-ffmpeg
+          curl -fsSL --connect-timeout 15 --max-time 90 -o ~/.cache/nova-ffmpeg/baixando.gz "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  $HOME/.cache/nova-ffmpeg/baixando.gz" | sha256sum -c -
+          mv ~/.cache/nova-ffmpeg/baixando.gz ~/.cache/nova-ffmpeg/ffmpeg-linux-x64.gz
+      - name: Baixar o ffmpeg estático (nova tentativa)
+        if: steps.baixar-ffmpeg.outcome == 'failure'
+        timeout-minutes: 2
+        run: |
+          mkdir -p ~/.cache/nova-ffmpeg
+          curl -fsSL --connect-timeout 15 --max-time 90 -o ~/.cache/nova-ffmpeg/baixando.gz "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  $HOME/.cache/nova-ffmpeg/baixando.gz" | sha256sum -c -
+          mv ~/.cache/nova-ffmpeg/baixando.gz ~/.cache/nova-ffmpeg/ffmpeg-linux-x64.gz
       - name: Instalar o ffmpeg (os testes do CAM LIVE e do Kling geram mídia de verdade)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+        timeout-minutes: 1
+        run: |
+          echo "$FFMPEG_SHA256  $HOME/.cache/nova-ffmpeg/ffmpeg-linux-x64.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          gunzip -c ~/.cache/nova-ffmpeg/ffmpeg-linux-x64.gz > "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          chmod +x "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+      - name: Conferir que os testes acham o ffmpeg estático
+        timeout-minutes: 1
+        run: |
+          achado=$(node -p "require('./app/electron/services/tool-paths').ffmpeg()")
+          echo "tool-paths acha: $achado"
+          test "$achado" = "$RUNNER_TEMP/ffmpeg/ffmpeg"
+          "$achado" -hide_banner -version | head -n 1
+          "$achado" -hide_banner -encoders | grep -E ' (libx264|aac|mjpeg) '
       - name: Grupos de teste do portão
         run: node scripts/ci/portao-dos-testes.js --job testes

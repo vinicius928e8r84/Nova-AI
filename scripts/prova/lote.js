@@ -8,6 +8,9 @@ const { rodar } = require('./processo');
 const { acharPendentes, jaPassouNaPlataforma } = require('./pendentes');
 const { abrirAMesa, fecharAMesa, provarAPr } = require('./mesa');
 const { imprimirATabela } = require('./tabela');
+const { ErroDeDialogo } = require('./dialogo');
+const { relatarODialogo } = require('./relato-do-dialogo');
+const { VIGIA_AUSENTE, criarVigia } = require('./vigia');
 
 const executarGh = (repo, args) => new Promise((resolve, reject) => {
   execFile('gh', repo ? [...args, '-R', repo] : args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (erro, saida, erroPadrao) => {
@@ -16,7 +19,7 @@ const executarGh = (repo, args) => new Promise((resolve, reject) => {
   });
 });
 
-async function executarOLote(opcoes, dependencias) {
+async function provarOsPendentes(opcoes, dependencias) {
   const { pendentes, comProva } = await acharPendentes(dependencias.gh, opcoes);
   const aProvar = pendentes.filter(pr => pr.deConfianca && !jaPassouNaPlataforma(pr, opcoes));
   const mesa = aProvar.length ? await abrirAMesa(opcoes, dependencias, aProvar) : null;
@@ -27,6 +30,28 @@ async function executarOLote(opcoes, dependencias) {
     if (mesa) await fecharAMesa(mesa);
   }
   return { linhas, comProva };
+}
+
+const erroDoLote = (erro, vigia) => (vigia.dialogo() ? new ErroDeDialogo(vigia.dialogo()) : erro);
+
+async function executarOLote(opcoes, dependencias) {
+  const vigia = dependencias.vigia || VIGIA_AUSENTE;
+  try {
+    return await provarOsPendentes(opcoes, { ...dependencias, vigia, maquina: vigia.vigiar(dependencias.maquina) });
+  } catch (erro) {
+    throw erroDoLote(erro, vigia);
+  }
+}
+
+function montarDependencias(opcoes, saida, ambiente) {
+  const maquina = criarMaquina(opcoes.plataforma);
+  const vigia = criarVigia({ maquina, aoFalhar: erro => saida(`AVISO: o vigia de diálogos não conseguiu listar as janelas (${erro.message}); o lote segue sem ele`) });
+  return { gh: args => executarGh(opcoes.repo, args), maquina, vigia, rodarLocal: rodar, agora: () => new Date(), saida, ambiente };
+}
+
+function relatarOFracasso(erro, dependencias) {
+  if (erro instanceof ErroDeDialogo) relatarODialogo(erro, dependencias);
+  else dependencias.saida(`✗ O lote parou: ${erro.message}`);
 }
 
 async function main(argv, ambiente, saida = texto => process.stdout.write(`${texto}\n`)) {
@@ -42,12 +67,12 @@ async function main(argv, ambiente, saida = texto => process.stdout.write(`${tex
     saida(AJUDA);
     return 0;
   }
-  const dependencias = { gh: args => executarGh(opcoes.repo, args), maquina: criarMaquina(opcoes.plataforma), rodarLocal: rodar, agora: () => new Date(), saida, ambiente };
+  const dependencias = montarDependencias(opcoes, saida, ambiente);
   try {
     imprimirATabela(await executarOLote(opcoes, dependencias), opcoes, saida);
     return 0;
   } catch (erro) {
-    saida(`✗ O lote parou: ${erro.message}`);
+    relatarOFracasso(erro, dependencias);
     return 1;
   }
 }

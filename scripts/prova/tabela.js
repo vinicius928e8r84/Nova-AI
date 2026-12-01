@@ -1,6 +1,6 @@
 'use strict';
 
-const ROTULOS = { PASSOU: 'passou', FALHOU: 'falhou', INCOMPLETA: 'incompleta', 'NÃO RODOU': 'não rodou' };
+const ROTULOS = { PASSOU: 'passou', FALHOU: 'falhou', INCOMPLETA: 'incompleta', 'NÃO RODOU': 'não rodou', 'NÃO SE APLICA': 'não se aplica' };
 
 const rotulo = estado => ROTULOS[estado] || 'não rodou';
 

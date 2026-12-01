@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
+const crypto = require('crypto');
 const { EventEmitter } = require('events');
 const fs = require('fs');
 const os = require('os');
@@ -180,13 +181,13 @@ test('escolherAtualizador usa o do electron-updater fora do Mac e o próprio no 
   assert.strictEqual(typeof proprio.quitAndInstall, 'function');
 });
 
-test('lerChavePublica devolve o texto do arquivo e null quando o app não traz a chave', () => {
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-chave-'));
-  try {
-    assert.strictEqual(lerChavePublica(path.join(pasta, 'nao-existe.pem')), null);
-    fs.writeFileSync(path.join(pasta, 'chave.pem'), 'texto da chave');
-    assert.strictEqual(lerChavePublica(path.join(pasta, 'chave.pem')), 'texto da chave');
-  } finally {
-    fs.rmSync(pasta, { recursive: true, force: true });
-  }
+test('lerChavePublica devolve o texto da chave e null quando o app não traz a chave', () => {
+  assert.strictEqual(lerChavePublica(null), null);
+  assert.strictEqual(lerChavePublica(''), null);
+  assert.strictEqual(lerChavePublica('texto da chave'), 'texto da chave');
+});
+
+test('a chave pública que vai dentro do app é uma chave Ed25519 pública', () => {
+  const chave = crypto.createPublicKey(lerChavePublica());
+  assert.strictEqual(chave.asymmetricKeyType, 'ed25519');
 });

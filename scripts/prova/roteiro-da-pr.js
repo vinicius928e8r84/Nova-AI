@@ -6,6 +6,8 @@ const SECAO_DO_ROTEIRO = 'Roteiro de prova';
 const PLATAFORMAS = ['mac', 'windows'];
 const PROGRAMAS_PERMITIDOS = ['node', 'npm', 'npx', 'bash', 'python3'];
 const ITEM = /^\s*(?:[-*]|\d+[.)])\s+(.+?):\s*`([^`]+)`\s*$/;
+const ESTADO_SO_MAC = 'so-mac';
+const MARCA_SO_MAC = /^\[\s*s[óo]\s+mac\s*\]\s*/i;
 
 function separarPalavras(comando) {
   const palavras = comando.match(/"[^"]*"|'[^']*'|\S+/g) || [];
@@ -17,7 +19,8 @@ function itemDaLinha(crua) {
   if (!achado) return null;
   const argv = separarPalavras(achado[2]);
   const permitido = PROGRAMAS_PERMITIDOS.includes(argv[0]);
-  return { nome: achado[1].trim(), argv, recusa: permitido ? null : `o programa "${argv[0]}" não está entre ${PROGRAMAS_PERMITIDOS.join(', ')}` };
+  const nome = achado[1].trim();
+  return { nome: nome.replace(MARCA_SO_MAC, ''), soMac: MARCA_SO_MAC.test(nome), argv, recusa: permitido ? null : `o programa "${argv[0]}" não está entre ${PROGRAMAS_PERMITIDOS.join(', ')}` };
 }
 
 function plataformasPedidas(textos) {
@@ -25,12 +28,21 @@ function plataformasPedidas(textos) {
   return PLATAFORMAS.filter(plataforma => pedidas.includes(plataforma));
 }
 
+function soWindowsDeclarado(textos) {
+  const linhas = valoresDe(textos, 'Plataformas');
+  if (linhas.length !== 1) return false;
+  const pedidas = linhas[0].toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  return pedidas.length > 0 && pedidas.every(plataforma => plataforma === 'windows');
+}
+
 function lerRoteiro(corpo) {
   const trecho = trechoDaSecao(linhasDoCorpo(corpo), SECAO_DO_ROTEIRO);
   if (!trecho) return null;
   const validas = trecho.filter(linha => linha.vale);
   const plataformas = plataformasPedidas(validas.map(linha => linha.texto));
-  return { plataformas: plataformas.length ? plataformas : ['mac'], itens: validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean) };
+  const itens = validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean);
+  const soWindows = soWindowsDeclarado(validas.map(linha => linha.texto)) && !itens.some(item => item.soMac);
+  return { plataformas: plataformas.length ? plataformas : ['mac'], soWindows, itens };
 }
 
 function plataformasJaProvadas(corpo, head) {
@@ -40,4 +52,4 @@ function plataformasJaProvadas(corpo, head) {
   return Object.fromEntries(PLATAFORMAS.map(nome => [nome, (valoresDe(textos, `Plataforma ${nome}`)[0] || '').toUpperCase()]).filter(([, estado]) => estado));
 }
 
-module.exports = { PLATAFORMAS, PROGRAMAS_PERMITIDOS, SECAO_DO_ROTEIRO, lerRoteiro, plataformasJaProvadas, separarPalavras };
+module.exports = { ESTADO_SO_MAC, PLATAFORMAS, PROGRAMAS_PERMITIDOS, SECAO_DO_ROTEIRO, lerRoteiro, plataformasJaProvadas, separarPalavras };

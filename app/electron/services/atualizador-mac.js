@@ -1,9 +1,8 @@
 const fs = require('fs');
-const path = require('path');
 const { assinaturaConfere, resumirArquivo } = require('./atualizador-mac-assinatura');
 const { erroDeAtualizacao, localizarAppInstalado, extrairPacote, iniciarTroca, lerFalhaDaTroca } = require('./atualizador-mac-troca');
 
-const ARQUIVO_DA_CHAVE_PUBLICA = path.join(__dirname, 'atualizacao-chave-publica.pem');
+const { chavePublica: CHAVE_PUBLICA_DO_APP } = require('./atualizacao-chave-publica');
 const SUFIXO_DA_ASSINATURA = '.sig';
 
 const MENSAGENS = {
@@ -15,8 +14,8 @@ const MENSAGENS = {
   nadaBaixado: 'Não há atualização baixada para instalar. Baixe a atualização primeiro.',
 };
 
-function lerChavePublica(arquivo = ARQUIVO_DA_CHAVE_PUBLICA) {
-  return fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf8') : null;
+function lerChavePublica(chave = CHAVE_PUBLICA_DO_APP) {
+  return chave || null;
 }
 
 function acharOPacoteZip(provider, info) {

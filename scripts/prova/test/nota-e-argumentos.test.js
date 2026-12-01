@@ -19,12 +19,90 @@ test('prepararANota: o Mac passando dá cobertura total e o check aceita a nota'
   assert.equal(faltaDaProva(corpo, pr.head), null);
 });
 
-test('prepararANota: Windows passando sozinho não substitui o Mac, mesmo quando for a única plataforma listada', () => {
-  const itens = [passou('A')];
-  const resultado = prepararANota({ pr: comRoteiro(['windows']), plataforma: 'windows', itens, data: '20261130', main: sha('a') });
+const comRoteiroDeWindows = (anteriores = {}) => {
+  const pr = comRoteiro(['windows'], anteriores);
+  return { ...pr, roteiro: { ...pr.roteiro, soWindows: true } };
+};
+
+test('prepararANota: roteiro só de Windows com o Windows passando dá cobertura total e o check aceita a nota', () => {
+  const pr = comRoteiroDeWindows();
+  const resultado = prepararANota({ pr, plataforma: 'windows', itens: [passou('A'), passou('B')], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'total');
+  assert.deepEqual(resultado.faltou, []);
+  assert.deepEqual(resultado.estados, { mac: 'NÃO SE APLICA', windows: 'PASSOU' });
+  assert.match(resultado.nota, /\| A \| comum \| passou \| ok \|/);
+  assert.match(resultado.nota, /o roteiro é só de Windows e o Windows passou/);
+  const corpo = `${pr.corpo}
+## Prova real
+
+PROVADO 100% REAL
+Head: ${pr.head}
+
+${resultado.nota}
+`;
+  assert.equal(faltaDaProva(corpo, pr.head), null);
+});
+
+const doIphone = nome => ({ nome, origem: 'comum', estado: 'passou', detalhe: 'instalou e respondeu igual à main' });
+const soMac = nome => ({ nome, origem: 'pr', estado: 'so-mac', detalhe: 'depende do modelo do aparelho (8 Plus): só vale no Mac, o PC não roda este item' });
+const roteiroComItemDoModelo = () => {
+  const pr = comRoteiro(['windows']);
+  return { ...pr, roteiro: { ...pr.roteiro, soWindows: false, itens: [{ nome: 'EXIF', soMac: true }] } };
+};
+
+test('prepararANota: item genérico e itens do iPhone passando no PC fecham a prova de PR do iPhone, sem o Mac', () => {
+  const resultado = prepararANota({ pr: comRoteiroDeWindows(), plataforma: 'windows', itens: [passou('A'), doIphone('iPhone camera: o pacote do head instala e os comandos respondem igual à main'), doIphone('iPhone camera: volta ao estado anterior')], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'total');
+  assert.deepEqual(resultado.faltou, []);
+  assert.deepEqual(resultado.estados, { mac: 'NÃO SE APLICA', windows: 'PASSOU' });
+});
+
+test('prepararANota: item preso ao 8 Plus não roda no PC e a cobertura não fecha sem o Mac', () => {
+  const pr = roteiroComItemDoModelo();
+  const resultado = prepararANota({ pr, plataforma: 'windows', itens: [passou('A'), doIphone('iPhone camera: volta ao estado anterior'), soMac('EXIF')], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'parcial');
+  assert.deepEqual(resultado.estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.deepEqual(resultado.faltou, ['EXIF: só vale no Mac (8 Plus), não rodou no PC', 'plataforma mac (não rodou)']);
+  assert.match(resultado.nota, /Plataforma mac: NÃO RODOU/);
+});
+
+test('prepararANota: o Mac passando o item preso ao 8 Plus fecha a prova', () => {
+  const pr = roteiroComItemDoModelo();
+  const resultado = prepararANota({ pr, plataforma: 'mac', itens: [passou('A'), { ...passou('EXIF'), origem: 'pr' }], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'total');
+  assert.deepEqual(resultado.faltou, []);
+});
+
+test('prepararANota: roteiro só de Windows com item que falhou ou foi pulado fica parcial e diz o que faltou', () => {
+  for (const estado of ['falhou', 'pulado']) {
+    const resultado = prepararANota({ pr: comRoteiroDeWindows(), plataforma: 'windows', itens: [passou('A'), { ...passou('B'), estado, detalhe: 'sem aparelho' }], data: '20261130', main: sha('a') });
+    assert.equal(resultado.cobertura, 'parcial');
+    assert.deepEqual(resultado.faltou, ['B: sem aparelho', `plataforma windows (${estado === 'falhou' ? 'falhou' : 'incompleta'})`]);
+  }
+});
+
+test('prepararANota: roteiro só de Windows rodado no Mac, ou sem o roteiro no head, não vira total', () => {
+  const noMac = prepararANota({ pr: comRoteiroDeWindows({ windows: 'PASSOU' }), plataforma: 'mac', itens: [passou('A')], data: '20261130', main: sha('a') });
+  assert.equal(noMac.cobertura, 'parcial');
+  const semBloco = prepararANota({ pr: prDe(corpoComRoteiro([['A', 'node --version']], 'windows')), plataforma: 'windows', itens: [passou('A')], data: '20261130', main: sha('a') });
+  assert.equal(semBloco.cobertura, 'parcial');
+});
+
+test('prepararANota: o NÃO DEU de um item entra na nota com o motivo, e sem NÃO DEU a seção não aparece', () => {
+  const item = { ...passou('A'), estado: 'falhou', detalhe: 'x', naoDeu: [{ oQue: 'o ssh real', motivo: 'porta 2222 em uso' }] };
+  const com = prepararANota({ pr: comRoteiro(['mac']), plataforma: 'mac', itens: [item], data: '20261130', main: sha('a') });
+  assert.match(com.nota, /O que deu NÃO DEU \(não foi provado\):\n- A: o ssh real\. Motivo: porta 2222 em uso/);
+  const sem = prepararANota({ pr: comRoteiro(['mac']), plataforma: 'mac', itens: [passou('A')], data: '20261130', main: sha('a') });
+  assert.doesNotMatch(sem.nota, /deu NÃO DEU/);
+});
+
+test('prepararANota: roteiro com passo de Mac continua exigindo o Mac, mesmo com o Windows passando', () => {
+  const pr = comRoteiro(['mac', 'windows']);
+  const resultado = prepararANota({ pr, plataforma: 'windows', itens: [passou('A')], data: '20261130', main: sha('a') });
   assert.equal(resultado.cobertura, 'parcial');
   assert.deepEqual(resultado.faltou, ['plataforma mac (não rodou)']);
   assert.match(resultado.nota, /Plataforma windows: PASSOU/);
+  assert.match(resultado.nota, /Plataforma mac: NÃO RODOU/);
 });
 
 test('prepararANota: Windows pedido é registrado e nunca bloqueia, mesmo em caso de falha', () => {
