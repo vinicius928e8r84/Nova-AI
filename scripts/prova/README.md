@@ -45,6 +45,31 @@ Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.
 
 No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote.
 
+## Diálogos do sistema
+
+O lote não pode ficar esperando um clique do dono. Duas defesas:
+
+1. **Não provocar o diálogo.**
+   - Os roteiros só escutam em `127.0.0.1` (o harness da câmera, `test/cam-live/harness-servidor.js`, também): loopback não aciona o aviso do firewall.
+   - Todo Chromium/Electron aberto pelos roteiros de comparação leva `--use-mock-keychain` e perfil temporário, para não pedir acesso ao chaveiro.
+   - No Mac, depois de instalar as dependências da cópia temporária, o lote tira a quarentena do Electron (`xattr -dr com.apple.quarantine`), para o Gatekeeper não perguntar.
+   - A pasta da rodada é sempre `nova-lote` dentro da pasta temporária (apagada no começo e no fim). O caminho do executável fica fixo, então uma regra de firewall dada uma vez vale para todo lote seguinte.
+2. **Se aparecer, avisar e parar na hora.** Durante o lote, `scripts/prova/vigia.js` lista as janelas visíveis a cada 5 s (`scripts/prova/janelas.js`: Mac por `osascript -l JavaScript` com `CGWindowListCopyWindowInfo`, sem captura de tela; Windows por `EnumWindows` no PowerShell). `scripts/prova/dialogo.js` decide o que é diálogo:
+   - Mac: janelas de `UserNotificationCenter`, `SecurityAgent`, `CoreServicesUIAgent` e `universalAccessAuthWarn`, e janela do Electron em camada de alerta.
+   - Windows: processos `consent` e `smartscreen`, títulos do aviso do firewall, do UAC e do SmartScreen, e caixa `#32770` do Electron (como "A JavaScript error occurred in the main process").
+
+   Ao ver um, o vigia cancela o comando em curso, o lote escreve `DIÁLOGO: <título> <app>` na saída, grava a mesma linha em `~/Nova-AI-reservas/<data>-lote/dialogo-<máquina>/nota.md`, não publica nada, limpa a pasta da rodada, solta a trava e sai com código 1. Se a lista de janelas falhar (por exemplo, sem sessão gráfica), o lote avisa uma vez com `AVISO:` e segue sem o vigia.
+
+### Checklist de permissões para o dono
+
+Só o que não dá para evitar por código. Faça uma vez; o lote não muda nenhuma configuração de segurança.
+
+- **Windows, aviso do firewall ("Deseja permitir que redes públicas e privadas acessem este aplicativo?")**: só aparece se um roteiro ou o app escutar fora de `127.0.0.1` (a ponte da câmera do app escuta em todas as interfaces). Clique em *Permitir acesso* uma vez para `%TEMP%\nova-lote\main\app\node_modules\electron\dist\electron.exe`, ou, num PowerShell de administrador: `New-NetFirewallRule -DisplayName "Nova lote" -Direction Inbound -Program "$env:TEMP\nova-lote\main\app\node_modules\electron\dist\electron.exe" -Action Allow`. Cada head de PR tem o seu `pr-<número>\app\node_modules\electron\dist\electron.exe` quando instala as próprias dependências.
+- **Mac, firewall do sistema**: com o firewall ligado, o primeiro `Electron` que escuta fora de `127.0.0.1` pergunta "Deseja permitir que o aplicativo aceite conexões de rede de entrada?". Ajustes do Sistema > Rede > Firewall > Opções > `+` > escolha `/tmp/nova-lote/main/app/node_modules/electron/dist/Electron.app` > *Permitir conexões de entrada*. (O lote apaga e recria a pasta, mas o caminho é o mesmo.)
+- **Mac, câmera, microfone, gravação de tela, acessibilidade**: o app aberto pelo lote é o `Electron` da cópia temporária. Se uma PR exercitar um deles, Ajustes do Sistema > Privacidade e Segurança > (Câmera, Microfone, Gravação de Tela e Áudio do Sistema, Acessibilidade) > ligar `Electron`. Sem isso o lote para com `DIÁLOGO: ... UserNotificationCenter` em vez de esgotar o tempo.
+- **iPhone, "Confiar neste computador?"**: toque em *Confiar* e digite o código do aparelho uma vez por computador (Mac e PC); depois o aviso não volta, a não ser que o iPhone seja restaurado.
+- **Windows, UAC e SmartScreen**: nenhum roteiro precisa de administrador. Se aparecer um, o lote para com `DIÁLOGO: ... consent` ou `... smartscreen`: é sinal de que um roteiro novo pediu elevação, e o conserto é no roteiro.
+
 ## Testes
 
 `node --test scripts/prova/test/*.test.js`: usam máquina, `gh` e aparelho de mentira, sem ssh e sem iPhone.
