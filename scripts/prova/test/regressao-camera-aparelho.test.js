@@ -33,6 +33,30 @@ test('o modelo vem do aparelho por ssh e só aceita nome de iPhone', async () =>
   await assert.rejects(estranho.aparelho.modelo(), /modelo do aparelho não reconhecido: Mac14,2/);
 });
 
+const ONDE_FICA_NO_IPHONE = { sysctl: '/var/jb/usr/sbin', cat: '/var/jb/usr/bin', ls: '/var/jb/usr/bin', mkdir: '/var/jb/usr/bin', 'dpkg-deb': '/var/jb/usr/bin', uiopen: '/var/jb/usr/bin' };
+
+const caminhoEPrograma = linha => {
+  const achado = /^PATH=(\S+) (\S+)/.exec(linha);
+  return { caminho: achado[1].split(':'), programa: achado[2] };
+};
+
+test('todo comando mandado ao iPhone sem sudo acha o programa no PATH do jailbreak rootless (sysctl em /var/jb/usr/sbin)', async () => {
+  const respostas = { sysctl: 'iPhone10,2\n', cat: '{}', ls: 'IMG_0001.HEIC\n', mkdir: '', 'dpkg-deb': '0.1-42\n', uiopen: '' };
+  const { aparelho, chamadas } = montar((programa, args) => PRONTO(respostas[caminhoEPrograma(args.at(-1)).programa] ?? ''));
+  await aparelho.modelo();
+  await aparelho.listarMidia();
+  await aparelho.trazerMidiaNova([], /\.heic$/i).catch(() => null);
+  await aparelho.abrirPagina('modo=ciclos');
+  const amostras = [];
+  aparelho.comecarAAmostrar(amostras);
+  await aparelho.pararDeAmostrar();
+  await aparelho.noIphone('mkdir -p /var/mobile/.nova-prova-camera');
+  await aparelho.noIphone('dpkg-deb -f x.deb Version');
+  const linhas = chamadas.filter(({ programa }) => programa === 'ssh').map(({ args }) => caminhoEPrograma(args.at(-1)));
+  assert.deepEqual([...new Set(linhas.map(({ programa }) => programa))].sort(), Object.keys(ONDE_FICA_NO_IPHONE).sort());
+  for (const { caminho, programa } of linhas) assert.ok(caminho.includes(ONDE_FICA_NO_IPHONE[programa]), `${programa} fica em ${ONDE_FICA_NO_IPHONE[programa]}, fora do PATH ${caminho.join(':')}`);
+});
+
 test('o toque chama o iphone.sh com a captura do modelo lido e as coordenadas como texto', async () => {
   const { aparelho, chamadas } = montar(() => PRONTO('iPhone10,1\n'));
   await aparelho.modelo();
