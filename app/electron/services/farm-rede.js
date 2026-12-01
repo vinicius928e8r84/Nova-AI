@@ -73,7 +73,10 @@ function pedirAChecagem(ses, parsed) {
       resolve(resultado);
     };
     responderAoLoginDaRequisicao(req, parsed);
-    req.on('response', (res) => concluir(resultadoDaChecagem(res.statusCode)));
+    req.on('response', (res) => {
+      res.on('data', () => {});
+      concluir(resultadoDaChecagem(res.statusCode));
+    });
     req.on('error', (err) => concluir({ ok: false, error: err.message || 'Connection failed' }));
     req.end();
     prazo = setTimeout(() => {
