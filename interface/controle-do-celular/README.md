@@ -44,6 +44,8 @@ Cada lado mostra só os aparelhos e as funções daquela plataforma.
 
 Bundle instalado: `/Applications/Nova AI Mac.app/Contents/Resources/app/dist/assets/index-Dun7lr2S.js`.
 
+Os remendos desta pasta, de `iphone/`, de `localizacao-pela-proxy/` e de `../sequestro-de-camera/` rodam juntos, na ordem das dependências, por `python3 interface/aplicar-patches.py <bundle.js> <saida.js>`. Num bundle novo ele para na primeira âncora que não acha; num bundle já remendado devolve o mesmo arquivo.
+
 ## Reaplicar / desfazer
 
 Reaplicar (depois de uma atualização do app, se o nome do bundle continuar o mesmo):
