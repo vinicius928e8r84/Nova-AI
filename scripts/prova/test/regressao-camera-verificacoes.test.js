@@ -166,7 +166,7 @@ test('o resumo sai com 1 quando alguma medida falha e com 0 quando só há "aind
   assert.deepEqual(comFalha.linhas, [
     'ok | a | E0 | ok',
     'ainda não exigido | a | F1a | 13.3 (ainda não exigido: #433)',
-    'NÃO DEU | tiktok-abrir-a-camera | falta calibrar o toque tiktok.botaoMais',
+    'NÃO DEU | tiktok | falta calibrar o toque tiktok.botaoMais',
     'FALHOU | a | E1 | pid(s) vistos: 1, 2',
     '1 passaram, 1 falharam, 1 ainda não exigidas, 1 não rodaram',
   ]);

@@ -3,7 +3,7 @@
 const ROTULOS = { passou: 'ok', falhou: 'FALHOU', 'ainda-nao-exigido': 'ainda não exigido' };
 
 function linhaDe(resultado) {
-  if (resultado.estado === 'nao-deu') return `NÃO DEU | ${resultado.cenario} | ${resultado.detalhe}`;
+  if (resultado.estado === 'nao-deu') return `NÃO DEU | ${resultado.app} | ${resultado.detalhe}`;
   return `${ROTULOS[resultado.estado]} | ${resultado.cenario} | ${resultado.medida} | ${resultado.detalhe}`;
 }
 

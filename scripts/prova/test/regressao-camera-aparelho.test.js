@@ -1,0 +1,161 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { criarAparelho } = require('../camera/regressao/aparelho-da-regressao');
+const { guardarOPacote, instalarOPacoteDaPr, restaurarOPacote, CASA_NO_IPHONE } = require('../camera/regressao/preparo');
+const { capturaDe, toqueDe, toquesSemCoordenada } = require('../camera/regressao/toques');
+const TOQUES = require('../camera/regressao/toques.json');
+
+const PRONTO = saida => ({ codigo: 0, saida, erro: '' });
+
+function montar(responder, extras = {}) {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-aparelho-'));
+  const chamadas = [];
+  const executar = async (programa, args, opcoes = {}) => {
+    chamadas.push({ programa, args, opcoes });
+    return responder(programa, args, opcoes);
+  };
+  const aparelho = criarAparelho({ executar, casa: '/casa', pasta, pastaDoIphoneAuto: '/auto', pastaDasFerramentas: '/ferr', toques: TOQUES, senhaDoSudo: () => 'segredo\n', arquivoDaPagina: path.join(pasta, 'safari.jsonl'), ...extras });
+  return { aparelho, chamadas, pasta };
+}
+
+test('o modelo vem do aparelho por ssh e só aceita nome de iPhone', async () => {
+  const { aparelho, chamadas } = montar(() => PRONTO('iPhone10,2\n'));
+  assert.equal(await aparelho.modelo(), 'iPhone10,2');
+  assert.deepEqual(chamadas[0].args.slice(0, 2), ['-p', '2222']);
+  assert.match(chamadas[0].args.at(-1), /sysctl -n hw\.machine$/);
+  assert.match(chamadas[0].args.join(' '), /UserKnownHostsFile=\/casa\/\.ssh\/known_hosts_iphone/);
+  const estranho = montar(() => PRONTO('Mac14,2\n'));
+  await assert.rejects(estranho.aparelho.modelo(), /modelo do aparelho não reconhecido: Mac14,2/);
+});
+
+test('o toque chama o iphone.sh com a captura do modelo lido e as coordenadas como texto', async () => {
+  const { aparelho, chamadas } = montar(() => PRONTO('iPhone10,1\n'));
+  await aparelho.modelo();
+  await aparelho.tocar(375, 1100);
+  const toque = chamadas.at(-1);
+  assert.deepEqual([toque.programa, ...toque.args], ['bash', '/auto/iphone.sh', 'tap', '375', '1100']);
+  assert.equal(toque.opcoes.env.IPHONE_SHOT_LARGURA, '750');
+  assert.equal(toque.opcoes.env.IPHONE_SHOT_ALTURA, '1334');
+});
+
+test('comando que sai com erro vira exceção com o final da mensagem', async () => {
+  const { aparelho } = montar(() => ({ codigo: 3, saida: '', erro: 'linha 1\nlinha 2\nlinha 3\nlinha 4' }));
+  await assert.rejects(aparelho.abrir('com.apple.camera'), /iphone\.sh abrir com\.apple\.camera saiu com 3: linha 2 \| linha 3 \| linha 4/);
+});
+
+test('o sudo manda a senha só pela entrada, nunca nos argumentos', async () => {
+  const { aparelho, chamadas } = montar(() => PRONTO(''));
+  await aparelho.comoRoot('dpkg -i x.deb');
+  assert.equal(chamadas[0].opcoes.entrada, 'segredo\n');
+  assert.ok(!chamadas[0].args.join(' ').includes('segredo'));
+  assert.match(chamadas[0].args.at(-1), /sudo -S -p '' dpkg -i x\.deb$/);
+});
+
+test('a mídia nova é a última que não estava na lista de antes e bate com o padrão; vem por scp', async () => {
+  const respostas = [PRONTO('/var/mobile/Media/DCIM/100APPLE:\nIMG_0001.HEIC\nIMG_0002.HEIC\nIMG_0003.MOV\n'), PRONTO('/var/mobile/Media/DCIM/100APPLE/IMG_0002.HEIC\n'), PRONTO('')];
+  const { aparelho, chamadas, pasta } = montar(() => respostas.shift());
+  const local = await aparelho.trazerMidiaNova(['IMG_0001.HEIC'], /\.heic$/i);
+  assert.equal(local, path.join(pasta, 'IMG_0002.HEIC'));
+  assert.equal(chamadas[2].programa, 'scp');
+  assert.equal(chamadas[2].args.at(-2), 'mobile@127.0.0.1:/var/mobile/Media/DCIM/100APPLE/IMG_0002.HEIC');
+});
+
+test('sem mídia nova, devolve nulo e não copia nada', async () => {
+  const { aparelho, chamadas } = montar(() => PRONTO('IMG_0001.HEIC\n'));
+  assert.equal(await aparelho.trazerMidiaNova(['IMG_0001.HEIC'], /\.heic$/i), null);
+  assert.equal(chamadas.length, 1);
+});
+
+test('a página abre por uiopen em localhost, limpa o resultado de antes e espera a linha chegar', async () => {
+  const { aparelho, chamadas, pasta } = montar(() => PRONTO(''));
+  const arquivo = path.join(pasta, 'safari.jsonl');
+  fs.writeFileSync(arquivo, 'resultado velho\n');
+  await aparelho.abrirPagina('modo=ciclos&vezes=1');
+  assert.equal(fs.readFileSync(arquivo, 'utf8'), '');
+  assert.match(chamadas[0].args.at(-1), /uiopen 'http:\/\/localhost:8765\/pagina-de-prova\.html\?modo=ciclos&vezes=1'$/);
+  setTimeout(() => fs.writeFileSync(arquivo, '{"eventos":[]}\n'), 50);
+  assert.equal(await aparelho.aguardarPagina(5000), '{"eventos":[]}\n');
+  assert.equal(await montar(() => PRONTO('')).aparelho.aguardarPagina(10), '');
+});
+
+test('o vigia junta as leituras do estado e a parada ainda faz uma última leitura', async () => {
+  let numero = 0;
+  const { aparelho } = montar(() => PRONTO(JSON.stringify({ pid: 7, emittedVideo: ++numero })));
+  const amostras = [];
+  aparelho.comecarAAmostrar(amostras);
+  await aparelho.esperar(20);
+  await aparelho.pararDeAmostrar();
+  assert.ok(amostras.length >= 2);
+  assert.ok(amostras.every(leitura => leitura.pid === 7));
+});
+
+function aparelhoDePreparo(impressoes) {
+  const eventos = [];
+  const registrar = nome => async (...args) => {
+    eventos.push([nome, ...args]);
+    return '';
+  };
+  const aparelho = {
+    noIphone: registrar('noIphone'),
+    para: registrar('para'),
+    de: registrar('de'),
+    esperar: async () => null,
+    comoRoot: async comando => {
+      eventos.push(['comoRoot', comando]);
+      return comando.includes('IMPRESSAO') ? impressoes.shift() : '';
+    },
+  };
+  return { aparelho, eventos };
+}
+
+test('guardar: mkdir sem -p, os três scripts no aparelho, GUARDAR e IMPRESSAO como root, anterior.deb de volta', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-preparo-'));
+  const { aparelho, eventos } = aparelhoDePreparo(['0.1-41\nsha256 a\n']);
+  const guardado = await guardarOPacote(aparelho, pasta);
+  assert.deepEqual(eventos[0], ['noIphone', `mkdir ${CASA_NO_IPHONE}`]);
+  assert.equal(eventos.filter(([nome]) => nome === 'para').length, 3);
+  assert.match(eventos.find(([nome, comando]) => nome === 'comoRoot' && comando.includes('GUARDAR.sh'))[1], /GUARDAR\.sh com\.aquiles\.obsgraph-bridge .* \/var\/tmp\/obs-graph-bridge-control\.json$/);
+  assert.equal(guardado.versao, '0.1-41');
+  assert.equal(fs.readFileSync(path.join(pasta, 'impressao-antes.txt'), 'utf8'), '0.1-41\nsha256 a\n');
+  assert.ok(fs.existsSync(path.join(pasta, 'GUARDAR.sh')));
+  assert.deepEqual(eventos.at(-1), ['de', `${CASA_NO_IPHONE}/com.aquiles.obsgraph-bridge-anterior.deb`, path.join(pasta, 'anterior.deb')]);
+});
+
+test('restaurar com impressão igual apaga a reserva; com impressão diferente a deixa no aparelho', async () => {
+  const igual = aparelhoDePreparo(['0.1-41\nsha256 a\n']);
+  const resultado = await restaurarOPacote(igual.aparelho, { impressao: '0.1-41\nsha256 a\n' });
+  assert.deepEqual(resultado, { restaurou: true, versaoDepois: '0.1-41' });
+  const comandos = igual.eventos.map(([, comando]) => comando);
+  assert.match(comandos[0], /dpkg -i .*-anterior\.deb$/);
+  assert.ok(comandos.some(comando => /launchctl kickstart -k system\/com\.apple\.mediaserverd/.test(comando)));
+  assert.match(comandos.at(-1), /^rm -rf \/var\/mobile\/\.nova-lote\/prova-camera$/);
+  const diferente = aparelhoDePreparo(['0.1-99\nsha256 b\n']);
+  const falha = await restaurarOPacote(diferente.aparelho, { impressao: '0.1-41\nsha256 a\n' });
+  assert.deepEqual(falha, { restaurou: false, versaoDepois: '0.1-99' });
+  assert.ok(!diferente.eventos.some(([, comando]) => /rm -rf/.test(comando)));
+});
+
+test('instalar o pacote da PR copia, confere a versão, instala e reinicia o serviço de mídia', async () => {
+  const { aparelho, eventos } = aparelhoDePreparo([]);
+  aparelho.noIphone = async comando => {
+    eventos.push(['noIphone', comando]);
+    return '0.1-42\n';
+  };
+  assert.equal(await instalarOPacoteDaPr(aparelho, '/tmp/camera.deb'), '0.1-42');
+  assert.deepEqual(eventos.map(([nome]) => nome), ['para', 'noIphone', 'comoRoot', 'comoRoot']);
+});
+
+test('toqueDe só devolve ponto quando o valor é um par de números', () => {
+  const toques = { m: { captura: [10, 20], toques: { a: [1, 2], b: null, c: [1], d: ['1', '2'] } } };
+  assert.deepEqual(toqueDe(toques, 'm', 'a'), { x: 1, y: 2 });
+  for (const nome of ['b', 'c', 'd', 'inexistente']) assert.equal(toqueDe(toques, 'm', nome), null);
+  assert.equal(toqueDe(toques, 'outro', 'a'), null);
+  assert.deepEqual(toquesSemCoordenada(toques, 'm', ['a', 'b', 'c']), ['b', 'c']);
+  assert.deepEqual(capturaDe(toques, 'm'), [10, 20]);
+  assert.equal(capturaDe(toques, 'outro'), null);
+});

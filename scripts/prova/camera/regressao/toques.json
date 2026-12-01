@@ -1,0 +1,30 @@
+{
+  "iPhone10,2": {
+    "nome": "iPhone 8 Plus",
+    "captura": [1242, 2208],
+    "toques": {
+      "camera.modoFoto": null,
+      "camera.modoVideo": null,
+      "camera.obturador": null,
+      "camera.trocarCamera": null,
+      "safari.permitirCamera": null,
+      "instagram.abrirCamera": null,
+      "tiktok.botaoMais": null,
+      "whatsapp.abrirCamera": null
+    }
+  },
+  "iPhone10,1": {
+    "nome": "iPhone 8",
+    "captura": [750, 1334],
+    "toques": {
+      "camera.modoFoto": null,
+      "camera.modoVideo": null,
+      "camera.obturador": null,
+      "camera.trocarCamera": null,
+      "safari.permitirCamera": null,
+      "instagram.abrirCamera": null,
+      "tiktok.botaoMais": null,
+      "whatsapp.abrirCamera": null
+    }
+  }
+}
