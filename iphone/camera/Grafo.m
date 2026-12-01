@@ -276,7 +276,7 @@ static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext 
 
 static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     NSString *role = roleForOutput(physical, call->output);
-    if (!role) return refuseWithFault(call->graph);
+    if (!role) return forwardConnect(call);
     [g_lock lock];
     OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
     [g_lock unlock];
