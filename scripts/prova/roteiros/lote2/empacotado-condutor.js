@@ -66,6 +66,17 @@ async function conectarPeloWs(chromium, endereco) {
   throw ultimoErro;
 }
 
+async function abrirAPagina(pagina) {
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      return await pagina.goto('data:text/html,<title>prova do lote 2</title>');
+    } catch (erro) {
+      if (tentativa === 3) throw erro;
+      await esperar(2000);
+    }
+  }
+}
+
 async function usarOShim() {
   const { chromium } = require(path.join(process.env.NOVA_LOTE_RAIZ, 'app', 'node_modules', 'playwright-core'));
   const antes = await esperarOShim();

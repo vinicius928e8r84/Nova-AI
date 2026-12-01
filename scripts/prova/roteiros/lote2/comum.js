@@ -149,6 +149,17 @@ async function acharOIphone(celular) {
   return aparelhos[0] || null;
 }
 
+function portaEmUso(porta) {
+  return new Promise(resolver => {
+    const conexao = net.connect({ host: '127.0.0.1', port: porta });
+    conexao.once('connect', () => {
+      conexao.destroy();
+      resolver(true);
+    });
+    conexao.once('error', () => resolver(false));
+  });
+}
+
 function terminar(corpo) {
   corpo().then(() => process.exit(resultados.includes('falhou') ? 1 : 0), erro => {
     console.error(`FALHOU | a prova parou | ${erro.stack || erro.message}`);
@@ -158,5 +169,5 @@ function terminar(corpo) {
 
 module.exports = {
   CASA, RAIZ, acharOAndroid, acharOIphone, achado, conferir, criarPasta, doApp, esperar, executar, filhosDoProcesso,
-  abrirOEletron, gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar,
+  abrirOEletron, gerarVideo, montarOServico, naoDeu, pastaDaEvidencia, portaEmUso, prepararOAmbiente, processosPorNome, terminar,
 };

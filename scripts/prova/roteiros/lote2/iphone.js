@@ -1,8 +1,9 @@
 'use strict';
 
-const { acharOIphone, conferir, doApp, esperar, executar, montarOServico, naoDeu, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
+const { acharOIphone, conferir, doApp, esperar, executar, montarOServico, naoDeu, portaEmUso, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
 
 const NOME_COM_VERSAO = /\(iOS \d+(\.\d+)+\)$/;
+const PORTA_DO_TUNEL_DO_APP = 2222;
 const FUSO_DO_IPHONE = /^[A-Za-z_]+\/[A-Za-z_]+/;
 
 function encerrarOsNovos(antes) {
