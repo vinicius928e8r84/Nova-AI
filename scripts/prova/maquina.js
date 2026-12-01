@@ -60,7 +60,7 @@ async function travarNaVps(iniciar, tempos) {
 
 function criarMaquinaMac({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, margem = MARGEM_PARA_CONECTAR }) {
   let destravar = null;
-  const executar = (argv, opcoes = {}) => rodarProcesso('ssh', [SERVIDOR_DO_MAC, comandoRemoto(argv, opcoes)], { entrada: opcoes.entrada, tempo: opcoes.tempo });
+  const executar = (argv, opcoes = {}) => rodarProcesso('ssh', [SERVIDOR_DO_MAC, comandoRemoto(argv, opcoes)], { entrada: opcoes.entrada, tempo: opcoes.tempo, cancelar: opcoes.cancelar });
   return {
     nome: 'mac',
     caminho: path.posix,
@@ -93,7 +93,7 @@ function programaNoWindows(argv, node = process.execPath) {
 
 function rodarNoWindows(rodarProcesso, ambiente, argv, opcoes) {
   const [programa, ...args] = programaNoWindows(argv);
-  return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo });
+  return rodarProcesso(programa, args, { cwd: opcoes.cwd, env: { ...ambiente, ...opcoes.env }, entrada: opcoes.entrada, tempo: opcoes.tempo, cancelar: opcoes.cancelar });
 }
 
 function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_DA_TRAVA, margem = MARGEM_PARA_CONECTAR, ambiente = process.env, perfilDoUsuario = () => os.userInfo().homedir }) {
