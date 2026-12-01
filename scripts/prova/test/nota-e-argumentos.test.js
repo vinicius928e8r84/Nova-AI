@@ -58,6 +58,14 @@ test('prepararANota: roteiro só de Windows rodado no Mac, ou sem o roteiro no h
   assert.equal(semBloco.cobertura, 'parcial');
 });
 
+test('prepararANota: o NÃO DEU de um item entra na nota com o motivo, e sem NÃO DEU a seção não aparece', () => {
+  const item = { ...passou('A'), estado: 'falhou', detalhe: 'x', naoDeu: [{ oQue: 'o ssh real', motivo: 'porta 2222 em uso' }] };
+  const com = prepararANota({ pr: comRoteiro(['mac']), plataforma: 'mac', itens: [item], data: '20261130', main: sha('a') });
+  assert.match(com.nota, /O que deu NÃO DEU \(não foi provado\):\n- A: o ssh real\. Motivo: porta 2222 em uso/);
+  const sem = prepararANota({ pr: comRoteiro(['mac']), plataforma: 'mac', itens: [passou('A')], data: '20261130', main: sha('a') });
+  assert.doesNotMatch(sem.nota, /deu NÃO DEU/);
+});
+
 test('prepararANota: roteiro com passo de Mac continua exigindo o Mac, mesmo com o Windows passando', () => {
   const pr = comRoteiro(['mac', 'windows']);
   const resultado = prepararANota({ pr, plataforma: 'windows', itens: [passou('A')], data: '20261130', main: sha('a') });

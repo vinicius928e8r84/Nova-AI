@@ -39,6 +39,11 @@ function tabelaDeItens(itens) {
   return ['| Item | Roteiro | Resultado | Detalhe |', '| --- | --- | --- | --- |', ...linhas].join('\n');
 }
 
+function listaDoNaoDeu(itens) {
+  const partes = itens.flatMap(item => (item.naoDeu || []).map(parte => `- ${celula(item.nome)}: ${celula(parte.oQue)}. Motivo: ${celula(parte.motivo)}`));
+  return partes.length ? ['O que deu NÃO DEU (não foi provado):', ...partes, ''] : [];
+}
+
 const trechoTemAMarcaDoLote = trecho => trecho.some(linha => linha.crua.includes(MARCA_DO_LOTE));
 
 const provaEscritaPeloLote = corpo => trechoTemAMarcaDoLote(trechoDaSecao(linhasDoCorpo(corpo), SECAO_DA_PROVA) || []);
@@ -66,6 +71,7 @@ function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
     '',
     plataforma === conta ? tabelaDeItens(itens) : `O resultado do ${plataforma === 'windows' ? 'Windows' : 'Mac'} é informativo; os detalhes estão na evidência local.`,
     '',
+    ...listaDoNaoDeu(itens),
     faltou.length ? `O que faltou: ${faltou.join('; ')}.` : `O que faltou para o merge: nada; ${soWindows(pr) ? 'o roteiro é só de Windows e o Windows passou' : 'o Mac passou'}.`,
     `A evidência (main e head, item a item) está em ~/Nova-AI-reservas/${data}-lote/${pr.numero}/ na máquina que rodou o lote.`,
     ...(anterior ? ['', 'Registro anterior desta seção (mantido):', ...anterior.split('\n').map(linha => `> ${linha}`)] : []),

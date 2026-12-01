@@ -11,7 +11,7 @@ const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaqu
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0, versaoDoNode }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], saidaDoItem, ausentesNaMain = [], aberturasDaMainQueFalham = 0, versaoDoNode }) {
   let aberturasDaMain = 0;
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
@@ -22,6 +22,7 @@ function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDo
     existe: caminho => !(caminho.includes('/main/') && ausentesNaMain.some(ausente => caminho.endsWith(ausente))),
     ...(versaoDoNode ? { versaoDoNode } : {}),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
+    ...(saidaDoItem ? { saidaDoItem } : {}),
   });
   const registros = [];
   const rodarLocal = async (comando, args) => {
@@ -112,6 +113,33 @@ test('roteiro só de Windows que o Mac roda não fecha a prova pelo Mac', async 
   const { dependencias, registros } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro } });
   await executarOLote(opcoesDoMac(), dependencias);
   assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+});
+
+const SAIDA_COM_NAO_DEU = 'PASSOU | abre a tela\nNÃO DEU | o ssh real do app executa um comando no iPhone | a porta 2222 já está em uso\r\nNÃO DEU | Python embutido\nfim\n';
+
+test('item que sai com 0 mas escreve NÃO DEU não conta como passou: fica parcial e a nota lista cada NÃO DEU com o motivo', async () => {
+  const { registros, linhas, reservas } = await lotePeloWindows('windows', { saidaDoItem: () => SAIDA_COM_NAO_DEU });
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO SE APLICA', windows: 'FALHOU' });
+  assert.match(linhas[0].faltou[0], /head saiu com 0, mas 2 parte\(s\) deram NÃO DEU \(o ssh real do app executa um comando no iPhone; Python embutido\)/);
+  const pasta = path.join(reservas, '20261130-lote', '12');
+  const nota = fs.readFileSync(path.join(pasta, 'nota.md'), 'utf8');
+  assert.match(nota, /- Teste do botão: o ssh real do app executa um comando no iPhone\. Motivo: a porta 2222 já está em uso/);
+  assert.match(nota, /- Teste do botão: Python embutido\. Motivo: sem motivo/);
+  const itens = JSON.parse(fs.readFileSync(path.join(pasta, 'itens.json'), 'utf8'));
+  assert.equal(itens.at(-1).estado, 'falhou');
+  assert.match(itens.at(-1).detalhe, /NÃO DEU/);
+});
+
+test('NÃO DEU também derruba o item no Mac, e texto comum com as palavras no meio da linha não conta', async () => {
+  const roteiro = corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js']], 'mac');
+  const prova = saida => montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiro }, saidaDoItem: () => saida });
+  const comNaoDeu = prova(SAIDA_COM_NAO_DEU);
+  await executarOLote(opcoesDoMac(), comNaoDeu.dependencias);
+  assert.equal(argumentoDe(comNaoDeu.registros[0], '--cobertura'), 'parcial');
+  const comum = prova('o teste dizia: isso NÃO DEU erro\nnão deu nada\n');
+  await executarOLote(opcoesDoMac(), comum.dependencias);
+  assert.equal(argumentoDe(comum.registros[0], '--cobertura'), 'total');
 });
 
 test('falha numa PR não para o lote: as outras seguem e a tabela diz o que faltou', async () => {
