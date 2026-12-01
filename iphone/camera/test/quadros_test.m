@@ -79,17 +79,30 @@ static void cenarioVideo(void) {
     verificar(@"vídeo: cores e alinhamento do buffer", coresDoBufferConferem((__bridge CMSampleBufferRef)amostras[0]));
 }
 
+static void cenarioBuscaLenta(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    servidor.atrasoDaResposta = 150000;
+    OBSBridgeContext *ctx = novoContexto();
+    startProducer(ctx);
+    usleep(1500000);
+    pararProdutor(ctx);
+    NSArray *amostras = [fonte(ctx.videoSource) amostras];
+    verificar(@"busca lenta: o vídeo sai no ritmo do relógio, não no da busca", amostras.count >= 24);
+    verificar(@"busca lenta: a busca segue no ritmo próprio, sem falha", servidor.pedidos >= 2 && servidor.pedidos < amostras.count && g_fetchFailures == 0);
+    verificar(@"busca lenta: o tempo cresce e a duração é 1/20", temposCrescem(amostras) && duracaoEhUmSobre((__bridge CMSampleBufferRef)amostras[0], 20));
+}
+
 static void cenarioFoto(void) {
     ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
     OBSBridgeContext *ctx = contextoComFoto();
     rodarPedidos(ctx, servidor, 6);
     NSArray *fotos = [fonte(ctx.stillSource) amostras];
-    int pedidos = servidor.pedidos;
+    NSUInteger quadros = [fonte(ctx.videoSource) amostras].count;
     verificar(@"foto: uma amostra de foto por pedido atendido", fotos.count >= 1 && fotos.count == g_emittedStill);
     verificar(@"foto: 4032 x 3024, 420f, porta OBSBridgeStill, mestre", [descreverAmostra((__bridge CMSampleBufferRef)fotos[0]) isEqual:descricaoEsperada(4032, 3024, '420f', @"OBSBridgeStill")]);
     verificar(@"foto: os quatro cantos da imagem giram 270 graus", lumasConferem((__bridge CMSampleBufferRef)fotos[0], lumasDoVideo()));
     verificar(@"foto: sem pedido de foto, a amostra não leva configurações", CMGetAttachment((__bridge CMSampleBufferRef)fotos[0], CFSTR("BWStillImageCaptureSettings"), NULL) == NULL);
-    verificar(@"foto: a sequência sai a cada cinco quadros, a partir do primeiro", sequenciasSaemDe1Ate((pedidos + 4) / 5));
+    verificar(@"foto: a sequência sai a cada cinco quadros, a partir do primeiro", sequenciasSaemDe1Ate((int)(quadros + 4) / 5));
     verificar(@"foto: a sequência vai ao nó original com a saída da porta OBSBridgeStill", sequenciaUsouSaidaDaFoto(fonte(ctx.stillSource)));
     verificar(@"foto: no primeiro quadro, sequência, vídeo e foto, nessa ordem", [[eventosRegistrados() subarrayWithRange:NSMakeRange(0, 3)] isEqual:@[@"sequencia", @"video", @"foto"]]);
 }
@@ -259,7 +272,7 @@ struct Cenario {
 };
 
 static const struct Cenario cenarios[] = {
-    {"video", cenarioVideo}, {"foto", cenarioFoto}, {"previa", cenarioPrevia},
+    {"video", cenarioVideo}, {"busca-lenta", cenarioBuscaLenta}, {"foto", cenarioFoto}, {"previa", cenarioPrevia},
     {"foto-pedida", cenarioFotoPedida}, {"gravacao", cenarioGravacao}, {"compressor", cenarioCompressor},
     {"http", cenarioHttp}, {"falhas", cenarioFalhas}, {"sem-concessao", cenarioSemConcessao},
     {"concessao-perdida", cenarioSemConcessaoNoMeio}, {"sem-mestre", cenarioSemMestre}, {"partida", cenarioPartida}

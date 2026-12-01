@@ -385,15 +385,42 @@ static BOOL concessaoAtiva(OBSBridgeContext *ctx) {
     return ativa;
 }
 
+static void pedirBusca(OBSBridgeContext *ctx) {
+    [g_lock lock];
+    BOOL ocupado = ctx.buscaEmCurso;
+    ctx.buscaEmCurso = YES;
+    [g_lock unlock];
+    if (ocupado) return;
+    dispatch_async(ctx.buscador, ^{
+        @autoreleasepool {
+            CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession);
+            if (!image) __atomic_add_fetch(&g_fetchFailures, 1, __ATOMIC_RELAXED);
+            [g_lock lock];
+            ctx.ultimoQuadro = image ? CFBridgingRelease(image) : nil;
+            ctx.buscaEmCurso = NO;
+            [g_lock unlock];
+        }
+    });
+}
+
+static CGImageRef copiarUltimoQuadro(OBSBridgeContext *ctx) {
+    [g_lock lock];
+    id quadro = ctx.ultimoQuadro;
+    CGImageRef image = quadro ? CGImageRetain((__bridge CGImageRef)quadro) : NULL;
+    [g_lock unlock];
+    return image;
+}
+
 static void produce(OBSBridgeContext *ctx) {
     @autoreleasepool {
-        BOOL tickDaSequencia = tickDaSequenciaDeFoto();
         PedidoDoQuadro pedido = lerPedido(ctx);
         if (!pedido.ativo || !ctx.masterSource) return;
+        pedirBusca(ctx);
+        CGImageRef image = copiarUltimoQuadro(ctx);
+        if (!image) return;
+        BOOL tickDaSequencia = tickDaSequenciaDeFoto();
         EstadoDasFontes fontes = lerFontes(ctx);
         if (sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia)) emitStillSequence(ctx);
-        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession);
-        if (!image) { __atomic_add_fetch(&g_fetchFailures, 1, __ATOMIC_RELAXED); return; }
         AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, pedido, fontes);
         CGImageRelease(image);
         if (concessaoAtiva(ctx)) emitirAmostras(ctx, amostras, pedido);
@@ -446,6 +473,9 @@ void startProducer(OBSBridgeContext *ctx) {
     ctx.frameRate = g_frameRate;
     prepararRede(ctx);
     ctx.worker = dispatch_queue_create("com.aquiles.obsgraphbridge.frames", DISPATCH_QUEUE_SERIAL);
+    ctx.buscador = dispatch_queue_create("com.aquiles.obsgraphbridge.busca", DISPATCH_QUEUE_SERIAL);
+    ctx.buscaEmCurso = NO;
+    ctx.ultimoQuadro = nil;
     prepararRenderizacao(ctx);
     iniciarRelogio(ctx);
     [g_lock unlock];
