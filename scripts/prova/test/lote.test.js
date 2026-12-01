@@ -11,7 +11,7 @@ const { corpoComProva, corpoComRoteiro, corpoSemRoteiro, criarGhFalso, criarMaqu
 
 const numeroDoCaminho = texto => Number((/pr-(\d+)/.exec(texto) || [])[1]);
 
-function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0 }) {
+function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDoItem = [], ausentesNaMain = [], aberturasDaMainQueFalham = 0, versaoDoNode }) {
   let aberturasDaMain = 0;
   const { gh } = criarGhFalso(prs, arquivos);
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
@@ -20,6 +20,7 @@ function montarAmbiente({ prs, arquivos, roteiros = {}, falhaDoApp = [], falhaDo
     roteiroDe: pasta => roteiros[numeroDoCaminho(pasta)] || '',
     appFalha: opcoes => falhaDoApp.includes(numeroDoCaminho(opcoes.cwd)) || (opcoes.cwd.endsWith('/main/app') && aberturasDaMain++ < aberturasDaMainQueFalham),
     existe: caminho => !(caminho.includes('/main/') && ausentesNaMain.some(ausente => caminho.endsWith(ausente))),
+    ...(versaoDoNode ? { versaoDoNode } : {}),
     itemFalha: opcoes => falhaDoItem.includes(numeroDoCaminho(opcoes.cwd)),
   });
   const registros = [];
@@ -168,6 +169,26 @@ test('a tabela final traz PR, head, mac, windows e o que faltou', () => {
   assert.match(primeira, /^#11\s+\| bbbbbbbb \| passou\s+\| não rodou \| plataforma windows \(não rodou\)$/);
   assert.match(segunda, /^#12\s+\| cccccccc \| falhou\s+\| passou\s+\| -$/);
   assert.match(saidas[1], /PRs que já têm prova válida: #10/);
+});
+
+test('a versão do node da máquina vai para a nota da prova', async () => {
+  const { dependencias, reservas } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], versaoDoNode: '26.13.1' });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.match(fs.readFileSync(path.join(reservas, '20261130-lote', '11', 'nota.md'), 'utf8'), /node 26\.13\.1/);
+});
+
+test('no Mac, node abaixo do 24 do CI para o lote antes de montar a main, apaga a pasta e solta o lock', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], versaoDoNode: '22.4.0' });
+  await assert.rejects(executarOLote(opcoesDoMac(), dependencias), /node da máquina é o 22\.4\.0.*24/);
+  assert.ok(!maquina.chamadas.some(chamada => chamada.argv[1] === 'clone'));
+  assert.deepEqual(maquina.travas, { travou: 1, destravou: 1 });
+});
+
+test('no Windows, node abaixo do 24 só é registrado, não para o lote', async () => {
+  const { dependencias, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpoSemRoteiro)], versaoDoNode: '22.4.0' });
+  maquina.nome = 'windows';
+  const { linhas } = await executarOLote({ ...opcoesDoMac(), plataforma: 'windows' }, dependencias);
+  assert.equal(linhas.length, 1);
 });
 
 const rodadasDoItem = (maquina, pasta) => maquina.chamadas.filter(({ argv, opcoes }) => argv[1] === '--test' && opcoes.cwd.endsWith(pasta));
