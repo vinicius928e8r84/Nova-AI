@@ -28,8 +28,14 @@ test('saída sem o valor Value devolve null', async () => {
 
 test('consulta a chave pedida', async () => {
   const registro = registroFalso(saidaDoRegistro('Deny'));
-  await lerAjusteDosAppsDaAreaDeTrabalho({ consultar: registro.consultar, chave: 'HKCU\Software\Outra' });
-  assert.deepStrictEqual(registro.consultas, ['HKCU\Software\Outra']);
+  await lerAjusteDosAppsDaAreaDeTrabalho({ consultar: registro.consultar, chave: 'HKCU\\Software\\Outra' });
+  assert.deepStrictEqual(registro.consultas, ['HKCU\\Software\\Outra']);
+});
+
+test('sem chave pedida consulta o ajuste dos apps da área de trabalho da câmera do usuário', async () => {
+  const registro = registroFalso(saidaDoRegistro('Allow'));
+  await lerAjusteDosAppsDaAreaDeTrabalho({ consultar: registro.consultar });
+  assert.deepStrictEqual(registro.consultas, ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged']);
 });
 
 test('só Deny conta como negado', async () => {

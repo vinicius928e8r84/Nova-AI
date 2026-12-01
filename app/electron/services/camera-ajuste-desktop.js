@@ -2,7 +2,7 @@
 
 const { execFile } = require('child_process');
 
-const CHAVE_PADRAO = 'HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged';
+const CHAVE_PADRAO = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged';
 const VALOR_DO_AJUSTE = /^\s*Value\s+REG_SZ\s+(\S+)\s*$/m;
 
 const consultarRegistro = (chave) => new Promise((resolve) => {
