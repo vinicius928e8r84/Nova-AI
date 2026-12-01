@@ -115,6 +115,37 @@ test('roteiro só de Windows que o Mac roda não fecha a prova pelo Mac', async 
   assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
 });
 
+const ITEM_DO_8_PLUS = ['[só Mac] EXIF do 8 Plus', 'node --test app/test/exif-do-8-plus.test.js'];
+const roteiroComItemDoModelo = plataformas => corpoComRoteiro([['Teste do botão', 'node --test app/test/botao.test.js'], ITEM_DO_8_PLUS], plataformas);
+const rodouOExif = maquina => maquina.chamadas.some(({ argv }) => argv.includes('app/test/exif-do-8-plus.test.js'));
+
+test('item marcado [só Mac] não roda no PC: o Windows passa nos outros, mas a cobertura fica parcial e a nota cobra o Mac e o item', async () => {
+  const { dependencias, registros, maquina, reservas } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('windows') } });
+  maquina.nome = 'windows';
+  const { linhas } = await executarOLote(opcoesDoWindows(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+  assert.equal(rodouOExif(maquina), false);
+  assert.deepEqual(linhas[0].estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.ok(linhas[0].faltou.includes('EXIF do 8 Plus: só vale no Mac (8 Plus), não rodou no PC'));
+  assert.match(linhas[0].faltou.join(' '), /plataforma mac/);
+  const itens = JSON.parse(fs.readFileSync(path.join(reservas, '20261130-lote', '12', 'itens.json'), 'utf8'));
+  assert.equal(itens.find(item => item.nome === 'EXIF do 8 Plus').estado, 'so-mac');
+});
+
+test('item marcado [só Mac] roda no Mac e, passando, fecha a prova', async () => {
+  const { dependencias, registros, maquina } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('windows') } });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(rodouOExif(maquina), true);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'total');
+  assert.deepEqual(linhas[0].estados, { mac: 'PASSOU', windows: 'NÃO RODOU' });
+});
+
+test('item marcado [só Mac] que falha no Mac deixa a cobertura parcial', async () => {
+  const { dependencias, registros } = montarAmbiente({ prs: [prAberta(12, 'c', corpoSemRoteiro)], roteiros: { 12: roteiroComItemDoModelo('mac') }, falhaDoItem: [12] });
+  await executarOLote(opcoesDoMac(), dependencias);
+  assert.equal(argumentoDe(registros[0], '--cobertura'), 'parcial');
+});
+
 const SAIDA_COM_NAO_DEU = 'PASSOU | abre a tela\nNÃO DEU | o ssh real do app executa um comando no iPhone | a porta 2222 já está em uso\r\nNÃO DEU | Python embutido\nfim\n';
 
 test('item que sai com 0 mas escreve NÃO DEU não conta como passou: fica parcial e a nota lista cada NÃO DEU com o motivo', async () => {

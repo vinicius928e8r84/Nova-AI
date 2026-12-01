@@ -24,9 +24,21 @@ async function repositorioDe(opcoes, gh) {
   return JSON.parse(await gh(['repo', 'view', '--json', 'nameWithOwner'])).nameWithOwner;
 }
 
+const sabeMontarPacotes = maquina => maquina.nome === 'mac' || Boolean(maquina.pacotes);
+
+const limparOsPacotes = maquina => (maquina.pacotes ? maquina.pacotes.limpar() : Promise.resolve());
+
+async function apagarARodada(maquina, raiz) {
+  try {
+    await usarOsArquivos(maquina).remover([raiz]);
+  } finally {
+    await limparOsPacotes(maquina);
+  }
+}
+
 async function abrirOAparelho(opcoes, maquina, home) {
   if (opcoes.semIphone) return { motivo: 'a rodada foi feita com --sem-iphone' };
-  if (maquina.nome !== 'mac') return { motivo: 'o PC não monta os pacotes do iPhone (sem Theos): rode o lote no mac para esses itens' };
+  if (!sabeMontarPacotes(maquina)) return { motivo: 'a máquina não monta os pacotes do iPhone: rode o lote no mac ou no windows com o WSL preparado' };
   const aparelho = criarAparelho({ maquina, home, arquivoDaSenha: opcoes.senhaIphone });
   const estado = await preverificar(aparelho);
   return estado.ok ? { aparelho, modelo: estado.detalhe } : { motivo: estado.detalhe };
@@ -38,17 +50,18 @@ async function abrirAMesa(opcoes, dependencias, aProvar) {
   const data = carimbo(agora());
   const raiz = maquina.caminho.join(maquina.pastaTemporaria, PASTA_DA_RODADA);
   try {
-    await usarOsArquivos(maquina).remover([raiz]);
+    await apagarARodada(maquina, raiz);
     const node = await versaoDoNode(maquina);
     const home = await maquina.home();
-    const main = await montarAMain(maquina, { url: `https://github.com/${await repositorioDe(opcoes, gh)}.git`, raiz });
+    const url = `https://github.com/${await repositorioDe(opcoes, gh)}.git`;
+    const main = await montarAMain(maquina, { url, raiz });
     const fumaca = await abrirAMain(maquina, main, maquina.caminho.join(raiz, 'main-dados'));
     const pedeIphone = aProvar.some(pr => pacotesTocados(pr.arquivos).length);
     const iphone = pedeIphone ? await abrirOAparelho(opcoes, maquina, home) : { motivo: 'nenhuma PR toca o iPhone' };
-    return { maquina, raiz, main, node, fumaca, iphone, vigia, debsDaMain: null, data: data.slice(0, 8) };
+    return { maquina, raiz, url, main, node, fumaca, iphone, vigia, debsDaMain: null, data: data.slice(0, 8) };
   } catch (erro) {
     vigia.liberar();
-    await usarOsArquivos(maquina).remover([raiz]).catch(() => null);
+    await apagarARodada(maquina, raiz).catch(() => null);
     maquina.destravar();
     throw erro;
   }
@@ -59,16 +72,29 @@ async function fecharAMesa(mesa) {
   vigia.liberar();
   try {
     if (iphone.aparelho && !iphone.reservaPendente) await limparOAparelho(iphone.aparelho);
-    await usarOsArquivos(maquina).remover([mesa.raiz]);
+    await apagarARodada(maquina, mesa.raiz);
   } finally {
     maquina.destravar();
   }
 }
 
-async function montarPacotes(maquina, clone, saida) {
-  const script = maquina.caminho.join(clone, 'iphone', 'retrato', 'montar-pacotes.sh');
-  await executarOuFalhar(maquina, ['sh', script, clone, saida], { tempo: 2400000 });
+async function montarPacotes(mesa, origem, saida) {
+  const { maquina } = mesa;
+  if (maquina.pacotes) return maquina.pacotes.montar({ url: mesa.url, commit: origem.commit, pr: origem.pr, saida });
+  const script = maquina.caminho.join(origem.pasta, 'iphone', 'retrato', 'montar-pacotes.sh');
+  await executarOuFalhar(maquina, ['sh', script, origem.pasta, saida], { tempo: 2400000 });
   return saida;
+}
+
+async function montarOsDois(mesa, pr, head) {
+  const { maquina } = mesa;
+  try {
+    mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(mesa, mesa.main, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
+    const doHead = await montarPacotes(mesa, { ...head, pr: pr.numero }, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
+    return { main: mesa.debsDaMain, head: doHead };
+  } catch (erro) {
+    return { erro };
+  }
 }
 
 async function itensDoIphone({ mesa, pr, head, evidencia }) {
@@ -78,9 +104,9 @@ async function itensDoIphone({ mesa, pr, head, evidencia }) {
   const motivo = iphone.reservaPendente ? 'existe uma restauração do iPhone pendente' : iphone.motivo;
   if (motivo) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'pulado', detalhe: motivo }];
   const { maquina } = mesa;
-  mesa.debsDaMain = mesa.debsDaMain || await montarPacotes(maquina, mesa.main.pasta, maquina.caminho.join(mesa.raiz, 'pacotes-main'));
-  const debsDoHead = await montarPacotes(maquina, head.pasta, maquina.caminho.join(mesa.raiz, `pacotes-pr-${pr.numero}`));
-  const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs: { main: mesa.debsDaMain, head: debsDoHead }, evidencia };
+  const debs = await montarOsDois(mesa, pr, head);
+  if (debs.erro) return [{ nome: 'iPhone: pacotes do head', origem: 'comum', estado: 'falhou', detalhe: `a montagem dos pacotes falhou: ${debs.erro.message}` }];
+  const contexto = { aparelho: iphone.aparelho, maquina, pasta: mesa.raiz, debs, evidencia };
   iphone.reservaPendente = true;
   const itens = await provarOIphone(contexto, nomes);
   iphone.reservaPendente = itens.some(item => item.reservaPendente);
