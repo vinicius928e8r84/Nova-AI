@@ -4,7 +4,7 @@ const path = require('path');
 const { gerarParDeChaves } = require('../../app/electron/services/atualizador-mac-assinatura');
 
 const RAIZ_DO_REPOSITORIO = path.resolve(__dirname, '..', '..');
-const CHAVE_PUBLICA_NO_APP = path.join(RAIZ_DO_REPOSITORIO, 'app', 'electron', 'services', 'atualizacao-chave-publica.pem');
+const CHAVE_PUBLICA_NO_APP = path.join(RAIZ_DO_REPOSITORIO, 'app', 'electron', 'services', 'atualizacao-chave-publica.js');
 
 function estaDentroDoRepositorio(pasta) {
   const relativo = path.relative(RAIZ_DO_REPOSITORIO, path.resolve(pasta));
@@ -24,7 +24,8 @@ function gerarChave({ pastaDaChavePrivada, arquivoDaChavePublica = CHAVE_PUBLICA
   const { publicKey, privateKey } = gerarParDeChaves();
   fs.mkdirSync(pastaDaChavePrivada, { recursive: true });
   fs.writeFileSync(arquivoDaChavePrivada, privateKey, { mode: 0o600 });
-  fs.writeFileSync(arquivoDaChavePublica, publicKey);
+  fs.writeFileSync(arquivoDaChavePublica, `module.exports = { chavePublica: ${JSON.stringify(publicKey)} };
+`);
   return { arquivoDaChavePrivada, arquivoDaChavePublica };
 }
 
