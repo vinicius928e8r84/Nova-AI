@@ -93,6 +93,7 @@ static double luminanciaMediaDaImagem(CGImageRef imagem) {
     CGColorSpaceRef cinza = CGColorSpaceCreateDeviceGray();
     CGContextRef contexto = CGBitmapContextCreate(pixels, 8, 8, 8, 8, cinza, (CGBitmapInfo)kCGImageAlphaNone);
     CGColorSpaceRelease(cinza);
+    if (!contexto) return 0.5;
     CGContextSetInterpolationQuality(contexto, kCGInterpolationMedium);
     CGContextDrawImage(contexto, CGRectMake(0, 0, 8, 8), imagem);
     CGContextRelease(contexto);
