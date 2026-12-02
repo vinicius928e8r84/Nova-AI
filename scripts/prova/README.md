@@ -52,10 +52,10 @@ Na rodada `windows`, antes de montar a main, o lote procura no PC os recursos qu
 | --- | --- |
 | `NOVA_PROVA_CHAVE_IPHONE` | `~/.ssh/id_ed25519_iphone8` |
 | `NOVA_PROVA_RECURSOS_EMPACOTADOS` | `~\AppData\Local\Programs\Nova AI\resources`, a pasta do app instalado |
-| `NOVA_PROVA_FERRAMENTAS_USB` | `ios-tools\bin` dentro dessa pasta |
+| `NOVA_PROVA_FERRAMENTAS_USB` | `ios-tools\bin` dentro dessa pasta; sem ela, o lote monta as quatro ferramentas (`iproxy`, `idevice_id`, `ideviceinfo`, `ideviceinstaller`) dos pacotes oficiais do MSYS2 ucrt64 fixados com sha256 em `scripts/prova/ferramentas-usb-do-msys2.json`, com cache em `~\AppData\Local\nova-prova\ferramentas-usb` |
 | `NOVA_PROVA_APK` | `nova-cam-spoofer.apk` dentro dessa pasta |
 
-Uma variável que já está no ambiente do lote vale no lugar do caminho de sempre. Recurso que não existe fica fora do ambiente. Se um item sai com código diferente de 0 e a saída cita a variável que falta, ou termina em `TypeError ... Received undefined` (valor ausente usado como caminho), a nota ganha um `NÃO DEU` por recurso que falta, com o conserto; o item continua `falhou`, como todo item com `NÃO DEU`. Item que passa, ou que falha por outro motivo, não leva esse aviso. No Mac o lote não preenche nenhuma delas.
+Uma variável que já está no ambiente do lote vale no lugar do caminho de sempre. Recurso que não existe fica fora do ambiente. Se um item sai com código diferente de 0 e a saída cita a variável que falta, ou termina em `TypeError ... Received undefined` (valor ausente usado como caminho), a nota ganha um `NÃO DEU` por recurso que falta, com o conserto; o item continua `falhou`, como todo item com `NÃO DEU`. Item que passa, ou que falha por outro motivo, não leva esse aviso. Se o lote tentou montar as ferramentas USB pelo MSYS2 e a montagem falhou, o `NÃO DEU` traz o erro dela; quando o próprio item já deu `NÃO DEU` citando `NOVA_PROVA_FERRAMENTAS_USB`, mesmo saindo com 0, a nota ganha outra parte, `NOVA_PROVA_FERRAMENTAS_USB: a montagem pelo MSYS2 falhou`, com esse erro. No Mac o lote não preenche nenhuma delas.
 
 ## O que fica registrado
 
@@ -63,7 +63,7 @@ Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de i
 
 Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.json`, `itens/NN-nome.main.txt` e `.head.txt`, `tela-main.png`, `tela-head.png`, `nota.md`, `publicacao.txt`, o `corpo-anterior.md` da PR e, no iPhone, o `.deb` anterior de cada pacote.
 
-No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote.
+No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote. No Windows, antes de apagar `nova-lote`, o lote encerra com `adb kill-server` só o adb que roda de dentro dessa pasta (o que o app da rodada baixou); se a limpeza do fim falhar mesmo assim, a tabela sai inteira e um `AVISO:` depois dela diz o que apagar à mão.
 
 ## Diálogos do sistema
 
