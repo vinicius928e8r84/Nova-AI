@@ -16,8 +16,6 @@ const ESPERA_ENTRE_CONSULTAS_AO_GARANTIR_EM_MS = 700;
 const CONSULTAS_AO_PREPARAR = 20;
 const CONSULTAS_AO_GARANTIR = 12;
 
-let ultimoIproxy;
-
 const aspas = (texto) => "'" + String(texto).replace(/'/g, "'\\''") + "'";
 const esperar = (milissegundos) => new Promise((resolve) => setTimeout(resolve, milissegundos));
 
@@ -40,8 +38,9 @@ function portaDoTunelAberta(limiteEmMs) {
 
 async function abrirTunelDoAparelho(udid) {
   if (await portaDoTunelAberta(LIMITE_DA_PORTA_AO_PREPARAR_EM_MS)) return;
-  ultimoIproxy = spawn(require('../ios-tools').tool('iproxy'), ['-u', udid, String(PORTA_DO_TUNEL), PORTA_DO_SSH_NO_APARELHO], { stdio: 'ignore', windowsHide: true });
-  ultimoIproxy.on('error', () => {});
+  const processo = spawn(require('../ios-tools').tool('iproxy'), ['-u', udid, String(PORTA_DO_TUNEL), PORTA_DO_SSH_NO_APARELHO], { stdio: 'ignore', windowsHide: true });
+  processo.on('error', () => {});
+  require('../iproxy-do-app').lembrar(processo);
   for (let consulta = 0; consulta < CONSULTAS_AO_PREPARAR && !(await portaDoTunelAberta(LIMITE_DA_PORTA_AO_PREPARAR_EM_MS)); consulta++) {
     await esperar(ESPERA_ENTRE_CONSULTAS_AO_PREPARAR_EM_MS);
   }
@@ -51,6 +50,7 @@ function subirIproxyDestacado() {
   try {
     const processo = spawn(require('../ios-tools').tool('iproxy'), [String(PORTA_DO_TUNEL), PORTA_DO_SSH_NO_APARELHO], { stdio: 'ignore', detached: true, windowsHide: true });
     processo.unref();
+    require('../iproxy-do-app').lembrar(processo);
   } catch (erro) {}
 }
 

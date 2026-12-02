@@ -8,11 +8,13 @@ unsigned long g_audioDropped;
 unsigned long g_audioFetchFailures;
 void (*g_originalMovieSinkRender)(id, SEL, CMSampleBufferRef, id);
 
+static const NSUInteger buscaDeAudioAbaixoDe = 5;
+static const NSUInteger maiorFilaDeAudio = 6;
 static const uint8_t silencioDeAudio[] = {0x01, 0x18, 0x20, 0x07};
 
 static BOOL podeBuscarAudio(void) {
     if (!leaseValid() || !g_audioInjection) return NO;
-    return !g_audioFetchPending && g_audioPackets.count < 12;
+    return !g_audioFetchPending && g_audioPackets.count < buscaDeAudioAbaixoDe;
 }
 
 static BOOL respostaDeAudioValida(NSData *data, NSInteger status) {
@@ -53,7 +55,7 @@ static void guardarQuadrosDeAudio(NSData *data) {
         guardarPacoteDeAudio(sequencia, bytes + offset, tamanho);
         offset += tamanho;
     }
-    while (g_audioPackets.count > 24) [g_audioPackets removeObjectAtIndex:0];
+    while (g_audioPackets.count > maiorFilaDeAudio) [g_audioPackets removeObjectAtIndex:0];
 }
 
 static void concluirBuscaDeAudio(NSData *data, NSInteger status) {
