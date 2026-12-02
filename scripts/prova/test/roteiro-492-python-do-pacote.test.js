@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { argumentosDoBuild, origemDoPython, recursosDoPacote, ressalvaDoPython } = require('../roteiros/novo/python-do-pacote');
+const { argumentosDoBuild, origemDoPython, recursosDoPacote, ressalvaDoPython } = require('../roteiros/492/python-do-pacote');
 
 test('argumentosDoBuild gera só a pasta do .app arm64 do Mac, sem assinar nem publicar, com identidade própria da prova e saída na pasta dada', () => {
   assert.deepStrictEqual(argumentosDoBuild('/tmp/pacote'), [
