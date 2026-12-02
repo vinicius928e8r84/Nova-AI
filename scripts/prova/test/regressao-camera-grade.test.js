@@ -50,14 +50,35 @@ function filtrar(linhas, canais) {
   });
 }
 
-function criarPng(largura, altura, canais) {
+const PASSADAS_DO_ADAM7 = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]];
+
+const amostrasEm16Bits = linha => Buffer.from([...linha].flatMap(valor => [valor, (valor * 13) & 255]));
+
+function recortarAPassada(linhas, canais, [x0, y0, dx, dy]) {
+  const recorte = [];
+  for (let y = y0; y < linhas.length; y += dy) {
+    const pixels = [];
+    for (let x = x0; x * canais < linhas[y].length; x += dx) pixels.push(...linhas[y].subarray(x * canais, (x + 1) * canais));
+    if (pixels.length) recorte.push(Buffer.from(pixels));
+  }
+  return recorte;
+}
+
+function dadosDaImagem(linhas, canais, { profundidade, entrelacado }) {
+  const bytesPorPixel = canais * profundidade / 8;
+  const naProfundidade = profundidade === 16 ? linhas.map(amostrasEm16Bits) : linhas;
+  const passadas = entrelacado ? PASSADAS_DO_ADAM7 : [[0, 0, 1, 1]];
+  return Buffer.concat(passadas.flatMap(passada => filtrar(recortarAPassada(naProfundidade, bytesPorPixel, passada), bytesPorPixel)));
+}
+
+function criarPng(largura, altura, canais, formato = { profundidade: 8, entrelacado: 0 }) {
   const tipoDeCor = canais === 4 ? 6 : 2;
   const linhas = Array.from({ length: altura }, (_, y) => Buffer.from(Array.from({ length: largura * canais }, (_, i) => (y * 7 + i * 3) & 255)));
   const cabecalho = Buffer.alloc(13);
   cabecalho.writeUInt32BE(largura, 0);
   cabecalho.writeUInt32BE(altura, 4);
-  cabecalho.set([8, tipoDeCor, 0, 0, 0], 8);
-  return { linhas, arquivo: Buffer.concat([ASSINATURA, bloco('IHDR', cabecalho), bloco('IDAT', zlib.deflateSync(Buffer.concat(filtrar(linhas, canais)))), bloco('IEND', Buffer.alloc(0))]) };
+  cabecalho.set([formato.profundidade, tipoDeCor, 0, 0, formato.entrelacado], 8);
+  return { linhas, arquivo: Buffer.concat([ASSINATURA, bloco('IHDR', cabecalho), bloco('IDAT', zlib.deflateSync(dadosDaImagem(linhas, canais, formato))), bloco('IEND', Buffer.alloc(0))]) };
 }
 
 function lerPixels(arquivo) {
@@ -78,32 +99,52 @@ function arquivoIDAT(arquivo) {
   return partes;
 }
 
-function desenharGrade(canais, largura, altura, passo) {
+function desenharGrade({ canais, largura, altura, formato }, passo) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-grade-'));
   const entrada = path.join(pasta, 'entrada.png');
   const saida = path.join(pasta, 'saida.png');
-  const { linhas, arquivo } = criarPng(largura, altura, canais);
+  const { linhas, arquivo } = criarPng(largura, altura, canais, formato);
   fs.writeFileSync(entrada, arquivo);
   const resposta = spawnSync('python3', ['-I', GRADE, entrada, saida, String(passo)], { encoding: 'utf8' });
   return { resposta, linhas, saida, pasta };
 }
 
+function conferirAGrade(canais, formato) {
+  const { resposta, linhas, saida } = desenharGrade({ canais, largura: 130, altura: 121, formato }, 10);
+  assert.equal(resposta.status, 0, resposta.stderr);
+  assert.match(resposta.stdout, /130x121 grade de 10 px/);
+  const { largura, altura, pixels } = lerPixels(fs.readFileSync(saida));
+  assert.deepEqual([largura, altura], [130, 121]);
+  assert.deepEqual([...pixels[50].subarray(95 * 3, 95 * 3 + 3)], [0, 90, 255]);
+  assert.deepEqual([...pixels[70].subarray(100 * 3, 100 * 3 + 3)], [255, 0, 0]);
+  for (const [y, x] of [[75, 65], [76, 65], [72, 64], [84, 68], [86, 62], [119, 129]]) {
+    const original = [...linhas[y]].filter((_, i) => i % canais < 3);
+    assert.deepEqual([...pixels[y].subarray(x * 3, x * 3 + 3)], original.slice(x * 3, x * 3 + 3), `pixel ${x},${y}`);
+  }
+}
+
 test('a grade mantém o tamanho, pinta as linhas e deixa o resto da captura como estava (RGB e RGBA, os cinco filtros do PNG)', () => {
+  for (const canais of [3, 4]) conferirAGrade(canais, { profundidade: 8, entrelacado: 0 });
+});
+
+test('a captura de 16 bits ou entrelaçada (Adam7) vira RGB de 8 bits com a grade, sem perder pixel', () => {
   for (const canais of [3, 4]) {
-    const { resposta, linhas, saida } = desenharGrade(canais, 130, 120, 10);
-    assert.equal(resposta.status, 0, resposta.stderr);
-    assert.match(resposta.stdout, /130x120 grade de 10 px/);
-    const { largura, altura, pixels } = lerPixels(fs.readFileSync(saida));
-    assert.deepEqual([largura, altura], [130, 120]);
-    assert.deepEqual([...pixels[50].subarray(95 * 3, 95 * 3 + 3)], [0, 90, 255]);
-    assert.deepEqual([...pixels[70].subarray(100 * 3, 100 * 3 + 3)], [255, 0, 0]);
-    const original = [...linhas[75]].filter((_, i) => i % canais < 3);
-    assert.deepEqual([...pixels[75].subarray(65 * 3, 65 * 3 + 3)], original.slice(65 * 3, 65 * 3 + 3));
+    for (const formato of [{ profundidade: 16, entrelacado: 0 }, { profundidade: 8, entrelacado: 1 }, { profundidade: 16, entrelacado: 1 }]) conferirAGrade(canais, formato);
   }
 });
 
+test('PNG em tons de cinza ou paleta sai com erro e diz os formatos aceitos', () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-grade-'));
+  const { arquivo } = criarPng(4, 4, 3);
+  arquivo[25] = 3;
+  fs.writeFileSync(path.join(pasta, 'a.png'), arquivo);
+  const resposta = spawnSync('python3', ['-I', GRADE, path.join(pasta, 'a.png'), path.join(pasta, 'b.png'), '100'], { encoding: 'utf8' });
+  assert.notEqual(resposta.status, 0);
+  assert.match(resposta.stderr, /só PNG RGB ou RGBA, de 8 ou 16 bits/);
+});
+
 test('os números dos eixos aparecem em amarelo no topo e na esquerda', () => {
-  const { saida } = desenharGrade(3, 260, 260, 100);
+  const { saida } = desenharGrade({ canais: 3, largura: 260, altura: 260 }, 100);
   const { pixels } = lerPixels(fs.readFileSync(saida));
   const ehAmarelo = (y, x) => [...pixels[y].subarray(x * 3, x * 3 + 3)].join() === '255,255,0';
   const amarelos = ({ y0, y1, x0, x1 }) => {
@@ -115,7 +156,7 @@ test('os números dos eixos aparecem em amarelo no topo e na esquerda', () => {
   assert.ok(amarelos({ y0: 100, y1: 130, x0: 0, x1: 60 }) > 0, 'rótulo do y=100');
 });
 
-test('arquivo que não é PNG de 8 bits sai com erro e diz o motivo', () => {
+test('arquivo que não é PNG sai com erro e diz o motivo', () => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-grade-'));
   fs.writeFileSync(path.join(pasta, 'a.png'), 'texto');
   const resposta = spawnSync('python3', ['-I', GRADE, path.join(pasta, 'a.png'), path.join(pasta, 'b.png'), '100'], { encoding: 'utf8' });
