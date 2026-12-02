@@ -109,12 +109,20 @@ static void registrarConexao(FalsoGrafo *grafo, FalsaEntrada *entrada) {
     [grafo.conexoes addObject:conexao];
 }
 
+static BOOL originalLancaNaChamada(NSUInteger chamada) {
+    if (chamada == lancaNaChamada) return YES;
+    return originalLanca && (!lancaSoNaPrimeira || chamada == 1);
+}
+
+static BOOL originalLigaNaChamada(NSUInteger chamada) {
+    return retornoDoOriginal && chamada != recusaNaChamada;
+}
+
 static BOOL originalDeTeste(id grafo, id saida, id entrada, id etapa) {
     [chamadasAoOriginal addObject:@[grafo, seletorDaLigacao, saida, entrada, etapa]];
-    BOOL lancaAgora = (originalLanca && (!lancaSoNaPrimeira || chamadasAoOriginal.count == 1)) ||
-        chamadasAoOriginal.count == lancaNaChamada;
-    if (lancaAgora) @throw [NSException exceptionWithName:@"ExcecaoDeTeste" reason:@"teste" userInfo:nil];
-    BOOL ligou = retornoDoOriginal && chamadasAoOriginal.count != recusaNaChamada;
+    NSUInteger chamada = chamadasAoOriginal.count;
+    if (originalLancaNaChamada(chamada)) @throw [NSException exceptionWithName:@"ExcecaoDeTeste" reason:@"teste" userInfo:nil];
+    BOOL ligou = originalLigaNaChamada(chamada);
     if (ligou && registraConexoes) registrarConexao(grafo, entrada);
     return ligou;
 }
