@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { chaveDaReceita, criarFerramentasUsb } = require('../ferramentas-usb');
-const { acharOsRecursosDoPc } = require('../recursos-do-pc');
+const { acharOsRecursosDoPc, comAsFaltasDoPc } = require('../recursos-do-pc');
 const RECEITA_DO_LOTE = require('../ferramentas-usb-do-msys2.json');
 const { pastaTemporaria } = require('./auxiliar');
 
@@ -142,6 +142,44 @@ test('se a montagem falha, a variável continua faltando e o conserto diz o moti
   const [falta] = recursos.faltas;
   assert.equal(falta.variavel, 'NOVA_PROVA_FERRAMENTAS_USB');
   assert.match(falta.conserto, /^o lote não conseguiu montá-las pelo MSYS2 \(HTTP 404\); faltam as ferramentas do iPhone por USB/);
+});
+
+async function faltasDaMontagemQueFalhou() {
+  const maquina = maquinaDoPc({ ausentes: [FERRAMENTAS_DO_APP], montar: () => { throw new Error('ENOSPC: no space left on device'); } });
+  return (await acharOsRecursosDoPc(maquina, '/casa/pc', {})).faltas;
+}
+
+const MOTIVO_DA_MONTAGEM = /^o lote não conseguiu montá-las pelo MSYS2 \(ENOSPC: no space left on device\); faltam as ferramentas do iPhone por USB/;
+const NAO_DEU_DO_ITEM = { oQue: 'iproxy do app ao fechar o Nova', motivo: 'falta NOVA_PROVA_FERRAMENTAS_USB (não definida ou o caminho não existe)' };
+
+for (const codigo of [0, 1]) {
+  test(`montagem que falhou e item que sai com ${codigo} e já diz NÃO DEU da variável: a nota ganha o erro da montagem`, async () => {
+    const resposta = { codigo, naoDeu: [NAO_DEU_DO_ITEM], texto: `NÃO DEU | ${NAO_DEU_DO_ITEM.oQue} | ${NAO_DEU_DO_ITEM.motivo}` };
+    const [doItem, daMontagem, ...outras] = comAsFaltasDoPc(resposta, await faltasDaMontagemQueFalhou()).naoDeu;
+    assert.deepEqual(doItem, NAO_DEU_DO_ITEM);
+    assert.equal(daMontagem.oQue, 'NOVA_PROVA_FERRAMENTAS_USB: a montagem pelo MSYS2 falhou');
+    assert.match(daMontagem.motivo, MOTIVO_DA_MONTAGEM);
+    assert.deepEqual(outras, []);
+  });
+}
+
+test('montagem que falhou e item que cai citando a variável sem NÃO DEU: uma parte só, com o erro da montagem no conserto', async () => {
+  const resposta = { codigo: 1, naoDeu: [], texto: 'saída 1\nNOVA_PROVA_FERRAMENTAS_USB undefined' };
+  const [parte, ...outras] = comAsFaltasDoPc(resposta, await faltasDaMontagemQueFalhou()).naoDeu;
+  assert.equal(parte.oQue, 'NOVA_PROVA_FERRAMENTAS_USB falta neste PC');
+  assert.match(parte.motivo, MOTIVO_DA_MONTAGEM);
+  assert.deepEqual(outras, []);
+});
+
+test('variável que falta sem montagem que falhou e já dita pelo item não ganha parte nova', () => {
+  const resposta = { codigo: 0, naoDeu: [NAO_DEU_DO_ITEM], texto: '' };
+  const faltas = [{ variavel: 'NOVA_PROVA_FERRAMENTAS_USB', conserto: 'instale o app' }];
+  assert.equal(comAsFaltasDoPc(resposta, faltas), resposta);
+});
+
+test('montagem que falhou e item que passa sem citar a variável: nada muda', async () => {
+  const resposta = { codigo: 0, naoDeu: [], texto: 'PASSOU | outra coisa | ok' };
+  assert.equal(comAsFaltasDoPc(resposta, await faltasDaMontagemQueFalhou()), resposta);
 });
 
 test('a máquina windows do lote sabe montar as ferramentas USB e a do Mac não', () => {
