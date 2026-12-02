@@ -1,7 +1,7 @@
 'use strict';
 
 const PACOTES = require('./pacotes-do-iphone.json');
-const { CONFERIR_O_PACOTE, DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
+const { CONFERIR_O_PACOTE, DEVOLVER_A_CONFIGURACAO, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PACOTE_AUSENTE, PID_DO_PROCESSO, PID_DO_SPRINGBOARD } = require('./scripts-do-aparelho');
 
 const TENTATIVAS_DO_RESPRING = 20;
 const ESPERA_DO_RESPRING = 3000;
@@ -107,6 +107,7 @@ function diferencas(main, head) {
 async function rodada(contexto, nome, deb) {
   const instalado = await instalar(contexto, nome, deb);
   await devolverAConfiguracao(contexto.aparelho, nome);
+  await recarregar(contexto, nome);
   return { ...instalado, respostas: await rodarComandos(contexto.aparelho, nome) };
 }
 
@@ -122,25 +123,38 @@ async function compararComAMain(contexto, nome) {
   return item(`iPhone ${nome}: o pacote do head instala e os comandos respondem igual à main`, achadas.length ? 'falhou' : 'passou', achadas.length ? achadas.join('; ') : iguais, { main: texto(main), head: texto(head) });
 }
 
-async function pidDoSpringBoard(aparelho) {
-  const resposta = await aparelho.ssh(['sh', '-c', PID_DO_SPRINGBOARD]);
-  return resposta.saida.trim().split(/\s+/)[0] || '';
-}
+const primeiroPid = resposta => resposta.saida.trim().split(/\s+/)[0] || '';
 
-async function esperarOutroPid(aparelho, antes, espera) {
+const pidDoSpringBoard = async aparelho => primeiroPid(await aparelho.ssh(['sh', '-c', PID_DO_SPRINGBOARD]));
+
+const pidDoProcesso = async (aparelho, processo) => primeiroPid(await aparelho.ssh(['sh', '-c', PID_DO_PROCESSO, 'sh', processo]));
+
+const esperaDe = contexto => (contexto.espera === undefined ? ESPERA_DO_RESPRING : contexto.espera);
+
+async function esperarOutroPid(lerPid, antes, espera) {
   for (let tentativa = 0; tentativa < TENTATIVAS_DO_RESPRING; tentativa++) {
     await dormir(espera);
-    const depois = await pidDoSpringBoard(aparelho);
+    const depois = await lerPid();
     if (depois && depois !== antes) return depois;
   }
   return '';
+}
+
+async function recarregar(contexto, nome) {
+  const recarga = PACOTES[nome].recarregar;
+  if (!recarga) return;
+  const { aparelho } = contexto;
+  const lerPid = () => pidDoProcesso(aparelho, recarga.processo);
+  const antes = await lerPid();
+  await exigir(`recarregar ${nome} (${recarga.processo})`, await aparelho.ssh(recarga.argv, { sudo: true }));
+  if (!await esperarOutroPid(lerPid, antes, esperaDe(contexto))) throw new Error(`recarregar ${nome}: o ${recarga.processo} não voltou com outro pid (antes ${antes || 'sem pid'})`);
 }
 
 async function provarORespring(contexto) {
   const nome = 'iPhone: o respring volta com o head instalado';
   const antes = await pidDoSpringBoard(contexto.aparelho);
   await contexto.aparelho.ssh(['killall', '-9', 'SpringBoard']);
-  const depois = await esperarOutroPid(contexto.aparelho, antes, contexto.espera === undefined ? ESPERA_DO_RESPRING : contexto.espera);
+  const depois = await esperarOutroPid(() => pidDoSpringBoard(contexto.aparelho), antes, esperaDe(contexto));
   return depois ? item(nome, 'passou', `SpringBoard ${antes} -> ${depois}`) : item(nome, 'falhou', `o SpringBoard não voltou com outro pid (antes ${antes || 'sem pid'})`);
 }
 
@@ -151,6 +165,7 @@ async function devolver(contexto, guardado) {
     const volta = guardado.ausente ? ['-P', PACOTES[guardado.nome].pacote] : ['-i', guardado.debNoAparelho];
     await exigir(`devolver ${guardado.nome}`, await aparelho.ssh(['/var/jb/usr/bin/dpkg', ...volta], { sudo: true }));
     await devolverAConfiguracao(aparelho, guardado.nome);
+    await recarregar(contexto, guardado.nome);
     const depois = await impressaoDe(aparelho, guardado.nome);
     if (depois !== guardado.impressao) throw new Error('a impressão do pacote difere da de antes');
     return item(nome, 'passou', guardado.ausente ? 'o pacote não estava instalado: foi removido, e a configuração, as chaves autorizadas e o helper ficaram iguais aos de antes' : 'versão, arquivos, configuração, chaves autorizadas e helper iguais aos de antes');

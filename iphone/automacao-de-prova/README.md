@@ -6,11 +6,6 @@ Ferramenta do Mac de prova, independente do Nova. Rode todos os comandos sob o m
 cd "$HOME/.local/share/iphone-auto"
 lockf -t 600 "${IPHONE_AUTO_LOCK:-/tmp/fm-mac.lock}" /bin/bash -c '
   set -e
-  ./iphone.sh abrir com.apple.springboard
-  sleep 1
-  ./iphone.sh abrir com.apple.springboard
-  sleep 1
-  ./iphone.sh shot inicio.png
   ./iphone.sh abrir com.apple.camera
   sleep 1
   ./iphone.sh shot camera.png
@@ -20,8 +15,8 @@ lockf -t 600 "${IPHONE_AUTO_LOCK:-/tmp/fm-mac.lock}" /bin/bash -c '
 - `shot <arquivo.png>` grava no Mac. `abrir com.apple.springboard` pressiona Início para acordar a tela ou voltar à tela inicial; não desbloqueia um aparelho que exija código.
 - `tap <x> <y>` e `swipe <x1> <y1> <x2> <y2> [ms]` usam pixels da captura, a partir do canto superior esquerdo. O `swipe` dura 350 ms por padrão. A prova foi feita em retrato.
 - O `tap` tem a duração e o deslocamento de uma mão: o dedo desce no ponto, desliza de 0,5% a 2% do lado menor do quadro do VNC (de 6 a 25 px no quadro de 1242×2208, de 2 a 8 no de 414×736) e sobe onde parou, em 60 a 140 ms. Dois toques seguidos nunca repetem a duração nem o deslocamento.
-- `camera <x_foco> <y_foco> <x_disparo> <y_disparo>` abre a Câmera (`com.apple.camera`), espera de 2,0 a 4,5 s, toca o foco, espera de 0,6 a 1,9 s e toca o disparo, tudo numa conexão só. Os valores são sorteados por faixa, com um jeito (mais lento ou mais rápido) que muda a cada chamada, e duas sequências seguidas nunca repetem o intervalo: o último valor de cada coisa fica em `ritmo.json`. O toque que o usuário faz pelo console do iPhone no Nova não passa por aqui e segue sem atraso.
-- `abrir <bundle>` usa `uiopen`; faça uma captura em seguida para confirmar que o app apareceu.
+- `camera <x_foco> <y_foco> <x_disparo> <y_disparo>` pressiona Início duas vezes, como o `abrir`, abre a Câmera (`com.apple.camera`), espera de 2,0 a 4,5 s, toca o foco, espera de 0,6 a 1,9 s e toca o disparo, tudo numa conexão só. Os valores são sorteados por faixa, com um jeito (mais lento ou mais rápido) que muda a cada chamada, e duas sequências seguidas nunca repetem o intervalo: o último valor de cada coisa fica em `ritmo.json`. O toque que o usuário faz pelo console do iPhone no Nova não passa por aqui e segue sem atraso.
+- `abrir <bundle>` pressiona Início duas vezes, com 1 s entre elas, e só então usa `uiopen`: a tela apagada acorda, a tela bloqueada sem código vai para a tela inicial e o app que já estava aberto vai para o fundo e volta. Com a tela apagada ou bloqueada, o `uiopen` abre o app sem câmera ativa, e a ponte não recebe nenhum quadro. Faça uma captura em seguida para confirmar que o app apareceu.
 - `log <segundos>` transmite o log do iPhone para a saída padrão por até o tempo solicitado (1 a 999 segundos).
 
 ## Instalação
