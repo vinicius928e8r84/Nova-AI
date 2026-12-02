@@ -404,7 +404,7 @@ static NSString *consultaDoQuadro(OBSBridgeContext *ctx, EstadoDasFontes fontes)
     [g_lock unlock];
     TamanhoDeSaida gravacao = tamanhoDaGravacao(fontes.camera);
     TamanhoDeSaida alvo = gravando ? gravacao : (TamanhoDeSaida){fontes.largura, fontes.altura};
-    return consultaDaProporcao(proporcaoDoQuadroPedido(alvo));
+    return [NSString stringWithFormat:@"%@&%@", consultaDaProporcao(proporcaoDoQuadroPedido(alvo)), consultaDaCamera(fontes.camera)];
 }
 
 static void produce(OBSBridgeContext *ctx) {
