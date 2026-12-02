@@ -1,13 +1,7 @@
 import json
 
 from python_portatil.layout_do_runtime import VERSAO
-from python_portatil.textos_do_runtime import FIND_LIBRARY_DO_PORTAUDIO, LINHA_DO_FIND_LIBRARY, RUN_PYTHON
-
-
-def reescrever_sounddevice(layout):
-    arquivo = layout.pacotes / 'sounddevice.py'
-    texto = arquivo.read_text()
-    arquivo.write_text(texto.replace(LINHA_DO_FIND_LIBRARY, FIND_LIBRARY_DO_PORTAUDIO))
+from python_portatil.textos_do_runtime import RUN_PYTHON
 
 
 def links_do_framework(layout):

@@ -49,7 +49,7 @@ test('o Python do Mac vem do python-build-standalone arm64 com versão e SHA-256
   assert.strictEqual(SHA256_DO_PYTHON, '0e261d16dc690890b864c7e4895dd353b2b90d53177822ad3c16c5949e1417c2');
 });
 
-test('o Python do Mac é baixado, conferido, extraído, ganha o run-python e recebe os pacotes do assistente', comPasta(async (pasta) => {
+test('o Python do Mac é baixado, conferido, extraído, ganha o run-python e recebe os pacotes do Python', comPasta(async (pasta) => {
   const chamadas = [];
   const baixados = [];
   const destino = path.join(pasta, 'runtime');
@@ -58,7 +58,7 @@ test('o Python do Mac é baixado, conferido, extraído, ganha o run-python e rec
   assert.deepStrictEqual(chamadas.map((chamada) => chamada.slice(0, 3)), [
     ['tar', '-xzf', chamadas[0][2]],
     ['run-python', '-m', 'pip'],
-    ['run-python', '-c', 'import speech_recognition, sounddevice, edge_tts'],
+    ['run-python', '-c', 'import edge_tts'],
   ]);
   assert.deepStrictEqual(chamadas[1].slice(-2), ['-r', 'requirements.txt']);
   assert.strictEqual(fs.readFileSync(path.join(destino, 'run-python'), 'utf8'), RUN_PYTHON);

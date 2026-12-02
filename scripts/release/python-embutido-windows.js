@@ -8,7 +8,7 @@ const path = require('path');
 const VERSAO_DO_PYTHON = '3.12.10';
 const ENDERECO_DO_PYTHON = `https://www.python.org/ftp/python/${VERSAO_DO_PYTHON}/python-${VERSAO_DO_PYTHON}-embed-amd64.zip`;
 const ENDERECO_DO_GET_PIP = 'https://bootstrap.pypa.io/get-pip.py';
-const MODULOS_DO_ASSISTENTE = ['speech_recognition', 'sounddevice', 'edge_tts'];
+const MODULOS_DO_PYTHON_EMBUTIDO = ['edge_tts'];
 
 async function baixarArquivo(endereco, arquivo) {
   const resposta = await fetch(endereco);
@@ -43,7 +43,7 @@ async function montarPythonEmbutido({ destino, requisitos, rodar, baixar = baixa
     const python = path.join(destino, 'python.exe');
     await rodar(python, [getPip, '--no-warn-script-location']);
     await rodar(python, ['-m', 'pip', 'install', '--no-warn-script-location', '-r', requisitos]);
-    await rodar(python, ['-c', `import ${MODULOS_DO_ASSISTENTE.join(', ')}`]);
+    await rodar(python, ['-c', `import ${MODULOS_DO_PYTHON_EMBUTIDO.join(', ')}`]);
   } finally {
     fs.rmSync(trabalho, { recursive: true, force: true });
   }
@@ -65,4 +65,4 @@ async function prepararPythonEmbutido({ cache, requisitos, rodar, baixar }) {
   return pronto;
 }
 
-module.exports = { montarPythonEmbutido, prepararPythonEmbutido, pastaDoPythonPronto, MODULOS_DO_ASSISTENTE, VERSAO_DO_PYTHON, ENDERECO_DO_PYTHON, ENDERECO_DO_GET_PIP };
+module.exports = { montarPythonEmbutido, prepararPythonEmbutido, pastaDoPythonPronto, MODULOS_DO_PYTHON_EMBUTIDO, VERSAO_DO_PYTHON, ENDERECO_DO_PYTHON, ENDERECO_DO_GET_PIP };

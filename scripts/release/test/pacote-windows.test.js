@@ -54,12 +54,12 @@ function rodarFalso(chamadas) {
   };
 }
 
-test('o Python embutido é baixado, extraído, ganha o site-packages e recebe pip e os pacotes do assistente', comPasta(async (pasta) => {
+test('o Python embutido é baixado, extraído, ganha o site-packages e recebe pip e os pacotes do Python', comPasta(async (pasta) => {
   const chamadas = [];
   const baixados = [];
   const destino = path.join(pasta, 'python');
   const requisitos = path.join(pasta, 'requirements.txt');
-  fs.writeFileSync(requisitos, 'sounddevice\n');
+  fs.writeFileSync(requisitos, 'edge-tts\n');
   await montarPythonEmbutido({ destino, requisitos, rodar: rodarFalso(chamadas), baixar: async (endereco) => baixados.push(endereco) });
   assert.deepStrictEqual(baixados, [ENDERECO_DO_PYTHON, ENDERECO_DO_GET_PIP]);
   assert.match(ENDERECO_DO_PYTHON, /python-3\.12\.\d+-embed-amd64\.zip$/);
@@ -67,7 +67,7 @@ test('o Python embutido é baixado, extraído, ganha o site-packages e recebe pi
     ['powershell.exe', '-NoProfile', '-NonInteractive'],
     ['python.exe', 'get-pip.py', '--no-warn-script-location'],
     ['python.exe', '-m', 'pip'],
-    ['python.exe', '-c', 'import speech_recognition, sounddevice, edge_tts'],
+    ['python.exe', '-c', 'import edge_tts'],
   ]);
   assert.match(chamadas[0][4], /^Expand-Archive -LiteralPath '.*python\.zip' -DestinationPath '.*python' -Force$/);
   assert.deepStrictEqual(chamadas[2].slice(3), ['install', '--no-warn-script-location', '-r', 'requirements.txt']);
@@ -79,13 +79,13 @@ test('o Python embutido pronto é reaproveitado e só refeito quando os requisit
   const chamadas = [];
   const requisitos = path.join(pasta, 'requirements.txt');
   const opcoes = () => ({ cache: path.join(pasta, 'cache'), requisitos, rodar: rodarFalso(chamadas), baixar: async () => null });
-  fs.writeFileSync(requisitos, 'sounddevice\n');
+  fs.writeFileSync(requisitos, 'edge-tts\n');
   const primeiro = await prepararPythonEmbutido(opcoes());
   assert.ok(fs.existsSync(path.join(primeiro, 'python.exe')));
   const quantidade = chamadas.length;
   assert.strictEqual(await prepararPythonEmbutido(opcoes()), primeiro);
   assert.strictEqual(chamadas.length, quantidade);
-  fs.writeFileSync(requisitos, 'sounddevice\nedge-tts\n');
+  fs.writeFileSync(requisitos, 'edge-tts\ncertifi\n');
   assert.notStrictEqual(await prepararPythonEmbutido(opcoes()), primeiro);
   assert.ok(chamadas.length > quantidade);
 }));
@@ -94,7 +94,7 @@ function montarCenarioDoBuild(pasta, { navegador, extraResources }) {
   const cache = path.join(pasta, 'cache');
   const config = path.join(pasta, 'config');
   const app = path.join(cache, 'fonte', 'app');
-  escrever(app, ['requirements.txt'], 'sounddevice\n');
+  escrever(app, ['requirements.txt'], 'edge-tts\n');
   escrever(config, ['insumos', 'windows', 'cloudflared.exe']);
   const saidas = [];
   const rodarExtracao = rodarFalso([]);

@@ -42,9 +42,9 @@ test('get-stealth-preload-path responde o caminho do arquivo ao lado do main.js'
   assert.ok(fs.existsSync(main.emitir('get-stealth-preload-path').returnValue));
 });
 
-test('a midia e a voz registram os 11 canais de midia e o de voz, cada um do tipo de hoje', () => {
+test('a midia e a voz registram os 9 canais de midia e o de voz, cada um do tipo de hoje', () => {
   const main = carregarMain();
-  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'take-screenshot', 'get-screen-sources', 'preview-voice'];
+  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'preview-voice'];
   const on = ['get-stealth-preload-path', 'rtmp:video-chunk'];
   for (const canal of handle) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of on) assert.ok(main.canais.on.has(canal), `on ${canal}`);

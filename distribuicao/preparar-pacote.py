@@ -23,7 +23,7 @@ Compatibilidade deste pacote: Apple Silicon, macOS 26 ou superior.
 Arraste Nova AI Mac para Aplicativos. O aplicativo tem assinatura local e não é notarizado pela Apple.
 Na primeira abertura, o macOS pode exigir liberação em Ajustes do Sistema > Privacidade e Segurança.
 
-Incluído: Electron, FFmpeg, ADB/scrcpy, ferramentas USB iPhone, Python/PortAudio e Chromium.
+Incluído: Electron, FFmpeg, ADB/scrcpy, ferramentas USB iPhone, Python e Chromium.
 Não é necessário instalar Homebrew, Python ou Chrome para os componentes incluídos.
 O aplicativo usa os recursos do computador em que está instalado.
 

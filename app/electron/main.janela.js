@@ -3,7 +3,7 @@ const path = require('path');
 const { app, BrowserWindow, nativeImage, Tray, Menu } = require('electron');
 const toolPaths = require('./services/tool-paths');
 const { menuTemplate } = require('./services/nova-desktop-parity');
-const { getSecretKeyPath, ensureNovaDirectories } = require('./main.caminhos');
+const { getSecretKeyPath, migrateStonicToNova } = require('./main.caminhos');
 const { estado } = require('./main.estado');
 const { iniciarServidorDeProducao } = require('./main.servidor');
 
@@ -226,7 +226,7 @@ function ligarAJanelaPrincipal() {
 }
 
 function carregarAJanela() {
-  ensureNovaDirectories();
+  migrateStonicToNova();
   criarBandeja();
   ligarAJanelaPrincipal();
   app.getGeminiToken = buscarTokenDoGemini;

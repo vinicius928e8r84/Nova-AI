@@ -76,9 +76,6 @@
           },
           
           onUpdateLog: function(cb) { return rawBridge.on('update-log', cb); },
-          onActivateMic: function(cb) { return rawBridge.on('activate-mic', cb); },
-          onActivateCamera: function(cb) { return rawBridge.on('activate-camera', cb); },
-          onActivateMirror: function(cb) { return rawBridge.on('activate-mirror', cb); },
           onOpenDownloader: function(cb) { return rawBridge.on('open-downloader', cb); },
           onOpenStudio: function(cb) { return rawBridge.on('open-studio', cb); },
           onYtFloatingDownload: function(cb) { return rawBridge.on('nova-yt-floating-download', cb); },
@@ -139,45 +136,9 @@
                 localStorage.setItem('gemini_api_key', k);
                 return true;
               }
-              if (channel === 'get-groq-token') return localStorage.getItem('groq_api_key') || '';
-              if (channel === 'save-groq-token') { localStorage.setItem('groq_api_key', args[0] || ''); return true; }
-              if (channel === 'get-openrouter-token') return localStorage.getItem('openrouter_api_key') || '';
-              if (channel === 'save-openrouter-token') { localStorage.setItem('openrouter_api_key', args[0] || ''); return true; }
-              if (channel === 'get-google-token') return localStorage.getItem('google_api_key') || '';
-              if (channel === 'save-google-token') { localStorage.setItem('google_api_key', args[0] || ''); return true; }
-              if (channel === 'get-thinking-enabled') { var t = localStorage.getItem('thinking_enabled'); return t !== null ? JSON.parse(t) : true; }
-              if (channel === 'save-thinking-enabled') { localStorage.setItem('thinking_enabled', JSON.stringify(args[0])); return true; }
-              if (channel === 'get-prefer-direct-gemini') { var p = localStorage.getItem('prefer_direct_gemini'); return p !== null ? JSON.parse(p) : true; }
-              if (channel === 'save-prefer-direct-gemini') { localStorage.setItem('prefer_direct_gemini', JSON.stringify(args[0])); return true; }
-              if (channel === 'get-custom-models') return { openRouter: [], gemini: [] };
-              if (channel === 'get-openrouter-models') return { data: [] };
               if (channel === 'get-child-agent-model') return localStorage.getItem('child_agent_model') || 'gemini-2.5-flash';
               if (channel === 'save-child-agent-model') { localStorage.setItem('child_agent_model', args[0] || 'gemini-2.5-flash'); return true; }
-              if (channel === 'get-nova-voice') return localStorage.getItem('nova_voice') || 'female';
-              if (channel === 'save-nova-voice') { localStorage.setItem('nova_voice', args[0] || 'female'); return true; }
               
-              if (channel === 'load-chats') { try { return JSON.parse(localStorage.getItem('nova_chats') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-chats') { localStorage.setItem('nova_chats', JSON.stringify(args[0] || [])); return true; }
-              if (channel === 'load-history') { try { return JSON.parse(localStorage.getItem('nova_history') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-history') { localStorage.setItem('nova_history', JSON.stringify(args[0] || [])); return true; }
-              if (channel === 'clear-history') { localStorage.removeItem('nova_history'); return true; }
-              if (channel === 'load-memories' || channel === 'ltm:get-insights') { try { return JSON.parse(localStorage.getItem('nova_memories') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-memories' || channel === 'ltm:save-insight') {
-                var prev = JSON.parse(localStorage.getItem('nova_memories') || '[]');
-                var updated = channel === 'ltm:save-insight' ? prev.concat([{ id: Date.now().toString(), content: args[0]?.content, category: args[0]?.category, timestamp: Date.now() }]) : (args[0] || []);
-                localStorage.setItem('nova_memories', JSON.stringify(updated));
-                return true;
-              }
-              if (channel === 'load-notes') { try { return JSON.parse(localStorage.getItem('nova_notes') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-notes') { localStorage.setItem('nova_notes', JSON.stringify(args[0] || [])); return true; }
-              if (channel === 'load-tasks') { try { return JSON.parse(localStorage.getItem('nova_tasks') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-tasks') { localStorage.setItem('nova_tasks', JSON.stringify(args[0] || [])); return true; }
-              if (channel === 'load-contacts') { try { return JSON.parse(localStorage.getItem('nova_contacts') || '[]'); } catch(e) { return []; } }
-              if (channel === 'save-contacts') { localStorage.setItem('nova_contacts', JSON.stringify(args[0] || [])); return true; }
-              if (channel === 'load-user-profile') { try { return JSON.parse(localStorage.getItem('nova_user_profile') || '{}'); } catch(e) { return {}; } }
-              if (channel === 'save-user-profile') { localStorage.setItem('nova_user_profile', JSON.stringify(args[0] || {})); return true; }
-              if (channel === 'load-dashboard-settings') { try { return JSON.parse(localStorage.getItem('nova_dashboard_settings') || '{"interests":["Tech","Mobile AI"],"refreshInterval":3600}'); } catch(e) { return { interests: ['Tech', 'AI'] }; } }
-              if (channel === 'save-dashboard-settings') { localStorage.setItem('nova_dashboard_settings', JSON.stringify(args[0] || {})); return true; }
               
               if (channel === 'license:get-status') return { plan: 'pro', status: 'active', key: 'NOVA-PRO-MOBILE', lastVerified: Date.now() };
               if (channel === 'license:verify') return { success: true, plan: 'pro' };
@@ -190,7 +151,6 @@
                 return { cpu: { manufacturer: 'ARM', brand: 'Mobile Processor', cores: navigator.hardwareConcurrency || 8 }, mem: { total: 8e9, free: 5e9 }, os: { platform: 'Android', distro: 'Android OS' }, battery: { hasBattery: true, percent: 95 } };
               }
               if (channel === 'get-app-version') return '1.0.11 (Android Mobile Edition)';
-              if (channel === 'get-documents-path' || channel === 'get-notes-path' || channel === 'get-nova-data-path') return 'Nova Mobile Documents';
               
               if (channel === 'http-fetch') {
                 var payload = args[0] || {};

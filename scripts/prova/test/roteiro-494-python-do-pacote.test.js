@@ -8,7 +8,7 @@ const path = require('path');
 const { argumentosDoBuild, conferirOPython, recursosDoPacote } = require('../roteiros/494/python-do-pacote');
 
 const SERVICOS_DO_APP = path.resolve(__dirname, '..', '..', '..', 'app', 'electron', 'services');
-const ITEM = 'Python embutido no pacote do Mac gerado do head é o que o app usa e importa os módulos do assistente';
+const ITEM = 'Python embutido no pacote do Mac gerado do head é o que o app usa e importa o edge_tts';
 
 function comPasta(corpo) {
   return async (t) => {
@@ -66,7 +66,7 @@ test('conferirOPython passa quando o app do pacote acha o run-python embutido e 
   const recursos = recursosFalsos(pasta, '#!/bin/sh\n[ "$1" = "-c" ] && echo 3.12.16\n');
   const log = t.mock.method(console, 'log', () => {});
   assert.strictEqual(conferirOPython(recursos), 0);
-  assert.strictEqual(log.mock.calls[0].arguments[0], `PASSOU | ${ITEM} | Python 3.12.16 (${path.join(recursos, 'python-runtime-portable', 'run-python')}, embutido no pacote) importa speech_recognition, sounddevice e edge_tts`);
+  assert.strictEqual(log.mock.calls[0].arguments[0], `PASSOU | ${ITEM} | Python 3.12.16 (${path.join(recursos, 'python-runtime-portable', 'run-python')}, embutido no pacote) importa o edge_tts`);
 }));
 
 test('conferirOPython falha quando o run-python embutido não importa os módulos', comPasta((pasta, t) => {

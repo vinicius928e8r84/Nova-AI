@@ -41,22 +41,7 @@ const cenas = [
   {
     nome: 'extensão do app que lista a si mesma entre as dependências',
     ordenar: true,
-    ajustar: (caminhos, bibliotecas) => trocarDependencias(caminhos, 'nativo.so', [path.join(caminhos.pacotesDoApp, 'pacote', 'nativo.so'), bibliotecas.portaudio]),
-  },
-  {
-    nome: 'sem o sounddevice.py no app',
-    ordenar: true,
-    ajustar: caminhos => fs.rmSync(path.join(caminhos.pacotesDoApp, 'sounddevice.py')),
-  },
-  {
-    nome: 'sounddevice.py sem a linha do find_library',
-    ordenar: true,
-    ajustar: caminhos => escrever(path.join(caminhos.pacotesDoApp, 'sounddevice.py'), 'import os as _os\n'),
-  },
-  {
-    nome: 'sem o portaudio do Homebrew',
-    minima: true,
-    ajustar: (caminhos, bibliotecas) => fs.rmSync(bibliotecas.portaudio),
+    ajustar: (caminhos, bibliotecas) => trocarDependencias(caminhos, 'nativo.so', [path.join(caminhos.pacotesDoApp, 'pacote', 'nativo.so'), bibliotecas.png]),
   },
   { nome: 'install_name_tool falha', minima: true, env: { FALHAR: 'install_name_tool' } },
   { nome: 'codesign falha', minima: true, env: { FALHAR: 'codesign' } },

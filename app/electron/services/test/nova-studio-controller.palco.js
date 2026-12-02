@@ -87,23 +87,6 @@ function imagemFalsa(roteiro) {
   };
 }
 
-function motorFalso(roteiro, motor) {
-  return {
-    getAuthStatus: () => {
-      roteiro.anotar('motor.getAuthStatus');
-      return { isLoggedIn: motor.logado };
-    },
-    getSelectedModel: () => {
-      roteiro.anotar('motor.getSelectedModel');
-      return motor.modelo;
-    },
-    sendMessage: async (mensagem) => {
-      roteiro.anotar('motor.sendMessage', mensagem);
-      return roteiro.proximo('motor');
-    },
-  };
-}
-
 function areaDeTransferenciaFalsa(roteiro, falha) {
   return {
     writeText: (texto) => {
@@ -114,16 +97,11 @@ function areaDeTransferenciaFalsa(roteiro, falha) {
 }
 
 function modulosFalsos(roteiro, cena) {
-  const motor = cena.motor ? motorFalso(roteiro, cena.motor) : null;
   return new Map([
     ['axios', () => ({})],
     ['@google/generative-ai', () => ({ GoogleGenerativeAI: geminiFalso(roteiro) })],
     ['@google/genai', () => ({ GoogleGenAI: imagemFalsa(roteiro) })],
     ['electron', () => ({ clipboard: areaDeTransferenciaFalsa(roteiro, cena.falhaDoClipboard) })],
-    ['./gemini-browser-engine', () => {
-      if (!motor) throw new Error('motor ausente');
-      return motor;
-    }],
   ]);
 }
 
@@ -150,7 +128,6 @@ function filasDaCena(cena) {
     tokens: [...(cena.tokens || [])],
     chat: [...(cena.chat || [])],
     imagens: [...(cena.imagens || [])],
-    motor: [...(cena.motor?.respostas || [])],
   };
 }
 

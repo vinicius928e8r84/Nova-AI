@@ -52,17 +52,14 @@ function registrarNavegador() {
 
 function registrarCanais() {
   require('./main.celular').registrarCelular({ janela: janelaAtual });
-  require('./main.cofre').registrarCofre();
-  require('./main.cofre-grafo').registrarGrafoDoCofre();
 
   require('./main.youtube').registrarYoutube();
 
-  require('./main.sistema').registrarSistema({ janela: janelaAtual, desligando: () => estado.desligando() });
+  require('./main.sistema').registrarSistema();
   require('./main.config').registrarConfiguracao();
   const atualizador = require('./main.atualizador');
   atualizador.configurarAtualizador(janelaAtual);
   atualizador.registrarAtualizador();
-  require('./main.dados').registrarDados();
   require('./main.arquivos').registrarArquivos({ janela: janelaAtual });
 
   require('./main.midia').registrarMidia({ janela: janelaAtual, cameraVirtual: () => estado.cameraVirtual });
