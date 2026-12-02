@@ -1,8 +1,6 @@
 const { BrowserWindow, ipcMain, clipboard, Notification, nativeImage } = require('electron');
 const { exec } = require('child_process');
 const os = require('os');
-const axios = require('axios');
-const si = require('systeminformation');
 
 let contexto = null;
 let ultimasLeiturasDaCpu = null;
@@ -103,7 +101,7 @@ function opcoesDaRequisicao({ url, method, headers, body }) {
 
 async function buscarPorHttp(evento, pedido) {
   try {
-    const resposta = await axios(opcoesDaRequisicao(pedido));
+    const resposta = await require('axios')(opcoesDaRequisicao(pedido));
     return {
       success: true,
       status: resposta.status,
@@ -165,6 +163,7 @@ async function lerMetricasDoSistema() {
 
 async function lerInformacoesDetalhadasDoSistema() {
   try {
+    const si = require('systeminformation');
     const [cpu, mem, graphics, osInfo, network, battery] = await Promise.all([
       si.cpu(),
       si.mem(),
@@ -179,7 +178,7 @@ async function lerInformacoesDetalhadasDoSistema() {
 
 async function listarProcessos() {
   try {
-    const processos = await si.processes();
+    const processos = await require('systeminformation').processes();
     return processos.list
       .sort((a, b) => b.cpu - a.cpu)
       .slice(0, 20)

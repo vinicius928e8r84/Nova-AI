@@ -149,13 +149,14 @@ function aoAtivar() {
 function aoFicarPronto() {
   const { session } = require('electron');
   configurarPermissoes(session);
-  subirOServidorRtmp();
-  subirAPonteDoIos();
   configurarCabecalhosDeResposta(session);
-  iniciarOInventario();
   registrarCanais();
 
   const janelaCriada = criarJanela();
+
+  subirOServidorRtmp();
+  subirAPonteDoIos();
+  iniciarOInventario();
 
   registrarCanalDeIdioma();
   ligarAtualizador(janelaCriada);
