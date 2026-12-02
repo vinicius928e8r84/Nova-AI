@@ -4,6 +4,7 @@
 #import <netinet/in.h>
 #import <arpa/inet.h>
 #import "Ponte.h"
+#import "Metadados.h"
 #include "quadros_apoio.h"
 
 void MSHookMessageEx(Class classe, SEL seletor, IMP substituto, IMP *original) {}
@@ -253,6 +254,139 @@ static void cenarioPartida(void) {
     pararProdutor(outro);
 }
 
+static BOOL quase(id valor, double esperado, double tolerancia) {
+    return [valor isKindOfClass:[NSNumber class]] && fabs([valor doubleValue] - esperado) <= tolerancia;
+}
+
+static NSDictionary *metadadosDaAmostra(CMSampleBufferRef amostra) {
+    return (__bridge NSDictionary *)CMGetAttachment(amostra, CFSTR("MetadataDictionary"), NULL);
+}
+
+static NSData *jpegDaCor(CGFloat cinza) {
+    CGContextRef contexto = contextoDeBitmap(160, 120);
+    pintar(contexto, CGRectMake(0, 0, 160, 120), (CorDeTeste){cinza, cinza, cinza});
+    return jpegDoBitmap(contexto);
+}
+
+static BOOL ehLente(NSDictionary *d, NSString *modelo, double distancia, double numeroF, double equivalente) {
+    return [d[@"LensModel"] isEqual:modelo] && quase(d[@"FocalLength"], distancia, 0.001) &&
+        quase(d[@"Fnumber"], numeroF, 0.001) && quase(d[@"FocalLengthIn35mmFilm"], equivalente, 0);
+}
+
+static void cenarioLentes(void) {
+    NSDictionary *traseira = metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", 0.5);
+    NSSet *chaves = [NSSet setWithObjects:@"ExposureTime", @"ISOSpeedRating", @"BrightnessValue", @"Fnumber", @"FocalLength", @"FocalLengthIn35mmFilm", @"LensModel", @"ExposureBiasValue", nil];
+    verificar(@"lente: as oito chaves de exposição e lente, nem mais nem menos", [[NSSet setWithArray:traseira.allKeys] isEqual:chaves]);
+    verificar(@"lente traseira: dupla, 3,99 mm f/1,8, 28 mm no filme de 35 mm", ehLente(traseira, @"iPhone 8 Plus back dual camera 3.99mm f/1.8", 3.99, 1.8, 28));
+    verificar(@"lente traseira: sem viés de exposição", quase(traseira[@"ExposureBiasValue"], 0, 0));
+    for (NSString *porta in @[@"PortTypeBackTelephoto", @"PortTypeBackAuxiliary"])
+        verificar([@"lente: teleobjetiva em " stringByAppendingString:porta], ehLente(metadadosDeExposicao(@"iPhone10,2", porta, 0.5), @"iPhone 8 Plus back camera 6.6mm f/2.8", 6.6, 2.8, 56));
+    verificar(@"lente frontal: 2,87 mm f/2,2", ehLente(metadadosDeExposicao(@"iPhone10,2", @"PortTypeFront", 0.5), @"iPhone 8 Plus front camera 2.87mm f/2.2", 2.87, 2.2, 32));
+    verificar(@"lente: porta desconhecida cai na traseira", ehLente(metadadosDeExposicao(@"iPhone10,2", @"PortTypeOutra", 0.5), @"iPhone 8 Plus back dual camera 3.99mm f/1.8", 3.99, 1.8, 28));
+    verificar(@"lente: o 8 Plus de outra região (10,5) leva os mesmos dados", [metadadosDeExposicao(@"iPhone10,5", @"PortTypeBack", 0.5) isEqual:traseira]);
+    verificar(@"lente: aparelho que a pesquisa não mediu não recebe nada", metadadosDeExposicao(@"iPhone10,1", @"PortTypeBack", 0.5).count == 0 && metadadosDeExposicao(@"Mac14,2", @"PortTypeBack", 0.5).count == 0 && metadadosDeExposicao(nil, @"PortTypeBack", 0.5).count == 0);
+}
+
+static void cenarioExposicao(void) {
+    NSDictionary *media = metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", 0.5);
+    verificar(@"exposição: cena média, ISO 20, 1/45 s, brilho 4,5", quase(media[@"ISOSpeedRating"], 20, 0) && quase(media[@"ExposureTime"], 1.0 / 45, 0.0005) && quase(media[@"BrightnessValue"], 4.5, 0.01));
+    NSDictionary *escura = metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", 0);
+    verificar(@"exposição: cena escura, 1/30 s, ISO perto de 152, brilho 1", quase(escura[@"ExposureTime"], 1.0 / 30, 0.0001) && quase(escura[@"ISOSpeedRating"], 152, 2) && quase(escura[@"BrightnessValue"], 1, 0.05));
+    verificar(@"exposição: luminância fora de 0 a 1 é limitada", quase(metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", 7)[@"BrightnessValue"], 8, 0.05) && quase(metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", -3)[@"BrightnessValue"], 1, 0.05));
+    BOOL cresce = YES, noLimite = YES, apex = YES;
+    double brilhoAntes = -100, isoAntes = 1e9;
+    for (int passo = 0; passo <= 10; passo++) {
+        NSDictionary *d = metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", passo / 10.0);
+        double tempo = [d[@"ExposureTime"] doubleValue], iso = [d[@"ISOSpeedRating"] doubleValue], brilho = [d[@"BrightnessValue"] doubleValue];
+        cresce = cresce && brilho > brilhoAntes && iso <= isoAntes;
+        noLimite = noLimite && tempo >= 1.0 / 8000 - 1e-9 && tempo <= 1.0 / 30 + 1e-9 && iso >= 20 && iso <= 2000;
+        apex = apex && fabs(brilho - (2 * log2(1.8) - log2(tempo) - log2(iso / 3.125))) < 0.001;
+        brilhoAntes = brilho;
+        isoAntes = iso;
+    }
+    verificar(@"exposição: do escuro ao claro, o brilho sobe e o ISO não sobe", cresce);
+    verificar(@"exposição: tempo e ISO ficam nos limites do aparelho", noLimite);
+    verificar(@"exposição: brilho = abertura + tempo - sensibilidade (APEX)", apex);
+    CGImageSourceRef fontePreta = CGImageSourceCreateWithData((__bridge CFDataRef)jpegDaCor(0), NULL);
+    CGImageSourceRef fonteBranca = CGImageSourceCreateWithData((__bridge CFDataRef)jpegDaCor(1), NULL);
+    CGImageRef preta = CGImageSourceCreateImageAtIndex(fontePreta, 0, NULL);
+    CGImageRef branca = CGImageSourceCreateImageAtIndex(fonteBranca, 0, NULL);
+    verificar(@"luminância: preto perto de 0, branco perto de 1, sem imagem 0,5", luminanciaMediaDaImagem(preta) < 0.05 && luminanciaMediaDaImagem(branca) > 0.95 && luminanciaMediaDaImagem(NULL) == 0.5);
+    CGImageRelease(preta);
+    CGImageRelease(branca);
+    CFRelease(fontePreta);
+    CFRelease(fonteBranca);
+}
+
+@interface FluxoDoPedido : NSObject
+@property (nonatomic, copy) NSString *portType;
+@end
+
+@implementation FluxoDoPedido
+@end
+
+@interface PedidoComFluxos : NSObject
+@property (nonatomic, strong) NSArray *captureStreamSettings;
+@end
+
+@implementation PedidoComFluxos
+@end
+
+static PedidoComFluxos *pedidoComPorta(NSString *porta) {
+    FluxoDoPedido *fluxo = [FluxoDoPedido new];
+    fluxo.portType = porta;
+    PedidoComFluxos *pedido = [PedidoComFluxos new];
+    pedido.captureStreamSettings = @[fluxo];
+    return pedido;
+}
+
+static NSDictionary *metadadosDaPrimeiraFoto(ServidorDeQuadros *servidor, NSString *aparelho, NSData *imagem, id pedido) {
+    g_identificadorDoAparelho = aparelho;
+    g_previewOnly = pedido != nil;
+    servidor.corpo = imagem;
+    OBSBridgeContext *ctx = contextoComFoto();
+    EntregaFalsa *entrega = [EntregaFalsa new];
+    ctx.pendingPhotoSettings = pedido;
+    ctx.pendingPhotoStream = pedido ? [FluxoFalso fluxoComEntrega:entrega] : nil;
+    rodarAte(ctx, ^BOOL { return pedido ? entrega.chamadas.count >= 1 : [fonte(ctx.stillSource) amostras].count >= 1; });
+    NSArray *fotos = [fonte(ctx.stillSource) amostras];
+    return fotos.count ? metadadosDaAmostra((__bridge CMSampleBufferRef)fotos[0]) : nil;
+}
+
+static void cenarioFotoComExposicao(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDaCor(1)];
+    g_remoteQueuePortType = @"PortTypeBack";
+    NSDictionary *clara = metadadosDaPrimeiraFoto(servidor, @"iPhone10,2", jpegDaCor(1), nil);
+    verificar(@"foto: a amostra leva exposição e lente do 8 Plus", ehLente(clara, @"iPhone 8 Plus back dual camera 3.99mm f/1.8", 3.99, 1.8, 28) && clara[@"ExposureTime"] && clara[@"ISOSpeedRating"] && clara[@"BrightnessValue"]);
+    verificar(@"foto: porta e mestre seguem como antes", [clara[@"PortType"] isEqual:@"OBSBridgeStill"] && [clara[@"SynchronizedStreamsIsMaster"] isEqual:@YES]);
+    verificar(@"foto clara: ISO mínimo e tempo curto", quase(clara[@"ISOSpeedRating"], 20, 0) && [clara[@"ExposureTime"] doubleValue] < 1.0 / 200);
+    NSDictionary *escura = metadadosDaPrimeiraFoto(servidor, @"iPhone10,2", jpegDaCor(0), nil);
+    verificar(@"foto escura: ISO alto, brilho baixo, tempo longo", [escura[@"ISOSpeedRating"] doubleValue] > 100 && [escura[@"BrightnessValue"] doubleValue] < 2 && [escura[@"ExposureTime"] doubleValue] > 1.0 / 60);
+    g_remoteQueuePortType = @"PortTypeFront";
+    NSDictionary *pelaFila = metadadosDaPrimeiraFoto(servidor, @"iPhone10,2", jpegDaCor(0.5), nil);
+    verificar(@"foto sem pedido: a lente segue a porta da fila remota", [pelaFila[@"LensModel"] isEqual:@"iPhone 8 Plus front camera 2.87mm f/2.2"]);
+    NSDictionary *frontal = metadadosDaPrimeiraFoto(servidor, @"iPhone10,2", jpegDaCor(0.5), pedidoComPorta(@"PortTypeFront"));
+    verificar(@"foto pedida na frontal: lente frontal, porta da ponte", [frontal[@"LensModel"] isEqual:@"iPhone 8 Plus front camera 2.87mm f/2.2"] && [frontal[@"PortType"] isEqual:@"OBSBridgeStill"]);
+    g_remoteQueuePortType = @"PortTypeBack";
+    NSDictionary *tele = metadadosDaPrimeiraFoto(servidor, @"iPhone10,2", jpegDaCor(0.5), pedidoComPorta(@"PortTypeBackTelephoto"));
+    verificar(@"foto pedida na teleobjetiva: o pedido manda mais que a fila", [tele[@"LensModel"] isEqual:@"iPhone 8 Plus back camera 6.6mm f/2.8"]);
+    NSDictionary *semMedida = metadadosDaPrimeiraFoto(servidor, @"Mac14,2", jpegDaCor(1), nil);
+    verificar(@"foto em aparelho não medido: só porta e mestre, como antes", semMedida.count == 2 && [semMedida[@"PortType"] isEqual:@"OBSBridgeStill"]);
+}
+
+static void cenarioVideoSemExposicao(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDaCor(1)];
+    g_identificadorDoAparelho = @"iPhone10,2";
+    OBSBridgeContext *ctx = contextoComFoto();
+    rodarAmostras(ctx, ^NSArray *{ return [fonte(ctx.stillSource) amostras]; }, 1);
+    NSArray *videos = [fonte(ctx.videoSource) amostras];
+    NSArray *fotos = [fonte(ctx.stillSource) amostras];
+    NSDictionary *video = metadadosDaAmostra((__bridge CMSampleBufferRef)videos[0]);
+    verificar(@"vídeo no 8 Plus: segue só com porta e mestre", servidor.pedidos > 0 && video.count == 2 && [video[@"PortType"] isEqual:@"OBSBridgeVideo"]);
+    verificar(@"vídeo no 8 Plus: tamanho, formato e porta iguais", [descreverAmostra((__bridge CMSampleBufferRef)videos[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo")]);
+    verificar(@"foto no 8 Plus: 4032 x 3024, 420f, porta, cores e giro iguais", [descreverAmostra((__bridge CMSampleBufferRef)fotos[0]) isEqual:descricaoEsperada(4032, 3024, '420f', @"OBSBridgeStill")] && coresDoBufferConferem((__bridge CMSampleBufferRef)fotos[0]));
+}
+
 struct Cenario {
     const char *nome;
     void (*roda)(void);
@@ -262,7 +396,9 @@ static const struct Cenario cenarios[] = {
     {"video", cenarioVideo}, {"foto", cenarioFoto}, {"previa", cenarioPrevia},
     {"foto-pedida", cenarioFotoPedida}, {"gravacao", cenarioGravacao}, {"compressor", cenarioCompressor},
     {"http", cenarioHttp}, {"falhas", cenarioFalhas}, {"sem-concessao", cenarioSemConcessao},
-    {"concessao-perdida", cenarioSemConcessaoNoMeio}, {"sem-mestre", cenarioSemMestre}, {"partida", cenarioPartida}
+    {"concessao-perdida", cenarioSemConcessaoNoMeio}, {"sem-mestre", cenarioSemMestre}, {"partida", cenarioPartida},
+    {"lentes", cenarioLentes}, {"exposicao", cenarioExposicao}, {"foto-com-exposicao", cenarioFotoComExposicao},
+    {"video-sem-exposicao", cenarioVideoSemExposicao}
 };
 
 static int rodarCenario(const char *nome) {
