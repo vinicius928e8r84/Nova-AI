@@ -111,8 +111,9 @@
     }
 
     class JpegEncoder {
-      constructor(aoFalhar) {
+      constructor(aoFalhar, aoPedirProporcao = () => {}) {
         this.aoFalhar = aoFalhar;
+        this.aoPedirProporcao = aoPedirProporcao;
         this.frames = 0;
         this.vivo = true;
         this.ocupado = false;
@@ -142,6 +143,7 @@
         if (!this.vivo) return;
         const resposta = await bridge.invoke('camlive:frame', dados);
         if (this.vivo && respostaFalhou(resposta)) throw new Error(motivoDaFalha(resposta, AVISO_DO_ENVIO_USB));
+        if (this.vivo) this.aoPedirProporcao(resposta.proporcao || null);
         this.frames++;
       }
 

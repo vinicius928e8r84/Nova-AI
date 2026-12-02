@@ -90,7 +90,7 @@
       R.status = 'Aguardando fonte';
       zerarOPainel();
       R.liveSince = 0;
-      contexto.enc = new JpegEncoder((erro) => pararPorErro(erro.message));
+      contexto.enc = new JpegEncoder((erro) => pararPorErro(erro.message), (proporcao) => { contexto.proporcaoPedida = proporcao; });
       contexto.t0 = performance.now();
       reiniciarRitmo();
       playAll();
@@ -282,6 +282,7 @@
       zerarAFila();
       R.status = 'Pronto';
       R.liveSince = 0;
+      contexto.proporcaoPedida = null;
       await soltarOCodificador();
       await soltarOAudio();
       if (!R.open) pauseAll();

@@ -150,3 +150,25 @@ test('um estudo sem medidas de vídeo recebe as do formato e não reescala os it
   assert.deepStrictEqual(comoDados(contexto.P.video), { fmt: 'pc', orient: 'land', q: 720, ratio: '16:9', fps: 30, w: 1280, h: 720 });
   assert.deepStrictEqual(comoDados(contexto.P.scenes[0].items[0].frame), quadro(5, 6, 7, 8));
 });
+
+test('itemNoTamanho dá o quadro do item em outra medida igual ao de trocar o formato, sem mexer no estudo', async () => {
+  const camera = { id: 'k', kind: 'camera', fitMode: 'free', rot: 30, frame: quadro(0, 0, 640, 360) };
+  const cor = { id: 'c', kind: 'color', fitMode: 'stretch', rot: 45, frame: quadro(0, 0, 1280, 720) };
+  const { contexto } = montarContexto({ resposta: estudoDePc([camera, cor]) });
+  await contexto.load();
+  const antes = comoDados(contexto.P);
+  const [daCamera, daCor] = contexto.P.scenes[0].items.map((item) => contexto.itemNoTamanho(item, 720, 1280));
+  assert.deepStrictEqual(comoDados(daCamera.frame), quadro(0, 218.75, 360, 202.5));
+  assert.strictEqual(daCamera.rot, 30);
+  assert.deepStrictEqual(comoDados(daCor.frame), quadro(0, 0, 720, 1280));
+  assert.strictEqual(daCor.rot, 0);
+  assert.deepStrictEqual(comoDados(contexto.P), antes);
+});
+
+test('itemNoTamanho devolve o próprio item quando ele não tem quadro', async () => {
+  const som = { id: 'a', kind: 'audio', frame: null };
+  const { contexto } = montarContexto({ resposta: estudoDePc([som]) });
+  await contexto.load();
+  const item = contexto.P.scenes[0].items[0];
+  assert.strictEqual(contexto.itemNoTamanho(item, 720, 1280), item);
+});

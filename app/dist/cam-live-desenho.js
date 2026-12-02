@@ -8,6 +8,9 @@ window.CamLiveDesenho = (function () {
   const SEM_SINAL_EM_DB = -100;
   const SILENCIO_EM_DB = -99;
 
+  const PROPORCAO_IGUAL = 0.005;
+  const par = (valor) => Math.max(2, Math.round(valor / 2) * 2);
+
   const mixerDeAudio = () => window.CamLiveAudio || null;
   const larguraDaUnidade = (quadro) => quadro.w / LARGURA_DE_REFERENCIA;
 
@@ -129,6 +132,7 @@ window.CamLiveDesenho = (function () {
   function criar(contexto) {
     const { R, rt } = contexto;
     const SAIDA = document.createElement('canvas');
+    const SAIDA_DO_USB = document.createElement('canvas');
     let temporizador = 0, proximoQuadro = 0, previa = null, ultimaCaixa = '', medidores = novosMedidores();
 
     function textoDaCaptura(item) {
@@ -159,12 +163,31 @@ window.CamLiveDesenho = (function () {
       g.restore();
     }
 
+    function desenharCena(canvas, w, h, itemNoTamanho) {
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const g = canvas.getContext('2d'), segundos = performance.now() / 1000;
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      contexto.scene().items.forEach((item) => { if (item.visible && item.frame) desenharItem(g, itemNoTamanho(item), segundos); });
+    }
+
     function renderFrame() {
       const { w, h } = contexto.P.video;
-      if (SAIDA.width !== w || SAIDA.height !== h) { SAIDA.width = w; SAIDA.height = h; }
-      const g = SAIDA.getContext('2d'), segundos = performance.now() / 1000;
-      g.fillStyle = '#000'; g.fillRect(0, 0, SAIDA.width, SAIDA.height);
-      contexto.scene().items.forEach((item) => { if (item.visible && item.frame) desenharItem(g, item, segundos); });
+      desenharCena(SAIDA, w, h, (item) => item);
+    }
+
+    function tamanhoNaProporcaoPedida() {
+      const pedida = contexto.proporcaoPedida, { w, h } = contexto.P.video;
+      if (!pedida || !transmitindoPeloUsb()) return null;
+      if (Math.abs(pedida.w / pedida.h - w / h) < PROPORCAO_IGUAL) return null;
+      const largura = par(Math.sqrt(w * h * pedida.w / pedida.h));
+      return { w: largura, h: par(largura * pedida.h / pedida.w) };
+    }
+
+    function renderFrameParaOUsb() {
+      const tamanho = tamanhoNaProporcaoPedida();
+      if (!tamanho) return SAIDA;
+      desenharCena(SAIDA_DO_USB, tamanho.w, tamanho.h, (item) => contexto.itemNoTamanho(item, tamanho.w, tamanho.h));
+      return SAIDA_DO_USB;
     }
 
     function encaixarNaCaixa(canvas) {
@@ -249,7 +272,7 @@ window.CamLiveDesenho = (function () {
 
     function enviarAoCodificador(agora) {
       const codificador = contexto.enc;
-      if (R.streaming && codificador) codificador.push(SAIDA, Math.round((agora - contexto.t0) * 1000));
+      if (R.streaming && codificador) codificador.push(renderFrameParaOUsb(), Math.round((agora - contexto.t0) * 1000));
     }
 
     function laco() {
