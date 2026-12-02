@@ -12,6 +12,7 @@ window.CamLiveDesenho = (function () {
   const par = (valor) => Math.max(2, Math.round(valor / 2) * 2);
 
   const mixerDeAudio = () => window.CamLiveAudio || null;
+  const criarImperfeicao = () => (window.CamLiveImperfeicao ? window.CamLiveImperfeicao.criar(() => document.createElement('canvas')) : null);
   const larguraDaUnidade = (quadro) => quadro.w / LARGURA_DE_REFERENCIA;
 
   function preencherQuadro(g, midia, quadro) {
@@ -133,6 +134,7 @@ window.CamLiveDesenho = (function () {
     const { R, rt } = contexto;
     const SAIDA = document.createElement('canvas');
     const SAIDA_DO_USB = document.createElement('canvas');
+    const imperfeicao = criarImperfeicao();
     let temporizador = 0, proximoQuadro = 0, previa = null, ultimaCaixa = '', medidores = novosMedidores();
 
     function textoDaCaptura(item) {
@@ -188,6 +190,12 @@ window.CamLiveDesenho = (function () {
       if (!tamanho) return SAIDA;
       desenharCena(SAIDA_DO_USB, tamanho.w, tamanho.h, (item) => contexto.itemNoTamanho(item, tamanho.w, tamanho.h));
       return SAIDA_DO_USB;
+    }
+
+    function comImperfeicao(canvas) {
+      const parametros = contexto.imperfeicaoDoUsb;
+      if (!imperfeicao || !parametros || !transmitindoPeloUsb()) return canvas;
+      return imperfeicao.aplicar(canvas, parametros);
     }
 
     function encaixarNaCaixa(canvas) {
@@ -272,7 +280,7 @@ window.CamLiveDesenho = (function () {
 
     function enviarAoCodificador(agora) {
       const codificador = contexto.enc;
-      if (R.streaming && codificador) codificador.push(renderFrameParaOUsb(), Math.round((agora - contexto.t0) * 1000));
+      if (R.streaming && codificador) codificador.push(comImperfeicao(renderFrameParaOUsb()), Math.round((agora - contexto.t0) * 1000));
     }
 
     function laco() {
