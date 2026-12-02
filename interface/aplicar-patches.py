@@ -136,6 +136,7 @@ ETAPAS = (
         se_ainda_nao_aplicada(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py', 'cz=[{name:"send_noti'),
         se_ainda_nao_aplicada(SEM_FUNCOES / 'voz_perfil_e_nova_human.py', '()=>{var Eb;const GI=()='),
         se_ainda_nao_aplicada(SEM_FUNCOES / 'agente_do_pc.py', 'ate-log",e),onActivateMi'),
+        se_ainda_nao_aplicada(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py', 'deg); } }"})]})};function S'),
         no_lugar(SEM_FUNCOES / 'assistente.py'),
     )),
 )
