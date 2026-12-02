@@ -274,6 +274,41 @@ test('UsbMedia: proporção malformada, fora dos limites ou absurda é ignorada 
   }
 });
 
+test('UsbMedia: a câmera que a ponte diz na consulta volta na resposta do quadro enquanto estiver fresca', async () => {
+  let agora = 1000;
+  const media = new UsbMedia({ now: () => agora, idleFrame: jpeg(sof(0xc0, 8, 8)) });
+  const porta = await media.listen();
+  try {
+    await pedir(porta, `${media.framePath}?proporcao=1080x1920&camera=frontal`);
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true, proporcao: { w: 1080, h: 1920 }, camera: 'frontal' });
+    agora += 2000;
+    await pedir(porta, `${media.framePath}?camera=traseira`);
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true, proporcao: { w: 1080, h: 1920 }, camera: 'traseira' });
+    agora += 3001;
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true });
+  } finally {
+    await media.close();
+  }
+});
+
+test('UsbMedia: câmera fora de frontal e traseira é ignorada, e limpar a fonte esquece a câmera', async () => {
+  const media = new UsbMedia({ now: () => 1000, idleFrame: jpeg(sof(0xc0, 8, 8)) });
+  const porta = await media.listen();
+  try {
+    for (const texto of ['', 'FRONTAL', 'teleobjetiva', 'frontal ', 'constructor', '__proto__']) {
+      const resposta = await pedir(porta, `${media.framePath}?camera=${encodeURIComponent(texto)}`);
+      assert.strictEqual(resposta.status, 200, texto);
+      assert.strictEqual(media.cameraAtual(), null, texto);
+    }
+    media.registrarCamera('traseira');
+    assert.strictEqual(media.cameraAtual(), 'traseira');
+    media.clearSource();
+    assert.strictEqual(media.cameraAtual(), null);
+  } finally {
+    await media.close();
+  }
+});
+
 test('UsbMedia: sem quadro parado e sem quadro novo a rota do quadro devolve 503 Indisponível', async () => {
   const media = new UsbMedia();
   const porta = await media.listen();

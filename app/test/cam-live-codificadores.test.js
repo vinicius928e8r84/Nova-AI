@@ -287,6 +287,25 @@ test('o JPEG sem ouvinte da proporção continua enviando, e uma falha do envio 
   assert.deepStrictEqual(pedidas, []);
 });
 
+test('o JPEG repassa a câmera que a ponte disse; sem câmera na resposta não avisa', async () => {
+  const cameras = [];
+  let resposta = { ok: true, camera: 'frontal' };
+  const base = montar({ bridge: { invoke: async () => resposta } });
+  const codificador = new base.JpegEncoder(() => {}, () => {}, (camera) => cameras.push(camera));
+  const pedidos = [];
+  const canvas = { toBlob: (aoTerminar) => pedidos.push(aoTerminar) };
+  const blob = { size: 4, arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer };
+  codificador.push(canvas);
+  await pedidos[0](blob);
+  await esperar();
+  resposta = { ok: true };
+  codificador.push(canvas);
+  await pedidos[1](blob);
+  await esperar();
+  assert.deepStrictEqual(cameras, ['frontal']);
+  assert.strictEqual(codificador.frames, 2);
+});
+
 test('o JPEG pede o quadro ao canvas a 85 % e envia ao iPhone pelo USB', async () => {
   const { codificador, enviados, canvas, pedidos, blob } = montarJpeg();
   codificador.push(canvas);

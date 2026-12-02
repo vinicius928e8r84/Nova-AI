@@ -163,6 +163,7 @@ TamanhoDeSaida tamanhoDaFoto(NSString *porta, BOOL modoDeVideo);
 int rotacaoDaSaida(TamanhoDeSaida formato);
 TamanhoDeSaida proporcaoDoQuadroPedido(TamanhoDeSaida formato);
 NSString *consultaDaProporcao(TamanhoDeSaida proporcao);
+NSString *consultaDaCamera(NSString *porta);
 TamanhoDeSaida tamanhoDaGravacao(NSString *porta);
 BOOL leaseValid(void);
 void marcarFalhaDoGrafo(id graph);

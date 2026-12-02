@@ -33,13 +33,14 @@ function criarCanvas() {
   return { width: 0, height: 0, isConnected: true, style: {}, getContext: () => g, getBoundingClientRect: () => ({ width: 100 }), g, registro };
 }
 
-function criarPagina({ mixer }) {
+function criarPagina({ mixer, imperfeicao }) {
   const canvases = [];
   const sandbox = {
     console, Math, Boolean, isFinite,
     Path2D: class { constructor(texto) { this.nomeDoCaminho = `caminho ${texto.slice(0, 3)}`; } },
     Date: class { toLocaleTimeString() { return HORA_DO_RELOGIO; } },
     CamLiveAudio: mixer,
+    CamLiveImperfeicao: imperfeicao,
     document: { createElement: () => { const canvas = criarCanvas(); canvases.push(canvas); return canvas; } },
     performance: { now: () => sandbox.agora },
     agora: 0,
@@ -54,8 +55,8 @@ function criarPagina({ mixer }) {
 
 const item = (campos) => ({ id: campos.name, visible: true, locked: false, rot: 0, frame: { x: 0, y: 0, w: 100, h: 100 }, ...campos });
 
-function montarDesenho({ itens = [], video = { w: 1400, h: 700, fps: 30 }, mixer, aoAtualizarStatus = () => {}, R = {}, stream = { target: 'rtmp' } } = {}) {
-  const { sandbox, canvases } = criarPagina({ mixer });
+function montarDesenho({ itens = [], video = { w: 1400, h: 700, fps: 30 }, mixer, imperfeicao, aoAtualizarStatus = () => {}, R = {}, stream = { target: 'rtmp' } } = {}) {
+  const { sandbox, canvases } = criarPagina({ mixer, imperfeicao });
   const estado = { P: { video, stream }, itens, enc: null, t0: 0, shadow: null };
   const contexto = {
     R: { open: true, min: false, streaming: false, lagged: 0, srcErr: {}, missing: {}, sel: null, ...R },
@@ -243,11 +244,12 @@ test('o laço manda o quadro de saída ao codificador com o tempo em microssegun
   assert.deepStrictEqual([enviados.length, atualizacoes], [1, [1000, 1040, 1080]]);
 });
 
-function montarUsb({ pedida, video, stream = { target: 'iphone' }, streaming = true }) {
+function montarUsb({ pedida, video, stream = { target: 'iphone' }, streaming = true, imperfeicao, imperfeicaoDoUsb = null }) {
   const enviados = [];
-  const montagem = montarDesenho({ video, stream, itens: [item({ name: 'fundo', kind: 'color', color: '#112233', frame: { x: 0, y: 0, w: 100, h: 50 } })], R: { streaming } });
+  const montagem = montarDesenho({ video, stream, imperfeicao, itens: [item({ name: 'fundo', kind: 'color', color: '#112233', frame: { x: 0, y: 0, w: 100, h: 50 } })], R: { streaming } });
   montagem.contexto.itemNoTamanho = (itemDoEstudo, largura, altura) => ({ ...itemDoEstudo, frame: { x: 0, y: 0, w: largura, h: altura } });
   montagem.contexto.proporcaoPedida = pedida;
+  montagem.contexto.imperfeicaoDoUsb = imperfeicaoDoUsb;
   montagem.estado.enc = { push: (canvas) => enviados.push(canvas) };
   montagem.desenho.ensureLoop();
   rodarUmQuadro(montagem, 1000);
@@ -273,6 +275,35 @@ test('a proporção pedida igual à do estudo, ausente, ou fora do USB, deixa o 
     const { enviados, saida } = montarUsb(caso);
     assert.deepStrictEqual(enviados.length ? enviados[0] === saida : true, true, JSON.stringify(caso));
   }
+});
+
+function imperfeicaoDeMentira() {
+  const pedidos = [];
+  const imperfeita = { nome: 'quadro imperfeito' };
+  return { pedidos, imperfeita, criar: () => ({ aplicar: (canvas, parametros) => { pedidos.push({ canvas, parametros }); return imperfeita; } }) };
+}
+
+test('pelo USB com a imperfeição da sessão, o codificador recebe o quadro já no tamanho pedido passado pela imperfeição', () => {
+  const imperfeicao = imperfeicaoDeMentira(), parametros = { semente: 7, camera: 'traseira', apoio: 'suporte' };
+  const { enviados } = montarUsb({ pedida: { w: 1080, h: 1920 }, video: { w: 1400, h: 700, fps: 30 }, imperfeicao, imperfeicaoDoUsb: parametros });
+  assert.deepStrictEqual(enviados, [imperfeicao.imperfeita]);
+  assert.strictEqual(imperfeicao.pedidos.length, 1);
+  assert.deepStrictEqual([imperfeicao.pedidos[0].canvas.width, imperfeicao.pedidos[0].canvas.height], [742, 1320]);
+  assert.strictEqual(imperfeicao.pedidos[0].parametros, parametros);
+});
+
+test('sem parâmetros da sessão, fora do USB ou sem o módulo, o quadro vai ao codificador sem imperfeição', () => {
+  const parametros = { semente: 7, camera: 'traseira', apoio: 'suporte' };
+  for (const caso of [
+    { imperfeicaoDoUsb: null },
+    { imperfeicaoDoUsb: parametros, stream: { target: 'rtmp' } },
+  ]) {
+    const imperfeicao = imperfeicaoDeMentira();
+    const { enviados, saida } = montarUsb({ pedida: null, video: { w: 1400, h: 700, fps: 30 }, imperfeicao, ...caso });
+    assert.deepStrictEqual([enviados.every((canvas) => canvas === saida), imperfeicao.pedidos.length], [true, 0], JSON.stringify(caso));
+  }
+  const { enviados, saida } = montarUsb({ pedida: null, video: { w: 1400, h: 700, fps: 30 }, imperfeicaoDoUsb: parametros });
+  assert.deepStrictEqual(enviados, [saida]);
 });
 
 function criarPrevia({ largura = 1920, altura = 1080, caixa = { clientWidth: 480, clientHeight: 400 } } = {}) {

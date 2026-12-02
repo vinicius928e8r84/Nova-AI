@@ -11,6 +11,7 @@ const CODIGO = fs.readFileSync(path.join(__dirname, '..', 'dist', MODULO), 'utf8
 const INSTANTE_DO_RELOGIO = 5000;
 const INSTANTE_DO_AVISO = 777;
 const LIMITE_DA_FILA_DE_PCM = 100 * 1024;
+const SEMENTE_DO_SORTEIO = 4242;
 
 const esperar = () => new Promise((resolver) => setImmediate(resolver));
 const canais = (eventos, tipo = 'invoke') => eventos.filter(([nome]) => nome === tipo).map(([, canal]) => canal);
@@ -20,7 +21,7 @@ const pacoteDePcm = (bytes) => ({ data: { byteLength: bytes }, sampleRate: 48000
 function criarPagina() {
   const agendados = [];
   const sandbox = {
-    console, Math, Boolean, Error, Promise, Uint8Array, Date: { now: () => INSTANTE_DO_AVISO }, performance: { now: () => INSTANTE_DO_RELOGIO },
+    console, Math, Boolean, Error, Promise, Uint8Array, Uint32Array, crypto: { getRandomValues: (lista) => lista.fill(SEMENTE_DO_SORTEIO) }, Date: { now: () => INSTANTE_DO_AVISO }, performance: { now: () => INSTANTE_DO_RELOGIO },
     setTimeout: (funcao, atraso) => { agendados.push({ funcao, atraso }); return agendados.length; },
   };
   sandbox.window = sandbox;
@@ -47,8 +48,8 @@ function criarCodificadores(eventos) {
     updateBitrate(kbps) { eventos.push(['encoder.updateBitrate', kbps]); }
   }
   class JpegEncoder {
-    constructor(aoFalhar) {
-      this.aoFalhar = aoFalhar;
+    constructor(aoFalhar, aoPedirProporcao, aoSaberACamera) {
+      Object.assign(this, { aoFalhar, aoPedirProporcao, aoSaberACamera });
       eventos.push(['jpeg']);
       JpegEncoder.ultimo = this;
     }
@@ -243,6 +244,27 @@ test('pelo USB, o pedido limita a 30 quadros e o áudio vai cru, no tempo da tra
   assert.deepStrictEqual(nomes(pagina.eventos).filter((nome) => !nome.startsWith('paint')), [
     'invoke:camlive:start', 'jpeg', 'reiniciarRitmo', 'playAll', 'renderFrame', 'mixer.startCapture:onError,onPcm,rawPcm,t0Ms', 'ensureLoop', 'save', 'updateButton',
   ]);
+});
+
+test('pelo USB, a partida sorteia a semente da imperfeição, sem câmera até a ponte dizer, e o apoio vem do perfil ou é o suporte', async () => {
+  const pagina = montar({ doc: { stream: { target: 'iphone' } }, mixer: criarMixer([]) });
+  await pagina.startStreaming();
+  assert.deepStrictEqual({ ...pagina.contexto.imperfeicaoDoUsb }, { semente: SEMENTE_DO_SORTEIO, camera: null, apoio: 'suporte' });
+  pagina.estado.enc.aoSaberACamera('frontal');
+  assert.strictEqual(pagina.contexto.imperfeicaoDoUsb.camera, 'frontal');
+  const naMao = montar({ doc: { stream: { target: 'iphone' }, video: { fps: 30, apoio: 'mao' } }, mixer: criarMixer([]) });
+  await naMao.startStreaming();
+  assert.strictEqual(naMao.contexto.imperfeicaoDoUsb.apoio, 'mao');
+});
+
+test('parar o USB esquece a imperfeição, e a câmera que chega depois é ignorada', async () => {
+  const pagina = montar({ doc: { stream: { target: 'iphone' } }, mixer: criarMixer([]) });
+  await pagina.startStreaming();
+  const codificador = pagina.estado.enc;
+  await pagina.stopStreaming();
+  assert.strictEqual(pagina.contexto.imperfeicaoDoUsb, null);
+  codificador.aoSaberACamera('traseira');
+  assert.strictEqual(pagina.contexto.imperfeicaoDoUsb, null);
 });
 
 test('pelo USB, a taxa menor que 30 vai como está', async () => {
