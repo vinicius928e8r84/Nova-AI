@@ -4,13 +4,12 @@ const assert = require('node:assert');
 const { carregarEUsar, criarDuble } = require('./abertura-sem-peso.palco');
 
 const CARREGADOS_SO_NO_USO = [
-  { arquivo: 'main.arquivos.js', pacotes: ['pdf-parse', 'mammoth'] },
   { arquivo: 'main.sistema.js', pacotes: ['axios', 'systeminformation'] },
   { arquivo: 'services/rtmp-server.js', pacotes: ['node-media-server'] },
   { arquivo: 'services/farm-lancador.js', pacotes: ['playwright'] },
   { arquivo: 'services/browser-ciclo-de-vida.js', pacotes: ['playwright'] },
   { arquivo: 'services/ytdlp-pedido.js', pacotes: ['yt-search'] },
-  { arquivo: 'services/nova-studio-controller.js', pacotes: ['@google/genai'], falsos: ['./gemini-browser-engine'] },
+  { arquivo: 'services/nova-studio-controller.js', pacotes: ['@google/genai'] },
 ];
 
 for (const { arquivo, pacotes, falsos = [] } of CARREGADOS_SO_NO_USO) {

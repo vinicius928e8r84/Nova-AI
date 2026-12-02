@@ -1,7 +1,6 @@
 'use strict';
 const { chamar } = require('./nova-studio-controller.palco');
 
-const MOTOR_LOGADO = { logado: true, modelo: 'gemini-da-conta' };
 const IMAGEM = 'data:image/png;base64,QUJD';
 const HISTORICO = [
   { role: 'user', parts: [{ text: 'primeira pergunta' }] },
@@ -18,33 +17,6 @@ const editar = (pedido) => (studio, roteiro) => chamar(roteiro, 'executeEdit', (
 function cena(nome, montagem, passos) {
   return { nome, ...montagem, passos };
 }
-
-const CENAS_DA_CONTA = [
-  cena('conta: sem login', { tokens: ['chave'], motor: { logado: false } },
-    editar({ image: IMAGEM, command: 'leia', mode: 'm', accountMode: true })),
-  cena('conta: chat sem imagem com histórico e modelo do motor', { tokens: ['chave'], motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'olá!', model: 'm1' }] } },
-    editar({ command: 'oi', mode: 'chat', history: HISTORICO, accountMode: true })),
-  cena('conta: imagem com pedido de texto copia para a área de transferência', { tokens: ['chave'], motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'TEXTO LIDO', model: 'm2' }] } },
-    editar({ image: IMAGEM, command: 'Extract the TEXT please', mode: 'ocr', accountMode: true, selectedModel: 'escolhido' })),
-  cena('conta: imagem sem palavra de texto não copia', { tokens: ['chave'], motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'um gato', model: 'm3' }] } },
-    editar({ image: IMAGEM, command: 'describe', accountMode: true })),
-  cena('conta: imagem sem comando usa o prompt de análise', { tokens: ['chave'], motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'análise', model: 'm4' }] } },
-    editar({ image: IMAGEM, command: '', accountMode: true })),
-  cena('conta: sem imagem e sem comando manda Hello', { tokens: ['chave'], motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'oi', model: 'm5' }] } },
-    editar({ accountMode: true })),
-  cena('conta: erro do motor cai na chave (sem chave)', { tokens: ['chave', null], motor: { ...MOTOR_LOGADO, respostas: [{ success: false, error: 'COTA' }] } },
-    editar({ command: 'oi', accountMode: true })),
-  cena('conta: exceção do motor cai na chave', { tokens: [null, '  chave  '], motor: { ...MOTOR_LOGADO, respostas: [new Error('navegador fechou')] }, chat: ['{"intent":"question"}', 'resposta da chave'] },
-    editar({ command: 'oi', accountMode: true })),
-  cena('conta: histórico inválido cai na chave', { tokens: ['chave', 'chave'], motor: MOTOR_LOGADO, chat: ['{"intent":"question"}', 'r'] },
-    editar({ command: 'oi', history: [null], accountMode: true })),
-  cena('conta: falha da área de transferência cai na chave', { tokens: ['chave', 'chave'], falhaDoClipboard: 'sem área', motor: { ...MOTOR_LOGADO, respostas: [{ success: true, text: 'T', model: 'm' }] }, chat: ['nada', '{}'], imagens: [IMAGEM_GERADA] },
-    editar({ image: 'QUJD', command: 'copy', accountMode: true })),
-  cena('conta: sem motor carregado vai direto para a chave', { tokens: ['chave', null] },
-    editar({ command: 'oi', accountMode: true })),
-  cena('conta desligada com motor logado vai para a chave', { tokens: ['chave', null], motor: MOTOR_LOGADO },
-    editar({ command: 'oi' })),
-];
 
 const CENAS_DA_CHAVE = [
   cena('chave: ocr copia e devolve intent ocr', { tokens: ['chave', ' k '], chat: ['```json {"intent":"ocr_extraction"} ```', 'Achei: 123'] },
@@ -105,4 +77,4 @@ const CENAS_DE_ENTRADA = [
     }),
 ];
 
-module.exports = { CENAS: [...CENAS_DA_CONTA, ...CENAS_DA_CHAVE, ...CENAS_DE_ENTRADA] };
+module.exports = { CENAS: [...CENAS_DA_CHAVE, ...CENAS_DE_ENTRADA] };

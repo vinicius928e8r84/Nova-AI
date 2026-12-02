@@ -41,13 +41,9 @@
     "https-proxy-agent": "^7.0.6",
     "js-tiktoken": "^1.0.21",
     "lucide-react": "^0.562.0",
-    "mammoth": "^1.11.0",
     "mermaid": "^11.12.2",
-    "mime-types": "^3.0.2",
     "node-media-server": "^4.2.8",
     "nodemailer": "^8.0.9",
-    "open": "^11.0.0",
-    "pdf-parse": "^2.4.5",
     "playwright": "^1.58.2",
     "plist": "^3.1.1",
     "qrcode": "^1.5.4",
@@ -150,10 +146,9 @@
       "icon": "public/icon-512.png",
       "hardenedRuntime": false,
       "extendInfo": {
-        "NSCameraUsageDescription": "Nova usa a câmera nas funções de vídeo e assistente visual.",
-        "NSMicrophoneUsageDescription": "Nova usa o microfone para comandos de voz.",
+        "NSCameraUsageDescription": "Nova usa a câmera nas funções de vídeo e na câmera virtual.",
+        "NSMicrophoneUsageDescription": "Nova usa o microfone na gravação de tela.",
         "NSAppleEventsUsageDescription": "Nova controla os aplicativos escolhidos por você.",
-        "NSSpeechRecognitionUsageDescription": "Nova reconhece comandos de voz.",
         "NSBluetoothAlwaysUsageDescription": "This app needs access to Bluetooth",
         "NSBluetoothPeripheralUsageDescription": "This app needs access to Bluetooth"
       }

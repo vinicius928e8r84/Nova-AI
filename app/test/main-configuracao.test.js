@@ -8,7 +8,6 @@ const { carregarComArranqueCompleto } = require('./ajuda/arranque-completo');
 
 const AUSENTE = Symbol('sem arquivo');
 const AGORA = 1790000000000;
-const VOZ_PADRAO_DA_ELEVENLABS = '21m00Tcm4TlvDq8ikWAM';
 
 const LEITORES = [
   { canal: 'get-gemini-token', arquivo: 'secret_key.json', ambiente: 'GEMINI_API_KEY', cenas: [
@@ -23,86 +22,9 @@ const LEITORES = [
     ['{quebrado', undefined, null],
     ['null', 'do-ambiente', 'do-ambiente'],
   ] },
-  { canal: 'get-groq-token', arquivo: 'groq_key.json', ambiente: 'GROQ_API_KEY', cenas: [
-    [AUSENTE, undefined, null],
-    [AUSENTE, 'do-ambiente', 'do-ambiente'],
-    ['{"apiKey":"a"}', 'do-ambiente', 'a'],
-    ['{}', 'do-ambiente', null],
-    ['{quebrado', 'do-ambiente', null],
-    ['null', 'do-ambiente', null],
-  ] },
-  { canal: 'get-openrouter-token', arquivo: 'openrouter_key.json', ambiente: 'OPENROUTER_API_KEY', cenas: [
-    [AUSENTE, undefined, null],
-    [AUSENTE, 'do-ambiente', 'do-ambiente'],
-    ['{"apiKey":"a"}', 'do-ambiente', 'a'],
-    ['{}', 'do-ambiente', null],
-    ['{quebrado', 'do-ambiente', null],
-  ] },
-  { canal: 'get-google-token', arquivo: 'google_key.json', ambiente: 'GOOGLE_API_KEY', cenas: [
-    [AUSENTE, undefined, null],
-    [AUSENTE, 'do-ambiente', 'do-ambiente'],
-    ['{"apiKey":"a"}', 'do-ambiente', 'a'],
-    ['{}', 'do-ambiente', null],
-    ['{quebrado', 'do-ambiente', null],
-  ] },
-  { canal: 'get-thinking-enabled', arquivo: 'thinking_settings.json', cenas: [
-    [AUSENTE, undefined, true],
-    ['{"enabled":false}', undefined, false],
-    ['{"enabled":true}', undefined, true],
-    ['{"enabled":0}', undefined, 0],
-    ['{"enabled":null}', undefined, null],
-    ['{}', undefined, true],
-    ['{quebrado', undefined, true],
-    ['null', undefined, true],
-  ] },
-  { canal: 'get-visual-feed-enabled', arquivo: 'visual_settings.json', cenas: [
-    [AUSENTE, undefined, true],
-    ['{"enabled":false}', undefined, false],
-    ['{"enabled":true}', undefined, true],
-    ['{}', undefined, true],
-    ['{quebrado', undefined, true],
-  ] },
-  { canal: 'get-prefer-direct-gemini', arquivo: 'gemini_preference.json', cenas: [
-    [AUSENTE, undefined, false],
-    ['{"preferDirect":true}', undefined, true],
-    ['{"preferDirect":false}', undefined, false],
-    ['{}', undefined, false],
-    ['{quebrado', undefined, false],
-  ] },
-  { canal: 'get-elevenlabs-settings', arquivo: 'elevenlabs_settings.json', cenas: [
-    [AUSENTE, undefined, { apiKey: '', voiceId: VOZ_PADRAO_DA_ELEVENLABS }],
-    ['{"apiKey":"k","voiceId":"v","extra":1}', undefined, { apiKey: 'k', voiceId: 'v', extra: 1 }],
-    ['{}', undefined, {}],
-    ['{quebrado', undefined, { apiKey: '', voiceId: VOZ_PADRAO_DA_ELEVENLABS }],
-  ] },
-  { canal: 'get-nova-voice', arquivo: 'nova_voice.json', cenas: [
-    [AUSENTE, undefined, 'female'],
-    ['{"voice":"male"}', undefined, 'male'],
-    ['{"voice":""}', undefined, 'female'],
-    ['{}', undefined, 'female'],
-    ['{quebrado', undefined, 'female'],
-  ] },
-  { canal: 'get-custom-models', arquivo: 'custom_models.json', cenas: [
-    [AUSENTE, undefined, { openRouter: [], gemini: [] }],
-    ['{"openRouter":["a"],"gemini":["b"]}', undefined, { openRouter: ['a'], gemini: ['b'] }],
-    ['[]', undefined, []],
-    ['{quebrado', undefined, { openRouter: [], gemini: [] }],
-  ] },
 ];
 
-const GRAVADORES = [
-  ['save-groq-token', 'k', 'groq_key.json', { apiKey: 'k', updatedAt: AGORA }],
-  ['save-openrouter-token', 'k', 'openrouter_key.json', { apiKey: 'k', updatedAt: AGORA }],
-  ['save-google-token', 'k', 'google_key.json', { apiKey: 'k', updatedAt: AGORA }],
-  ['save-thinking-enabled', false, 'thinking_settings.json', { enabled: false, updatedAt: AGORA }],
-  ['save-visual-feed-enabled', false, 'visual_settings.json', { enabled: false, updatedAt: AGORA }],
-  ['save-prefer-direct-gemini', true, 'gemini_preference.json', { preferDirect: true, updatedAt: AGORA }],
-  ['save-nova-voice', 'male', 'nova_voice.json', { voice: 'male', updatedAt: AGORA }],
-  ['save-elevenlabs-settings', { apiKey: 'k', voiceId: 'v' }, 'elevenlabs_settings.json', { apiKey: 'k', voiceId: 'v' }],
-  ['save-custom-models', { openRouter: ['a'], gemini: [] }, 'custom_models.json', { openRouter: ['a'], gemini: [] }],
-];
-
-const VARIAVEIS_DE_AMBIENTE = ['GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'GOOGLE_API_KEY'];
+const VARIAVEIS_DE_AMBIENTE = ['GEMINI_API_KEY'];
 
 function guardarAmbiente() {
   return Object.fromEntries(VARIAVEIS_DE_AMBIENTE.map((nome) => [nome, process.env[nome]]));
@@ -149,10 +71,6 @@ function textoGravado(main, arquivo) {
   return fs.readFileSync(path.join(main.pasta('userData'), arquivo), 'utf8');
 }
 
-function chamarDireto(main, canal, ...argumentos) {
-  return Promise.resolve(main.canais.handle.get(canal)({ sender: {} }, ...argumentos));
-}
-
 const NIVEIS_DO_MESMO_REGISTRO = { log: ['log', 'info'] };
 
 function anotandoConsole(nivel, funcao) {
@@ -181,26 +99,6 @@ for (const { canal, arquivo, ambiente, cenas } of LEITORES) {
   });
 }
 
-for (const [canal, argumento, arquivo, esperado] of GRAVADORES) {
-  test(`${canal}: grava ${arquivo} com o texto de hoje e devolve false quando não consegue gravar`, async (t) => {
-    relogioFixo(t);
-    const main = carregarMain();
-    assert.strictEqual(await main.invocar(canal, argumento), true);
-    assert.deepStrictEqual(lerGravado(main, arquivo), esperado);
-    assert.strictEqual(textoGravado(main, arquivo), JSON.stringify(esperado, null, 2));
-
-    const bloqueado = carregarMain();
-    fs.mkdirSync(path.join(bloqueado.pasta('userData'), arquivo), { recursive: true });
-    assert.strictEqual(await bloqueado.invocar(canal, argumento), false);
-  });
-}
-
-test('save-elevenlabs-settings sem configurações não grava e devolve false', async () => {
-  const main = carregarMain();
-  assert.strictEqual(await main.invocar('save-elevenlabs-settings', undefined), false);
-  assert.ok(!fs.existsSync(path.join(main.pasta('userData'), 'elevenlabs_settings.json')));
-});
-
 test('save-gemini-token: grava apiKey e geminiKey, mantém os outros campos e ignora JSON quebrado', async (t) => {
   relogioFixo(t);
   const main = carregarMain();
@@ -222,59 +120,6 @@ test('save-gemini-token: grava apiKey e geminiKey, mantém os outros campos e ig
   const bloqueado = carregarMain();
   fs.mkdirSync(path.join(bloqueado.pasta('userData'), 'secret_key.json'), { recursive: true });
   assert.strictEqual(await bloqueado.invocar('save-gemini-token', 'k'), false);
-});
-
-test('cada gravador seguido do leitor devolve o que foi gravado', async (t) => {
-  relogioFixo(t);
-  const main = carregarMain();
-  const pares = [
-    ['save-groq-token', 'get-groq-token', 'k1'], ['save-openrouter-token', 'get-openrouter-token', 'k2'],
-    ['save-google-token', 'get-google-token', 'k3'],
-    ['save-gemini-token', 'get-gemini-token', 'k5'], ['save-thinking-enabled', 'get-thinking-enabled', false],
-    ['save-visual-feed-enabled', 'get-visual-feed-enabled', false], ['save-prefer-direct-gemini', 'get-prefer-direct-gemini', true],
-      ['save-nova-voice', 'get-nova-voice', 'male'], ['save-elevenlabs-settings', 'get-elevenlabs-settings', { apiKey: 'k', voiceId: 'v' }],
-    ['save-custom-models', 'get-custom-models', { openRouter: ['a'], gemini: ['b'] }],
-  ];
-  for (const [gravador, leitor, valor] of pares) {
-    assert.strictEqual(await main.invocar(gravador, valor), true, gravador);
-    assert.deepStrictEqual(await comAmbiente({}, () => main.invocar(leitor)), valor, leitor);
-  }
-});
-
-test('get-openrouter-models: sem chave, com chave do ambiente, com chave do arquivo e com erro', async () => {
-  const pedidos = [];
-  let resposta = { data: { data: [{ id: 'modelo' }] } };
-  const axios = { get: async (url, opcoes) => { pedidos.push([url, opcoes]); if (resposta instanceof Error) throw resposta; return resposta; } };
-  const main = carregarMain({ modulos: { axios } });
-  const arquivo = path.join(main.pasta('userData'), 'openrouter_key.json');
-  const cabecalhos = (chave) => ({ headers: { Authorization: `Bearer ${chave}`, 'HTTP-Referer': 'https://nova.ai', 'X-Title': 'Nova AI' } });
-
-  assert.deepStrictEqual(await comAmbiente({}, () => main.invocar('get-openrouter-models')), { error: 'OpenRouter Key missing' });
-  assert.deepStrictEqual(pedidos, []);
-
-  assert.deepStrictEqual(await comAmbiente({ OPENROUTER_API_KEY: 'do-ambiente' }, () => main.invocar('get-openrouter-models')), { data: [{ id: 'modelo' }] });
-  assert.deepStrictEqual(pedidos.pop(), ['https://openrouter.ai/api/v1/models', cabecalhos('do-ambiente')]);
-
-  gravar(arquivo, '{"apiKey":"do-arquivo"}');
-  await comAmbiente({ OPENROUTER_API_KEY: 'do-ambiente' }, () => main.invocar('get-openrouter-models'));
-  assert.deepStrictEqual(pedidos.pop(), ['https://openrouter.ai/api/v1/models', cabecalhos('do-arquivo')]);
-
-  gravar(arquivo, '{}');
-  await comAmbiente({ OPENROUTER_API_KEY: 'do-ambiente' }, () => main.invocar('get-openrouter-models'));
-  assert.deepStrictEqual(pedidos.pop(), ['https://openrouter.ai/api/v1/models', cabecalhos('do-ambiente')]);
-
-  gravar(arquivo, '{}');
-  assert.deepStrictEqual(await comAmbiente({}, () => main.invocar('get-openrouter-models')), { error: 'OpenRouter Key missing' });
-
-  resposta = new Error('sem rede');
-  const falha = await anotandoConsole('error', () => comAmbiente({ OPENROUTER_API_KEY: 'k' }, () => chamarDireto(main, 'get-openrouter-models')));
-  assert.deepStrictEqual(falha.resultado, { error: 'sem rede' });
-  assert.deepStrictEqual(falha.chamadas, [['[Electron] Error fetching models:', 'sem rede']]);
-
-  gravar(arquivo, '{quebrado');
-  const quebrado = await comAmbiente({ OPENROUTER_API_KEY: 'k' }, () => main.invocar('get-openrouter-models'));
-  assert.deepStrictEqual(Object.keys(quebrado), ['error']);
-  assert.strictEqual(typeof quebrado.error, 'string');
 });
 
 test('app.getGeminiToken lê o mesmo arquivo do get-gemini-token e avisa no console quando quebra', async () => {

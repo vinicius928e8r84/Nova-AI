@@ -1,42 +1,7 @@
-const { BrowserWindow, ipcMain, clipboard, Notification, nativeImage } = require('electron');
+const { ipcMain, clipboard } = require('electron');
 const os = require('os');
 
-let contexto = null;
 let ultimasLeiturasDaCpu = null;
-
-function janelaViva() {
-  const janela = contexto.janela();
-  return janela && !janela.isDestroyed() ? janela : null;
-}
-
-function minimizarJanela() {
-  const janela = janelaViva();
-  if (janela) janela.minimize();
-}
-
-function restaurarJanela() {
-  const janela = janelaViva();
-  if (!janela) return;
-  janela.restore();
-  janela.focus();
-}
-
-const ACOES_DA_JANELA = new Map([
-  ['minimize', (janela) => janela.minimize()],
-  ['maximize', (janela) => (janela.isMaximized() ? janela.unmaximize() : janela.maximize())],
-  ['close', (janela) => janela.close()],
-  ['fullscreen', (janela) => janela.setFullScreen(!janela.isFullScreen())],
-]);
-
-async function controlarJanela(evento, { action }) {
-  try {
-    const janela = BrowserWindow.getFocusedWindow();
-    if (!janela) return { error: 'No focused window' };
-    const acao = ACOES_DA_JANELA.get(action);
-    if (acao) acao(janela);
-    return { success: true };
-  } catch (e) { return { error: e.message }; }
-}
 
 async function lerAreaDeTransferencia() {
   try {
@@ -48,15 +13,6 @@ async function lerAreaDeTransferencia() {
   } catch (e) { return { error: e.message }; }
 }
 
-async function gravarAreaDeTransferencia(evento, { text, html, image }) {
-  try {
-    if (text) clipboard.writeText(text);
-    if (html) clipboard.writeHTML(html);
-    if (image) clipboard.writeImage(nativeImage.createFromDataURL(image));
-    return { success: true };
-  } catch (e) { return { error: e.message }; }
-}
-
 async function definirAreaDeTransferencia(evento, text) {
   try {
     clipboard.writeText(String(text));
@@ -65,46 +21,6 @@ async function definirAreaDeTransferencia(evento, text) {
   } catch (e) {
     console.error('[Main] set-clipboard failed:', e);
     return { success: false, error: e.message };
-  }
-}
-
-async function enviarNotificacao(evento, { title, body, icon }) {
-  try {
-    const notificacao = new Notification({
-      title: title || 'Nova AI',
-      body: body || '',
-      icon: icon || undefined
-    });
-    notificacao.show();
-    return { success: true };
-  } catch (e) { return { error: e.message }; }
-}
-
-function opcoesDaRequisicao({ url, method, headers, body }) {
-  return {
-    url,
-    method: method || 'GET',
-    headers: headers || {},
-    data: body || undefined,
-    timeout: 30000
-  };
-}
-
-async function buscarPorHttp(evento, pedido) {
-  try {
-    const resposta = await require('axios')(opcoesDaRequisicao(pedido));
-    return {
-      success: true,
-      status: resposta.status,
-      data: resposta.data,
-      headers: resposta.headers
-    };
-  } catch (e) {
-    return {
-      error: e.message,
-      status: e.response?.status,
-      data: e.response?.data
-    };
   }
 }
 
@@ -167,23 +83,6 @@ async function lerInformacoesDetalhadasDoSistema() {
   } catch (e) { return { error: e.message }; }
 }
 
-async function listarProcessos() {
-  try {
-    const processos = await require('systeminformation').processes();
-    return processos.list
-      .sort((a, b) => b.cpu - a.cpu)
-      .slice(0, 20)
-      .map(p => ({ name: p.name, pid: p.pid, cpu: p.cpu, mem: p.mem }));
-  } catch (e) { return { error: e.message }; }
-}
-
-async function encerrarProcesso(evento, { pid }) {
-  try {
-    process.kill(pid);
-    return { success: true };
-  } catch (e) { return { error: e.message }; }
-}
-
 async function abrirEnderecoExterno(evento, url) {
   try {
     const { shell } = require('electron');
@@ -195,22 +94,13 @@ async function abrirEnderecoExterno(evento, url) {
   }
 }
 
-function registrarSistema(contextoDoMain) {
-  contexto = contextoDoMain;
+function registrarSistema() {
   ultimasLeiturasDaCpu = os.cpus();
 
   ipcMain.handle('set-clipboard', definirAreaDeTransferencia);
   ipcMain.handle('clipboard-read', lerAreaDeTransferencia);
-  ipcMain.handle('clipboard-write', gravarAreaDeTransferencia);
-  ipcMain.handle('window-minimize', minimizarJanela);
-  ipcMain.handle('window-restore', restaurarJanela);
-  ipcMain.handle('window-control', controlarJanela);
-  ipcMain.handle('send-notification', enviarNotificacao);
-  ipcMain.handle('http-fetch', buscarPorHttp);
   ipcMain.handle('get-realtime-system-metrics', lerMetricasDoSistema);
   ipcMain.handle('get-detailed-system-info', lerInformacoesDetalhadasDoSistema);
-  ipcMain.handle('get-processes', listarProcessos);
-  ipcMain.handle('kill-process', encerrarProcesso);
   ipcMain.handle('open-external-url', abrirEnderecoExterno);
 }
 

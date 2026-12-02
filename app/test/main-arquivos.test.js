@@ -3,14 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { EventEmitter } = require('events');
-const childProcess = require('child_process');
 const { carregarMain } = require('./ajuda/carregar-main');
 
 const AGORA = 1790000000000;
-const LIMITE_DO_ANEXO = 50 * 1024 * 1024;
-const TIPO_DO_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const MIME_REAL = require('mime-types');
 
 function dialogoFalso(respostas = []) {
   const fila = respostas.slice();
@@ -50,13 +45,13 @@ const textoDe = (main) => (nome, conteudo) => gravar(path.join(main.raiz, 'entra
 
 function carregarComDialogo(respostas, extras = {}) {
   const dialog = dialogoFalso(respostas);
-  const main = carregarMain({ electron: { dialog, ...extras.electron }, modulos: { 'mime-types': MIME_REAL, ...extras.modulos } });
+  const main = carregarMain({ electron: { dialog, ...extras.electron }, modulos: { ...extras.modulos } });
   return { main, dialog };
 }
 
 function carregarSemJanela() {
   const dialog = dialogoFalso([escolheu('x')]);
-  const main = carregarMain({ electron: { dialog }, modulos: { 'mime-types': MIME_REAL } });
+  const main = carregarMain({ electron: { dialog } });
   require('../electron/main.estado').estado.janela = null;
   return { dialog, chamar: (canal, ...argumentos) => main.invocar(canal, ...argumentos) };
 }
@@ -206,30 +201,6 @@ test('save-file pergunta onde salvar sobre a janela focada, copia o vídeo e dev
   assert.strictEqual(chamadas.length, 1);
 });
 
-function subprocessoFalso() {
-  const processo = new EventEmitter();
-  processo.unref = () => {};
-  setImmediate(() => { processo.emit('spawn'); processo.emit('close', 0); });
-  return processo;
-}
-
-test('system-open entrega o alvo ao pacote open e devolve true', async () => {
-  const main = carregarMain();
-  const chamadas = [];
-  const spawnOriginal = childProcess.spawn;
-  childProcess.spawn = (...argumentos) => { chamadas.push(argumentos); return subprocessoFalso(); };
-  try {
-    assert.strictEqual(await main.invocar('system-open', { target: 'https://exemplo.com/pagina' }), true);
-  } finally {
-    childProcess.spawn = spawnOriginal;
-  }
-  assert.strictEqual(chamadas.length, 1);
-  const argumentos = chamadas[0][1];
-  const posicao = argumentos.indexOf('-EncodedCommand');
-  const texto = posicao >= 0 ? Buffer.from(argumentos[posicao + 1], 'base64').toString('utf16le') : JSON.stringify(chamadas[0]);
-  assert.ok(texto.includes('https://exemplo.com/pagina'), texto);
-});
-
 test('save-image grava o PNG em Downloads com a hora no nome, aceita o prefixo data URL e devolve o caminho', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: AGORA });
   const main = carregarMain();
@@ -241,226 +212,4 @@ test('save-image grava o PNG em Downloads com a hora no nome, aceita o prefixo d
   assert.strictEqual(await main.invocar('save-image', { base64Data: bytes.toString('base64') }), esperado);
   assert.deepStrictEqual(fs.readFileSync(esperado), bytes);
   await assert.rejects(main.invocar('save-image', {}), TypeError);
-});
-
-function carregarLeitor(extras = {}) {
-  const leituras = { pdf: [], docx: [] };
-  const PDFParse = async (buffer) => { leituras.pdf.push(buffer.toString()); if (extras.pdfFalha) throw new Error(extras.pdfFalha); return { text: extras.pdfTexto }; };
-  const mammoth = { extractRawText: async ({ buffer }) => { leituras.docx.push(buffer.toString()); return { value: extras.docxTexto }; } };
-  const main = carregarMain({ modulos: { 'mime-types': MIME_REAL, 'pdf-parse': { PDFParse }, mammoth } });
-  return { main, leituras };
-}
-
-const LEITURAS_DE_TEXTO = [
-  ['nota.txt', 'texto simples'],
-  ['dados.json', '{"a":1}'],
-  ['leia.md', '# titulo'],
-  ['codigo.js', 'const a = 1;'],
-  ['tipos.ts', 'let a: number'],
-  ['estilo.css', 'a{}'],
-  ['pagina.html', '<p>oi</p>'],
-  ['planilha.csv', 'a,b'],
-  ['MAIUSCULA.TXT', 'extensão em caixa alta'],
-];
-
-test('read-file-content lê como texto os tipos de texto, o JSON, o JavaScript e as extensões de código', async () => {
-  const { main } = carregarLeitor();
-  for (const [nome, conteudo] of LEITURAS_DE_TEXTO) {
-    const arquivo = textoDe(main)(nome, conteudo);
-    const { resultado, chamadas } = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: arquivo }));
-    assert.deepStrictEqual(resultado, { content: conteudo }, nome);
-    assert.deepStrictEqual(chamadas.map(([nivel, texto]) => [nivel, texto]).slice(-1), [['log', '[File-Reader] Reading as Text...']], nome);
-  }
-});
-
-test('read-file-content: os logs de cada leitura dizem arquivo, tipo, tamanho e o que foi feito', async () => {
-  const { main } = carregarLeitor({ pdfTexto: 'abc' });
-  const arquivo = textoDe(main)('dados.json', '{"a":1}');
-  const { chamadas } = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: arquivo }));
-  assert.deepStrictEqual(chamadas, [
-    ['log', `[File-Reader] Reading file: ${arquivo}`],
-    ['log', '[File-Reader] Detected Mime: application/json, Ext: .json, Size: 7 bytes'],
-    ['log', '[File-Reader] Reading as Text...'],
-  ]);
-});
-
-test('read-file-content: PDF (pelo tipo ou pela extensão) passa o conteúdo ao leitor de PDF e devolve o texto', async () => {
-  const { main, leituras } = carregarLeitor({ pdfTexto: 'texto do pdf' });
-  const arquivo = textoDe(main)('livro.pdf', 'bytes do pdf');
-  const { resultado, chamadas } = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: arquivo }));
-  assert.deepStrictEqual(resultado, { content: 'texto do pdf' });
-  assert.deepStrictEqual(leituras.pdf, ['bytes do pdf']);
-  assert.deepStrictEqual(chamadas.slice(2), [['log', '[File-Reader] Parsing PDF...'], ['log', '[File-Reader] PDF Parsed. Content length: 12']]);
-  const semTexto = carregarLeitor({ pdfTexto: undefined });
-  const vazio = textoDe(semTexto.main)('vazio.pdf', 'x');
-  const lido = await anotandoConsole(() => chamarDireto(semTexto.main, 'read-file-content', { path: vazio }));
-  assert.deepStrictEqual(lido.resultado, { content: undefined });
-  assert.deepStrictEqual(lido.chamadas[3], ['log', '[File-Reader] PDF Parsed. Content length: 0']);
-});
-
-test('read-file-content: DOCX passa o conteúdo ao mammoth e devolve o texto', async () => {
-  const { main, leituras } = carregarLeitor({ docxTexto: 'texto do docx' });
-  const arquivo = textoDe(main)('carta.docx', 'bytes do docx');
-  const { resultado, chamadas } = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: arquivo }));
-  assert.deepStrictEqual(resultado, { content: 'texto do docx' });
-  assert.deepStrictEqual(leituras.docx, ['bytes do docx']);
-  assert.deepStrictEqual(chamadas.slice(1), [
-    ['log', `[File-Reader] Detected Mime: ${TIPO_DO_DOCX}, Ext: .docx, Size: 13 bytes`],
-    ['log', '[File-Reader] Parsing Docx...'],
-    ['log', '[File-Reader] Docx Parsed. Content length: 13'],
-  ]);
-});
-
-test('read-file-content: imagem e outros tipos conhecidos viram o aviso de binário; arquivo que não existe e falha de leitura viram erro', async () => {
-  const { main } = carregarLeitor({ pdfFalha: 'pdf quebrado' });
-  const imagem = textoDe(main)('foto.png', 'png');
-  const lido = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: imagem }));
-  assert.deepStrictEqual(lido.resultado, { content: '[Binary/Image File: foto.png]. The content of this file is visual or binary.' });
-  assert.deepStrictEqual(lido.chamadas.slice(-1), [['warn', '[File-Reader] Unsupported file type: image/png']]);
-
-  const faltando = path.join(main.raiz, 'entrada', 'nada.txt');
-  const ausente = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: faltando }));
-  assert.deepStrictEqual(ausente.resultado, { error: 'File not found' });
-  assert.deepStrictEqual(ausente.chamadas, [
-    ['log', `[File-Reader] Reading file: ${faltando}`],
-    ['error', `[File-Reader] File not found: ${faltando}`],
-  ]);
-
-  const pdf = textoDe(main)('quebrado.pdf', 'x');
-  const quebrado = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: pdf }));
-  assert.deepStrictEqual(quebrado.resultado, { error: 'pdf quebrado' });
-  assert.strictEqual(quebrado.chamadas.slice(-1)[0][1], '[File-Reader] CRITICAL ERROR:');
-  assert.strictEqual(quebrado.chamadas.slice(-1)[0][2].message, 'pdf quebrado');
-});
-
-test('read-file-content: extensão que o tipo MIME não conhece cai no erro do tipo, e sem o argumento também erra', async () => {
-  const { main } = carregarLeitor();
-  const desconhecido = textoDe(main)('arquivo.xyzzy', 'x');
-  const { resultado } = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: desconhecido }));
-  assert.deepStrictEqual(resultado, { error: 'mimeType.startsWith is not a function' });
-  await assert.rejects(main.invocar('read-file-content'), TypeError);
-  const pasta = path.join(main.raiz, 'entrada');
-  const daPasta = await anotandoConsole(() => chamarDireto(main, 'read-file-content', { path: pasta }));
-  assert.strictEqual(typeof daPasta.resultado.error, 'string');
-});
-
-test('pick-and-read-files devolve [] se cancelou e, se escolheu, nome, base64, tipo e caminho de cada arquivo, pulando os de mais de 50 MB', async () => {
-  const { main, dialog } = carregarComDialogo([]);
-  const texto = textoDe(main)('a.txt', 'um');
-  const pdf = textoDe(main)('b.pdf', 'dois');
-  const semTipo = textoDe(main)('c.zzz', 'tres');
-  const grande = textoDe(main)('grande.pdf', '');
-  fs.truncateSync(grande, LIMITE_DO_ANEXO + 1);
-  const noLimite = textoDe(main)('limite.txt', '');
-  fs.truncateSync(noLimite, LIMITE_DO_ANEXO);
-  dialog.showOpenDialog = (...argumentos) => { dialog.pedidos.push(['abrir', ...argumentos]); return dialog.proxima; };
-  dialog.proxima = cancelou;
-  assert.deepStrictEqual(await main.invocar('pick-and-read-files'), []);
-  dialog.proxima = escolheu(texto, grande, pdf, semTipo, noLimite);
-  const lidos = await main.invocar('pick-and-read-files');
-  assert.deepStrictEqual(lidos.map(({ data, ...resto }) => resto), [
-    { name: 'a.txt', mimeType: 'text/plain', path: texto },
-    { name: 'b.pdf', mimeType: 'application/pdf', path: pdf },
-    { name: 'c.zzz', mimeType: 'application/octet-stream', path: semTipo },
-    { name: 'limite.txt', mimeType: 'text/plain', path: noLimite },
-  ]);
-  assert.deepStrictEqual(lidos.slice(0, 3).map(({ data }) => Buffer.from(data, 'base64').toString()), ['um', 'dois', 'tres']);
-  assert.strictEqual(Buffer.from(lidos[3].data, 'base64').length, LIMITE_DO_ANEXO);
-  const filtros = [{ name: 'Multimodal Files', extensions: ['jpg', 'png', 'jpeg', 'webp', 'pdf', 'doc', 'docx', 'txt', 'mp3', 'wav', 'mpeg'] }];
-  assert.deepStrictEqual(dialog.pedidos[0], ['abrir', { properties: ['openFile', 'multiSelections'], filters: filtros }]);
-  dialog.proxima = escolheu(path.join(main.raiz, 'nao-existe.txt'));
-  await assert.rejects(main.invocar('pick-and-read-files'), { code: 'ENOENT' });
-});
-
-async function mensagensDoFsOp(main, pedido) {
-  return anotandoConsole(() => chamarDireto(main, 'system-fs-op', pedido));
-}
-
-test('system-fs-op: o que diz no console ao corrigir a variável literal e ao resolver caminho relativo', async () => {
-  const main = carregarMain();
-  const documentos = main.pasta('documents');
-  const novaData = path.join(documentos, 'Nova Data');
-  const literal = await mensagensDoFsOp(main, { operation: 'exists', path: '${resolvedNotesPath}/x.txt' });
-  assert.deepStrictEqual(literal.chamadas, [
-    ['warn', '[FS-OP] WARNING: AI used literal template variable "${resolvedNotesPath}/x.txt". Fixing...'],
-    ['log', `[FS-OP] Fixed literal variable: \${resolvedNotesPath}/x.txt → ${path.join(novaData, 'x.txt')}`],
-  ]);
-  const sozinho = await mensagensDoFsOp(main, { operation: 'exists', path: '$resolvedNotesPath' });
-  assert.deepStrictEqual(sozinho.chamadas[1], ['log', `[FS-OP] Fixed literal variable: $resolvedNotesPath → ${novaData}`]);
-  const relativo = await mensagensDoFsOp(main, { operation: 'exists', path: 'a/b.txt' });
-  assert.deepStrictEqual(relativo.chamadas, [['log', `[FS-OP] Resolved relative path: a/b.txt → ${path.join(novaData, 'a', 'b.txt')}`]]);
-  const absoluto = await mensagensDoFsOp(main, { operation: 'exists', path: path.join(main.raiz, 'abs') });
-  assert.deepStrictEqual(absoluto.chamadas, []);
-});
-
-test('system-fs-op: o destino aceita os mesmos prefixos do caminho, avisa só da variável literal e não comenta o relativo', async () => {
-  const main = carregarMain();
-  const documentos = main.pasta('documents');
-  const novaData = path.join(documentos, 'Nova Data');
-  gravar(path.join(novaData, 'origem.txt'), 'o');
-  const destinos = [
-    ['rel/c.txt', path.join(novaData, 'rel', 'c.txt')],
-    ['Documents\\d.txt', path.join(documentos, 'd.txt')],
-    ['Documents/e.txt', path.join(documentos, 'e.txt')],
-    ['Nova Data\\f.txt', path.join(documentos, 'Nova Data\\f.txt')],
-    ['Nova Data/g.txt', path.join(novaData, 'g.txt')],
-    ['$resolvedNotesPath\\h.txt', path.join(novaData, 'h.txt')],
-    ['${resolvedNotesPath}', novaData],
-    [path.join(main.raiz, 'fora', 'i.txt'), path.join(main.raiz, 'fora', 'i.txt')],
-  ];
-  fs.mkdirSync(path.join(novaData, 'rel'), { recursive: true });
-  fs.mkdirSync(path.join(main.raiz, 'fora'), { recursive: true });
-  for (const [pedido, destino] of destinos.slice(0, 5).concat([destinos[5], destinos[7]])) {
-    const { resultado, chamadas } = await mensagensDoFsOp(main, { operation: 'copy-file', path: 'origem.txt', dest: pedido });
-    assert.strictEqual(resultado, true, pedido);
-    assert.strictEqual(fs.readFileSync(destino, 'utf8'), 'o', pedido);
-    const avisos = chamadas.filter(([nivel]) => nivel === 'warn');
-    const esperadosAvisos = pedido.includes('resolvedNotesPath') ? [['warn', `[FS-OP] WARNING: AI used literal template variable in dest "${pedido}". Fixing...`]] : [];
-    assert.deepStrictEqual(avisos, esperadosAvisos, pedido);
-  }
-  const literal = await mensagensDoFsOp(main, { operation: 'copy-file', path: 'origem.txt', dest: 'Nova Data/j.txt' });
-  assert.deepStrictEqual(literal.chamadas.map(([nivel, texto]) => [nivel, texto.split(' → ')[0]]), [['log', '[FS-OP] Resolved relative path: origem.txt']]);
-  const copiaParaPasta = await mensagensDoFsOp(main, { operation: 'exists', path: 'origem.txt', dest: '${resolvedNotesPath}' });
-  assert.deepStrictEqual(copiaParaPasta.chamadas[2], ['log', `[FS-OP] Fixed literal variable in dest: \${resolvedNotesPath} → ${novaData}`]);
-});
-
-test('system-fs-op: operação desconhecida (inclusive nomes que o JavaScript já tem), sem caminho e sem argumento', async () => {
-  const main = carregarMain();
-  for (const operation of ['constructor', 'toString', '__proto__', 'READ-FILE', undefined, '']) {
-    assert.strictEqual(await main.invocar('system-fs-op', { operation, path: 'x' }), undefined, String(operation));
-  }
-  await assert.rejects(main.invocar('system-fs-op', { operation: 'read-dir' }), TypeError);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'exists' }), false);
-  await assert.rejects(main.invocar('system-fs-op', { operation: 'rename', path: 'a' }), TypeError);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'qualquer' }), undefined);
-  await assert.rejects(main.invocar('system-fs-op'), TypeError);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'qualquer', path: '' }), undefined);
-});
-
-test('system-fs-op: write-file cria as pastas que faltam e grava texto vazio sem conteúdo; read-dir devolve a lista inteira até 50', async () => {
-  const main = carregarMain();
-  const novaData = path.join(main.pasta('documents'), 'Nova Data');
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'write-file', path: 'a/b/c.txt', content: 'oi' }), true);
-  assert.strictEqual(fs.readFileSync(path.join(novaData, 'a', 'b', 'c.txt'), 'utf8'), 'oi');
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'write-file', path: 'a/b/c.txt', content: 0 }), true);
-  assert.strictEqual(fs.readFileSync(path.join(novaData, 'a', 'b', 'c.txt'), 'utf8'), '');
-  assert.deepStrictEqual(await main.invocar('system-fs-op', { operation: 'read-dir', path: 'a/b' }), ['c.txt']);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'delete', path: 'a/b/c.txt' }), true);
-  assert.deepStrictEqual(await main.invocar('system-fs-op', { operation: 'read-dir', path: 'a/b' }), []);
-  const muitos = path.join(novaData, 'muitos');
-  for (let n = 0; n < 52; n++) gravar(path.join(muitos, `arquivo-${String(n).padStart(2, '0')}.txt`), 'x');
-  const lista = await main.invocar('system-fs-op', { operation: 'read-dir', path: 'muitos' });
-  assert.strictEqual(lista.length, 51);
-  assert.strictEqual(lista[49], 'arquivo-49.txt');
-  assert.strictEqual(lista[50], '... and 2 more items (Truncated for stability)');
-  gravar(path.join(novaData, 'cinquenta', 'a.txt'), 'x');
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'create-dir', path: 'cinquenta/nova/funda' }), true);
-  assert.strictEqual(fs.statSync(path.join(novaData, 'cinquenta', 'nova', 'funda')).isDirectory(), true);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'create-dir', path: 'cinquenta/nova/funda' }), true);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'read-file', path: 'cinquenta/a.txt' }), 'x');
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'rename', path: 'cinquenta/a.txt', dest: 'cinquenta/b.txt' }), true);
-  assert.strictEqual(await main.invocar('system-fs-op', { operation: 'exists', path: 'cinquenta/a.txt' }), false);
-  await assert.rejects(main.invocar('system-fs-op', { operation: 'copy-file', path: 'a/nao-existe.txt', dest: 'z.txt' }), { code: 'ENOENT' });
-  await assert.rejects(main.invocar('system-fs-op', { operation: 'rename', path: 'a/nao-existe.txt', dest: 'z.txt' }), { code: 'ENOENT' });
-  await assert.rejects(main.invocar('system-fs-op', { operation: 'read-dir', path: 'a/nao-existe' }), { code: 'ENOENT' });
 });

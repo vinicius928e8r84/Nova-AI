@@ -5,7 +5,6 @@ const { spawn } = require('child_process');
 const { app, ipcMain, dialog } = require('electron');
 
 const MENSAGEM_SEM_ESTUDIO = 'Studio Controller not initialized';
-const MENSAGEM_SEM_MOTOR_DO_GEMINI = 'Engine not available';
 const MENSAGEM_SEM_SCRIPT_DO_ESTUDIO = 'webui-user.bat not found in selected folder';
 const MENSAGEM_DA_PASTA_INVALIDA = 'Invalid Stable Diffusion path';
 const ENDERECO_DO_ESTUDIO = 'http://127.0.0.1:7860/sdapi/v1/options';
@@ -19,14 +18,12 @@ const COMANDO_DO_ESTUDIO_NO_WINDOWS = {
 
 let contexto = null;
 let processoDoEstudio = null;
-let motorDoGemini = null;
 
 function janelaViva() {
   const janela = contexto.janela();
   return janela && !janela.isDestroyed() ? janela : null;
 }
 
-const motorIndisponivel = () => ({ success: false, error: MENSAGEM_SEM_MOTOR_DO_GEMINI });
 const falhaDoServico = (erro) => ({ success: false, error: erro.message });
 
 async function executarEdicaoDoEstudio(evento, dados) {
@@ -106,66 +103,6 @@ function abrirOEstudioNaInterface(evento, valor) {
   if (janela) janela.webContents.send('open-studio', valor);
 }
 
-const modelosDaContaDoGemini = () => ({
-  models: motorDoGemini.AVAILABLE_MODELS,
-  selectedModel: motorDoGemini.getSelectedModel(),
-});
-
-const estadoDaContaDoGemini = () => ({ ...motorDoGemini.getAuthStatus(), ...modelosDaContaDoGemini() });
-const estadoDaContaDoGeminiSemLogin = () => ({ isLoggedIn: false, email: null, ...modelosDaContaDoGemini() });
-
-function avisarMudancaDaContaDoGemini(montarEstado) {
-  const janela = janelaViva();
-  if (janela) janela.webContents.send('gemini-account:status-changed', montarEstado());
-}
-
-async function lerEstadoDaContaDoGemini() {
-  if (!motorDoGemini) return { isLoggedIn: false, email: null, models: [], selectedModel: null };
-  return estadoDaContaDoGemini();
-}
-
-async function entrarNaContaDoGemini() {
-  if (!motorDoGemini) return motorIndisponivel();
-  try {
-    const resultado = await motorDoGemini.openGoogleLoginWindow(contexto.janela());
-    avisarMudancaDaContaDoGemini(estadoDaContaDoGemini);
-    return resultado;
-  } catch (e) {
-    return falhaDoServico(e);
-  }
-}
-
-async function sairDaContaDoGemini() {
-  if (!motorDoGemini) return motorIndisponivel();
-  const resultado = await motorDoGemini.logoutSession();
-  avisarMudancaDaContaDoGemini(estadoDaContaDoGeminiSemLogin);
-  return resultado;
-}
-
-async function escolherModeloDoGemini(evento, modelo) {
-  if (!motorDoGemini) return false;
-  motorDoGemini.setSelectedModel(modelo);
-  return true;
-}
-
-async function enviarMensagemAoGemini(evento, mensagem) {
-  if (!motorDoGemini) return motorIndisponivel();
-  try {
-    return await motorDoGemini.sendMessage(mensagem);
-  } catch (e) {
-    return falhaDoServico(e);
-  }
-}
-
-function carregarMotorDoGemini() {
-  try {
-    return require('./services/gemini-browser-engine');
-  } catch (e) {
-    console.warn('[Main] GeminiBrowserEngine not available:', e.message);
-    return null;
-  }
-}
-
 function registrarEstudio() {
   ipcMain.handle('studio:execute-edit', executarEdicaoDoEstudio);
   ipcMain.handle('studio:select-sd-path', escolherPastaDoStableDiffusion);
@@ -174,19 +111,9 @@ function registrarEstudio() {
   ipcMain.on('studio:open', abrirOEstudioNaInterface);
 }
 
-function registrarContaDoGemini() {
-  motorDoGemini = carregarMotorDoGemini();
-  ipcMain.handle('gemini-account:status', lerEstadoDaContaDoGemini);
-  ipcMain.handle('gemini-account:login', entrarNaContaDoGemini);
-  ipcMain.handle('gemini-account:logout', sairDaContaDoGemini);
-  ipcMain.handle('gemini-account:set-model', escolherModeloDoGemini);
-  ipcMain.handle('gemini-account:send-message', enviarMensagemAoGemini);
-}
-
 function registrarAgentes(contextoDoMain) {
   contexto = contextoDoMain;
   registrarEstudio();
-  registrarContaDoGemini();
 }
 
 module.exports = { registrarAgentes };

@@ -170,9 +170,9 @@ test('no teste de fumaca todas as permissoes sao negadas', (t) => {
   assert.deepStrictEqual(PERMITIDAS.map((p) => estado.permissoes.checagem({}, p, 'origem', {})), PERMITIDAS.map(() => false));
 });
 
-test('as tres sessoes trocam o agente de usuario do Google e do YouTube e tiram as dicas de cliente', (t) => {
+test('a sessao padrao troca o agente de usuario do Google e do YouTube e tiram as dicas de cliente', (t) => {
   const { estado } = carregarCompleto(t);
-  assert.deepStrictEqual(estado.cabecalhosEnviados.map(({ sessao }) => sessao), ['padrao', 'persist:gemini_session', 'persist:nova_global_brain']);
+  assert.deepStrictEqual(estado.cabecalhosEnviados.map(({ sessao }) => sessao), ['padrao']);
   for (const { filtro, tratador } of estado.cabecalhosEnviados) {
     assert.deepStrictEqual(filtro, { urls: ['*://*.google.com/*', '*://*.youtube.com/*'] });
     const detalhes = { requestHeaders: { 'User-Agent': 'outro', 'sec-ch-ua': 'a', 'sec-ch-ua-mobile': 'b', 'sec-ch-ua-platform': 'c', Accept: '*/*' } };
@@ -218,7 +218,7 @@ test('a janela nasce antes do primeiro canal e a pagina so carrega depois do ult
 
 test('antes de o app ficar pronto o main.js nao carrega os arquivos que registram os canais', (t) => {
   carregarCompleto(t, { instanciaUnica: false });
-  const sobDemanda = ['main.atualizador.js', 'main.config.js', 'main.dados.js', 'main.arquivos.js', 'main.midia.js', 'main.voz.js', 'main.youtube.js', 'main.agentes.js', 'main.celular.js', 'main.cofre.js', 'main.cofre-grafo.js', 'main.sistema.js'];
+  const sobDemanda = ['main.atualizador.js', 'main.config.js', 'main.arquivos.js', 'main.midia.js', 'main.voz.js', 'main.youtube.js', 'main.agentes.js', 'main.celular.js', 'main.sistema.js'];
   assert.deepStrictEqual(sobDemanda.filter((arquivo) => require.cache[path.join(PASTA_DO_MAIN, arquivo)]), []);
 });
 
