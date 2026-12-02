@@ -8,6 +8,7 @@ const path = require('path');
 const raiz = process.cwd();
 const noWindows = process.platform === 'win32';
 const SEM_USO = ['better-sqlite3', 'nodemailer', path.join('@supabase', 'supabase-js')];
+const BINARIO_DO_ELECTRON_NO_MAC = 'Electron.app/Contents/MacOS/Electron';
 
 function rodar(programa, args, cwd) {
   const r = spawnSync(programa, args, { cwd, stdio: 'inherit', shell: noWindows });
@@ -20,9 +21,36 @@ function clonarLimpo(destino) {
   rodar('git', ['checkout', '--detach', commit], destino);
 }
 
+function acharOZipBaixado(cacheDoElectron, nomeDoZip) {
+  if (!fs.existsSync(cacheDoElectron)) return null;
+  const achados = fs.readdirSync(cacheDoElectron)
+    .map(pasta => path.join(cacheDoElectron, pasta, nomeDoZip))
+    .filter(zip => fs.existsSync(zip));
+  return achados[0] ?? null;
+}
+
+function terminarAExtracaoNoMac(pastaDoElectron, cacheDoElectron = path.join(os.homedir(), 'Library', 'Caches', 'electron')) {
+  const { version } = JSON.parse(fs.readFileSync(path.join(pastaDoElectron, 'package.json'), 'utf8'));
+  const nomeDoZip = `electron-v${version}-darwin-${process.arch}.zip`;
+  const zip = acharOZipBaixado(cacheDoElectron, nomeDoZip);
+  if (!zip) throw new Error(`o postinstall do electron não baixou ${nomeDoZip} em ${cacheDoElectron}`);
+  const dist = path.join(pastaDoElectron, 'dist');
+  fs.rmSync(dist, { recursive: true, force: true });
+  rodar('/usr/bin/ditto', ['-x', '-k', zip, dist], pastaDoElectron);
+  fs.writeFileSync(path.join(pastaDoElectron, 'path.txt'), BINARIO_DO_ELECTRON_NO_MAC);
+}
+
+function garantirOElectronExtraido(modulos, plataforma = process.platform) {
+  const pastaDoElectron = path.join(modulos, 'electron');
+  if (fs.existsSync(path.join(pastaDoElectron, 'path.txt'))) return;
+  if (plataforma !== 'darwin') throw new Error('o electron não foi extraído');
+  terminarAExtracaoNoMac(pastaDoElectron);
+  if (!fs.existsSync(path.join(pastaDoElectron, 'dist', BINARIO_DO_ELECTRON_NO_MAC))) throw new Error('o electron não foi extraído nem do zip baixado');
+}
+
 function conferirInstalacao(app) {
   const modulos = path.join(app, 'node_modules');
-  if (!fs.existsSync(path.join(modulos, 'electron', 'path.txt'))) throw new Error('o electron não foi extraído');
+  garantirOElectronExtraido(modulos);
   const sobrou = SEM_USO.filter(nome => fs.existsSync(path.join(modulos, nome)));
   if (sobrou.length) throw new Error(`instalou o que saiu: ${sobrou.join(', ')}`);
 }
@@ -41,4 +69,6 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { acharOZipBaixado, garantirOElectronExtraido };
