@@ -394,6 +394,10 @@ static NSArray<NSNumber *> *lumasDoVideo(void) {
     return @[@191, @255, @103, @28];
 }
 
+static NSArray<NSNumber *> *lumasSemGirar(void) {
+    return @[@103, @191, @28, @255];
+}
+
 static NSArray<NSNumber *> *lumasDaGravacao(void) {
     return @[@180, @235, @105, @40];
 }

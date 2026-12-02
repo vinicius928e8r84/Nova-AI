@@ -237,6 +237,43 @@ test('UsbMedia.listen: rotas, textos, tipos e o quadro parado quando a fonte est
   await media.close();
 });
 
+test('UsbMedia: a proporção que a ponte pede na consulta volta na resposta do quadro enquanto estiver fresca', async () => {
+  let agora = 1000;
+  const media = new UsbMedia({ now: () => agora, idleFrame: jpeg(sof(0xc0, 8, 8)) });
+  const porta = await media.listen();
+  try {
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true });
+    await pedir(porta, `${media.framePath}?proporcao=1080x1920`);
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true, proporcao: { w: 1080, h: 1920 } });
+    await pedir(porta, `${media.framePath}?proporcao=1188x1584`);
+    assert.deepStrictEqual(media.proporcaoAtual(), { w: 1188, h: 1584 });
+    agora += 3001;
+    assert.deepStrictEqual(media.frame(jpeg(sof(0xc0, 8, 8))), { ok: true });
+  } finally {
+    await media.close();
+  }
+});
+
+test('UsbMedia: proporção malformada, fora dos limites ou absurda é ignorada e o quadro segue servido', async () => {
+  const media = new UsbMedia({ now: () => 1000, idleFrame: jpeg(sof(0xc0, 8, 8)) });
+  const porta = await media.listen();
+  try {
+    for (const texto of ['', 'x', '1080', '1080x', '10x20', '99999x1920', '5000x2000', '1080x1920x1', '-1080x1920', '1080X1920', '100x1000', '1000x100', '1e3x1000']) {
+      const resposta = await pedir(porta, `${media.framePath}?proporcao=${encodeURIComponent(texto)}`);
+      assert.strictEqual(resposta.status, 200, texto);
+      assert.strictEqual(media.proporcaoAtual(), null, texto);
+    }
+    const semConsulta = await pedir(porta, media.framePath);
+    assert.strictEqual(semConsulta.status, 200);
+    assert.strictEqual(media.proporcaoAtual(), null);
+    media.registrarProporcao('720x1280');
+    media.clearSource();
+    assert.strictEqual(media.proporcaoAtual(), null);
+  } finally {
+    await media.close();
+  }
+});
+
 test('UsbMedia: sem quadro parado e sem quadro novo a rota do quadro devolve 503 Indisponível', async () => {
   const media = new UsbMedia();
   const porta = await media.listen();
