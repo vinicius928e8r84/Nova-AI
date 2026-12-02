@@ -42,7 +42,7 @@ test('o bundle do repositório sai do comando byte a byte igual, com todas as et
   assert.equal(resposta.status, 0, resposta.stderr);
   assert.ok(resposta.saida.equals(fs.readFileSync(BUNDLE)));
   const etapas = Object.keys(ancorasPorEtapa());
-  assert.equal(etapas.length, 8);
+  assert.equal(etapas.length, 11);
   for (const etapa of etapas) assert.match(resposta.stdout, new RegExp(`${etapa}: já aplicada`));
 });
 

@@ -13,12 +13,6 @@ const vendas = require('./inventory-vendas');
 
 const AJUSTES_DO_SMTP = ['smtp_sender', 'smtp_password', 'smtp_host', 'smtp_port', 'smtp_receiver'];
 
-const whatsappPronto = wm => Boolean(wm && wm.client && wm.isReady);
-
-function textoDoAlerta(product) {
-    return `⚠️ *[NOVA INVENTORY ALERT]*\n\nBhai, *${product.name}* (SKU: \`${product.sku}\`) ka stock khatam ho raha hai!\n\n*Current Stock:* ${product.quantity} units left (Min threshold: ${product.min_stock_alert}).\n\nMeherbani kar ke naya order kar dein!`;
-}
-
 async function enviarBackupPorEmail({ sender, password, host, port, receiver }, backupFile) {
     const nodemailer = require('nodemailer');
     const transporter = nodemailer.createTransport({
@@ -76,9 +70,8 @@ class InventoryManager {
         this.supabase = null;
     }
 
-    init(getWhatsAppManager) {
+    init() {
         console.info('[Inventory] Initializing Nova Inventory Vault...');
-        this.getWhatsAppManager = getWhatsAppManager;
         for (const pasta of [VAULT_DIR, INVENTORY_DIR, IMAGES_DIR]) {
             if (!fs.existsSync(pasta)) fs.mkdirSync(pasta, { recursive: true });
         }
@@ -106,10 +99,6 @@ class InventoryManager {
         return crypto.createHash('sha256').update(String(pin)).digest('hex');
     }
 
-    whatsapp() {
-        return this.getWhatsAppManager ? this.getWhatsAppManager() : null;
-    }
-
     tentar(fazer) {
         try {
             return fazer();
@@ -128,23 +117,6 @@ class InventoryManager {
 
     agendarBackup() {
         this.runAutoEmailBackup().catch(err => console.error('[Inventory] Auto-backup error:', err));
-    }
-
-    avisarEstoqueBaixo(product) {
-        const wm = this.whatsapp();
-        if (!whatsappPronto(wm)) return;
-        wm.sendToOwner(textoDoAlerta(product)).catch(err => {
-            console.error('[Inventory] Failed to send low-stock alert via WhatsApp:', err.message);
-        });
-    }
-
-    checkLowStockAlert(productId) {
-        try {
-            const product = this.db.prepare('SELECT name, sku, quantity, min_stock_alert FROM products WHERE id = ?').get(productId);
-            if (product && product.quantity <= product.min_stock_alert) this.avisarEstoqueBaixo(product);
-        } catch (err) {
-            console.error('[Inventory] Low stock check failed:', err.message);
-        }
     }
 
     lerAjuste(chave) {
@@ -384,7 +356,6 @@ class InventoryManager {
         ipcMain.handle('inventory:save-shop-profile', (e, dados) => this.salvarPerfil(dados));
         ipcMain.handle('inventory:get-settings', () => this.obterAjustes());
         ipcMain.handle('inventory:save-settings', (e, settings) => this.salvarAjustes(settings));
-        ipcMain.handle('inventory:send-whatsapp-receipt', (e, dados) => vendas.enviarRecibo(this, dados));
         ipcMain.handle('inventory:get-khata-customers', () => vendas.obterClientesDoKhata(this));
         ipcMain.handle('inventory:add-khata-customer', (e, dados) => vendas.adicionarClienteDoKhata(this, dados));
         ipcMain.handle('inventory:add-khata-transaction', (e, dados) => vendas.lancarNoKhata(this, dados));

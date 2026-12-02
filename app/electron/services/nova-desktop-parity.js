@@ -20,7 +20,7 @@ function menuTemplate(platform) {
   return null;
 }
 
-function extraShutdownTasks({app, getIosBridge, rtmp, getTelegram}) {
+function extraShutdownTasks({app, getIosBridge, rtmp}) {
   return [
     () => getIosBridge().stop(),
     () => app.camLiveService?.iphone.stop(),
@@ -28,7 +28,6 @@ function extraShutdownTasks({app, getIosBridge, rtmp, getTelegram}) {
     () => app.liveCamBridgeService?.stopServer(),
     () => rtmp.stopBroadcast(),
     () => rtmp.stopRtmpServer(),
-    () => getTelegram()?.stopConnectionCheck(),
   ];
 }
 

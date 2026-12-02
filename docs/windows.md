@@ -2,7 +2,7 @@
 
 > **Estado dos testes:** testado em um Windows real (cópia limpa do repositório, Node 24.15):
 > o app abre com `npm start` e `npm run dist:win` gera o instalador NSIS. O instalador gerado
-> **não foi executado**, e os recursos de iPhone/celular/câmera virtual, WhatsApp, Telegram, voz e
+> **não foi executado**, e os recursos de iPhone/celular/câmera virtual, voz e
 > licença não foram testados no Windows. No Mac (Apple Silicon) foram testados `npm install`,
 > `npm start` e `npm run dist:mac`. Se algum passo falhar, anote o erro.
 
@@ -19,7 +19,7 @@ Node.js: instale a versão **22 LTS** pelo instalador de nodejs.org/en/download 
 
 Feche e abra o PowerShell, depois confira: `node -v` (22.x), `npm -v`, `python --version`.
 
-Se o `npm install` pedir compilador para `better-sqlite3` ou `@jitsi/robotjs`, instale o *Visual Studio Build Tools 2022* com a carga
+Se o `npm install` pedir compilador para `better-sqlite3`, instale o *Visual Studio Build Tools 2022* com a carga
 "Desenvolvimento para desktop com C++".
 
 ## 2. Baixar o código e instalar dependências
@@ -54,10 +54,9 @@ Coloque dentro de `app\resources\` (crie a pasta; ela é ignorada pelo git e ent
 | `adb.exe` (+ DLLs) | `resources\bin\` ou `resources\platform-tools\` | developer.android.com/tools/releases/platform-tools |
 | `scrcpy.exe` (+ DLLs, `scrcpy-server`) | `resources\bin\` ou `resources\scrcpy\` | github.com/Genymobile/scrcpy/releases |
 | `iproxy.exe`, `idevice_id.exe`, `ideviceinfo.exe`, `ideviceinstaller.exe`, `idevicesetlocation.exe` (+ DLLs) | `resources\ios-tools\bin\` | shell MSYS2 UCRT64: `distribuicao/empacotar-ferramentas-windows.sh` (copia dos pacotes `libimobiledevice`, `libusbmuxd` e `ideviceinstaller` do MSYS2, repositório ucrt64) |
-| `cloudflared.exe` | `resources\cloudflared.exe` | github.com/cloudflare/cloudflared/releases |
 | `nova-cam-spoofer.apk` | `resources\nova-cam-spoofer.apk` | copie do app instalado (`...\Nova AI\resources\`) |
 
-Os `.exe` de acesso remoto/Android só são necessários se for usar essas funções.
+Os `.exe` do Android só são necessários se for usar essas funções.
 Para listar o iPhone por USB o PC também precisa do driver da Apple (Apple Devices, na Microsoft Store, ou o iTunes); ele não vai no instalador.
 Para ter o Chromium embutido: `npm run browsers` (baixa para `app\browsers\`).
 Python do assistente de voz: `pip install -r requirements.txt`.
@@ -93,9 +92,6 @@ foi comparado, arquivo por arquivo, com `app/` (fora `node_modules`):
   3. **Textos traduzidos para pt-BR** (mensagens, títulos de diálogos, bandeja).
   4. **Mudanças do port sem ramo por plataforma**, que valem também no Windows:
      - `electron/services/rtmp-server.js`: porta RTMP **11935** (era 1935) e `adb reverse tcp:1935 tcp:11935`.
-     - `electron/services/remote-access.js`: servidor escuta só em `127.0.0.1` (era `0.0.0.0`) e o túnel público do
-       Cloudflare fica desligado, a menos que `NOVA_REMOTE_TUNNEL=1`. Acesso remoto/pelo celular na rede local
-       **não funciona** com esses padrões.
      - `electron/main.js`: blocos novos do iPhone/CAM LIVE e as variáveis `NOVA_SMOKE_TEST`/`NOVA_TEST_PORT`/
        `NOVA_TEST_INSTANCE` (inofensivas).
   5. `package.json`: scripts, `electron-builder` e `build` (este trabalho); `@novnc/novnc` só existe na versão do repositório.

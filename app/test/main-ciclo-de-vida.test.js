@@ -19,7 +19,7 @@ const AGENTE_DE_USUARIO = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:115.0) G
 const POLITICA_DE_CONTEUDO = "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src * ws: wss: data: blob:; media-src * data: blob:; frame-src *; img-src * data: blob:; script-src * 'unsafe-inline' 'unsafe-eval'; style-src * 'unsafe-inline'; font-src * data:;";
 const PERMITIDAS = ['media', 'camera', 'microphone', 'videoCapture', 'audioCapture', 'desktopCapture'];
 const NEGADAS = ['geolocation', 'notifications', 'clipboard-read', 'midi'];
-const EXTRAS_DO_DESLIGAMENTO = ['ios-bridge.stop', 'cam-live.iphone.stop', 'cam-live.stop', 'ponte-da-camera.stopServer', 'rtmp.stopBroadcast', 'rtmp.stopRtmpServer', 'telegram.stopConnectionCheck'];
+const EXTRAS_DO_DESLIGAMENTO = ['ios-bridge.stop', 'cam-live.iphone.stop', 'cam-live.stop', 'ponte-da-camera.stopServer', 'rtmp.stopBroadcast', 'rtmp.stopRtmpServer'];
 
 async function passar(t, milissegundos) {
   t.mock.timers.tick(milissegundos);
@@ -195,17 +195,10 @@ test('as respostas de http ganham a politica de conteudo aberta e as de arquivo 
   assert.deepStrictEqual(Object.keys(original), ['X-Outro', 'Content-Security-Policy', 'content-security-policy']);
 });
 
-test('ao ficar pronto o app sobe o RTMP, a ponte do iOS, o acesso remoto e so entao a janela, e a palavra de ativacao', (t) => {
-  const { main, estado } = carregarCompleto(t);
-  const marcos = ['rtmp.start', 'ios-bridge.start', 'acesso-remoto.novo', 'acesso-remoto.setDesktopCallback', 'acesso-remoto.start', 'ytdlp.novo'];
+test('ao ficar pronto o app sobe o RTMP, a ponte do iOS e so entao a janela', (t) => {
+  const { estado } = carregarCompleto(t);
+  const marcos = ['rtmp.start', 'ios-bridge.start', 'ytdlp.novo'];
   assert.deepStrictEqual(estado.eventos.filter((evento) => marcos.includes(evento)), marcos);
-  const [acesso] = estado.criados['acesso-remoto'];
-  assert.deepStrictEqual(acesso.argumentos, [main.app]);
-  const janela = main.janelaPrincipal;
-  acesso.chamadas[0][1]('chegou', { numero: 1 });
-  assert.deepStrictEqual(janela.enviados, [['remote-mobile-event', { event: 'chegou', data: { numero: 1 } }]]);
-  assert.strictEqual(estado.processosDaPalavra.length, 1);
-  assert.strictEqual(estado.processosDaPalavra[0].comando, 'python-teste');
 });
 
 test('um servico que falha ao subir nao impede a janela de abrir', (t) => {
@@ -242,16 +235,11 @@ test('sem o travamento de instancia unica o app pede para sair e nao abre janela
   assert.deepStrictEqual(estado.eventos, ['farm.novo', 'farm.loadProfiles']);
 });
 
-test('activate sem janela recria a janela, atualiza os gerentes e sobe a palavra de ativacao', async (t) => {
-  const { main, estado } = carregarCompleto(t, { ambiente: { NODE_ENV: 'development' }, whatsapp: { autoConnect: true } });
+test('activate sem janela recria a janela', async (t) => {
+  const { main } = carregarCompleto(t, { ambiente: { NODE_ENV: 'development' } });
   await passar(t, 6000);
-  assert.strictEqual(estado.processosDaPalavra.length, 1);
-  await main.invocar('wakeword:stop');
-  const nova = recriarJanela(main);
+  recriarJanela(main);
   assert.strictEqual(main.janelas.length, 1);
-  assert.deepStrictEqual(estado.criados.whatsapp[0].chamadas.filter(([metodo]) => metodo === 'updateMainWindow'), [['updateMainWindow', nova]]);
-  assert.deepStrictEqual(estado.criados.telegram[0].chamadas.filter(([metodo]) => metodo === 'updateMainWindow'), [['updateMainWindow', nova]]);
-  assert.strictEqual(estado.processosDaPalavra.length, 2);
 });
 
 test('activate com janela aberta ou durante o desligamento nao recria nada', (t) => {
@@ -292,17 +280,16 @@ test('no Windows o desligamento usa a limpeza de processos do Windows e nao escu
 });
 
 async function carregarComTudoLigado(t, opcoes = {}) {
-  const carregado = carregarCompleto(t, { whatsapp: { autoConnect: true }, ...opcoes });
+  const carregado = carregarCompleto(t, opcoes);
   await passar(t, 6000);
   return carregado;
 }
 
-test('o desligamento fecha servidor, acesso remoto, palavra e WhatsApp e depois os extras, nessa ordem', async (t) => {
+test('o desligamento fecha o servidor e depois os extras, nessa ordem', async (t) => {
   const { estado } = await carregarComTudoLigado(t);
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'palavra.kill', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
-  assert.strictEqual(estado.processosDaPalavra[0].processo.mortes, 1);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', ...EXTRAS_DO_DESLIGAMENTO]);
 });
 
 test('um segundo desligamento so repete os extras', async (t) => {
@@ -311,21 +298,18 @@ test('um segundo desligamento so repete os extras', async (t) => {
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
   assert.deepStrictEqual(eventosDepois(estado, inicio), EXTRAS_DO_DESLIGAMENTO);
-  assert.strictEqual(estado.processosDaPalavra[0].processo.mortes, 1);
 });
 
 test('uma etapa do desligamento que falha vai para o log e as outras seguem', async (t) => {
   const { estado } = await carregarComTudoLigado(t);
-  const erroDoAcesso = new Error('acesso travou');
-  const erroDoZap = new Error('zap travou');
   const erroDaPonte = new Error('ponte travou');
-  estado.falhas['acesso-remoto.stop'] = erroDoAcesso;
-  estado.falhas['whatsapp.shutdown'] = erroDoZap;
+  const erroDoRtmp = new Error('rtmp travou');
   estado.falhas['ios-bridge.stop'] = erroDaPonte;
+  estado.falhas['rtmp.stopRtmpServer'] = erroDoRtmp;
   const inicio = estado.eventos.length;
   await estado.encerramento.executar();
-  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', 'acesso-remoto.stop', 'palavra.kill', 'whatsapp.shutdown', ...EXTRAS_DO_DESLIGAMENTO]);
-  assert.deepStrictEqual(estado.erros, [['[Shutdown]', erroDoAcesso], ['[Shutdown]', erroDoZap], ['[Shutdown]', erroDaPonte]]);
+  assert.deepStrictEqual(eventosDepois(estado, inicio), ['servidor.close', ...EXTRAS_DO_DESLIGAMENTO]);
+  assert.deepStrictEqual(estado.erros, [['[Shutdown]', erroDaPonte], ['[Shutdown]', erroDoRtmp]]);
 });
 
 test('no Linux o before-quit segura a saida, desliga e depois sai; depois disso deixa passar', async (t) => {
@@ -337,7 +321,7 @@ test('no Linux o before-quit segura a saida, desliga e depois sai; depois disso 
   await esperarFila();
   assert.strictEqual(primeiro.preventDefault.mock.callCount(), 1);
   assert.deepStrictEqual(main.chamadasDoApp, [['quit']]);
-  assert.deepStrictEqual(estado.eventos.filter((evento) => evento === 'whatsapp.shutdown'), ['whatsapp.shutdown']);
+  assert.deepStrictEqual(estado.eventos.filter((evento) => evento === 'ios-bridge.stop'), ['ios-bridge.stop']);
   const depois = { preventDefault: t.mock.fn() };
   main.emitirNoApp('before-quit', depois);
   assert.strictEqual(depois.preventDefault.mock.callCount(), 0);
@@ -383,11 +367,10 @@ function carregarFumaca(t) {
   return { ...carregado, pasta };
 }
 
-test('no teste de fumaca o app usa uma pasta de rascunho, nao sobe RTMP nem palavra de ativacao', (t) => {
+test('no teste de fumaca o app usa uma pasta de rascunho, nao sobe RTMP', (t) => {
   const { main, estado, pasta } = carregarFumaca(t);
   assert.deepStrictEqual(main.chamadasDoApp, [['setPath', 'userData', pasta], ['setPath', 'documents', pasta], ['setPath', 'downloads', pasta]]);
   assert.strictEqual(estado.eventos.includes('rtmp.start'), false);
-  assert.deepStrictEqual(estado.processosDaPalavra, []);
 });
 
 test('no teste de fumaca, 8 s depois de a janela carregar o app grava a tela e o resultado e sai com 0', async (t) => {

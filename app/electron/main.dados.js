@@ -1,23 +1,18 @@
 const fs = require('fs');
 const { ipcMain } = require('electron');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { analyzeUserGraph, getUserContext } = require('./services/user-profile-manager');
 const {
   getMemoryPath, getUserProfilePath, getDashboardSettingsPath, getHistoryPath, getHistorySettingsPath,
-  getContactsPath, getNotesPath, getTasksPath, getSecretKeyPath, getChatsPath,
+  getContactsPath, getNotesPath, getTasksPath, getChatsPath,
 } = require('./main.caminhos');
 
 const MODELO_DO_PAINEL = 'gemini-3.8-flash';
 const CIDADE_PADRAO_DO_PAINEL = 'Pakistan';
-const GRAVACOES_ENTRE_ANALISES_DO_PERFIL = 10;
 const MENSAGENS_PADRAO_DO_RESUMO = 5;
-const LETRAS_DO_TITULO_DA_NOTA = 40;
-const LETRAS_DO_AVISO_DA_NOTA = 50;
 
 const lerJson = (arquivo) => JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const listaVazia = () => [];
 const objetoVazio = () => ({});
-const chaveDoGeminiNoArquivo = (dados) => dados.apiKey || dados.geminiKey || process.env.GEMINI_API_KEY;
 
 function criarLeitor(caminho, semArquivo, noErro) {
   return async function ler() {
@@ -121,74 +116,12 @@ async function lerConversas() {
   }
 }
 
-function aprenderComAsConversas(chats) {
-  const arquivo = getSecretKeyPath();
-  if (!fs.existsSync(arquivo)) return;
-  const apiKey = chaveDoGeminiNoArquivo(lerJson(arquivo));
-  if (apiKey) analyzeUserGraph(apiKey, chats).catch((erro) => console.error('[Continuous Learning] Sync error:', erro));
-}
-
-let gravacoesDeConversas = 0;
-
 async function gravarConversas(evento, chats) {
   try {
     fs.writeFileSync(getChatsPath(), JSON.stringify(chats, null, 2));
-    gravacoesDeConversas++;
-    if (gravacoesDeConversas % GRAVACOES_ENTRE_ANALISES_DO_PERFIL === 0) aprenderComAsConversas(chats);
     return true;
   } catch (erro) {
     return false;
-  }
-}
-
-const lerContextoDoUsuario = () => getUserContext();
-
-async function sincronizarContextoDoUsuario(evento, chats) {
-  try {
-    const arquivo = getSecretKeyPath();
-    const apiKey = fs.existsSync(arquivo) ? chaveDoGeminiNoArquivo(lerJson(arquivo)) : process.env.GEMINI_API_KEY;
-    return await analyzeUserGraph(apiKey, chats);
-  } catch (erro) {
-    return null;
-  }
-}
-
-function notasSalvas(arquivo) {
-  if (!fs.existsSync(arquivo)) return [];
-  try {
-    return lerJson(arquivo);
-  } catch (erro) {
-    return [];
-  }
-}
-
-function tituloDaNota(texto) {
-  return texto.length > LETRAS_DO_TITULO_DA_NOTA ? texto.substring(0, LETRAS_DO_TITULO_DA_NOTA) + '...' : texto;
-}
-
-function montarNotaRapida(texto, timestamp) {
-  return {
-    id: `qn_${Date.now()}`,
-    title: tituloDaNota(texto),
-    content: texto,
-    timestamp: timestamp || Date.now(),
-    createdAt: new Date().toISOString(),
-    source: 'whatsapp',
-  };
-}
-
-async function guardarNotaRapida(evento, { text, timestamp }) {
-  try {
-    const arquivo = getNotesPath();
-    const notas = notasSalvas(arquivo);
-    const nota = montarNotaRapida(text, timestamp);
-    notas.unshift(nota);
-    fs.writeFileSync(arquivo, JSON.stringify(notas, null, 2));
-    console.info('[Main] Quick note saved via WhatsApp:', text.substring(0, LETRAS_DO_AVISO_DA_NOTA));
-    return { success: true, note: nota };
-  } catch (erro) {
-    console.error('[Main] save-quick-note error:', erro);
-    return { success: false, error: erro.message };
   }
 }
 
@@ -245,8 +178,6 @@ function registrarHistoricoEConversas() {
   ipcMain.handle('clear-history', apagarHistorico);
   ipcMain.handle('load-chats', lerConversas);
   ipcMain.handle('save-chats', gravarConversas);
-  ipcMain.handle('get-user-context', lerContextoDoUsuario);
-  ipcMain.handle('sync-user-context', sincronizarContextoDoUsuario);
   ipcMain.handle('load-history-settings', lerConfiguracoesDoHistorico);
   ipcMain.handle('save-history-settings', gravarConfiguracoesDoHistorico);
 }
@@ -256,7 +187,6 @@ function registrarContatosNotasETarefas() {
   ipcMain.handle('save-contacts', gravarContatos);
   ipcMain.handle('load-notes', lerNotas);
   ipcMain.handle('save-notes', gravarNotas);
-  ipcMain.handle('save-quick-note', guardarNotaRapida);
   ipcMain.handle('load-tasks', lerTarefas);
   ipcMain.handle('save-tasks', gravarTarefas);
 }

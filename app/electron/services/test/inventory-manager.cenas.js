@@ -22,7 +22,7 @@ const TABELAS_DA_NUVEM = {
   khata_transactions: { data: [{ id: 80, customer_id: 30, type: 'GIVE', amount: 12, notes: 'fiado', date: '2026-03-01 08:00:00', created_at: '2026-03-01 08:00:00' }], error: null },
 };
 
-const iniciar = (palco, gerente, whatsapp) => gerente.init(palco.whatsapp(whatsapp));
+const iniciar = (palco, gerente) => gerente.init();
 
 const produto = (sku, extras = {}) => ({ sku, name: 'Produto ' + sku, categoryId: '', quantity: 10, minStockAlert: 2, costPrice: 1.5, sellPrice: 3, ...extras });
 
@@ -237,53 +237,18 @@ const CENAS_DA_LOJA = [
     },
   },
   {
-    nome: 'perfil da loja e recibo no WhatsApp',
+    nome: 'perfil da loja',
     rodar: async (palco, gerente) => {
-      iniciar(palco, gerente, { pronto: true });
-      const recibo = { invoiceId: 12, items: [{ name: 'Chá', quantity: 2, price: 3.5 }, { name: 'Pão', quantity: 1, price: 2 }], total: 8, discount: 1, paymentMethod: 'Cash' };
+      iniciar(palco, gerente);
       await chamarTodos(palco, [
         ['inventory:get-shop-profile'],
-        ['inventory:send-whatsapp-receipt', { ...recibo, customerPhone: '0300-1234567' }],
         ['inventory:save-shop-profile', { name: 'Loja do Bairro', type: 'Mercado', details: 'rua 1', contact: '0300' }],
         ['inventory:save-shop-profile', { name: 'Loja Nova', type: 'Padaria', details: null, contact: null }],
         ['inventory:get-shop-profile'],
-        ['inventory:send-whatsapp-receipt', { ...recibo, discount: 0, customerPhone: ' +92 300 7654321 ' }],
-        ['inventory:send-whatsapp-receipt', { ...recibo, discount: undefined, customerPhone: 3001112222 }],
-        ['inventory:send-whatsapp-receipt', { ...recibo, total: '8', customerPhone: '0' }],
         ['inventory:save-shop-profile', { name: null, type: 'x' }],
       ]);
     },
   },
-  {
-    nome: 'recibo sem WhatsApp e com envio que falha',
-    rodar: async (palco, gerente) => {
-      iniciar(palco, gerente, null);
-      await palco.chamar('inventory:send-whatsapp-receipt', { invoiceId: 1, items: [], total: 0, discount: 0, paymentMethod: 'Cash', customerPhone: '1' });
-      palco.trocarWhatsApp({ falha: 'sessão caiu' });
-      await palco.chamar('inventory:send-whatsapp-receipt', { invoiceId: 1, items: [], total: 0, discount: 0, paymentMethod: 'Cash', customerPhone: '1' });
-    },
-  },
-];
-
-const alertaDeEstoque = (nome, whatsapp) => ({
-  nome,
-  rodar: async (palco, gerente) => {
-    iniciar(palco, gerente, whatsapp);
-    await montarLoja(palco);
-    await chamarTodos(palco, [
-      ['inventory:update-product', { id: 1, data: { quantity: 4 }, role: 'cashier' }],
-      ['inventory:checkout', { items: [{ productId: 1, quantity: 1 }, { productId: 3, quantity: 1 }], paymentMethod: 'Cash' }],
-      ['inventory:update-product', { id: 2, data: { quantity: 1 }, role: 'owner' }],
-    ]);
-  },
-});
-
-const CENAS_DE_ALERTA = [
-  alertaDeEstoque('alerta de estoque baixo com WhatsApp pronto', { pronto: true }),
-  alertaDeEstoque('alerta de estoque baixo com WhatsApp que não está pronto', { pronto: false }),
-  alertaDeEstoque('alerta de estoque baixo com WhatsApp sem cliente', { semCliente: true }),
-  alertaDeEstoque('alerta de estoque baixo com envio que falha', { falha: 'sem internet' }),
-  alertaDeEstoque('alerta de estoque baixo sem WhatsApp', null),
 ];
 
 const CENAS_DA_NUVEM = [
@@ -344,7 +309,7 @@ const CENAS_DA_NUVEM = [
   {
     nome: 'nuvem: espelhamento das escritas',
     rodar: async (palco, gerente) => {
-      iniciar(palco, gerente, { pronto: true });
+      iniciar(palco, gerente);
       await palco.chamar('inventory:save-cloud-keys', { url: 'https://loja.supabase.co', key: 'chave-anon' });
       await montarLoja(palco);
       await chamarTodos(palco, [
@@ -525,4 +490,4 @@ const CENAS_DE_EMAIL = [
   backupPorEmail('backup automático com zip que falha', SMTP_COMPLETO, { zipFalha: true }),
 ];
 
-module.exports = [...CENAS_DE_INICIO, ...CENAS_DA_LOJA, ...CENAS_DE_ALERTA, ...CENAS_DA_NUVEM, ...CENAS_DE_BACKUP, ...CENAS_DE_EMAIL];
+module.exports = [...CENAS_DE_INICIO, ...CENAS_DA_LOJA, ...CENAS_DA_NUVEM, ...CENAS_DE_BACKUP, ...CENAS_DE_EMAIL];

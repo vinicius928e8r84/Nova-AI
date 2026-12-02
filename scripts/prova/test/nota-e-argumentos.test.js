@@ -43,6 +43,36 @@ ${resultado.nota}
   assert.equal(faltaDaProva(corpo, pr.head), null);
 });
 
+const doIphone = nome => ({ nome, origem: 'comum', estado: 'passou', detalhe: 'instalou e respondeu igual à main' });
+const soMac = nome => ({ nome, origem: 'pr', estado: 'so-mac', detalhe: 'depende do modelo do aparelho (8 Plus): só vale no Mac, o PC não roda este item' });
+const roteiroComItemDoModelo = () => {
+  const pr = comRoteiro(['windows']);
+  return { ...pr, roteiro: { ...pr.roteiro, soWindows: false, itens: [{ nome: 'EXIF', soMac: true }] } };
+};
+
+test('prepararANota: item genérico e itens do iPhone passando no PC fecham a prova de PR do iPhone, sem o Mac', () => {
+  const resultado = prepararANota({ pr: comRoteiroDeWindows(), plataforma: 'windows', itens: [passou('A'), doIphone('iPhone camera: o pacote do head instala e os comandos respondem igual à main'), doIphone('iPhone camera: volta ao estado anterior')], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'total');
+  assert.deepEqual(resultado.faltou, []);
+  assert.deepEqual(resultado.estados, { mac: 'NÃO SE APLICA', windows: 'PASSOU' });
+});
+
+test('prepararANota: item preso ao 8 Plus não roda no PC e a cobertura não fecha sem o Mac', () => {
+  const pr = roteiroComItemDoModelo();
+  const resultado = prepararANota({ pr, plataforma: 'windows', itens: [passou('A'), doIphone('iPhone camera: volta ao estado anterior'), soMac('EXIF')], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'parcial');
+  assert.deepEqual(resultado.estados, { mac: 'NÃO RODOU', windows: 'PASSOU' });
+  assert.deepEqual(resultado.faltou, ['EXIF: só vale no Mac (8 Plus), não rodou no PC', 'plataforma mac (não rodou)']);
+  assert.match(resultado.nota, /Plataforma mac: NÃO RODOU/);
+});
+
+test('prepararANota: o Mac passando o item preso ao 8 Plus fecha a prova', () => {
+  const pr = roteiroComItemDoModelo();
+  const resultado = prepararANota({ pr, plataforma: 'mac', itens: [passou('A'), { ...passou('EXIF'), origem: 'pr' }], data: '20261130', main: sha('a') });
+  assert.equal(resultado.cobertura, 'total');
+  assert.deepEqual(resultado.faltou, []);
+});
+
 test('prepararANota: roteiro só de Windows com item que falhou ou foi pulado fica parcial e diz o que faltou', () => {
   for (const estado of ['falhou', 'pulado']) {
     const resultado = prepararANota({ pr: comRoteiroDeWindows(), plataforma: 'windows', itens: [passou('A'), { ...passou('B'), estado, detalhe: 'sem aparelho' }], data: '20261130', main: sha('a') });

@@ -7,12 +7,11 @@ const ARQUIVOS_DA_MIGRACAO = [
   'imported_folders.json', 'history.json', 'history_settings.json',
   'contacts.json', 'notes.json', 'tasks.json', 'secret_key.json',
   'groq_key.json', 'openrouter_key.json', 'thinking_settings.json',
-  'gemini_preference.json', 'chats.json', 'custom_models.json',
-  'whatsapp_settings.json'
+  'gemini_preference.json', 'chats.json', 'custom_models.json'
 ];
 
 const ARQUIVOS_DO_BACKUP = [
-  'secret_key.json', 'whatsapp_settings.json', 'dashboard_settings.json',
+  'secret_key.json', 'dashboard_settings.json',
   'thinking_settings.json', 'gemini_preference.json', 'visual_settings.json',
   'elevenlabs_settings.json', 'google_key.json', 'groq_key.json', 'openrouter_key.json'
 ];
@@ -39,11 +38,9 @@ const getChildAgentKeyPath = naPastaDoUsuario('child_agent_key.json');
 const getNovaVoicePath = naPastaDoUsuario('nova_voice.json');
 const getChatsPath = naPastaDoUsuario('chats.json');
 const getCustomModelsPath = naPastaDoUsuario('custom_models.json');
-const getWhatsAppSettingsPath = naPastaDoUsuario('whatsapp_settings.json');
 const getGoogleKeyPath = naPastaDoUsuario('google_key.json');
 const getVisualSettingsPath = naPastaDoUsuario('visual_settings.json');
 const getElevenLabsSettingsPath = naPastaDoUsuario('elevenlabs_settings.json');
-const getWaApiKeyPath = naPastaDoUsuario('wa_api_key.json');
 const getBackupConfigPath = () => path.join(process.cwd(), 'config_bak_C.dat');
 
 function copiarArquivosDaPasta(origem, destino) {
@@ -154,7 +151,7 @@ module.exports = {
   getHistoryPath, getHistorySettingsPath, getContactsPath, getNotesPath, getTasksPath,
   getSecretKeyPath, getGroqKeyPath, getOpenRouterKeyPath, getThinkingSettingsPath,
   getGeminiPreferencePath, getChildAgentModelPath, getChildAgentKeyPath, getNovaVoicePath,
-  getChatsPath, getCustomModelsPath, getWhatsAppSettingsPath, getGoogleKeyPath,
-  getVisualSettingsPath, getElevenLabsSettingsPath, getWaApiKeyPath,
+  getChatsPath, getCustomModelsPath, getGoogleKeyPath,
+  getVisualSettingsPath, getElevenLabsSettingsPath,
   ensureNovaDirectories, syncConfigurationBackup, restoreConfigurationBackup,
 };

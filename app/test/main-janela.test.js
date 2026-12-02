@@ -263,7 +263,6 @@ const CONTROLADORES = [
   ['ytdlp', 'ytdlpManager'],
   ['camera-virtual', 'globalSpoofService'],
   ['enxame', 'agentSwarmController'],
-  ['humano', 'novaHumanController'],
   ['antigravity', 'antigravityController'],
   ['estudio', 'novaStudioController'],
   ['celular-fisico', 'physicalMobileService'],
@@ -293,72 +292,4 @@ test('os controladores nascem com a janela, ficam no app e ganham a janela nova 
   }
   assert.strictEqual(farm.mainWindow, segunda);
   assert.strictEqual(estado.criados.farm.length, 1);
-});
-
-function acontecimentosDasMensagens(estado) {
-  return estado.eventos.filter((evento) => /^(whatsapp|telegram)\./.test(evento));
-}
-
-test('o Telegram conecta sozinho aos 6 s e o WhatsApp nao conecta sem arquivo de configuracao', async (t) => {
-  const { main, estado } = carregarCompleto(t);
-  await passar(t, 5000);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), []);
-  await passar(t, 1000);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), ['telegram.novo', 'telegram.autoConnect']);
-  assert.deepStrictEqual(estado.criados.telegram[0].argumentos, [main.janelaPrincipal, main.app]);
-});
-
-test('o WhatsApp so conecta aos 5 s quando a configuracao pede autoConnect', async (t) => {
-  const { main, estado } = carregarCompleto(t, { whatsapp: { autoConnect: true } });
-  await passar(t, 4999);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), []);
-  await passar(t, 1);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), ['whatsapp.novo', 'whatsapp.initialize']);
-  assert.deepStrictEqual(estado.criados.whatsapp[0].argumentos, [main.janelaPrincipal, main.app]);
-  await passar(t, 1000);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), ['whatsapp.novo', 'whatsapp.initialize', 'telegram.novo', 'telegram.autoConnect']);
-});
-
-test('com autoConnect desligado o WhatsApp nao conecta', async (t) => {
-  const { estado } = carregarCompleto(t, { whatsapp: { autoConnect: false } });
-  await passar(t, 6000);
-  assert.strictEqual(estado.criados.whatsapp, undefined);
-});
-
-test('configuracao do WhatsApp ilegivel vai para o log e nao derruba o app', async (t) => {
-  const { estado } = carregarCompleto(t, { whatsapp: '{quebrado' });
-  await passar(t, 6000);
-  assert.strictEqual(estado.criados.whatsapp, undefined);
-  assert.strictEqual(estado.erros.length, 1);
-  assert.strictEqual(estado.erros[0][0], '[WhatsApp] Auto-connect failed:');
-  assert.ok(estado.erros[0][1] instanceof SyntaxError);
-});
-
-test('durante o desligamento nenhuma conexao automatica acontece', async (t) => {
-  const { estado } = carregarCompleto(t, { whatsapp: { autoConnect: true } });
-  estado.desligando = true;
-  await passar(t, 6000);
-  assert.deepStrictEqual(acontecimentosDasMensagens(estado), []);
-});
-
-test('a conexao automatica que falha vai para o log e a outra segue', async (t) => {
-  const { estado } = carregarCompleto(t, { whatsapp: { autoConnect: true } });
-  const erroDoZap = new Error('zap fora');
-  const erroDoTelegram = new Error('telegram fora');
-  estado.falhas['whatsapp.initialize'] = erroDoZap;
-  estado.falhas['telegram.autoConnect'] = erroDoTelegram;
-  await passar(t, 6000);
-  assert.deepStrictEqual(estado.erros, [['[WhatsApp] Auto-connect failed:', erroDoZap], ['[Telegram] Auto-connect failed:', erroDoTelegram]]);
-});
-
-test('numa recriacao os gerentes de mensagem existentes ganham a janela nova, sem nascer de novo', async (t) => {
-  const { main, estado } = carregarCompleto(t, { ambiente: EM_DESENVOLVIMENTO, whatsapp: { autoConnect: true } });
-  await passar(t, 6000);
-  const segunda = recriarJanela(main);
-  assert.deepStrictEqual(estado.criados.whatsapp[0].chamadas.filter(([metodo]) => metodo === 'updateMainWindow'), [['updateMainWindow', segunda]]);
-  assert.deepStrictEqual(estado.criados.telegram[0].chamadas.filter(([metodo]) => metodo === 'updateMainWindow'), [['updateMainWindow', segunda]]);
-  await passar(t, 6000);
-  assert.strictEqual(estado.criados.whatsapp.length, 1);
-  assert.strictEqual(estado.criados.telegram.length, 1);
-  assert.strictEqual(estado.criados.whatsapp[0].chamadas.filter(([metodo]) => metodo === 'initialize').length, 2);
 });

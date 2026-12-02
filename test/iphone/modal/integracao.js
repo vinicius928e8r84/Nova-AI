@@ -25,7 +25,6 @@ const server = http.createServer((req, res) => {
 const SHOTS = path.join(__dirname, 'shots');
 const APP = process.env.NOVA_APP || '/Applications/Nova AI Mac.app/Contents/Resources/app';
 
-ipcMain.on('get-webview-bridge-path', (event) => { event.returnValue = path.join(APP, 'electron/webview-bridge.js'); });
 ipcMain.on('get-stealth-preload-path', (event) => { event.returnValue = path.join(APP, 'electron/google-stealth-preload.js'); });
 
 ipcMain.handle('physical-mobile:iphone-prepare', async (_event, data) => {

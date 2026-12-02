@@ -36,18 +36,16 @@ function semRuido(funcao) {
   return Promise.resolve().then(funcao).finally(() => Object.assign(console, antes));
 }
 
-test('get-webview-bridge-path e get-stealth-preload-path respondem o caminho dos arquivos ao lado do main.js', () => {
+test('get-stealth-preload-path responde o caminho do arquivo ao lado do main.js', () => {
   const main = carregarMain();
-  assert.strictEqual(main.emitir('get-webview-bridge-path').returnValue, path.join(PASTA_DO_ELECTRON, 'webview-bridge.js'));
   assert.strictEqual(main.emitir('get-stealth-preload-path').returnValue, path.join(PASTA_DO_ELECTRON, 'google-stealth-preload.js'));
-  assert.ok(fs.existsSync(main.emitir('get-webview-bridge-path').returnValue));
   assert.ok(fs.existsSync(main.emitir('get-stealth-preload-path').returnValue));
 });
 
-test('a midia e a voz registram os 12 canais de midia e o de voz, cada um do tipo de hoje', () => {
+test('a midia e a voz registram os 11 canais de midia e o de voz, cada um do tipo de hoje', () => {
   const main = carregarMain();
   const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'take-screenshot', 'get-screen-sources', 'preview-voice'];
-  const on = ['get-webview-bridge-path', 'get-stealth-preload-path', 'rtmp:video-chunk'];
+  const on = ['get-stealth-preload-path', 'rtmp:video-chunk'];
   for (const canal of handle) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of on) assert.ok(main.canais.on.has(canal), `on ${canal}`);
   for (const canal of handle) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
@@ -297,8 +295,8 @@ test('preview-voice gera a voz com o edge-tts, le a legenda, toca com o ffplay e
   const { raiz } = cenario.main;
   assert.deepStrictEqual(resposta, { success: true });
   assert.deepStrictEqual(cenario.diario.comandos, [
-    `edge-tts(${process.platform},python-teste) --file "${raiz}/nova_prev_txt_${AGORA}.txt" --write-media "${raiz}/nova_prev_${AGORA}.mp3" --write-subtitles "${raiz}/nova_prev_${AGORA}.vtt" --voice en-US-ChristopherNeural`,
-    `ffplay -nodisp -autoexit -loglevel quiet "${raiz}/nova_prev_${AGORA}.mp3"`,
+    `edge-tts(${process.platform},python-teste) --file "${path.join(raiz, `nova_prev_txt_${AGORA}.txt`)}" --write-media "${path.join(raiz, `nova_prev_${AGORA}.mp3`)}" --write-subtitles "${path.join(raiz, `nova_prev_${AGORA}.vtt`)}" --voice en-US-ChristopherNeural`,
+    `ffplay -nodisp -autoexit -loglevel quiet "${path.join(raiz, `nova_prev_${AGORA}.mp3`)}"`,
   ]);
   assert.strictEqual(cenario.diario.textoLido, '﻿Ola mundo');
   assert.deepStrictEqual(cenario.diario.mensagens, [
