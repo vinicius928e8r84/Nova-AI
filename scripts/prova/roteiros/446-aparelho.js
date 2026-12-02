@@ -18,6 +18,7 @@ const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
 const MINIMO_DE_QPS = 27;
 const SEGUNDOS_GRAVADOS = 10;
 const FASES_DA_FONTE = [{ nome: '30 qps', periodo: 33 }, { nome: '15 qps', periodo: 66 }];
+const ARRASTE_DA_FOTO_PARA_O_VIDEO = [300, 1000, 900, 1000];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -121,7 +122,7 @@ async function gravar(pasta) {
   const antes = gravacoesNoAparelho();
   gesto('abrir', 'com.apple.camera');
   await esperar(4000);
-  gesto('swipe', 900, 1000, 300, 1000);
+  gesto('swipe', ...ARRASTE_DA_FOTO_PARA_O_VIDEO);
   await esperar(1500);
   gesto('tap', 621, 1950);
   await esperar(SEGUNDOS_GRAVADOS * 1000);
@@ -184,4 +185,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { gesto };
+module.exports = { gesto, ARRASTE_DA_FOTO_PARA_O_VIDEO };

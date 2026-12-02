@@ -43,3 +43,9 @@ test('o toque do roteiro 446 usa a chave, o pino e o host 127.0.0.1 da casa de v
     fs.rmSync(pasta, { recursive: true, force: true });
   }
 });
+
+test('o arraste do roteiro 446 vai da esquerda para a direita, da FOTO para o VÍDEO, na mesma altura', () => {
+  const { ARRASTE_DA_FOTO_PARA_O_VIDEO: [xInicial, yInicial, xFinal, yFinal] } = require('../roteiros/446-aparelho.js');
+  assert.ok(xInicial < xFinal, `o dedo sai em x=${xInicial} e chega em x=${xFinal}`);
+  assert.strictEqual(yInicial, yFinal);
+});
