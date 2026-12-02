@@ -65,4 +65,4 @@ async function prepararPythonEmbutido({ cache, requisitos, rodar, baixar }) {
   return pronto;
 }
 
-module.exports = { montarPythonEmbutido, prepararPythonEmbutido, pastaDoPythonPronto, VERSAO_DO_PYTHON, ENDERECO_DO_PYTHON, ENDERECO_DO_GET_PIP };
+module.exports = { montarPythonEmbutido, prepararPythonEmbutido, pastaDoPythonPronto, MODULOS_DO_ASSISTENTE, VERSAO_DO_PYTHON, ENDERECO_DO_PYTHON, ENDERECO_DO_GET_PIP };
