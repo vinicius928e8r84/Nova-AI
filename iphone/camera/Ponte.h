@@ -41,6 +41,7 @@
 @property BOOL masterSource;
 @property int frameRate;
 @property NSUInteger videoWidth, videoHeight;
+@property (nonatomic, copy) NSString *portaDaCamera;
 @property (nonatomic, strong) NSURLSession *networkSession;
 @property (nonatomic, strong) id pendingPhotoSettings;
 @property (nonatomic, strong) id pendingPhotoStream;
@@ -155,6 +156,15 @@ id ivarObject(id object, const char *name);
 id ivarNumber(id object, const char *name);
 NSString *roleForOutput(id physical, id output);
 BOOL ehSaidaDePrevia(id physical, id output);
+typedef struct {
+    size_t largura;
+    size_t altura;
+} TamanhoDeSaida;
+BOOL portaEhFrontal(NSString *porta);
+NSString *portaDaCameraOuTraseira(NSString *porta);
+TamanhoDeSaida tamanhoDaPrevia(NSString *porta, NSUInteger largura, NSUInteger altura);
+TamanhoDeSaida tamanhoDaFoto(NSString *porta);
+TamanhoDeSaida tamanhoDaGravacao(NSString *porta);
 BOOL leaseValid(void);
 void marcarFalhaDoGrafo(id graph);
 void soltarFalhaDoGrafo(id graph);
