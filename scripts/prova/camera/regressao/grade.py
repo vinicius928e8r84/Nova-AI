@@ -20,7 +20,9 @@ LINHA_GROSSA = (0, 90, 255)
 FUNDO_DO_NUMERO = (0, 0, 0)
 COR_DO_NUMERO = (255, 255, 0)
 CANAIS = {2: 3, 6: 4}
-FORMATOS_ACEITOS = {(8, 2, 0), (8, 6, 0)}
+FORMATOS_ACEITOS = {(profundidade, tipo_de_cor, entrelacado) for profundidade in (8, 16) for tipo_de_cor in CANAIS for entrelacado in (0, 1)}
+SEM_ENTRELACAMENTO = ((0, 0, 1, 1),)
+PASSADAS_DO_ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
 
 
 def paeth(a, b, c):
@@ -47,25 +49,63 @@ def ler_png(caminho):
             comprimidos += corpo
     largura, altura, profundidade, tipo_de_cor, _, _, entrelacado = cabecalho
     if (profundidade, tipo_de_cor, entrelacado) not in FORMATOS_ACEITOS:
-        raise SystemExit("só PNG de 8 bits, RGB ou RGBA, sem entrelaçamento")
-    return largura, altura, CANAIS[tipo_de_cor], zlib.decompress(comprimidos)
+        raise SystemExit("só PNG RGB ou RGBA, de 8 ou 16 bits")
+    formato = {"canais": CANAIS[tipo_de_cor], "profundidade": profundidade, "entrelacado": entrelacado}
+    return largura, altura, formato, zlib.decompress(comprimidos)
 
 
-def desfiltrar(largura, altura, canais, bruto):
-    passo = largura * canais
+def desfiltrar_linha(filtro, atual, anterior, bytes_por_pixel):
+    for i in range(len(atual)):
+        esquerda = atual[i - bytes_por_pixel] if i >= bytes_por_pixel else 0
+        cima = anterior[i]
+        diagonal = anterior[i - bytes_por_pixel] if i >= bytes_por_pixel else 0
+        soma = (0, esquerda, cima, (esquerda + cima) // 2, paeth(esquerda, cima, diagonal))[filtro]
+        atual[i] = (atual[i] + soma) & 255
+    return atual
+
+
+def desfiltrar(bruto, inicio, tamanho, bytes_por_pixel):
+    largura, altura = tamanho
+    passo = largura * bytes_por_pixel
     linhas, anterior = [], bytearray(passo)
-    for y in range(altura):
-        base = y * (passo + 1)
-        filtro, atual = bruto[base], bytearray(bruto[base + 1:base + 1 + passo])
-        for i in range(passo):
-            esquerda = atual[i - canais] if i >= canais else 0
-            cima = anterior[i]
-            diagonal = anterior[i - canais] if i >= canais else 0
-            soma = (0, esquerda, cima, (esquerda + cima) // 2, paeth(esquerda, cima, diagonal))[filtro]
-            atual[i] = (atual[i] + soma) & 255
-        linhas.append(atual)
-        anterior = atual
-    return [bytearray(b for i, b in enumerate(linha) if i % canais < 3) if canais == 4 else linha for linha in linhas]
+    if not passo:
+        return linhas, inicio
+    for _ in range(altura):
+        anterior = desfiltrar_linha(bruto[inicio], bytearray(bruto[inicio + 1:inicio + 1 + passo]), anterior, bytes_por_pixel)
+        linhas.append(anterior)
+        inicio += passo + 1
+    return linhas, inicio
+
+
+def para_rgb(linha, formato):
+    amostras = linha[0::2] if formato["profundidade"] == 16 else linha
+    canais = formato["canais"]
+    rgb = bytearray(len(amostras) // canais * 3)
+    for canal in range(3):
+        rgb[canal::3] = amostras[canal::canais]
+    return rgb
+
+
+def tamanho_da_passada(largura, altura, passada):
+    x0, y0, dx, dy = passada
+    return max(0, (largura - x0 + dx - 1) // dx), max(0, (altura - y0 + dy - 1) // dy)
+
+
+def espalhar_na_linha(destino, rgb, x0, dx):
+    for canal in range(3):
+        destino[x0 * 3 + canal::dx * 3] = rgb[canal::3]
+
+
+def montar_rgb(largura, altura, formato, bruto):
+    bytes_por_pixel = formato["canais"] * formato["profundidade"] // 8
+    imagem = [bytearray(largura * 3) for _ in range(altura)]
+    inicio = 0
+    for passada in PASSADAS_DO_ADAM7 if formato["entrelacado"] else SEM_ENTRELACAMENTO:
+        x0, y0, dx, dy = passada
+        linhas, inicio = desfiltrar(bruto, inicio, tamanho_da_passada(largura, altura, passada), bytes_por_pixel)
+        for indice, linha in enumerate(linhas):
+            espalhar_na_linha(imagem[y0 + indice * dy], para_rgb(linha, formato), x0, dx)
+    return imagem
 
 
 def pintar(linhas, x, y, cor):
@@ -121,8 +161,8 @@ def gravar_png(caminho, linhas, largura, altura):
 
 
 def principal(entrada, saida, passo):
-    largura, altura, canais, bruto = ler_png(entrada)
-    linhas = desfiltrar(largura, altura, canais, bruto)
+    largura, altura, formato, bruto = ler_png(entrada)
+    linhas = montar_rgb(largura, altura, formato, bruto)
     desenhar_grade(linhas, largura, altura, passo)
     gravar_png(saida, linhas, largura, altura)
     print(f"{largura}x{altura} grade de {passo} px")
