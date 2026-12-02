@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { criarFerramentasUsb } = require('./ferramentas-usb');
 const { criarPacotesNoWsl } = require('./pacotes-no-wsl');
 const { aspas, rodar } = require('./processo');
 
@@ -117,6 +118,7 @@ function criarMaquinaWindows({ iniciar, rodarProcesso = rodar, espera = ESPERA_D
     ambienteIsolado: pasta => ({ USERPROFILE: `${pasta}\\casa`, APPDATA: `${pasta}\\casa\\AppData\\Roaming`, LOCALAPPDATA: `${pasta}\\casa\\AppData\\Local`, TEMP: `${pasta}\\tmp`, TMP: `${pasta}\\tmp` }),
     iphone: { porta: 2223, identidade: '.ssh/id_ed25519_iphone8', conhecidos: '.ssh/known_hosts_iphone8', sudo: '.config/iphone8-sudo' },
     pacotes: criarPacotesNoWsl({ rodarProcesso }),
+    ferramentasUsb: criarFerramentasUsb({ rodarProcesso }),
   };
 }
 

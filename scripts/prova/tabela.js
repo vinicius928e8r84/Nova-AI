@@ -14,7 +14,12 @@ function alinhar(linhas) {
   return linhas.map(linha => linha.map((texto, coluna) => (coluna === linha.length - 1 ? texto : texto.padEnd(larguras[coluna]))).join(' | '));
 }
 
-function imprimirATabela({ linhas, comProva }, opcoes, saida) {
+function imprimirATabela(resultado, opcoes, saida) {
+  imprimirAsLinhas(resultado, opcoes, saida);
+  for (const aviso of resultado.avisos || []) saida(aviso);
+}
+
+function imprimirAsLinhas({ linhas, comProva }, opcoes, saida) {
   if (!linhas.length) {
     saida(`Nenhuma PR aberta espera prova (com prova válida: ${comProva.map(numero => `#${numero}`).join(', ') || 'nenhuma'}).`);
     return;
