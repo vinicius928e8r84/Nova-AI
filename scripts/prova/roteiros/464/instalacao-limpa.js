@@ -41,7 +41,7 @@ function terminarAExtracaoNoMac(pastaDoElectron, cacheDoElectron = path.join(os.
 }
 
 function garantirOElectronExtraido(modulos, plataforma = process.platform) {
-  const pastaDoElectron = path.join(modulos, 'electron');
+  const pastaDoElectron = path.resolve(modulos, 'electron');
   if (fs.existsSync(path.join(pastaDoElectron, 'path.txt'))) return;
   if (plataforma !== 'darwin') throw new Error('o electron não foi extraído');
   terminarAExtracaoNoMac(pastaDoElectron);
