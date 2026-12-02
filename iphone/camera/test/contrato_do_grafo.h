@@ -37,6 +37,7 @@
 @property (nonatomic, strong) id videoCaptureOutput;
 @property (nonatomic, strong) id stillImageOutput;
 @property (nonatomic, strong) id detectedObjectsOutput;
+@property (nonatomic, strong) id previewOutput;
 @end
 
 @implementation FalsoFisico
@@ -191,7 +192,7 @@ static FalsoGrafo *novoGrafo(void) {
 
 static FalsoFisico *novoFisico(id formatoAoVivo, id formato) {
     FalsoFisico *fisico = [FalsoFisico new];
-    NSArray *saidas = @[[FalsaSaida new], [FalsaSaida new], [FalsaSaida new]];
+    NSArray *saidas = @[[FalsaSaida new], [FalsaSaida new], [FalsaSaida new], [FalsaSaida new]];
     for (FalsaSaida *saida in saidas) {
         saida.node = fisico;
         saida.liveFormat = formatoAoVivo;
@@ -200,6 +201,7 @@ static FalsoFisico *novoFisico(id formatoAoVivo, id formato) {
     fisico.videoCaptureOutput = saidas[0];
     fisico.stillImageOutput = saidas[1];
     fisico.detectedObjectsOutput = saidas[2];
+    fisico.previewOutput = saidas[3];
     return fisico;
 }
 
@@ -498,6 +500,29 @@ static Cena *cenaDaSaidaPreviewDaCameraLenta(void) {
     FalsaSaida *preview = [FalsaSaida new];
     preview.node = novoFisico(nil, nil);
     return [Cena comSaida:preview entrada:novaEntrada(nil)];
+}
+
+static void previaLigaPeloSubstitutoDoVideo(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = novoFisico(nil, nil);
+    FalsaEntrada *entrada = novaEntrada(nil);
+    conferir(@"grafo: prévia liga", ligarNoGrafo(grafo, fisico.previewOutput, entrada), YES);
+    conferir(@"grafo: prévia cria uma fonte de vídeo", fonteCriadaNaPosicao(0, @"OBSBridgeVideo", atributosDoVideo(1584, 1188, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)), YES);
+    conferir(@"grafo: prévia liga a saída da fonte no lugar da física", chamadaDoOriginal(0, grafo, @"saida:OBSBridgeVideo", entrada), YES);
+    conferir(@"grafo: prévia marca o vídeo como ligado", contextoDe(fisico).videoConnected, YES);
+    conferir(@"grafo: prévia não marca falha", g_faulted, NO);
+}
+
+static void previaDepoisDoVideoSegueOCaminhoOriginal(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = fisicoLigadoPeloVideo(grafo, nil, nil);
+    FalsaEntrada *entrada = novaEntrada(nil);
+    conferir(@"grafo: prévia depois do vídeo liga", ligarNoGrafo(grafo, fisico.previewOutput, entrada), YES);
+    conferir(@"grafo: prévia depois do vídeo repassa ao original", chamadaDoOriginal(1, grafo, fisico.previewOutput, entrada), YES);
+    conferir(@"grafo: prévia depois do vídeo não cria outra fonte", nosCriados.count == 1, YES);
+    conferir(@"grafo: prévia depois do vídeo não marca falha", g_faulted, NO);
 }
 
 static void saidaSemPapel(void) {
@@ -823,6 +848,8 @@ static void contratoDaFotoEDosMetadados(void) {
 }
 
 static void contratoDasFalhasDoGrafo(void) {
+    previaLigaPeloSubstitutoDoVideo();
+    previaDepoisDoVideoSegueOCaminhoOriginal();
     saidaSemPapel();
     saidaSemPapelNaoDerrubaAInjecaoDoVideo();
     originalQueRecusa();
