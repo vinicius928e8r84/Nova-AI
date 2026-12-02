@@ -123,10 +123,11 @@ test('aplicar devolve um quadro do mesmo tamanho, com o brilho da exposição, o
   assert.ok(largura >= 1080 + 2 * 1.5 && altura >= 1920 + 2 * 1.5, `${largura}x${altura}`);
   assert.ok(x <= 0 && y <= 0 && x + largura >= 1080 && y + altura >= 1920, `${x},${y}`);
   assert.match(atribuicoes(saida.registro, 'filter')[0], /^brightness\(0\.9[89]\d*|^brightness\(1\.0[01]\d*/);
-  assert.deepStrictEqual(atribuicoes(saida.registro, 'globalCompositeOperation'), ['overlay']);
-  assert.deepStrictEqual(atribuicoes(saida.registro, 'fillStyle'), ['padrão do grão']);
-  const textura = canvases.find((canvas) => canvas.width === 512);
-  assert.ok(textura && textura.registro.some(([chamada]) => chamada === 'putImageData'));
+  assert.deepStrictEqual(atribuicoes(saida.registro, 'globalCompositeOperation'), ['lighter', 'difference', 'lighter', 'difference']);
+  assert.deepStrictEqual(atribuicoes(saida.registro, 'fillStyle'), ['padrão do grão', '#ffffff', 'padrão do grão', '#ffffff']);
+  const texturas = canvases.filter((canvas) => canvas.width === 512);
+  assert.strictEqual(texturas.length, 2);
+  assert.ok(texturas.every((textura) => textura.registro.some(([chamada]) => chamada === 'putImageData')));
 });
 
 test('a cena escura deixa o grão mais forte que a cena clara, na mesma semente', () => {
@@ -159,4 +160,22 @@ test('a mesma semente em dois aplicadores desenha o mesmo quadro; trocar a semen
   assert.deepStrictEqual(desenhar([8, 8, 8]), desenhar([8, 8, 8]));
   const [primeiro] = desenhar([8]);
   assert.strictEqual(desenhar([3, 8])[1], primeiro);
+});
+
+test('a textura do grão é a parte clara e a escura de um ruído com o desvio da tabela em cada canal', () => {
+  const { fabrica, canvases } = criarCanvasDeMentira(0.5);
+  imperfeicao.criar(fabrica).aplicar({ width: 1080, height: 1920 }, { semente: 5, camera: 'traseira', apoio: 'mao' });
+  const [clara, escura] = canvases.filter((canvas) => canvas.width === 512).map((canvas) => canvas.registro.find(([chamada]) => chamada === 'putImageData')[1].data);
+  const proporcoes = imperfeicao.proporcoesDoGrao('traseira');
+  proporcoes.forEach((proporcao, canal) => {
+    let soma = 0, somaDosQuadrados = 0, pixels = 0;
+    for (let indice = canal; indice < clara.length; indice += 4) {
+      const valor = clara[indice] - escura[indice];
+      assert.ok(clara[indice] === 0 || escura[indice] === 0);
+      soma += valor; somaDosQuadrados += valor * valor; pixels++;
+    }
+    const media = soma / pixels, desvio = Math.sqrt(somaDosQuadrados / pixels - media * media);
+    assert.ok(Math.abs(media) < 0.2, `canal ${canal}: média ${media}`);
+    assert.ok(Math.abs(desvio - 255 * 0.125 * proporcao) < 0.3, `canal ${canal}: desvio ${desvio}`);
+  });
 });

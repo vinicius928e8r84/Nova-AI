@@ -12,6 +12,7 @@ window.CamLiveImperfeicao = (function () {
   const INERCIA_DA_EXPOSICAO = 0.9;
   const DESVIOS_ATE_O_LIMITE = 2;
   const SEMENTE_DO_GRAO = 0x9e3779b9;
+  const BRANCO = '#ffffff';
 
   const LIMITES = {
     tremorEmPixels: { mao: 1.5, suporte: 0.3 },
@@ -95,16 +96,33 @@ window.CamLiveImperfeicao = (function () {
     return { dx: sessao.x, dy: sessao.y, ganho: 1 + sessao.exposicao, forcaDoGrao: forca, ruido, deslocamentoDoGrao };
   }
 
-  function texturaDoGrao(criarCanvas, semente, proporcoes) {
-    const canvas = criarCanvas(), lado = LADO_DA_TEXTURA_DO_GRAO, aleatorio = geradorComSemente(semente ^ SEMENTE_DO_GRAO);
+  function ruidoNormalizado(aleatorio, lado) {
+    const branco = Float32Array.from({ length: lado * lado }, () => normalPadrao(aleatorio));
+    const vizinho = (x, y) => branco[((y + lado) % lado) * lado + ((x + lado) % lado)];
+    const granulado = branco.map((valor, indice) => {
+      const x = indice % lado, y = Math.floor(indice / lado);
+      return (valor + vizinho(x + 1, y) + vizinho(x, y + 1) + vizinho(x + 1, y + 1)) / 4;
+    });
+    const desvio = Math.sqrt(granulado.reduce((soma, valor) => soma + valor * valor, 0) / granulado.length);
+    return granulado.map((valor) => valor / desvio);
+  }
+
+  function canvasDoGrao(criarCanvas, valores, sinal) {
+    const canvas = criarCanvas(), lado = LADO_DA_TEXTURA_DO_GRAO;
     canvas.width = lado; canvas.height = lado;
     const g = canvas.getContext('2d'), imagem = g.createImageData(lado, lado), dados = imagem.data;
-    for (let indice = 0; indice < dados.length; indice += 4) {
-      for (let canal = 0; canal < 3; canal++) dados[indice + canal] = Math.round(255 * (0.5 + limitar(DESVIO_NA_TEXTURA * proporcoes[canal] * normalPadrao(aleatorio), 0.5)));
-      dados[indice + 3] = 255;
+    for (let pixel = 0; pixel < lado * lado; pixel++) {
+      for (let canal = 0; canal < 3; canal++) dados[pixel * 4 + canal] = Math.max(0, sinal * valores[canal][pixel]);
+      dados[pixel * 4 + 3] = 255;
     }
     g.putImageData(imagem, 0, 0);
     return canvas;
+  }
+
+  function texturaDoGrao(criarCanvas, semente, proporcoes) {
+    const aleatorio = geradorComSemente(semente ^ SEMENTE_DO_GRAO);
+    const valores = proporcoes.map((proporcao) => ruidoNormalizado(aleatorio, LADO_DA_TEXTURA_DO_GRAO).map((valor) => Math.round(255 * DESVIO_NA_TEXTURA * proporcao * valor)));
+    return { clara: canvasDoGrao(criarCanvas, valores, 1), escura: canvasDoGrao(criarCanvas, valores, -1) };
   }
 
   function luminanciaMedia(dados) {
@@ -122,14 +140,28 @@ window.CamLiveImperfeicao = (function () {
     g.filter = 'none';
   }
 
+  function somarOPadrao(g, canvasDoPadrao, efeito, tamanho) {
+    g.globalAlpha = efeito.forcaDoGrao;
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = g.createPattern(canvasDoPadrao, 'repeat');
+    g.fillRect(efeito.deslocamentoDoGrao.x, efeito.deslocamentoDoGrao.y, tamanho.w, tamanho.h);
+  }
+
+  function inverterOQuadro(g, efeito, tamanho) {
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'difference';
+    g.fillStyle = BRANCO;
+    g.fillRect(efeito.deslocamentoDoGrao.x, efeito.deslocamentoDoGrao.y, tamanho.w, tamanho.h);
+  }
+
   function espalharOGrao(g, textura, efeito, tamanho) {
     if (!efeito.forcaDoGrao) return;
     g.save();
-    g.globalCompositeOperation = 'overlay';
-    g.globalAlpha = efeito.forcaDoGrao;
     g.translate(-efeito.deslocamentoDoGrao.x, -efeito.deslocamentoDoGrao.y);
-    g.fillStyle = g.createPattern(textura, 'repeat');
-    g.fillRect(efeito.deslocamentoDoGrao.x, efeito.deslocamentoDoGrao.y, tamanho.w, tamanho.h);
+    somarOPadrao(g, textura.clara, efeito, tamanho);
+    inverterOQuadro(g, efeito, tamanho);
+    somarOPadrao(g, textura.escura, efeito, tamanho);
+    inverterOQuadro(g, efeito, tamanho);
     g.restore();
   }
 
