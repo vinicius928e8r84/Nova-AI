@@ -66,9 +66,13 @@ function comAmbiente(servico, bytes) {
   return servico.ambiente ? servico.ambiente.preencher(bytes) : bytes;
 }
 
+function filaRemotaAceita(servico) {
+  if (servico.sampleRate !== TAXA_DA_FILA_REMOTA) return false;
+  return !!servico.media?.pcmBlock;
+}
+
 function entregarNaFilaRemota(servico, bytes) {
-  if (servico.sampleRate !== TAXA_DA_FILA_REMOTA || !servico.media || !servico.media.pcmBlock) return;
-  servico.media.pcmBlock(bytes);
+  if (filaRemotaAceita(servico)) servico.media.pcmBlock(bytes);
 }
 
 function gravarPcm(servico, bytes) {
