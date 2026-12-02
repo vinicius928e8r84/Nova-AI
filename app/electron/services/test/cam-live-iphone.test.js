@@ -150,7 +150,7 @@ test('UsbMedia.frame: tipo, tamanho e marcas de início e fim têm a mensagem de
   assert.deepStrictEqual(media.frame(noLimite), { ok: true });
 });
 
-test('UsbMedia.audioPacket: valida tipo e tamanho, mantém 96 pacotes e a sequência não reinicia', () => {
+test('UsbMedia.audioPacket: valida tipo e tamanho, mantém 12 pacotes e a sequência não reinicia', () => {
   let agora = 500;
   const media = new UsbMedia({ now: () => agora });
   for (const invalido of ['a', 1, null, [1]]) assert.deepStrictEqual(media.audioPacket(invalido), { ok: false, error: 'Pacote AAC inválido.' });
@@ -160,8 +160,8 @@ test('UsbMedia.audioPacket: valida tipo e tamanho, mantém 96 pacotes e a sequê
   assert.deepStrictEqual(media.audioPacket(new Uint8Array(8192)), { ok: true });
   assert.strictEqual(media.audioAt, 500);
   for (let i = 0; i < 100; i++) media.audioPacket(Buffer.from([i]));
-  assert.strictEqual(media.audio.length, 96);
-  assert.deepStrictEqual([media.audio[0].sequence, media.audio.at(-1).sequence], [6n, 101n]);
+  assert.strictEqual(media.audio.length, 12);
+  assert.deepStrictEqual([media.audio[0].sequence, media.audio.at(-1).sequence], [90n, 101n]);
   agora = 1500;
   assert.strictEqual(media.freshAudio(), true);
   agora = 1501;
@@ -188,6 +188,44 @@ test('UsbMedia: freshFrame no limite de 1000 ms, batch só dos mais novos que af
   assert.deepStrictEqual(lote, Buffer.concat([Buffer.from('OBA1'), Buffer.from([0, 0, 0, 0, 0, 0, 0, 2, 0, 1]), Buffer.from([3])]));
   media.clearSource();
   assert.deepStrictEqual([media.latestFrame, media.audio], [null, []]);
+});
+
+function sequenciasDoLote(lote) {
+  const sequencias = [];
+  for (let i = 4; i < lote.length; i += 10 + lote.readUInt16BE(i + 8)) sequencias.push(lote.readBigUInt64BE(i));
+  return sequencias;
+}
+
+test('UsbMedia.batch: entrega no máximo 8 pacotes, só os dos últimos 200 ms, e os mais novos', () => {
+  let agora = 1000;
+  const media = new UsbMedia({ now: () => agora });
+  media.audioPacket(Buffer.from([1]));
+  agora = 1100;
+  for (let i = 0; i < 10; i++) media.audioPacket(Buffer.from([2]));
+  assert.deepStrictEqual(sequenciasDoLote(media.batch(0n)), [4n, 5n, 6n, 7n, 8n, 9n, 10n, 11n]);
+  agora = 1200;
+  assert.strictEqual(sequenciasDoLote(media.batch(0n)).length, 8);
+  agora = 1300;
+  assert.strictEqual(sequenciasDoLote(media.batch(0n)).length, 8);
+  agora = 1301;
+  assert.deepStrictEqual(media.batch(0n), Buffer.from('OBA1'));
+});
+
+test('UsbMedia.batch: o pacote com 200 ms de idade entra, o com 201 ms não, e o novo entra junto dos que ainda valem', () => {
+  let agora = 5000;
+  const media = new UsbMedia({ now: () => agora });
+  media.audioPacket(Buffer.from([1]));
+  agora = 5100;
+  media.audioPacket(Buffer.from([2]));
+  agora = 5200;
+  assert.deepStrictEqual(sequenciasDoLote(media.batch(0n)), [1n, 2n]);
+  agora = 5201;
+  assert.deepStrictEqual(sequenciasDoLote(media.batch(0n)), [2n]);
+  agora = 5300;
+  media.audioPacket(Buffer.from([3]));
+  assert.deepStrictEqual(sequenciasDoLote(media.batch(0n)), [2n, 3n]);
+  agora = 5301;
+  assert.deepStrictEqual(sequenciasDoLote(media.batch(0n)), [3n]);
 });
 
 function pedir(porta, caminho, metodo = 'GET') {
@@ -369,7 +407,7 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   assert.strictEqual(await erro({ dispositivos: [{ id: 'ios-a' }, { id: 'ios-b' }] }), 'Conecte exatamente um iPhone por USB para transmitir.');
   assert.strictEqual(await erro({}, { deviceId: 'ios-outro' }), 'O iPhone selecionado não corresponde ao único dispositivo conectado.');
   const exigeBridge = 'A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.';
-  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, faulted: true }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }]) {
+  for (const estado of [{ ...PRONTO, version: '0.1-38' }, { ...PRONTO, version: 'x' }, { ...PRONTO, hooksReady: false }, { ...PRONTO, photoPrepareHookReady: false }, { ...PRONTO, photoStillHookReady: false }, { ...PRONTO, photoPortRemapHookReady: false }, { ...PRONTO, faulted: true, photoStillHookReady: false }]) {
     assert.strictEqual(await erro({ estado }), exigeBridge, JSON.stringify(estado));
   }
   const nova = montar({ estado: { ...PRONTO, version: '0.1-120' } });
@@ -377,6 +415,33 @@ test('start: o nome padrão, ios- no id, e as recusas de aparelho e de estado da
   await nova.servico.stop();
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: false } : null) }), 'iPhone sem acesso SSH. Use Conectar em PHONE CONTROL e confira o cabo USB.');
   assert.strictEqual(await erro({ ssh: (comando) => (comando.startsWith('cat ') ? { ok: true, stdout: '{quebrado' } : null) }), 'A ponte do iPhone não retornou um status válido. Reconecte em PHONE CONTROL.');
+});
+
+const recusaPorFalha = 'A ponte do iPhone marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo; não precisa reiniciar o serviço de mídia.';
+
+test('start: com a marca de falha ligada recusa dizendo que a ponte se recupera sozinha', async () => {
+  const resposta = await montar({ estado: { ...PRONTO, faulted: true } }).servico.start();
+  assert.strictEqual(resposta.error, recusaPorFalha);
+});
+
+test('start: a falha de uma ponte desatualizada continua pedindo a atualização', async () => {
+  const resposta = await montar({ estado: { ...PRONTO, version: '0.1-38', faulted: true } }).servico.start();
+  assert.match(resposta.error, /^A ponte de câmera precisa ser a versão 0.1-39/);
+});
+
+test('start: a marca de falha que a ponte desligou deixa o mesmo serviço transmitir sem reinício', async () => {
+  const estado = { ...PRONTO, faulted: true };
+  const { servico, comandos } = montar({ estado });
+  assert.strictEqual((await servico.start()).error, recusaPorFalha);
+  assert.strictEqual(servico.running, false);
+  estado.faulted = false;
+  try {
+    assert.strictEqual((await servico.start()).ok, true);
+    assert.strictEqual(servico.running, true);
+  } finally {
+    await servico.stop();
+  }
+  assert.strictEqual(comandos.some((comando) => /restart|killall|mediaserverd/.test(comando)), false);
 });
 
 test('start: o status sem corpo, null ou sem resposta do SSH recusa com a frase de cada caso', async () => {

@@ -17,9 +17,16 @@ function exigirVideoExistente(videoPath) {
 const mensagemDaInjecao = enabled => enabled
  ? 'Injeção ligada. Câmera, FaceTime e Safari (câmera de qualquer app) recebem o CAM LIVE ou ficam pretos enquanto aguardam imagem.'
  : 'Injeção desligada. Se a Câmera estiver aberta, reabra para voltar ao sensor real.';
+const MENSAGEM_DA_FALHA='A ponte marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo.';
 function bridgePatch(state) {
  const match = /^0\.1-(\d+)/.exec(String((state && state.version) || ''));
  return match ? Number(match[1]) : 0;
+}
+function situacaoDaPonte(state) {
+ const pronta=bridgePatch(state)>=39 && !!state.hooksReady;
+ if(pronta && state.faulted) return {ready:false,message:MENSAGEM_DA_FALHA,error:MENSAGEM_DA_FALHA};
+ if(pronta) return {ready:true,message:`Bridge do jailbreak pronto (${state.version}). Toque em Ligar para ativar a câmera.`};
+ return {ready:false,message:'Bridge não está pronto; atualize por USB (Conectar em PHONE CONTROL).'};
 }
 class IosCamera {
  constructor(service) {
@@ -33,9 +40,8 @@ class IosCamera {
  async status() {
   try {
    const state=JSON.parse(await this.ssh('cat /var/tmp/obs-graph-bridge-status.json'));
-   const ready=bridgePatch(state)>=39 && !!state.hooksReady && !state.faulted;
-   return {platform:'ios',installed:ready,active:!!state.enabled,ready,bridgeVersion:state.version,
-    message:ready?`Bridge do jailbreak pronto (${state.version}). Toque em Ligar para ativar a câmera.`:'Bridge não está pronto; atualize por USB (Conectar em PHONE CONTROL).',state};
+   const situacao=situacaoDaPonte(state);
+   return {platform:'ios',installed:situacao.ready,active:!!state.enabled,bridgeVersion:state.version,...situacao,state};
   } catch(e) {return {platform:'ios',installed:false,active:false,error:'iPhone indisponível por USB/SSH: '+e.message};}
  }
  async install() {

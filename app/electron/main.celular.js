@@ -225,7 +225,7 @@ const definirIpEscolhido = async (evento, ip) => servicoDaPonteDeCamera().setSel
 
 const listarModelosDeAndroid = async () => servicoDoCelular().getSpooferModels();
 const aplicarPerfilDeAndroid = async (evento, { deviceId, brand, model, customImei }) => servicoDoCelular().applySpoofProfile(deviceId, brand, model, customImei || null);
-const definirLocalizacaoFalsa = async (evento, { deviceId, latitude, longitude }) => servicoDoCelular().setSpoofLocation(deviceId, latitude, longitude);
+const definirLocalizacaoFalsa = async (evento, { deviceId, latitude, longitude, countryCode }) => servicoDoCelular().setSpoofLocation(deviceId, latitude, longitude, countryCode);
 const pararGpsFalso = async (evento, { deviceId }) => servicoDoCelular().stopFakeGPS(deviceId);
 const localizarPeloProxy = async (evento, { deviceId, proxy }) => servicoDoCelular().geoFromProxy(deviceId, proxy);
 const aplicarIdiomaNoIphone = async (evento, { deviceId, timezone, countryCode }) => servicoDoCelular().iosApplyLocale(deviceId, timezone, countryCode);

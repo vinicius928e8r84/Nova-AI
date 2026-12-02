@@ -11,8 +11,15 @@ test('lerRoteiro: lê plataformas e itens da seção, e recusa programa fora da 
   const corpo = corpoComRoteiro([['Câmera abre', 'node --test app/test/a.test.js --nome "dois nomes"'], ['Baixa', 'curl http://exemplo.invalido']], 'mac, windows');
   const roteiro = lerRoteiro(corpo);
   assert.deepEqual(roteiro.plataformas, ['mac', 'windows']);
-  assert.deepEqual(roteiro.itens[0], { nome: 'Câmera abre', argv: ['node', '--test', 'app/test/a.test.js', '--nome', 'dois nomes'], recusa: null });
+  assert.deepEqual(roteiro.itens[0], { nome: 'Câmera abre', soMac: false, argv: ['node', '--test', 'app/test/a.test.js', '--nome', 'dois nomes'], recusa: null });
   assert.match(roteiro.itens[1].recusa, /"curl" não está entre/);
+});
+
+test('lerRoteiro: [só Mac] no começo do nome marca o item, sai do nome e tira o roteiro do só Windows', () => {
+  const corpo = corpoComRoteiro([['[só Mac] EXIF do 8 Plus', 'node --version'], ['[SO MAC] Outro', 'node --version'], ['Genérico', 'node --version']], 'windows');
+  const roteiro = lerRoteiro(corpo);
+  assert.deepEqual(roteiro.itens.map(item => [item.nome, item.soMac]), [['EXIF do 8 Plus', true], ['Outro', true], ['Genérico', false]]);
+  assert.equal(roteiro.soWindows, false);
 });
 
 test('lerRoteiro: sem a seção devolve null, e sem a linha Plataformas o padrão é só o mac', () => {

@@ -45,10 +45,10 @@ test('loopback HTTP enforces freshness, JPEG bounds, audio sequence/ring and clo
     const frame=jpeg();assert.equal(media.frame(frame).ok,true);const served=await get(port,framePath);assert.equal(served.status,200);assert.deepEqual(served.body,frame);assert.equal(served.headers['cache-control'],'no-store');
     assert.equal((await get(port,`${audioPath}?after=0`)).status,503);
     for(let i=1;i<=120;i++)assert.equal(media.audioPacket(Buffer.from([i])).ok,true);
-    assert.equal(media.audio.length,96);assert.equal(media.sequence,120n);
+    assert.equal(media.audio.length,12);assert.equal(media.sequence,120n);
     const response=await get(port,`${audioPath}?after=0`);assert.equal(response.status,200);assert.equal(response.body.toString('ascii',0,4),'OBA1');
     const seq=[];for(let i=4;i<response.body.length;){seq.push(response.body.readBigUInt64BE(i));const size=response.body.readUInt16BE(i+8);assert.equal(size,1);i+=10+size;}
-    assert.equal(seq.length,32);assert.equal(seq[0],89n);assert.equal(seq.at(-1),120n);
+    assert.equal(seq.length,8);assert.equal(seq[0],113n);assert.equal(seq.at(-1),120n);
     assert.deepEqual((await get(port,`${audioPath}?after=120`)).body,Buffer.from('OBA1'));
     assert.equal((await get(port,`${audioPath}?after=-1`)).status,400);assert.equal((await get(port,`${audioPath}?after=18446744073709551616`)).status,400);
     assert.equal((await get(port,framePath,'POST')).status,405);assert.equal((await get(port,'/unknown')).status,404);

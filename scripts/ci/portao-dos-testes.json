@@ -47,7 +47,7 @@
     {
       "nome": "ferramentas",
       "job": "testes",
-      "arquivos": ["scripts/painel/test/*.test.js", "scripts/prova/test/*.test.js", "scripts/atualizacao/test/*.test.js", "scripts/release/test/*.test.js", ".claude/skills/**/*.test.js"]
+      "arquivos": ["scripts/painel/test/*.test.js", "scripts/prova/test/*.test.js", "scripts/atualizacao/test/*.test.js", "scripts/release/test/*.test.js", "scripts/medicao/test/*.test.js", ".claude/skills/**/*.test.js"]
     },
     {
       "nome": "regras",
