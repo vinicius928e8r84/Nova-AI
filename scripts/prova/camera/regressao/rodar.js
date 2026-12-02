@@ -1,6 +1,6 @@
 'use strict';
 
-const { calibrar, linhasDaCalibracao } = require('./calibrar');
+const { calibrar, comAviso, linhasDaCalibracao } = require('./calibrar');
 const { cenariosDos } = require('./cenarios');
 const { executarCenarios } = require('./executor');
 const { resumir } = require('./resumo');
@@ -24,9 +24,17 @@ async function restaurar(deps, guardado) {
 
 const calibrarOs = (deps, saida, modelo, apps) => calibrar({ aparelho: deps.aparelho, desenharGrade: deps.desenharGrade, modelo, toques: deps.toques, pasta: saida.reserva || deps.pasta, apps });
 
+function capturaQueMostra(capturas, resultado) {
+  const doApp = capturas.filter(captura => captura.app === resultado.app);
+  return doApp.find(captura => resultado.toquesQueFaltam.some(nome => captura.toques.includes(nome))) || doApp[0];
+}
+
 function apontarACaptura(resultados, capturas) {
-  const imagemDo = new Map(capturas.map(({ app, imagem }) => [app, imagem]));
-  return resultados.map(resultado => (faltaToque(resultado) ? { ...resultado, detalhe: `${resultado.detalhe}; ${PREFIXO_DA_CAPTURA}: ${imagemDo.get(resultado.app)}` } : resultado));
+  return resultados.map(resultado => {
+    if (!faltaToque(resultado)) return resultado;
+    const captura = capturaQueMostra(capturas, resultado);
+    return { ...resultado, detalhe: comAviso(`${resultado.detalhe}; ${PREFIXO_DA_CAPTURA}: ${captura?.imagem}`, captura?.aviso) };
+  });
 }
 
 async function calibrarOQueFaltou(deps, saida, modelo, resultados) {

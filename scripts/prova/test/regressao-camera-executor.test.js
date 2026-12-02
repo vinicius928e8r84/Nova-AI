@@ -12,11 +12,13 @@ const TOQUES_DO_REPOSITORIO = require('../camera/regressao/toques.json');
 const gravado = nome => fs.readFileSync(path.join(__dirname, 'fixtures', 'regressao-camera', nome), 'utf8');
 const MODELO = 'iPhone10,2';
 const cenarioDe = id => CENARIOS.find(cenario => cenario.id === id);
-const todosOsToques = () => {
+const toquesTodosCom = valor => {
   const preenchidos = structuredClone(TOQUES_DO_REPOSITORIO);
-  for (const modelo of Object.values(preenchidos)) for (const nome of Object.keys(modelo.toques)) modelo.toques[nome] = [100, 200];
+  for (const modelo of Object.values(preenchidos)) for (const nome of Object.keys(modelo.toques)) modelo.toques[nome] = valor;
   return preenchidos;
 };
+const todosOsToques = () => toquesTodosCom([100, 200]);
+const SEM_COORDENADA = toquesTodosCom(null);
 const amostra = (pid, quadros) => ({ pid, emittedVideo: quadros, emittedStill: 0, emittedRecord: 0, redirected: 0, faulted: false, graphCommitFailures: 0, contextLimitHits: 0 });
 const AMOSTRAS_SADIAS = [amostra(10, 0), amostra(10, 50), amostra(10, 120)];
 
@@ -53,9 +55,9 @@ function criarAmbiente({ amostras = AMOSTRAS_SADIAS, exif = '', ffprobe = '', pa
 const rodar = (id, ambiente, toques = todosOsToques(), limites = LIMITES) => executarCenario(cenarioDe(id), { ambiente, modelo: MODELO, toques, limites });
 const estados = resultados => resultados.map(resultado => `${resultado.medida}:${resultado.estado}`);
 
-test('com os toques de hoje (todos nulos), o cenário que precisa de toque dá NÃO DEU e não mexe no aparelho', async () => {
+test('sem coordenada nos toques, o cenário que precisa de toque dá NÃO DEU e não mexe no aparelho', async () => {
   const ambiente = criarAmbiente();
-  const resultados = await rodar('camera-foto-traseira', ambiente, TOQUES_DO_REPOSITORIO);
+  const resultados = await rodar('camera-foto-traseira', ambiente, SEM_COORDENADA);
   assert.equal(resultados.length, 1);
   assert.equal(resultados[0].estado, 'nao-deu');
   assert.equal(resultados[0].app, 'camera');
@@ -70,9 +72,23 @@ test('o modelo que não está em toques.json também dá NÃO DEU, com o nome do
   assert.match(resultados[0].detalhe, /iPhone99,9/);
 });
 
+test('com o toques.json do repositório, a foto frontal toca o modo foto, a troca e o obturador calibrados do iPhone 8 Plus', async () => {
+  const ambiente = criarAmbiente({ exif: gravado('exif-traseira-sem-injecao.txt') });
+  await rodar('camera-foto-frontal', ambiente, TOQUES_DO_REPOSITORIO);
+  const toques = ambiente.chamadas.filter(([nome]) => nome === 'tocar').map(([, x, y]) => [x, y]);
+  assert.deepEqual(toques, [[620, 1862], [1131, 2038], [620, 2038], [1131, 2038]]);
+});
+
+test('com o toques.json do repositório, o vídeo traseiro ainda dá NÃO DEU só pela volta ao modo foto, que não aparece em captura nenhuma', async () => {
+  const ambiente = criarAmbiente();
+  const resultados = await rodar('camera-video-traseiro', ambiente, TOQUES_DO_REPOSITORIO);
+  assert.deepEqual(resultados[0].toquesQueFaltam, ['camera.modoFotoNoVideo']);
+  assert.deepEqual(ambiente.chamadas, []);
+});
+
 test('abrir e fechar a Câmera não usa toque: roda com os toques nulos e mede a injeção', async () => {
   const ambiente = criarAmbiente();
-  const resultados = await rodar('camera-abrir-e-fechar', ambiente, TOQUES_DO_REPOSITORIO);
+  const resultados = await rodar('camera-abrir-e-fechar', ambiente, SEM_COORDENADA);
   assert.deepEqual(estados(resultados), ['E0:passou', 'E1:passou', 'E2:passou', 'E3:passou']);
   assert.equal(ambiente.chamadas.filter(([nome]) => nome === 'abrir').length, 6);
   assert.equal(ambiente.chamadas.filter(([nome]) => nome === 'tocar').length, 0);
@@ -128,7 +144,7 @@ test('o Safari abre a página com a consulta do cenário, espera até o limite e
   const ciclo = i => ({ tipo: 'ciclo', i, fps: 29 });
   const pagina = JSON.stringify({ eventos: [1, 2, 3, 4, 5, 6].map(ciclo).concat({ tipo: 'fim' }) });
   const ambiente = criarAmbiente({ pagina });
-  const resultados = await rodar('safari-aberturas-espacadas', ambiente, TOQUES_DO_REPOSITORIO);
+  const resultados = await rodar('safari-aberturas-espacadas', ambiente, SEM_COORDENADA);
   assert.deepEqual(estados(resultados), ['E0:passou', 'E1:passou', 'E2:passou', 'E3:passou', 'E5:passou']);
   assert.deepEqual(ambiente.chamadas.find(([nome]) => nome === 'abrirPagina'), ['abrirPagina', 'modo=ciclos&vezes=6&aberta=3000&fechada=10000']);
   assert.deepEqual(ambiente.chamadas.find(([nome]) => nome === 'aguardarPagina'), ['aguardarPagina', 6 * 13000 + 30000]);
@@ -136,7 +152,7 @@ test('o Safari abre a página com a consulta do cenário, espera até o limite e
 
 test('o Safari que pede permissão da câmera e não tem o toque calibrado dá NÃO DEU, não regressão', async () => {
   const pagina = JSON.stringify({ eventos: [{ tipo: 'erro', i: 1, nome: 'NotAllowedError', mensagem: 'x' }, { tipo: 'fim' }] });
-  const resultados = await rodar('safari-aberturas-rapidas', criarAmbiente({ pagina }), TOQUES_DO_REPOSITORIO);
+  const resultados = await rodar('safari-aberturas-rapidas', criarAmbiente({ pagina }), SEM_COORDENADA);
   assert.deepEqual(estados(resultados), ['null:nao-deu']);
   assert.match(resultados[0].detalhe, /safari\.permitirCamera/);
   assert.deepEqual(resultados[0].toquesQueFaltam, ['safari.permitirCamera']);

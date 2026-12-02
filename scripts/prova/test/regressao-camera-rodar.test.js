@@ -12,7 +12,10 @@ const GUARDADO = { impressao: '0.1-41\nabc', versao: '0.1-41', anterior: '/x/ant
 
 const RESERVA = '/casa/Nova-AI-reservas/20261202-120000-prova-camera';
 
-function montar({ modo = 'regressao', apps = ['camera'], pacote = null, restaurou = true, guardarFalha = false, injecaoFalha = false, abrirFalha = false } = {}) {
+const SEM_COORDENADA = structuredClone(TOQUES);
+for (const modelo of Object.values(SEM_COORDENADA)) for (const nome of Object.keys(modelo.toques)) modelo.toques[nome] = null;
+
+function montar({ modo = 'regressao', apps = ['camera'], toques = SEM_COORDENADA, pacote = null, restaurou = true, guardarFalha = false, injecaoFalha = false, abrirFalha = false } = {}) {
   const eventos = [];
   const aparelho = {
     modelo: async () => 'iPhone10,2',
@@ -25,6 +28,7 @@ function montar({ modo = 'regressao', apps = ['camera'], pacote = null, restauro
     comecarAAmostrar: lista => lista.push(amostra(1, 0), amostra(1, 40)),
     pararDeAmostrar: async () => null,
     capturar: async arquivo => eventos.push(`capturar ${arquivo}`),
+    tocar: async (x, y) => eventos.push(`tocar ${x} ${y}`),
     abrirPagina: async consulta => eventos.push(`pagina ${consulta}`),
   };
   const preparo = {
@@ -47,7 +51,7 @@ function montar({ modo = 'regressao', apps = ['camera'], pacote = null, restauro
     aparelho,
     preparo,
     pasta: '/tmp/x',
-    toques: TOQUES,
+    toques,
     limites: LIMITES,
     desenharGrade: async (entrada, saida, passo) => eventos.push(`grade ${entrada} ${saida} ${passo}`),
     ligarAInjecao: async () => {
@@ -114,10 +118,34 @@ test('modo calibrar não liga a injeção, captura cada app com grade na pasta d
   assert.ok(eventos.includes('abrir com.apple.camera'));
   assert.ok(eventos.some(evento => evento.startsWith('pagina modo=ciclos')));
   assert.ok(eventos.includes(`grade ${RESERVA}/camera.png ${RESERVA}/camera-grade.png 100`));
-  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-grade.png | toques a preencher: camera.modoFoto, camera.modoVideo, camera.obturador, camera.trocarCamera`));
-  assert.match(saida.linhas.join('\n'), /calibrar \| camera \| .*camera-grade\.png \| toques a preencher: camera\.modoFoto, camera\.modoVideo, camera\.obturador, camera\.trocarCamera/);
+  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-grade.png | toques a preencher: camera.modoFoto, camera.modoFotoNoVideo, camera.modoVideo, camera.obturador, camera.trocarCamera`));
+  assert.ok(!eventos.includes(`capturar ${RESERVA}/camera-video.png`), 'sem o toque do modo vídeo não há como chegar à tela dele');
   assert.match(saida.linhas.join('\n'), /calibrar \| safari \| .* \| toques a preencher: safari\.permitirCamera/);
   assert.equal(saida.manterPasta, true);
+});
+
+test('com o modo vídeo calibrado, o calibrar captura também a Câmera no modo vídeo e avisa que ela ficou nele', async () => {
+  const { deps, eventos } = montar({ modo: 'calibrar', apps: ['camera'], toques: TOQUES });
+  const saida = await rodarProva(deps);
+  assert.ok(eventos.indexOf('tocar 425 1862') < eventos.indexOf(`capturar ${RESERVA}/camera-video.png`));
+  assert.ok(eventos.includes(`grade ${RESERVA}/camera-video.png ${RESERVA}/camera-video-grade.png 100`));
+  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-grade.png | todos os toques já têm coordenada`));
+  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-video-grade.png | toques a preencher: camera.modoFotoNoVideo; a Câmera ficou no modo vídeo: volte ao modo foto à mão antes da próxima prova`));
+});
+
+test('com a volta ao modo foto calibrada, o calibrar toca nela antes de sair e não avisa nada', async () => {
+  const toques = structuredClone(TOQUES);
+  toques['iPhone10,2'].toques['camera.modoFotoNoVideo'] = [815, 1862];
+  const { deps, eventos } = montar({ modo: 'calibrar', apps: ['camera'], toques });
+  const saida = await rodarProva(deps);
+  assert.ok(eventos.indexOf(`capturar ${RESERVA}/camera-video.png`) < eventos.indexOf('tocar 815 1862'));
+  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-video-grade.png | todos os toques já têm coordenada`));
+});
+
+test('na regressão, o vídeo sem a volta ao modo foto aponta a captura da Câmera no modo vídeo', async () => {
+  const { deps } = montar({ apps: ['camera'], toques: TOQUES });
+  const saida = await rodarProva(deps);
+  assert.match(saida.linhas.join('\n'), new RegExp(`NÃO DEU \\| camera \\| falta calibrar o toque camera\\.modoFotoNoVideo .*; captura com grade para calibrar: ${RESERVA}/camera-video-grade\\.png; a Câmera ficou no modo vídeo`));
 });
 
 test('a grade usa 50 px de passo na captura pequena do iPhone 8', async () => {
