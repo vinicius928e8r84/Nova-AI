@@ -2,7 +2,11 @@
 
 const { execFile } = require('child_process');
 
-const CHAVE_PADRAO = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged';
+const CONSENT_STORE = 'Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam';
+const CHAVE_DO_APARELHO = `HKLM\\${CONSENT_STORE}`;
+const CHAVE_GERAL_DO_USUARIO = `HKCU\\${CONSENT_STORE}`;
+const CHAVE_PADRAO = `${CHAVE_GERAL_DO_USUARIO}\\NonPackaged`;
+const CHAVES_DA_CAMERA = [CHAVE_DO_APARELHO, CHAVE_GERAL_DO_USUARIO, CHAVE_PADRAO];
 const VALOR_DO_AJUSTE = /^\s*Value\s+REG_SZ\s+(\S+)\s*$/m;
 
 const consultarRegistro = (chave) => new Promise((resolve) => {
@@ -14,6 +18,10 @@ async function lerAjusteDosAppsDaAreaDeTrabalho({ consultar = consultarRegistro,
   return achado ? achado[1] : null;
 }
 
-const appsDaAreaDeTrabalhoNegados = async (leitor) => (await leitor()) === 'Deny';
+const lerAjustesDaCamera = ({ consultar = consultarRegistro, chaves = CHAVES_DA_CAMERA } = {}) => (
+  Promise.all(chaves.map((chave) => lerAjusteDosAppsDaAreaDeTrabalho({ consultar, chave })))
+);
 
-module.exports = { lerAjusteDosAppsDaAreaDeTrabalho, appsDaAreaDeTrabalhoNegados, CHAVE_PADRAO };
+const appsDaAreaDeTrabalhoNegados = async (leitor) => [].concat(await leitor()).includes('Deny');
+
+module.exports = { lerAjusteDosAppsDaAreaDeTrabalho, lerAjustesDaCamera, appsDaAreaDeTrabalhoNegados, CHAVE_PADRAO, CHAVE_DO_APARELHO, CHAVE_GERAL_DO_USUARIO, CHAVES_DA_CAMERA };

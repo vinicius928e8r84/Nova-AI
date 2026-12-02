@@ -1,6 +1,6 @@
 'use strict';
 
-const { lerAjusteDosAppsDaAreaDeTrabalho, appsDaAreaDeTrabalhoNegados } = require('./camera-ajuste-desktop');
+const { lerAjustesDaCamera, appsDaAreaDeTrabalhoNegados } = require('./camera-ajuste-desktop');
 
 const AJUSTES = {
   darwin: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Camera',
@@ -24,7 +24,7 @@ async function estadoDaCamera({ systemPreferences, platform, lerAjusteDosAppsDeD
   return await appsDaAreaDeTrabalhoNegados(lerAjusteDosAppsDeDesktop) ? 'denied' : estado;
 }
 
-async function liberar({ systemPreferences, shell, platform, lerAjusteDosAppsDeDesktop = lerAjusteDosAppsDaAreaDeTrabalho }) {
+async function liberar({ systemPreferences, shell, platform, lerAjusteDosAppsDeDesktop = lerAjustesDaCamera }) {
   const estado = await estadoDaCamera({ systemPreferences, platform, lerAjusteDosAppsDeDesktop });
   if (estado === 'granted') return { success: true, estado };
   if (sistemaPodePerguntar(estado, platform)) return perguntarAoSistema(systemPreferences);

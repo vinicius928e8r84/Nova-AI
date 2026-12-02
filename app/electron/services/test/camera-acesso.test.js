@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { liberar } = require('../camera-acesso');
+const { lerAjustesDaCamera, CHAVES_DA_CAMERA } = require('../camera-ajuste-desktop');
 
 const montar = (estado, platform, concede = true, ajusteDesktop = 'Allow') => {
   const abertos = [];
@@ -113,3 +114,25 @@ for (const platform of ['darwin', 'linux']) {
     assert.deepStrictEqual(await liberar(m.args), { success: true, estado: 'granted' });
   });
 }
+
+const registroSimulado = (valores) => async (chave) => (chave in valores ? `\r\n${chave}\r\n    Value    REG_SZ    ${valores[chave]}\r\n` : '');
+const todasAsChaves = (valor) => Object.fromEntries(CHAVES_DA_CAMERA.map((chave) => [chave, valor]));
+
+for (const chave of CHAVES_DA_CAMERA) {
+  test(`win32: só ${chave} em Deny responde denied e abre os Ajustes sem perguntar`, async () => {
+    const consultar = registroSimulado({ ...todasAsChaves('Allow'), [chave]: 'Deny' });
+    const m = montar('granted', 'win32');
+    m.args.lerAjusteDosAppsDeDesktop = () => lerAjustesDaCamera({ consultar });
+    assert.deepStrictEqual(await liberar(m.args), { success: false, estado: 'denied' });
+    assert.deepStrictEqual(m.abertos, [URL_WIN]);
+    assert.deepStrictEqual(m.pedidos, []);
+  });
+}
+
+test('win32: as três chaves em Allow respondem granted sem abrir os Ajustes', async () => {
+  const consultar = registroSimulado(todasAsChaves('Allow'));
+  const m = montar('granted', 'win32');
+  m.args.lerAjusteDosAppsDeDesktop = () => lerAjustesDaCamera({ consultar });
+  assert.deepStrictEqual(await liberar(m.args), { success: true, estado: 'granted' });
+  assert.deepStrictEqual(m.abertos, []);
+});
