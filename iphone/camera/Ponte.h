@@ -157,11 +157,11 @@ typedef struct {
 } TamanhoDeSaida;
 BOOL portaEhFrontal(NSString *porta);
 NSString *portaDaCameraOuTraseira(NSString *porta);
-TamanhoDeSaida tamanhoDaPrevia(NSString *porta, NSUInteger largura, NSUInteger altura);
-BOOL formatoEhDeVideo(NSUInteger largura, NSUInteger altura);
+TamanhoDeSaida tamanhoDaPrevia(NSString *porta, TamanhoDeSaida pedido);
+BOOL formatoEhDeVideo(TamanhoDeSaida formato);
 TamanhoDeSaida tamanhoDaFoto(NSString *porta, BOOL modoDeVideo);
-int rotacaoDaSaida(NSUInteger largura, NSUInteger altura);
-TamanhoDeSaida proporcaoDoQuadroPedido(NSUInteger largura, NSUInteger altura);
+int rotacaoDaSaida(TamanhoDeSaida formato);
+TamanhoDeSaida proporcaoDoQuadroPedido(TamanhoDeSaida formato);
 NSString *consultaDaProporcao(TamanhoDeSaida proporcao);
 TamanhoDeSaida tamanhoDaGravacao(NSString *porta);
 BOOL leaseValid(void);

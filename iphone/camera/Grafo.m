@@ -217,12 +217,13 @@ static void noteRedirectedGraph(id graph) {
     [g_lock unlock];
 }
 
-static CMVideoDimensions dimensoesDaSaida(id output) {
-    CMVideoDimensions nenhuma = {0, 0};
+static TamanhoDeSaida tamanhoDaSaida(id output) {
+    TamanhoDeSaida nenhum = {0, 0};
     id format = getObject(output, "liveFormat") ?: getObject(output, "format");
     if (!format || CMFormatDescriptionGetMediaType((__bridge CMFormatDescriptionRef)format) != kCMMediaType_Video)
-        return nenhuma;
-    return CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
+        return nenhum;
+    CMVideoDimensions dims = CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
+    return (TamanhoDeSaida){(size_t)MAX(dims.width, 0), (size_t)MAX(dims.height, 0)};
 }
 
 static id saidaDaPorta(id no, NSString *porta) {
@@ -244,8 +245,7 @@ static void guardarCameraDoContexto(OBSBridgeContext *ctx, id physical, id outpu
 
 static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
     if (!ctx.videoSource) {
-        CMVideoDimensions dims = dimensoesDaSaida(call->output);
-        TamanhoDeSaida previa = tamanhoDaPrevia(ctx.portaDaCamera, dims.width, dims.height);
+        TamanhoDeSaida previa = tamanhoDaPrevia(ctx.portaDaCamera, tamanhoDaSaida(call->output));
         ctx.videoWidth = previa.largura; ctx.videoHeight = previa.altura;
         ctx.videoSource = createVideoSource(call->graph, @"OBSBridgeVideo", previa.largura, previa.altura);
     }
@@ -254,7 +254,7 @@ static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call)
 
 static id stillReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
     if (!ctx.stillSource) {
-        TamanhoDeSaida foto = tamanhoDaFoto(ctx.portaDaCamera, formatoEhDeVideo(ctx.videoWidth, ctx.videoHeight));
+        TamanhoDeSaida foto = tamanhoDaFoto(ctx.portaDaCamera, formatoEhDeVideo((TamanhoDeSaida){ctx.videoWidth, ctx.videoHeight}));
         ctx.stillSource = createVideoSource(call->graph, @"OBSBridgeStill", foto.largura, foto.altura);
     }
     return outputForPort(ctx.stillSource, @"OBSBridgeStill");

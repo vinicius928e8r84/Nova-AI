@@ -257,20 +257,24 @@ static BOOL tamanhoIgual(TamanhoDeSaida tamanho, size_t largura, size_t altura) 
     return tamanho.largura == largura && tamanho.altura == altura;
 }
 
+static TamanhoDeSaida tam(size_t largura, size_t altura) {
+    return (TamanhoDeSaida){largura, altura};
+}
+
 static void cenarioTabelaDeTamanhos(void) {
     verificar(@"tabela: foto traseira 4032 x 3024", tamanhoIgual(tamanhoDaFoto(@"PortTypeBack", NO), 4032, 3024));
     verificar(@"tabela: foto frontal 3088 x 2320", tamanhoIgual(tamanhoDaFoto(@"PortTypeFront", NO), 3088, 2320));
     verificar(@"tabela: foto sem porta conhecida usa a traseira", tamanhoIgual(tamanhoDaFoto(nil, NO), 4032, 3024) && tamanhoIgual(tamanhoDaFoto(@"OBSBridgeStill", NO), 4032, 3024));
     verificar(@"tabela: foto em modo vídeo, traseira 3520 x 1980 e frontal 3840 x 2160", tamanhoIgual(tamanhoDaFoto(@"PortTypeBack", YES), 3520, 1980) && tamanhoIgual(tamanhoDaFoto(@"PortTypeFront", YES), 3840, 2160));
-    verificar(@"tabela: 16:9 e 1,5 ou mais é modo vídeo, 4:3 não", formatoEhDeVideo(1920, 1080) && formatoEhDeVideo(1080, 1920) && formatoEhDeVideo(1280, 720) && formatoEhDeVideo(1920, 1088) && !formatoEhDeVideo(1584, 1188) && !formatoEhDeVideo(1440, 1080) && !formatoEhDeVideo(640, 480) && !formatoEhDeVideo(0, 0));
-    verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(1584, 1188) == 270 && rotacaoDaSaida(1920, 1080) == 270 && rotacaoDaSaida(1080, 1920) == 0 && rotacaoDaSaida(720, 1280) == 0 && rotacaoDaSaida(480, 480) == 270);
-    verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(1584, 1188), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(1920, 1080), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(1080, 1920), 1080, 1920));
-    verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(1584, 1188)) isEqual:@"proporcao=1188x1584"]);
+    verificar(@"tabela: 16:9 e 1,5 ou mais é modo vídeo, 4:3 não", formatoEhDeVideo(tam(1920, 1080)) && formatoEhDeVideo(tam(1080, 1920)) && formatoEhDeVideo(tam(1280, 720)) && formatoEhDeVideo(tam(1920, 1088)) && !formatoEhDeVideo(tam(1584, 1188)) && !formatoEhDeVideo(tam(1440, 1080)) && !formatoEhDeVideo(tam(640, 480)) && !formatoEhDeVideo(tam(0, 0)));
+    verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(tam(1584, 1188)) == 270 && rotacaoDaSaida(tam(1920, 1080)) == 270 && rotacaoDaSaida(tam(1080, 1920)) == 0 && rotacaoDaSaida(tam(720, 1280)) == 0 && rotacaoDaSaida(tam(480, 480)) == 270);
+    verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(tam(1584, 1188)), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1920, 1080)), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1080, 1920)), 1080, 1920));
+    verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(tam(1584, 1188))) isEqual:@"proporcao=1188x1584"]);
     verificar(@"tabela: gravação 1920 x 1080 nas duas câmeras", tamanhoIgual(tamanhoDaGravacao(@"PortTypeBack"), 1920, 1080) && tamanhoIgual(tamanhoDaGravacao(@"PortTypeFront"), 1920, 1080));
-    verificar(@"tabela: prévia sem formato do app, traseira 1584 x 1188", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 0, 0), 1584, 1188));
-    verificar(@"tabela: prévia sem formato do app, frontal 1440 x 1080", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 0, 0), 1440, 1080));
-    verificar(@"tabela: prévia segue o formato que o app pede", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 640, 480), 640, 480) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 1280, 720), 1280, 720));
-    verificar(@"tabela: prévia fora dos limites volta ao padrão da câmera", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 4097, 1080), 1584, 1188) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 319, 240), 1440, 1080));
+    verificar(@"tabela: prévia sem formato do app, traseira 1584 x 1188", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(0, 0)), 1584, 1188));
+    verificar(@"tabela: prévia sem formato do app, frontal 1440 x 1080", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(0, 0)), 1440, 1080));
+    verificar(@"tabela: prévia segue o formato que o app pede", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(640, 480)), 640, 480) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(1280, 720)), 1280, 720));
+    verificar(@"tabela: prévia fora dos limites volta ao padrão da câmera", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(4097, 1080)), 1584, 1188) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(319, 240)), 1440, 1080));
     verificar(@"tabela: só a porta frontal é frontal", portaEhFrontal(@"PortTypeFront") && !portaEhFrontal(@"PortTypeBack") && !portaEhFrontal(nil));
     verificar(@"tabela: câmera desconhecida vira traseira", [portaDaCameraOuTraseira(@"PortTypeFront") isEqual:@"PortTypeFront"] && [portaDaCameraOuTraseira(@"PortTypeBackTelephoto") isEqual:@"PortTypeBack"] && [portaDaCameraOuTraseira(nil) isEqual:@"PortTypeBack"]);
 }
