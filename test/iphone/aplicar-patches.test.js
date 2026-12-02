@@ -46,6 +46,23 @@ test('o bundle do repositório sai do comando byte a byte igual, com todas as et
   for (const etapa of etapas) assert.match(resposta.stdout, new RegExp(`${etapa}: já aplicada`));
 });
 
+const COMMIT_DO_BUNDLE_SEM_A_ETAPA_SEM_ASSISTENTE = '06fbde4';
+
+function bundleDoCommit(commit) {
+  const resposta = spawnSync('git', ['show', `${commit}:app/dist/assets/index-Dun7lr2S.js`], { cwd: RAIZ, maxBuffer: 64 * 1024 * 1024 });
+  return resposta.status === 0 ? resposta.stdout : null;
+}
+
+const bundleSemAssistente = python && bundleDoCommit(COMMIT_DO_BUNDLE_SEM_A_ETAPA_SEM_ASSISTENTE);
+const opcoesComHistorico = { skip: (!python && SEM_PYTHON) || (!bundleSemAssistente && `precisa do commit ${COMMIT_DO_BUNDLE_SEM_A_ETAPA_SEM_ASSISTENTE} no clone`) };
+
+test('o bundle de antes da etapa sem-assistente sai do comando byte a byte igual ao do repositório', opcoesComHistorico, () => {
+  const resposta = rodarSobre(bundleSemAssistente);
+  assert.equal(resposta.status, 0, resposta.stderr);
+  assert.match(resposta.stdout, /sem-assistente: aplicada agora/);
+  assert.ok(resposta.saida.equals(fs.readFileSync(BUNDLE)));
+});
+
 test('cada etapa tem ao menos duas âncoras e nenhuma se repete entre etapas', opcoes, () => {
   const todas = Object.values(ancorasPorEtapa());
   for (const ancoras of todas) assert.ok(ancoras.length >= 2);
