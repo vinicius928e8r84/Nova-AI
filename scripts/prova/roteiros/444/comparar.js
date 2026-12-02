@@ -26,6 +26,8 @@ const ERRO_DO_AGENTE_QUE_SAIU = /swarm|antigravity|agentic|child-agent|nova-self
 const VIDEO_DE_TESTE = path.join(raizDoHead, 'test', 'cam-live', 'fixtures', 'clip.mp4');
 const NOME_DO_VIDEO = `video-curto-${NUMERO}`;
 const AVISO_DE_SALVO = 'Download salvo em: pasta Nova_Downloads';
+const ERRO_DA_CHAVE_DA_VOZ = 'Please configure your Gemini API Key in Settings';
+const VOZ_CONECTADA = ['LÓGICA ATIVA', 'CONEXÃO VISUAL ATIVA'];
 const mostra = (tela, texto) => tela.toLocaleUpperCase('pt-BR').includes(texto.toLocaleUpperCase('pt-BR'));
 
 
@@ -180,9 +182,18 @@ async function provarBaixador(pasta) {
 
 async function provarVoz(pasta) {
   const { diario } = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
-  console.log(`head: o app abriu (menu ${diario.menu.length} linhas); get-gemini-token devolveu ${diario.chaveDoGemini}`);
-  console.log(`NÃO DEU | conversa por voz conectando | a voz do Nova conecta no Gemini Live com a chave de API do Gemini do dono; o app aberto pelo lote, com pasta de dados temporária, não tem chave (get-gemini-token devolveu ${diario.chaveDoGemini}), e o lote não usa a chave do dono; conectar também liga o microfone, que no Mac abre o diálogo de permissão e para o lote`);
-  return null;
+  assert.ok(!diario.chaveDoGemini, `head: o app do lote tem chave do Gemini (${JSON.stringify(diario.chaveDoGemini)}); a prova sem chave não vale`);
+  assert.strictEqual(diario.contouOMicrofone, true, 'head: não consegui vigiar o pedido do microfone');
+  assert.strictEqual(diario.clicouNaVoz, true, 'head: não achei o botão Potência de IA na tela inicial');
+  assert.ok(diario.erroDaChave, `head: a voz não deu o erro da chave do Gemini; erros do console ${JSON.stringify(diario.errosDaVoz)}`);
+  assert.ok(diario.erroDaChave.includes(ERRO_DA_CHAVE_DA_VOZ), `head: o erro da voz não diz para configurar a chave: ${diario.erroDaChave}`);
+  assert.strictEqual(diario.pedidosDoMicrofone, 0, 'head: a voz pediu o microfone antes de ter a chave');
+  const conectada = VOZ_CONECTADA.filter((texto) => mostra(diario.textoDepoisDaVoz, texto));
+  assert.deepStrictEqual(conectada, [], `head: a tela diz que a voz conectou sem chave (${conectada.join(', ')})`);
+  semErroDoAgente('head', diario.errosDaVoz);
+  console.log(`head: get-gemini-token devolveu ${JSON.stringify(diario.chaveDoGemini)}; Potência de IA iniciou a conexão do Gemini Live, que parou com "${diario.erroDaChave}"`);
+  console.log(`head: pedidos do microfone ${diario.pedidosDoMicrofone}; a tela não mostra ${VOZ_CONECTADA.join(' nem ')}; erros do console na voz ${JSON.stringify(diario.errosDaVoz)}`);
+  return 'no app inteiro do head (main.js real, dados temporários, sem chave) o botão Potência de IA inicia a conexão da voz com o Gemini Live, que para antes do microfone com o erro pedindo a chave do Gemini nos Ajustes';
 }
 
 const PARTES = {
