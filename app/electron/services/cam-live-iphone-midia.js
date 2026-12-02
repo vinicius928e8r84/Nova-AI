@@ -2,6 +2,7 @@
 const http = require('http');
 const crypto = require('crypto');
 const { ehBytes, quadroJpeg } = require('./cam-live-iphone-quadro');
+const { FilaDePcm } = require('./cam-live-iphone-pcm-fila');
 
 const MEDIA_TOKEN = /^[0-9a-f]{32}$/;
 const UNAVAILABLE = 'Indisponível';
@@ -32,6 +33,13 @@ function atenderAudio(media, url, res) {
   return batch ? responder(res, 200, batch, 'application/octet-stream') : responder(res, 503, UNAVAILABLE);
 }
 
+function atenderPcm(media, url, res) {
+  const text = url.searchParams.get('after') || '0';
+  if (!sequenciaValida(text)) return responder(res, 400, 'Sequência inválida');
+  const batch = media.pcmBatch(BigInt(text));
+  return batch ? responder(res, 200, batch, 'application/octet-stream') : responder(res, 503, UNAVAILABLE);
+}
+
 function lerUrl(req) {
   try { return new URL(req.url, 'http://127.0.0.1'); } catch (_) { return null; }
 }
@@ -42,6 +50,7 @@ function atenderPedido(media, req, res) {
   if (!url) return responder(res, 400, 'URL inválida');
   if (url.pathname === media.framePath) return atenderQuadro(media, res);
   if (url.pathname === media.audioPath) return atenderAudio(media, url, res);
+  if (url.pathname === media.pcmPath) return atenderPcm(media, url, res);
   return responder(res, 404, 'Não encontrado');
 }
 
@@ -68,10 +77,11 @@ class UsbMedia {
   constructor({ now = Date.now, idleFrame = null, token = crypto.randomBytes(16).toString('hex') } = {}) {
     if (!MEDIA_TOKEN.test(String(token))) throw new Error('Token de mídia inválido.');
     this.token = String(token);
-    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false;
+    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.filaDePcm = new FilaDePcm(now); this.server = null; this.seguraOUltimo = false;
   }
   get framePath() { return `/s/${this.token}/frame.jpg`; }
   get audioPath() { return `/s/${this.token}/audio`; }
+  get pcmPath() { return `/s/${this.token}/pcm`; }
   frame(data) {
     const quadro = quadroJpeg(data);
     if (!quadro.ok) return quadro;
@@ -84,6 +94,15 @@ class UsbMedia {
     this.audioAt = this.now(); this.sequence++; this.audio.push({ sequence: this.sequence, data: Buffer.from(b), at: this.audioAt });
     if (this.audio.length > MAIOR_FILA_DE_AUDIO) this.audio.splice(0, this.audio.length - MAIOR_FILA_DE_AUDIO);
     return { ok: true };
+  }
+  pcmBlock(data) {
+    if (!ehBytes(data)) return { ok: false, error: 'PCM inválido.' };
+    this.filaDePcm.guardar(Buffer.from(data));
+    return { ok: true };
+  }
+  pcmBatch(after) {
+    const records = this.filaDePcm.lote(after);
+    return records && Buffer.concat([Buffer.from('OBP1'), ...records.map(registroDeAudio)]);
   }
   segurarUltimoQuadro(segurar) { this.seguraOUltimo = !!segurar; }
   quadroParaEntregar() {
@@ -105,7 +124,7 @@ class UsbMedia {
     await new Promise((resolve, reject) => { this.server.once('error', reject); this.server.listen(0, '127.0.0.1', resolve); });
     return this.server.address().port;
   }
-  clearSource() { this.latestFrame = null; this.audio = []; }
+  clearSource() { this.latestFrame = null; this.audio = []; this.filaDePcm.limpar(); }
   async close() {
     const server = this.server; this.server = null;
     this.clearSource();
