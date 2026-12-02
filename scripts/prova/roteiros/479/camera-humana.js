@@ -7,6 +7,7 @@ const { spawnSync } = require('child_process');
 
 const raiz = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const iphoneSh = path.join(raiz, 'iphone', 'automacao-de-prova', 'iphone.sh');
+const venvInstalado = process.env.IPHONE_AUTO_VENV || path.join(os.homedir(), '.local', 'share', 'iphone-auto', 'venv');
 const FOCO = ['621', '900'];
 const DISPARO = ['621', '1950'];
 const FAIXAS = { abrir_ate_o_foco: [2000, 4500], espera_do_foco: [600, 1900], duracao: [60, 140] };
@@ -18,13 +19,14 @@ const conferir = (nome, passou, detalhe) => { conferencias.push(passou); console
 
 function rodarUmaSequencia(arquivoDoRitmo) {
   const inicio = Date.now();
-  const ambiente = { ...process.env, IPHONE_AUTO_RITMO: arquivoDoRitmo };
+  const ambiente = { ...process.env, IPHONE_AUTO_RITMO: arquivoDoRitmo, IPHONE_AUTO_VENV: venvInstalado };
   const resultado = spawnSync('bash', [iphoneSh, 'camera', ...FOCO, ...DISPARO], { env: ambiente, encoding: 'utf8', timeout: 90000 });
   if (resultado.status !== 0) naoDeu(`o iphone.sh camera saiu com ${resultado.status}: ${String(resultado.stderr || resultado.error).trim()}`);
   return { gasto: Date.now() - inicio, ritmo: JSON.parse(fs.readFileSync(arquivoDoRitmo, 'utf8')) };
 }
 
 if (!fs.existsSync(iphoneSh)) naoDeu(`${iphoneSh} não existe`);
+if (!fs.existsSync(path.join(venvInstalado, 'bin', 'python'))) naoDeu(`sem o venv da ferramenta em ${venvInstalado} (instale a ferramenta em ~/.local/share/iphone-auto ou defina IPHONE_AUTO_VENV)`);
 const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'prova-camera-humana-'));
 const arquivoDoRitmo = path.join(pasta, 'ritmo.json');
 const corridas = [];
