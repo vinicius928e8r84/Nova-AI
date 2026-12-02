@@ -14,11 +14,15 @@ const PASTA_DA_AUTOMACAO = process.env.IPHONE_AUTO_DIR || path.join(CASA, '.loca
 const AUTOMACAO = path.join(PASTA_DA_AUTOMACAO, 'iphone.sh');
 const ESPERA_DA_GRAVACAO_MS = 20000;
 const QUADRO = fs.readFileSync(path.join(RAIZ, 'test', 'cam-live', 'fixtures', 'tiny.jpg'));
+const { lerPng } = require('./329/imagem');
 const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
 const MINIMO_DE_QPS = 27;
+const MAXIMO_DE_QPS = 33;
 const SEGUNDOS_GRAVADOS = 10;
 const FASES_DA_FONTE = [{ nome: '30 qps', periodo: 33 }, { nome: '15 qps', periodo: 66 }];
-const ARRASTE_DA_FOTO_PARA_O_VIDEO = [300, 1000, 900, 1000];
+const ARRASTE_DA_FOTO_PARA_O_VIDEO = [450, 1000, 750, 1000];
+const OBTURADOR = { x: 621, y: 1950 };
+const VERMELHO_MINIMO_DO_OBTURADOR = 100;
 
 const doApp = nome => require(path.join(SERVICOS, nome));
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -118,15 +122,31 @@ function medirComFfprobe(arquivo) {
   return { quadros, duracao: Number(dados.format.duration), qps: quadros / Number(dados.format.duration) };
 }
 
+const perto30Qps = qps => qps >= MINIMO_DE_QPS && qps <= MAXIMO_DE_QPS;
+
+function corDoObturador(png) {
+  const inicio = (OBTURADOR.y * png.largura + OBTURADOR.x) * png.canais;
+  const [r, g, b] = png.dados.subarray(inicio, inicio + 3);
+  return { r, g, b, deVideo: r - Math.max(g, b) >= VERMELHO_MINIMO_DO_OBTURADOR };
+}
+
+function obturadorNaTela(pasta) {
+  const captura = path.join(pasta, 'camera-antes-de-gravar.png');
+  gesto('shot', captura);
+  return corDoObturador(lerPng(captura));
+}
+
 async function gravar(pasta) {
   const antes = gravacoesNoAparelho();
   gesto('abrir', 'com.apple.camera');
   await esperar(4000);
   gesto('swipe', ...ARRASTE_DA_FOTO_PARA_O_VIDEO);
   await esperar(1500);
-  gesto('tap', 621, 1950);
+  const cor = obturadorNaTela(pasta);
+  if (!cor.deVideo) return { motivo: `depois do arraste o obturador está rgb(${cor.r}, ${cor.g}, ${cor.b}), não o vermelho do VÍDEO` };
+  gesto('tap', OBTURADOR.x, OBTURADOR.y);
   await esperar(SEGUNDOS_GRAVADOS * 1000);
-  gesto('tap', 621, 1950);
+  gesto('tap', OBTURADOR.x, OBTURADOR.y);
   const novas = await esperarUmaGravacaoNova(antes);
   if (novas.length !== 1) return { motivo: `${novas.length} gravação(ões) nova(s) no rolo, esperava 1` };
   await esperar(2000);
@@ -146,7 +166,7 @@ async function provarAFase(servico, fase, pasta) {
     const { arquivo, motivo } = await gravar(pasta);
     if (!arquivo) return naoDeu(`gravação com a fonte a ${fase.nome}`, motivo);
     const medida = medirComFfprobe(arquivo);
-    conferir(`o vídeo gravado roda a ~30 qps com a fonte a ${fase.nome}`, medida.qps >= MINIMO_DE_QPS, `${medida.quadros} quadros em ${medida.duracao.toFixed(1)} s (${medida.qps.toFixed(1)} qps)`);
+    conferir(`o vídeo gravado roda entre ${MINIMO_DE_QPS} e ${MAXIMO_DE_QPS} qps com a fonte a ${fase.nome}`, perto30Qps(medida.qps), `${medida.quadros} quadros em ${medida.duracao.toFixed(1)} s (${medida.qps.toFixed(1)} qps)`);
     await servico.camera.setCameraInjection(false);
   } finally {
     pararAFonte();
@@ -185,4 +205,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { gesto, ARRASTE_DA_FOTO_PARA_O_VIDEO };
+module.exports = { gesto, ARRASTE_DA_FOTO_PARA_O_VIDEO, corDoObturador, perto30Qps };

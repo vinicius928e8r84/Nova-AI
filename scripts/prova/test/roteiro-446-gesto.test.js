@@ -49,3 +49,32 @@ test('o arraste do roteiro 446 vai da esquerda para a direita, da FOTO para o V�
   assert.ok(xInicial < xFinal, `o dedo sai em x=${xInicial} e chega em x=${xFinal}`);
   assert.strictEqual(yInicial, yFinal);
 });
+
+test('o arraste do roteiro 446 anda metade dos 600 px que levaram a FOTO dois modos adiante', () => {
+  const { ARRASTE_DA_FOTO_PARA_O_VIDEO: [xInicial, , xFinal] } = require('../roteiros/446-aparelho.js');
+  assert.strictEqual(xFinal - xInicial, 300);
+});
+
+function telaComObturador([r, g, b]) {
+  const largura = 1242;
+  const altura = 2208;
+  const dados = Buffer.alloc(largura * altura * 4, 255);
+  const inicio = (1950 * largura + 621) * 4;
+  dados[inicio] = r;
+  dados[inicio + 1] = g;
+  dados[inicio + 2] = b;
+  return { largura, altura, canais: 4, dados };
+}
+
+test('o roteiro 446 só grava com o obturador vermelho do VÍDEO na tela', () => {
+  const { corDoObturador } = require('../roteiros/446-aparelho.js');
+  assert.deepStrictEqual(corDoObturador(telaComObturador([255, 59, 48])), { r: 255, g: 59, b: 48, deVideo: true });
+  assert.strictEqual(corDoObturador(telaComObturador([255, 255, 255])).deVideo, false);
+  assert.strictEqual(corDoObturador(telaComObturador([40, 40, 40])).deVideo, false);
+});
+
+test('a gravação do roteiro 446 só passa perto de 30 qps, e a câmera lenta de 120 ou 240 qps falha', () => {
+  const { perto30Qps } = require('../roteiros/446-aparelho.js');
+  for (const qps of [27, 29.97, 30, 33]) assert.strictEqual(perto30Qps(qps), true, `${qps} qps`);
+  for (const qps of [15, 26.9, 33.1, 60, 120, 240]) assert.strictEqual(perto30Qps(qps), false, `${qps} qps`);
+});
