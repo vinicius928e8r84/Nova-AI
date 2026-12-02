@@ -23,6 +23,8 @@ const TENTATIVAS_DO_DOWNLOAD = 240;
 const NIVEL_DE_ERRO = 3;
 const RELOGIO = /^\d{2}:\d{2}:\d{2}( [AP]M)?$/;
 const FIM_DO_DOWNLOAD = /status:\s*(complete|error)/i;
+const ERRO_DA_CHAVE_DA_VOZ = /Gemini API Key/;
+const TENTATIVAS_DA_VOZ = 60;
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
 for (const nome of PASTAS_DO_APP) {
@@ -118,15 +120,41 @@ async function baixarVideoCurto(janela) {
   diario.errosDoBaixador = errosDesde(errosAntes);
 }
 
-async function verAChaveDaVoz(janela) {
-  diario.chaveDoGemini = await janela.webContents.executeJavaScript("window.electronAPI.invoke('get-gemini-token').then((resposta) => JSON.stringify(resposta ?? null))");
+const CONTAR_O_MICROFONE = `(() => {
+  window.provaDaVoz = { pedidosDoMicrofone: 0 };
+  navigator.mediaDevices.getUserMedia = () => {
+    window.provaDaVoz.pedidosDoMicrofone += 1;
+    return Promise.reject(new DOMException('microfone negado pela prova', 'NotAllowedError'));
+  };
+  return true;
+})()`;
+
+async function esperarOErroDaChave(errosAntes) {
+  for (let vez = 0; vez < TENTATIVAS_DA_VOZ; vez++) {
+    const erro = errosDesde(errosAntes).find((texto) => ERRO_DA_CHAVE_DA_VOZ.test(texto));
+    if (erro) return erro;
+    await esperar(PAUSA_EM_MS);
+  }
+  return null;
+}
+
+async function conectarAVozSemChave(janela) {
+  diario.chaveDoGemini = await janela.webContents.executeJavaScript("window.electronAPI.invoke('get-gemini-token').then((resposta) => resposta ?? null)");
+  diario.contouOMicrofone = await janela.webContents.executeJavaScript(CONTAR_O_MICROFONE);
+  const errosAntes = diario.erros.length;
+  diario.clicouNaVoz = await janela.webContents.executeJavaScript(clicarNoTexto('Potência de IA'));
+  diario.erroDaChave = diario.clicouNaVoz ? await esperarOErroDaChave(errosAntes) : null;
+  await esperar(ESPERA_DA_TELA_EM_MS);
+  diario.textoDepoisDaVoz = await textoDaTela(janela);
+  diario.pedidosDoMicrofone = await janela.webContents.executeJavaScript('window.provaDaVoz.pedidosDoMicrofone');
+  diario.errosDaVoz = errosDesde(errosAntes);
 }
 
 const PARTES = {
   'tela-inicial': verTelaInicial,
   configuracoes: abrirConfiguracoes,
   baixador: baixarVideoCurto,
-  voz: verAChaveDaVoz,
+  voz: conectarAVozSemChave,
 };
 
 async function conduzir() {
