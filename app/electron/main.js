@@ -112,15 +112,6 @@ function subirAPonteDoIos() {
   }
 }
 
-function iniciarOInventario() {
-  try {
-    const { inventoryManager } = require('./services/inventory-manager');
-    inventoryManager.init();
-  } catch (err) {
-    console.error('[Inventory] Failed to initialize inventoryManager:', err);
-  }
-}
-
 function registrarCanalDeIdioma() {
   try { require('./services/idioma-ipc').register(app, ipcMain); } catch (e) { console.error('[idioma] IPC nao registrado:', e && e.message); }
 }
@@ -143,7 +134,6 @@ function aoFicarPronto() {
 
   subirOServidorRtmp();
   subirAPonteDoIos();
-  iniciarOInventario();
 
   registrarCanalDeIdioma();
   require('./main.atualizador').ligarAtualizador(janelaCriada);

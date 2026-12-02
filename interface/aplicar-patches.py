@@ -135,6 +135,18 @@ ETAPAS = (
         'isualHistory:fG,rightPanelMo',
         ']},Hl))})]})}),j==="tool',
     ), no_lugar(SEM_FUNCOES / 'agente_do_pc.py')),
+    Etapa('sem-estoque-e-perfil-de-loja', (), (
+        'deg); } }"})]})};function S',
+        '}},required:["prompt"]}},{name:"reset_nova"',
+        'taskComplete:!0}}default:re',
+        'ad/print tools.\n- **Screen Recording',
+        'NEGOCIAÇÃO"]})]}),b.jsx(',
+        ' 1 Min"})]})]}),b.jsx("but',
+        'SignalOpen:cl,isBrowserM',
+        'ardSettings:Fc})]}):b.jsxs',
+        'B]=Ol.useState(!1),[z,P]=Ol.u',
+        '){cl(!1);return}if(A){B(!1',
+    ), no_lugar(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
