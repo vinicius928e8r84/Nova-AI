@@ -144,9 +144,13 @@
         if (!this.vivo) return;
         const resposta = await bridge.invoke('camlive:frame', dados);
         if (this.vivo && respostaFalhou(resposta)) throw new Error(motivoDaFalha(resposta, AVISO_DO_ENVIO_USB));
-        if (this.vivo) this.aoPedirProporcao(resposta.proporcao || null);
-        if (this.vivo && resposta.camera) this.aoSaberACamera(resposta.camera);
+        if (this.vivo) this.repassarOPedidoDaPonte(resposta);
         this.frames++;
+      }
+
+      repassarOPedidoDaPonte(resposta) {
+        this.aoPedirProporcao(resposta.proporcao || null);
+        if (resposta.camera) this.aoSaberACamera(resposta.camera);
       }
 
       requestKey() {}

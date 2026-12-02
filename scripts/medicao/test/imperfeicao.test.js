@@ -42,7 +42,7 @@ const perto = (atual, esperado, tolerancia, rotulo) => assert.ok(Math.abs(atual 
 test('o deslocamento entre dois quadros sai com fração de pixel, nos dois eixos e nos dois sentidos', () => {
   const referencia = medicao.lumaDe(quadro({}));
   for (const [dx, dy] of [[0.4, -0.3], [-1.6, 2.25], [3, 0], [0, 0]]) {
-    const medido = medicao.deslocamento(referencia, medicao.lumaDe(quadro({ dx, dy })), LARGURA, ALTURA);
+    const medido = medicao.deslocamento({ referencia, movido: medicao.lumaDe(quadro({ dx, dy })), largura: LARGURA, altura: ALTURA });
     perto(medido.dx, dx, 0.1, `dx ${dx}`);
     perto(medido.dy, dy, 0.1, `dy ${dy}`);
   }
