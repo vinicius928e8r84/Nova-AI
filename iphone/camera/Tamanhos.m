@@ -57,6 +57,10 @@ NSString *consultaDaProporcao(TamanhoDeSaida proporcao) {
     return [NSString stringWithFormat:@"proporcao=%zux%zu", proporcao.largura, proporcao.altura];
 }
 
+NSString *consultaDaCamera(NSString *porta) {
+    return portaEhFrontal(porta) ? @"camera=frontal" : @"camera=traseira";
+}
+
 TamanhoDeSaida tamanhoDaGravacao(NSString *porta) {
     return kGravacao;
 }
