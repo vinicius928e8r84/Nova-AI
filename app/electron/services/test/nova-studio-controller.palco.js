@@ -164,7 +164,6 @@ async function encenar(cena, caminho = CAMINHO_DO_STUDIO) {
   try {
     delete require.cache[caminho];
     const NovaStudioController = require(caminho);
-    carregamentoAtual = null;
     const studio = new NovaStudioController({ janela: 'principal' }, appFalso(roteiro));
     await proximaVolta();
     await cena.passos(studio, roteiro, NovaStudioController);
