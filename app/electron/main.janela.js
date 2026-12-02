@@ -2,9 +2,6 @@ const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow, nativeImage, Tray, Menu } = require('electron');
 const toolPaths = require('./services/tool-paths');
-const YtDlpManager = require('./services/ytdlp-manager');
-const GlobalSpoofService = require('./services/global-spoof-service');
-const NovaStudioController = require('./services/nova-studio-controller');
 const { menuTemplate } = require('./services/nova-desktop-parity');
 const { getSecretKeyPath, ensureNovaDirectories } = require('./main.caminhos');
 const { estado } = require('./main.estado');
@@ -18,9 +15,9 @@ const ESPERA_PARA_RECARREGAR_A_PAGINA = 2000;
 const TAMANHO_DO_ICONE_DA_BANDEJA = { width: 18, height: 18 };
 
 const CONTROLADORES = [
-  { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', Classe: YtDlpManager, extras: () => [] },
-  { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', Classe: GlobalSpoofService, extras: () => [estado.farm] },
-  { chave: 'estudio', nomeNoApp: 'novaStudioController', Classe: NovaStudioController, extras: () => [] },
+  { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', classe: () => require('./services/ytdlp-manager'), extras: () => [] },
+  { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', classe: () => require('./services/global-spoof-service'), extras: () => [estado.farm] },
+  { chave: 'estudio', nomeNoApp: 'novaStudioController', classe: () => require('./services/nova-studio-controller'), extras: () => [] },
 ];
 
 const emDesenvolvimento = () => process.env.NODE_ENV === 'development';
@@ -166,11 +163,12 @@ async function buscarTokenDoGemini() {
   }
 }
 
-function garantirControlador({ chave, nomeNoApp, Classe, extras }) {
+function garantirControlador({ chave, nomeNoApp, classe, extras }) {
   if (estado[chave]) {
     estado[chave].mainWindow = estado.janela;
     return;
   }
+  const Classe = classe();
   estado[chave] = new Classe(estado.janela, app, ...extras());
   app[nomeNoApp] = estado[chave];
 }
@@ -213,8 +211,12 @@ function carregarAPagina() {
     .catch(aoFalharOServidorDeProducao);
 }
 
-function abrirAJanelaPrincipal() {
+function abrirAJanela() {
   estado.janela = new BrowserWindow(opcoesDaJanela());
+  return estado.janela;
+}
+
+function ligarAJanelaPrincipal() {
   if (process.platform === 'darwin') estado.janela.on('close', aoFecharNoMac);
   configurarMenus();
   estado.janela.show();
@@ -223,10 +225,10 @@ function abrirAJanelaPrincipal() {
   estado.janela.webContents.on('render-process-gone', aoPerderORenderizador);
 }
 
-function criarJanela() {
+function carregarAJanela() {
   ensureNovaDirectories();
   criarBandeja();
-  abrirAJanelaPrincipal();
+  ligarAJanelaPrincipal();
   app.getGeminiToken = buscarTokenDoGemini;
   garantirControladores();
   estado.janela.webContents.once('did-finish-load', aoTerminarDeCarregar);
@@ -234,4 +236,9 @@ function criarJanela() {
   return estado.janela;
 }
 
-module.exports = { criarJanela };
+function criarJanela() {
+  abrirAJanela();
+  return carregarAJanela();
+}
+
+module.exports = { abrirAJanela, carregarAJanela, criarJanela };
