@@ -26,6 +26,7 @@ function guardarReserva(casa, guardado) {
   fs.mkdirSync(reserva, { recursive: true });
   fs.copyFileSync(guardado.anterior, path.join(reserva, 'anterior.deb'));
   fs.copyFileSync(guardado.impressaoAntes, path.join(reserva, 'impressao-antes.txt'));
+  return reserva;
 }
 
 async function desenharGrade(entrada, saida, passo) {

@@ -60,6 +60,7 @@ test('com os toques de hoje (todos nulos), o cenário que precisa de toque dá N
   assert.equal(resultados[0].estado, 'nao-deu');
   assert.equal(resultados[0].app, 'camera');
   assert.match(resultados[0].detalhe, /falta calibrar o toque camera\.modoFoto, camera\.obturador/);
+  assert.deepEqual(resultados[0].toquesQueFaltam, ['camera.modoFoto', 'camera.obturador']);
   assert.deepEqual(ambiente.chamadas, []);
 });
 
@@ -138,6 +139,7 @@ test('o Safari que pede permissão da câmera e não tem o toque calibrado dá N
   const resultados = await rodar('safari-aberturas-rapidas', criarAmbiente({ pagina }), TOQUES_DO_REPOSITORIO);
   assert.deepEqual(estados(resultados), ['null:nao-deu']);
   assert.match(resultados[0].detalhe, /safari\.permitirCamera/);
+  assert.deepEqual(resultados[0].toquesQueFaltam, ['safari.permitirCamera']);
 });
 
 test('o Safari com a câmera caída nas aberturas rápidas fica "ainda não exigido: #432"', async () => {
