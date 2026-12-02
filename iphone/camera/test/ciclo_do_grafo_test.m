@@ -149,6 +149,25 @@ static void inicioFisicoSoPeloGrafo(void) {
     conferir(@"início físico: grafo redirecionado sem contexto conta", g_suppressedStarts == 1);
 }
 
+static void fisicoDevolvidoSegueOOriginal(void) {
+    preparar();
+    GrafoFalso *grafo = novoGrafo(@"app.falso");
+    NoFalso *no = novoNo(grafo);
+    novoContexto(grafo, no);
+    redirecionar(grafo);
+    g_fisicosDevolvidos = [NSMutableDictionary dictionaryWithObject:chaveDe(grafo) forKey:chaveDe(no)];
+    g_originalPhysicalStart = inicioFisicoOriginal;
+    g_originalPhysicalStop = paradaFisicaOriginal;
+    g_originalPhysicalPools = poolsOriginal;
+    g_originalPhysicalClock = relogioOriginal;
+    conferir(@"físico devolvido: o início chama o original", suppressedPhysicalStart(no, @selector(graph), NULL) && g_suppressedStarts == 0);
+    suppressedPhysicalStop(no, @selector(graph), NULL);
+    conferir(@"físico devolvido: os pools chamam o original", suppressedPhysicalPools(no, @selector(graph), nil) == 1);
+    conferir(@"físico devolvido: o relógio é o do original", [physicalClockOverride(no, @selector(graph)) isEqual:@"relogio-original"]);
+    conferir(@"físico devolvido: início, parada, pools e relógio passam ao original",
+        diarioIgual(@[@"inicio-fisico", @"parada-fisica", @"pools", @"relogio"]));
+}
+
 static void paradaFisica(void) {
     preparar();
     GrafoFalso *grafo = novoGrafo(@"app.falso");
@@ -242,6 +261,33 @@ static void commitComExcecao(void) {
     g_faulted = NO;
     conferir(@"commit: a exceção sem ponteiro de erro recusa", !commitDe(grafo, CommitExcecao, NULL));
     conferir(@"commit: sem ponteiro de erro guarda só a razão", [g_lastCommitError isEqual:@"NomeFalso: razao falsa"] && g_faulted);
+}
+
+static void commitComExcecaoEmGrafoTocado(void) {
+    preparar();
+    GrafoFalso *comFalha = novoGrafo(@"app.falso");
+    g_originalGraphCommit = commitOriginal;
+    id erro = nil;
+    marcarFalhaDoGrafo(novoGrafo(@"app.falso"));
+    NSException *relancada = nil;
+    @try { commitDe(comFalha, CommitExcecao, &erro); } @catch (NSException *excecao) { relancada = excecao; }
+    conferir(@"commit: falha de outro grafo não faz engolir a exceção de um grafo intocado", [relancada.name isEqual:@"NomeFalso"]);
+    conferir(@"commit: exceção relançada de grafo intocado não guarda erro", erro == nil && g_graphCommits == 0);
+    preparar();
+    g_originalGraphCommit = commitOriginal;
+    GrafoFalso *esquecido = novoGrafo(@"app.falso");
+    g_grafosEsquecidos = [NSMutableOrderedSet orderedSetWithObject:chaveDe(esquecido)];
+    conferir(@"commit: grafo esquecido recusa em vez de relançar", !commitDe(esquecido, CommitExcecao, NULL));
+    conferir(@"commit: grafo esquecido marca falha", g_faulted);
+}
+
+static void commitComExcecaoEmGrafoIntocadoRelanca(void) {
+    preparar();
+    g_originalGraphCommit = commitOriginal;
+    NSException *relancada = nil;
+    @try { commitDe(novoGrafo(@"app.falso"), CommitExcecao, NULL); } @catch (NSException *excecao) { relancada = excecao; }
+    conferir(@"commit: grafo intocado relança a exceção", [relancada.name isEqual:@"NomeFalso"]);
+    conferir(@"commit: grafo intocado não marca falha", !g_faulted && g_lastCommitError == nil);
 }
 
 static void commitComExcecaoCuradoPeloGrafoSolto(void) {
@@ -460,6 +506,7 @@ int main(int argc, const char *argv[]) {
         inicioFisico();
         inicioFisicoDaCamera();
         inicioFisicoSoPeloGrafo();
+        fisicoDevolvidoSegueOOriginal();
         paradaFisica();
         pools();
         semaforo();
@@ -467,6 +514,8 @@ int main(int argc, const char *argv[]) {
         commitDoGrafoMapeado();
         commitComErro();
         commitComExcecao();
+        commitComExcecaoEmGrafoTocado();
+        commitComExcecaoEmGrafoIntocadoRelanca();
         commitComExcecaoCuradoPeloGrafoSolto();
         commitForaDoMapa();
         inicioDoGrafoMapeado();
