@@ -11,6 +11,7 @@ const SETUP_SSH = path.join(SERVICOS, 'iphone-setup', 'setup-ssh.js');
 const IPROXY_DO_APP = path.join(SERVICOS, 'iproxy-do-app.js');
 const PRAZO_TOTAL_EM_MS = 150000;
 const PRAZO_DA_JANELA_EM_MS = 110000;
+const LINHA_DE_PROCESSO = /^(\d+)\|(\d+)\|([^|]+)\|(.*)$/;
 const LISTA_DE_PROCESSOS = 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)|$($_.ParentProcessId)|$($_.Name)|$($_.CommandLine)" }';
 
 const sairDeVerdade = app.exit.bind(app);
@@ -35,10 +36,9 @@ async function esperarAJanela() {
 
 function lerProcessos() {
   const saida = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', LISTA_DE_PROCESSOS], { encoding: 'utf8', windowsHide: true, timeout: 60000 });
-  return saida.split(/\r?\n/).filter(Boolean).map(linha => {
-    const [pid, pai, nome, ...comando] = linha.split('|');
-    return { pid: Number(pid), pai: Number(pai), nome: nome.toLowerCase(), comando: comando.join('|') };
-  });
+  return saida.split(/\r?\n/).map(linha => LINHA_DE_PROCESSO.exec(linha)).filter(Boolean).map(([, pid, pai, nome, comando]) => (
+    { pid: Number(pid), pai: Number(pai), nome: nome.toLowerCase(), comando }
+  ));
 }
 
 function iproxyDescendentes(raiz) {
@@ -63,10 +63,16 @@ async function conduzir() {
   return { pidDoNova: process.pid, tunel, guardados, iproxyGuardados: filhos.filter(processo => guardados.includes(processo.pid)) };
 }
 
+function encerrarOsIproxyDoApp() {
+  try { require(IPROXY_DO_APP).encerrarTodos(); }
+  catch (erro) { console.error('[prova 485] encerrar iproxy', erro.message); }
+}
+
 function terminar(codigo) {
   conduzindo = false;
-  if (codigo === 0) app.quit();
-  else sairDeVerdade(codigo);
+  if (codigo === 0) return app.quit();
+  encerrarOsIproxyDoApp();
+  sairDeVerdade(codigo);
 }
 
 setTimeout(() => terminar(4), PRAZO_TOTAL_EM_MS).unref();

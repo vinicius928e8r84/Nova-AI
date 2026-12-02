@@ -96,6 +96,12 @@ function lerOResultado(pasta) {
 
 const descrever = processos => processos.map(processo => `iproxy.exe:${processo.pid} ${processo.comando}`).join(' | ');
 
+function encerrarOsIproxyDaPasta(pasta) {
+  for (const [pid, comando] of iproxyVivos()) {
+    if (comando.toLowerCase().includes(pasta.toLowerCase())) executar('taskkill', ['/F', '/PID', String(pid)]);
+  }
+}
+
 function conferirOFechamento(resultado, alheio) {
   const depois = iproxyVivos();
   const guardados = resultado.iproxyGuardados;
@@ -112,7 +118,7 @@ async function provarComOAlheio(pasta, alheio) {
   const resultado = lerOResultado(pasta);
   if (resultado.erro) {
     console.log(fs.readFileSync(path.join(pasta, 'app.log'), 'utf8').slice(-3000));
-    return conferir('o Nova respondeu à prova', false, resultado.erro.slice(0, 300));
+    return conferir('o condutor do Nova respondeu à prova', false, `erro do condutor: ${resultado.erro.replace(/\s*\r?\n\s*/g, ' / ').slice(0, 600)}`);
   }
   if (!resultado.guardados.length) return naoDeu('o registro iproxy-do-app não guardou nenhum iproxy (a porta 2222 já estava aberta, talvez pela ponte do iPhone); o conserto não foi exercitado');
   conferirOFechamento(resultado, alheio);
@@ -132,6 +138,7 @@ async function provar() {
     await provarComOAlheio(pasta, alheio);
   } finally {
     executar('taskkill', ['/F', '/PID', String(alheio.pid)]);
+    encerrarOsIproxyDaPasta(pasta);
   }
 }
 
