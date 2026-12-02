@@ -68,11 +68,11 @@ function montarBibliotecas(caminhos) {
   const lib = nome => path.join(caminhos.homebrew, 'opt', nome);
   const ssl = lib('openssl@3/lib/libssl.3.dylib');
   const crypto = lib('openssl@3/lib/libcrypto.3.dylib');
-  const portaudio = lib('portaudio/lib/libportaudio.2.dylib');
-  escreverMachO(portaudio, 'portaudio', [portaudio, '/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio'], caminhos);
+  const png = lib('libpng/lib/libpng16.16.dylib');
+  escreverMachO(png, 'png', [png, '/usr/lib/libz.1.dylib'], caminhos);
   escreverMachO(ssl, 'ssl', [ssl, crypto, '/usr/lib/libSystem.B.dylib'], caminhos);
   escreverMachO(crypto, 'crypto', [crypto], caminhos);
-  return { ssl, crypto, portaudio };
+  return { ssl, crypto, png };
 }
 
 function montarFramework(caminhos, bibliotecas) {
@@ -87,14 +87,13 @@ function montarFramework(caminhos, bibliotecas) {
 
 function montarPacotesDoApp(caminhos) {
   const { pacotesDoApp } = caminhos;
-  escrever(path.join(pacotesDoApp, 'sounddevice.py'), 'import os as _os\nfrom ctypes.util import find_library as _find_library\n');
   escrever(path.join(pacotesDoApp, 'certifi', 'cacert.pem'), 'certificados\n');
   escrever(path.join(pacotesDoApp, 'pacote', '__pycache__', 'x.pyc'), 'ignorado\n');
 }
 
 function montarExtensoesNativas(caminhos, bibliotecas) {
   const { framework, pacotesDoApp } = caminhos;
-  const dependencias = [bibliotecas.portaudio, '@rpath/libx.dylib', '/usr/lib/libc++.1.dylib', bibliotecas.crypto];
+  const dependencias = [bibliotecas.png, '@rpath/libx.dylib', '/usr/lib/libc++.1.dylib', bibliotecas.crypto];
   escreverMachO(path.join(pacotesDoApp, 'pacote', 'nativo.so'), 'nativo', dependencias, caminhos);
   escreverMachO(path.join(framework, 'bin', 'python3.15'), 'executavel', ['@executable_path/../Python'], caminhos);
   escreverMachO(path.join(framework, 'lib', 'python3.15', 'lib-dynload', '_ssl.so'), 'ssl-ext', [bibliotecas.ssl, bibliotecas.crypto], caminhos);
@@ -166,7 +165,6 @@ function diarioDaExecucao(caminhos, cena, resposta) {
     arvore: fotografar(runtime, '', raiz),
     manifesto: ordenarManifesto(manifesto, cena),
     runPython: lerTexto(path.join(runtime, 'run-python'), raiz),
-    sounddevice: lerTexto(path.join(runtime, 'Python.framework', 'Versions', VERSAO, 'lib', `python${VERSAO}`, 'site-packages', 'sounddevice.py'), raiz),
     chamadas: linhasDasChamadas(caminhos, cena),
   };
 }

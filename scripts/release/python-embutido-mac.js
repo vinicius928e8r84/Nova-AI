@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
-const { MODULOS_DO_ASSISTENTE } = require('./python-embutido-windows');
+const { MODULOS_DO_PYTHON_EMBUTIDO } = require('./python-embutido-windows');
 
 const VERSAO_DO_PYTHON = '3.12.16';
 const LANCAMENTO_DO_PYTHON = '20261201';
@@ -59,7 +59,7 @@ async function montarPythonEmbutidoMac({ destino, requisitos, rodar = rodarComan
   const runPython = path.join(destino, 'run-python');
   fs.writeFileSync(runPython, RUN_PYTHON, { mode: 0o755 });
   await rodar(runPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location', '-r', requisitos]);
-  await rodar(runPython, ['-c', `import ${MODULOS_DO_ASSISTENTE.join(', ')}`]);
+  await rodar(runPython, ['-c', `import ${MODULOS_DO_PYTHON_EMBUTIDO.join(', ')}`]);
   return destino;
 }
 

@@ -16,7 +16,7 @@ const TEMPO_DA_INSTALACAO = 5 * 60 * 1000;
 const APP = path.join(RAIZ, 'app');
 const RECURSOS_DO_APP = path.join(APP, 'resources');
 const PYTHON_NO_APP = path.join(RECURSOS_DO_APP, 'python');
-const IMPORTAR_OS_MODULOS = 'import sys, speech_recognition, sounddevice, edge_tts; print(sys.version.split()[0])';
+const IMPORTAR_OS_MODULOS = 'import sys, edge_tts; print(sys.version.split()[0])';
 
 function argumentosDoBuild(saida) {
   return [
@@ -57,7 +57,7 @@ function conferirOPython(recursos) {
   const achado = doApp('python-runtime').python({ platform: 'win32', roots: [recursos] });
   if (achado !== embutido) return conferir(ITEM, false, `o app achou ${achado}, não o python/python.exe do pacote instalado`);
   const versao = execFileSync(embutido, ['-c', IMPORTAR_OS_MODULOS], { encoding: 'utf8', windowsHide: true, timeout: TEMPO_DA_INSTALACAO }).trim();
-  return conferir(ITEM, true, `python/python.exe do pacote instalado numa pasta temporária, Python ${versao}, importa speech_recognition, sounddevice e edge_tts`);
+  return conferir(ITEM, true, `python/python.exe do pacote instalado numa pasta temporária, Python ${versao}, importa o edge_tts`);
 }
 
 function desinstalar(destino) {

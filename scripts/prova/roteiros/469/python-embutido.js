@@ -17,7 +17,7 @@ async function provar() {
     const rodar = (comando, args) => rodarRegistrando({ comando, args, tempo: TEMPO_DE_CADA_COMANDO });
     await montarPythonEmbutido({ destino, requisitos: REQUISITOS, rodar });
     const python = path.join(destino, 'python.exe');
-    const versao = execFileSync(python, ['-c', 'import sys, speech_recognition, sounddevice, edge_tts; print(sys.version.split()[0])'], { encoding: 'utf8', windowsHide: true }).trim();
+    const versao = execFileSync(python, ['-c', 'import sys, edge_tts; print(sys.version.split()[0])'], { encoding: 'utf8', windowsHide: true }).trim();
     console.log(`OK | Python embutido monta e importa os três módulos | ${versao}`);
   } finally {
     fs.rmSync(pasta, { recursive: true, force: true });

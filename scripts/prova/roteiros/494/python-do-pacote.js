@@ -11,13 +11,13 @@ const APP = path.join(RAIZ, 'app');
 const RECURSOS_DO_APP = path.join(APP, 'resources');
 const RUNTIME = 'python-runtime-portable';
 const RUNTIME_NO_APP = path.join(RECURSOS_DO_APP, RUNTIME);
-const ITEM = 'Python embutido no pacote do Mac gerado do head é o que o app usa e importa os módulos do assistente';
+const ITEM = 'Python embutido no pacote do Mac gerado do head é o que o app usa e importa o edge_tts';
 const NOME_DO_PACOTE = 'NovaAIProvaLote';
 const APP_ID_DO_PACOTE = 'local.nova.ai.prova-lote';
 const TEMPO_DO_BUILD = 20 * 60 * 1000;
 const TEMPO_DO_PYTHON = 2 * 60 * 1000;
 const AMBIENTE_SEM_ASSINAR = { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: 'false' };
-const IMPORTAR_OS_MODULOS = 'import sys, speech_recognition, sounddevice, edge_tts; print(sys.version.split()[0])';
+const IMPORTAR_OS_MODULOS = 'import sys, edge_tts; print(sys.version.split()[0])';
 
 function argumentosDoBuild(saida) {
   return [
@@ -49,7 +49,7 @@ function conferirOPython(recursos) {
   }
   try {
     const versao = execFileSync(embutido, ['-c', IMPORTAR_OS_MODULOS], { encoding: 'utf8', timeout: TEMPO_DO_PYTHON, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-    linha('PASSOU', `Python ${versao} (${embutido}, embutido no pacote) importa speech_recognition, sounddevice e edge_tts`);
+    linha('PASSOU', `Python ${versao} (${embutido}, embutido no pacote) importa o edge_tts`);
     return 0;
   } catch (erro) {
     linha('FALHOU', `o Python embutido no pacote (${embutido}) não importa os módulos: ${erro.stderr || erro.message}`);
