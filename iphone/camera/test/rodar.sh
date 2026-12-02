@@ -17,6 +17,7 @@ else
     OUTRAS="$P/Runtime.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Soquete.m"
 fi
 
-clang -g -O0 -fsanitize=address -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
-"$T/ciclo_do_grafo_test" > "$T/saida.txt" 2>&1; echo "codigo=$?"; grep -v "^ok " "$T/saida.txt" | head -70
+clang -g -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
+for n in 1 2 3; do "$T/ciclo_do_grafo_test" > "$T/saida.txt" 2>&1; echo "tentativa $n codigo=$?"; done
+lldb -b -o run -o "bt all" -o "register read" -o quit -- "$T/ciclo_do_grafo_test" 2>&1 | grep -v "^ok " | head -120
 exit 0
