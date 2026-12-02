@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 
 const RAIZ = process.env.NOVA_LOTE_RAIZ || process.cwd();
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
@@ -17,11 +17,42 @@ const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
 const CAMPOS_DESTA_PR = ['ExposureTime', 'FNumber', 'ISO', 'BrightnessValue', 'FocalLength', 'FocalLengthIn35mmFormat', 'LensModel'];
 const CAMPOS_DE_FORA = ['ApertureValue', 'ShutterSpeedValue', 'ExposureProgram', 'ExposureMode', 'LensInfo', 'SubjectArea', 'WhiteBalance'];
 const LENTE_DA_PESQUISA = 'iPhone 8 Plus back dual camera 3.99mm f/1.8';
+const LIMITE_DO_GESTO_MS = 30000;
 const conferencias = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
-const gesto = (...argumentos) => execFileSync('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore' });
+function encerrarOGrupo(filho) {
+  try {
+    process.kill(-filho.pid, 'SIGKILL');
+  } catch {
+    filho.kill('SIGKILL');
+  }
+}
+
+function gesto(...argumentos) {
+  const nome = `iphone.sh ${argumentos.join(' ')}`;
+  return new Promise((resolve, reject) => {
+    const filho = spawn('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore', detached: true });
+    const estouro = setTimeout(() => {
+      encerrarOGrupo(filho);
+      reject(new Error(`${nome} passou de ${LIMITE_DO_GESTO_MS / 1000} s e foi encerrado`));
+    }, LIMITE_DO_GESTO_MS);
+    filho.on('error', erro => { clearTimeout(estouro); reject(erro); });
+    filho.on('exit', (codigo, sinal) => {
+      clearTimeout(estouro);
+      if (codigo === 0) resolve();
+      else reject(new Error(`${nome} saiu com ${codigo === null ? sinal : codigo}`));
+    });
+  });
+}
+
+async function acordarATela() {
+  await gesto('abrir', 'com.apple.springboard');
+  await esperar(1000);
+  await gesto('abrir', 'com.apple.springboard');
+  await esperar(1000);
+}
 
 function conferir(nome, passou, detalhe) {
   conferencias.push(passou);
@@ -75,10 +106,11 @@ const ULTIMA = 'ls -t /var/mobile/Media/DCIM/*/*.HEIC /var/mobile/Media/DCIM/*/*
 async function tirarAFoto(camera, pasta, nome) {
   const remoto = ssh();
   const antes = remoto(ULTIMA).toString().trim();
-  gesto('abrir', 'com.apple.camera');
+  await acordarATela();
+  await gesto('abrir', 'com.apple.camera');
   await esperar(4000);
   const emitidasAntes = await fotosDaPonte(camera);
-  gesto('tap', 621, 1950);
+  await gesto('tap', 621, 1950);
   await esperar(5000);
   const emitidas = await fotosDaPonte(camera) - emitidasAntes;
   const depois = remoto(ULTIMA).toString().trim();
@@ -143,11 +175,12 @@ function conferirALigada(foto) {
 async function provarNoMac() {
   const pasta = prepararOAmbiente();
   const servico = montarOServico();
+  let pararAFonte = () => {};
   try {
     const [aparelho = {}] = await servico.celular.getIosDevices();
     const partida = await servico.camLive.start({ target: 'iphone', sampleRate: 48000, fps: 30, deviceId: aparelho.id });
     conferir('camlive start pelo USB', partida.ok === true, partida.error || `${partida.sampleRate} Hz`);
-    const pararAFonte = alimentarAFonte(servico.camLive);
+    pararAFonte = alimentarAFonte(servico.camLive);
     await esperar(3000);
     await servico.camera.setCameraInjection(false);
     conferirADesligada(await tirarAFoto(servico.camera, pasta, 'desligada'));
@@ -155,8 +188,8 @@ async function provarNoMac() {
     conferir('injeção ligada pelo app', ligada.success === true, ligada.message || ligada.error);
     conferirALigada(await tirarAFoto(servico.camera, pasta, 'ligada'));
     await servico.camera.setCameraInjection(false);
-    pararAFonte();
   } finally {
+    pararAFonte();
     await servico.camLive.stop();
     await servico.camera.stop();
     fs.rmSync(pasta, { recursive: true, force: true });
