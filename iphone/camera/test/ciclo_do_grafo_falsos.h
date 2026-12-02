@@ -78,8 +78,19 @@ static NoFalso *novoNo(id grafo) {
     return no;
 }
 
+static NSMutableArray<OBSBridgeContext *> *contextosCriados;
+
+static void aquietarProdutores(void) {
+    for (OBSBridgeContext *contexto in contextosCriados) {
+        if (contexto.timer) dispatch_source_cancel(contexto.timer);
+        if (contexto.worker) dispatch_sync(contexto.worker, ^{});
+    }
+    contextosCriados = [NSMutableArray new];
+}
+
 static OBSBridgeContext *novoContexto(id grafo, id no) {
     OBSBridgeContext *contexto = [OBSBridgeContext new];
+    [contextosCriados addObject:contexto];
     contexto.graph = grafo;
     contexto.videoConnected = YES;
     g_contexts[chaveDe(no)] = contexto;
@@ -95,6 +106,7 @@ static BOOL redirecionado(id grafo) {
 }
 
 static void preparar(void) {
+    aquietarProdutores();
     g_lock = [NSRecursiveLock new];
     g_contexts = [NSMutableDictionary new];
     g_redirectedGraphs = [NSMutableSet new];

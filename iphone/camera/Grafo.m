@@ -188,8 +188,9 @@ static BOOL connectRecordingChain(const ConnectCall *call, id replacement, id fu
 static BOOL connectRecordingFunnel(const ConnectCall *call) {
     OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
     if (!recordContext || recordContext.recordSource) return NO;
+    TamanhoDeSaida gravacao = tamanhoDaGravacao(recordContext.portaDaCamera);
     recordContext.recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
-        videoAttributes(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
+        videoAttributes(gravacao.largura, gravacao.altura, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
     if (!recordContext.recordSource) return NO;
     id replacement = outputForPort(recordContext.recordSource, @"OBSBridgeRecord");
     id funnel = createRecordFunnel(call->graph);
@@ -216,31 +217,46 @@ static void noteRedirectedGraph(id graph) {
     [g_lock unlock];
 }
 
-static BOOL withinRange(int32_t value, int32_t low, int32_t high) {
-    return value >= low && value <= high;
-}
-
-static CMVideoDimensions liveVideoDimensions(id output) {
-    CMVideoDimensions fallback = {1584, 1188};
+static CMVideoDimensions dimensoesDaSaida(id output) {
+    CMVideoDimensions nenhuma = {0, 0};
     id format = getObject(output, "liveFormat") ?: getObject(output, "format");
     if (!format || CMFormatDescriptionGetMediaType((__bridge CMFormatDescriptionRef)format) != kCMMediaType_Video)
-        return fallback;
-    CMVideoDimensions dims = CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
-    BOOL inRange = withinRange(dims.width, 320, 4096) && withinRange(dims.height, 240, 4096);
-    return inRange ? dims : fallback;
+        return nenhuma;
+    return CMVideoFormatDescriptionGetDimensions((__bridge CMVideoFormatDescriptionRef)format);
+}
+
+static id saidaDaPorta(id no, NSString *porta) {
+    if (!hasABI(object_getClass(no), "outputForPortType:", "@24@0:8@16")) return nil;
+    @try { return ((id (*)(id, SEL, id))objc_msgSend)(no, sel_registerName("outputForPortType:"), porta); }
+    @catch (NSException *exception) { return nil; }
+}
+
+static BOOL saidaEhDaFrontal(id physical, id output) {
+    id saidaFrontal = saidaDaPorta(physical, @"PortTypeFront");
+    if (saidaFrontal && saidaFrontal == output) return YES;
+    return portaEhFrontal(getObject(getObject(physical, "captureStream"), "portType"));
+}
+
+static void guardarCameraDoContexto(OBSBridgeContext *ctx, id physical, id output) {
+    if (ctx.portaDaCamera) return;
+    ctx.portaDaCamera = portaDaCameraOuTraseira(saidaEhDaFrontal(physical, output) ? @"PortTypeFront" : nil);
 }
 
 static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
     if (!ctx.videoSource) {
-        CMVideoDimensions dims = liveVideoDimensions(call->output);
-        ctx.videoWidth = dims.width; ctx.videoHeight = dims.height;
-        ctx.videoSource = createVideoSource(call->graph, @"OBSBridgeVideo", dims.width, dims.height);
+        CMVideoDimensions dims = dimensoesDaSaida(call->output);
+        TamanhoDeSaida previa = tamanhoDaPrevia(ctx.portaDaCamera, dims.width, dims.height);
+        ctx.videoWidth = previa.largura; ctx.videoHeight = previa.altura;
+        ctx.videoSource = createVideoSource(call->graph, @"OBSBridgeVideo", previa.largura, previa.altura);
     }
     return outputForPort(ctx.videoSource, @"OBSBridgeVideo");
 }
 
-static id stillReplacementOutput(OBSBridgeContext *ctx, id graph) {
-    if (!ctx.stillSource) ctx.stillSource = createVideoSource(graph, @"OBSBridgeStill", 4032, 3024);
+static id stillReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
+    if (!ctx.stillSource) {
+        TamanhoDeSaida foto = tamanhoDaFoto(ctx.portaDaCamera);
+        ctx.stillSource = createVideoSource(call->graph, @"OBSBridgeStill", foto.largura, foto.altura);
+    }
     return outputForPort(ctx.stillSource, @"OBSBridgeStill");
 }
 
@@ -251,7 +267,7 @@ static id metadataReplacementOutput(OBSBridgeContext *ctx, id graph) {
 
 static id replacementOutputForRole(OBSBridgeContext *ctx, NSString *role, const ConnectCall *call) {
     if ([role isEqual:@"video"]) return videoReplacementOutput(ctx, call);
-    if ([role isEqual:@"still"]) return stillReplacementOutput(ctx, call->graph);
+    if ([role isEqual:@"still"]) return stillReplacementOutput(ctx, call);
     return metadataReplacementOutput(ctx, call->graph);
 }
 
@@ -282,6 +298,7 @@ static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     [g_lock unlock];
     if (!ctx) return NO;
     @try {
+        guardarCameraDoContexto(ctx, physical, call->output);
         return connectThroughReplacement(call, ctx, role);
     } @catch (NSException *exception) {
         return refuseWithFault(call->graph);
