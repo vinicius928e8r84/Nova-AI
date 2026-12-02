@@ -16,10 +16,6 @@ let contexto = null;
 const camera = () => contexto.cameraVirtual();
 const falhaDoServico = (erro) => ({ success: false, error: erro.message });
 
-function caminhoDoWebviewBridge(evento) {
-  evento.returnValue = path.join(__dirname, 'webview-bridge.js');
-}
-
 function caminhoDoPreloadFurtivo(evento) {
   evento.returnValue = path.join(__dirname, 'google-stealth-preload.js');
 }
@@ -238,7 +234,6 @@ async function listarTelas() {
 function registrarMidia(contextoDoMain) {
   contexto = contextoDoMain;
 
-  ipcMain.on('get-webview-bridge-path', caminhoDoWebviewBridge);
   ipcMain.on('get-stealth-preload-path', caminhoDoPreloadFurtivo);
   ipcMain.handle('rtmp:start-broadcast', iniciarTransmissaoRtmp);
   ipcMain.handle('rtmp:stop-broadcast', pararTransmissaoRtmp);

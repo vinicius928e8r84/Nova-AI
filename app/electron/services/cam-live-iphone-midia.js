@@ -6,6 +6,9 @@ const { ehBytes, quadroJpeg } = require('./cam-live-iphone-quadro');
 const MEDIA_TOKEN = /^[0-9a-f]{32}$/;
 const UNAVAILABLE = 'Indisponível';
 const MAIOR_SEQUENCIA = 0xffffffffffffffffn;
+const MAIOR_FILA_DE_AUDIO = 12;
+const MAIOR_LOTE_DE_AUDIO = 8;
+const IDADE_MAXIMA_DO_PACOTE = 200;
 
 function responder(res, status, data, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(data) });
@@ -13,7 +16,7 @@ function responder(res, status, data, type = 'text/plain; charset=utf-8') {
 }
 
 function atenderQuadro(media, res) {
-  const frame = media.freshFrame() ? media.latestFrame : media.idleFrame;
+  const frame = media.quadroParaEntregar();
   return frame ? responder(res, 200, frame, 'image/jpeg') : responder(res, 503, UNAVAILABLE);
 }
 
@@ -65,7 +68,7 @@ class UsbMedia {
   constructor({ now = Date.now, idleFrame = null, token = crypto.randomBytes(16).toString('hex') } = {}) {
     if (!MEDIA_TOKEN.test(String(token))) throw new Error('Token de mídia inválido.');
     this.token = String(token);
-    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null;
+    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false;
   }
   get framePath() { return `/s/${this.token}/frame.jpg`; }
   get audioPath() { return `/s/${this.token}/audio`; }
@@ -78,15 +81,21 @@ class UsbMedia {
     if (!ehBytes(data)) return pacoteInvalido();
     const b = Buffer.from(data);
     if (b.length < 1 || b.length > 8192) return pacoteInvalido();
-    this.sequence++; this.audio.push({ sequence: this.sequence, data: Buffer.from(b) });
-    if (this.audio.length > 96) this.audio.splice(0, this.audio.length - 96);
-    this.audioAt = this.now(); return { ok: true };
+    this.audioAt = this.now(); this.sequence++; this.audio.push({ sequence: this.sequence, data: Buffer.from(b), at: this.audioAt });
+    if (this.audio.length > MAIOR_FILA_DE_AUDIO) this.audio.splice(0, this.audio.length - MAIOR_FILA_DE_AUDIO);
+    return { ok: true };
+  }
+  segurarUltimoQuadro(segurar) { this.seguraOUltimo = !!segurar; }
+  quadroParaEntregar() {
+    if (this.freshFrame()) return this.latestFrame;
+    if (this.seguraOUltimo && this.latestFrame) return this.latestFrame;
+    return this.idleFrame;
   }
   freshFrame(maxAge = 1000) { return !!this.latestFrame && this.now() - this.frameAt <= maxAge; }
   freshAudio(maxAge = 1000) { return this.audio.length > 0 && this.now() - this.audioAt <= maxAge; }
   batch(after) {
     if (!this.freshAudio()) return null;
-    const records = this.audio.filter((p) => p.sequence > after).slice(-32);
+    const records = this.audio.filter((p) => p.sequence > after && this.now() - p.at <= IDADE_MAXIMA_DO_PACOTE).slice(-MAIOR_LOTE_DE_AUDIO);
     return Buffer.concat([Buffer.from('OBA1'), ...records.map(registroDeAudio)]);
   }
   async listen() {

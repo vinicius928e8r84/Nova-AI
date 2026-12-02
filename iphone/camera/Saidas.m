@@ -7,6 +7,7 @@ void (*g_originalQueueSinkRender)(id, SEL, CMSampleBufferRef, id);
 unsigned long g_remoteQueueRenders;
 unsigned long g_remoteQueuePortRemaps;
 unsigned long g_remoteQueueRenderFailures;
+unsigned long g_forgottenGraphRenders;
 
 static void contarAmostraDoCompressor(CMSampleBufferRef sample) {
     if (sample && CMSampleBufferGetImageBuffer(sample))
@@ -66,12 +67,18 @@ static NSString *portaDoBridge(NSDictionary *metadata) {
     return [port isKindOfClass:[NSString class]] && [port hasPrefix:@"OBSBridge"] ? port : nil;
 }
 
-static BOOL grafoRedirecionadoDaFila(id graph, NSString **portType) {
+typedef struct {
+    BOOL redirecionado;
+    BOOL esquecido;
+} SituacaoDoGrafoDaFila;
+
+static SituacaoDoGrafoDaFila situacaoDoGrafoDaFila(id graph, NSString **portType) {
     [g_lock lock];
-    BOOL redirected = grafoEstaRedirecionado(graph);
-    if (redirected && leaseValid()) *portType = g_remoteQueuePortType;
+    SituacaoDoGrafoDaFila situacao = {grafoEstaRedirecionado(graph), grafoJaEsquecido(graph)};
+    if (situacao.redirecionado && leaseValid()) *portType = g_remoteQueuePortType;
+    if (situacao.esquecido) g_forgottenGraphRenders++;
     [g_lock unlock];
-    return redirected;
+    return situacao;
 }
 
 static BOOL portaPrecisaTrocar(NSString *port, NSString *portType) {
@@ -89,11 +96,10 @@ static void trocarPortaDaAmostra(CMSampleBufferRef sample, NSDictionary *metadat
 static BOOL prepararAmostraDaFila(id node, CMSampleBufferRef sample) {
     NSDictionary *metadata = metadadosDaImagem(sample);
     NSString *port = portaDoBridge(metadata);
-    if (!port) return NO;
     NSString *portType = nil;
-    BOOL redirected = grafoRedirecionadoDaFila(getObject(node, "graph"), &portType);
-    if (portaPrecisaTrocar(port, portType)) trocarPortaDaAmostra(sample, metadata, portType);
-    return redirected;
+    SituacaoDoGrafoDaFila situacao = situacaoDoGrafoDaFila(getObject(node, "graph"), &portType);
+    if (port && portaPrecisaTrocar(port, portType)) trocarPortaDaAmostra(sample, metadata, portType);
+    return (port && situacao.redirecionado) || situacao.esquecido;
 }
 
 static void registrarFalhaDaFila(NSException *exception) {

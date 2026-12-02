@@ -2,16 +2,13 @@ const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow, nativeImage, Tray, Menu } = require('electron');
 const toolPaths = require('./services/tool-paths');
-const WhatsAppManager = require('./services/whatsapp-manager');
-const TelegramManager = require('./services/telegram-manager');
 const YtDlpManager = require('./services/ytdlp-manager');
 const AgentSwarmController = require('./services/agent-swarm-controller');
-const NovaHumanController = require('./services/nova-human-controller');
 const AntigravityController = require('./services/antigravity-controller');
 const GlobalSpoofService = require('./services/global-spoof-service');
 const NovaStudioController = require('./services/nova-studio-controller');
 const { menuTemplate } = require('./services/nova-desktop-parity');
-const { getSecretKeyPath, getWhatsAppSettingsPath, ensureNovaDirectories } = require('./main.caminhos');
+const { getSecretKeyPath, ensureNovaDirectories } = require('./main.caminhos');
 const { estado } = require('./main.estado');
 const { iniciarServidorDeProducao } = require('./main.servidor');
 
@@ -20,15 +17,12 @@ const novaIconFile = toolPaths.iconFile();
 const ENDERECO_DO_VITE = 'http://localhost:5173';
 const ESPERA_PARA_DESLIGAR_O_PRIMEIRO_PLANO = 2000;
 const ESPERA_PARA_RECARREGAR_A_PAGINA = 2000;
-const ESPERA_DA_CONEXAO_DO_WHATSAPP = 5000;
-const ESPERA_DA_CONEXAO_DO_TELEGRAM = 6000;
 const TAMANHO_DO_ICONE_DA_BANDEJA = { width: 18, height: 18 };
 
 const CONTROLADORES = [
   { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', Classe: YtDlpManager, extras: () => [] },
   { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', Classe: GlobalSpoofService, extras: () => [estado.farm] },
   { chave: 'enxame', nomeNoApp: 'agentSwarmController', Classe: AgentSwarmController, extras: () => [] },
-  { chave: 'humano', nomeNoApp: 'novaHumanController', Classe: NovaHumanController, extras: () => [] },
   { chave: 'antigravity', nomeNoApp: 'antigravityController', Classe: AntigravityController, extras: () => [] },
   { chave: 'estudio', nomeNoApp: 'novaStudioController', Classe: NovaStudioController, extras: () => [] },
 ];
@@ -204,37 +198,6 @@ function garantirControladores() {
   estado.farm.mainWindow = estado.janela;
 }
 
-function garantirGerente(chave, Classe) {
-  if (estado[chave]) estado[chave].updateMainWindow(estado.janela);
-  else estado[chave] = new Classe(estado.janela, app);
-}
-
-async function conectarOWhatsAppSozinho() {
-  if (estado.desligando()) return;
-  try {
-    const arquivo = getWhatsAppSettingsPath();
-    if (!fs.existsSync(arquivo)) return;
-    const ajustes = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
-    if (!ajustes.autoConnect) return;
-    console.info('[WhatsApp] Auto-connecting service...');
-    garantirGerente('whatsapp', WhatsAppManager);
-    await estado.whatsapp.initialize();
-  } catch (e) {
-    console.error('[WhatsApp] Auto-connect failed:', e);
-  }
-}
-
-async function conectarOTelegramSozinho() {
-  if (estado.desligando()) return;
-  try {
-    console.info('[Telegram] Auto-connecting service...');
-    garantirGerente('telegram', TelegramManager);
-    await estado.telegram.autoConnect();
-  } catch (e) {
-    console.error('[Telegram] Auto-connect failed:', e);
-  }
-}
-
 function aoFalharOServidorDeProducao(err) {
   console.error('Failed to start production server:', err);
   estado.janela.loadFile(path.join(__dirname, '../dist/index.html'));
@@ -271,8 +234,6 @@ function criarJanela() {
   app.getGeminiToken = buscarTokenDoGemini;
   garantirControladores();
   estado.janela.webContents.once('did-finish-load', aoTerminarDeCarregar);
-  setTimeout(conectarOWhatsAppSozinho, ESPERA_DA_CONEXAO_DO_WHATSAPP);
-  setTimeout(conectarOTelegramSozinho, ESPERA_DA_CONEXAO_DO_TELEGRAM);
   carregarAPagina();
   return estado.janela;
 }

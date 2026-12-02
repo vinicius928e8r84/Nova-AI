@@ -138,7 +138,7 @@ const cenas = {
   async 'pedido de video: busca, progresso e fim'(palco) {
     palco.resultados['musica boa'] = VIDEO;
     palco.criarArquivo('recursos', 'bin', FFMPEG);
-    await palco.manager.smartDownload('musica boa', '720p', 'video', 'chat-1');
+    await palco.manager.smartDownload('musica boa', '720p', 'video');
     palco.anotar(`detalhes ${JSON.stringify(palco.manager.activeDetails)}`);
     const processo = palco.processo();
     for (const chunk of ['[download]   5.0% of 3MiB at 1.5MiB/s ETA 00:02', '[download]  12.0% of 3MiB', '[download]  35.5% of 3MiB at 9KiB/s ETA 1:00:00', '[DOWNLOAD]  60.0%', '[download] 100% of 3MiB in 00:02']) {
@@ -155,7 +155,7 @@ const cenas = {
 
   async 'pedido de playlist grande: marcos de 25, 50 e 75'(palco) {
     palco.resultados['lista boa full playlist'] = PLAYLIST_GRANDE;
-    await palco.manager.smartDownload('lista boa', 'mp3', 'playlist', 'chat-2');
+    await palco.manager.smartDownload('lista boa', 'mp3', 'playlist');
     const processo = palco.processo();
     for (const porcento of ['9.0', '26.0', '37.0', '52.0', '60.0', '77.0', '80.0', '99.9']) {
       processo.escrever(`[download]  ${porcento}% of 2MiB at 3MiB/s ETA 00:01`);
@@ -173,7 +173,7 @@ const cenas = {
 
   async 'pedido de playlist sem contagem'(palco) {
     palco.resultados['outra full playlist'] = PLAYLIST_SEM_CONTAGEM;
-    await palco.manager.smartDownload('outra', '360p', 'playlist', 'chat-3');
+    await palco.manager.smartDownload('outra', '360p', 'playlist');
     palco.processo().escrever('[download]  25.0% of 2MiB');
     palco.processo().escrever('[download]  50.0% of 2MiB');
     palco.processo().fechar(0);
@@ -188,7 +188,7 @@ const cenas = {
   async 'pedido de playlist: o limite de 50 vídeos'(palco) {
     for (const total of [49, 50, 51]) {
       palco.resultados['lista de ' + total + ' full playlist'] = { playlists: [{ url: 'https://yt/pl' + total, title: 'Lista ' + total, videoCount: total }] };
-      await palco.manager.smartDownload('lista de ' + total, 'mp3', 'playlist', 'chat-limite');
+      await palco.manager.smartDownload('lista de ' + total, 'mp3', 'playlist');
       palco.processo().fechar(0);
       palco.rodarTimers();
     }
@@ -196,7 +196,7 @@ const cenas = {
 
   async 'pedido de vídeo: porcentagens entre os passos não viram marco da playlist'(palco) {
     palco.resultados['musica curta'] = VIDEO;
-    await palco.manager.smartDownload('musica curta', 'mp3', 'video', 'chat-6');
+    await palco.manager.smartDownload('musica curta', 'mp3', 'video');
     const processo = palco.processo();
     for (const porcento of ['21.0', '26.0', '27.0']) processo.escrever(`[download]  ${porcento}% of 2MiB at 3MiB/s ETA 00:01`);
     processo.fechar(0);
@@ -208,17 +208,17 @@ const cenas = {
     palco.resultados.nada = { videos: [] };
     palco.resultados.quebra = new Error('rede caiu');
     palco.resultados['sem playlists full playlist'] = { videos: VIDEO.videos };
-    await palco.manager.smartDownload('nada', 'mp3', 'playlist', 'chat-4');
-    await palco.manager.smartDownload('nada', 'mp3', 'video', 'chat-4');
-    await palco.manager.smartDownload('quebra', 'mp3', 'video', 'chat-4');
-    await palco.manager.smartDownload('sem playlists', 'mp3', 'playlist', 'chat-4');
-    await palco.manager.smartDownload('indefinido', 'mp3', 'video', 'chat-4');
+    await palco.manager.smartDownload('nada', 'mp3', 'playlist');
+    await palco.manager.smartDownload('nada', 'mp3', 'video');
+    await palco.manager.smartDownload('quebra', 'mp3', 'video');
+    await palco.manager.smartDownload('sem playlists', 'mp3', 'playlist');
+    await palco.manager.smartDownload('indefinido', 'mp3', 'video');
     palco.anotar(`detalhes ${palco.manager.activeDetails} processos ${palco.processos.length}`);
   },
 
   async 'pedido: erro ao iniciar o yt-dlp'(palco) {
     palco.resultados.falha = VIDEO;
-    await palco.manager.smartDownload('falha', '1080p', 'video', 'chat-5');
+    await palco.manager.smartDownload('falha', '1080p', 'video');
     palco.processo().falhar('spawn EACCES');
     palco.anotar(`detalhes ${palco.manager.activeDetails} ativo ${palco.manager.activeProcess}`);
   },
@@ -227,18 +227,18 @@ const cenas = {
     palco.resultados.nova = VIDEO;
     palco.anotar(`sem espera ${await palco.manager.handleConfirmation('haan')}`);
     await baixarManual(palco, 'https://yt/em-curso', 'mp3');
-    await palco.manager.smartDownload('nova', 'mp3', 'video', 'chat-6');
-    await palco.manager.smartDownload('nova', '720p', 'playlist', 'chat-7');
+    await palco.manager.smartDownload('nova', 'mp3', 'video');
+    await palco.manager.smartDownload('nova', '720p', 'playlist');
     palco.anotar(`pendente ${JSON.stringify(palco.manager.pendingDownloadArgs)} ${palco.manager.awaitingConfirmation}`);
     palco.anotar(`talvez ${await palco.manager.handleConfirmation('talvez')}`);
     palco.anotar(`vazio ${await palco.manager.handleConfirmation(null)}`);
     palco.anotar(`nahi ${await palco.manager.handleConfirmation('  NAHI ')}`);
     palco.anotar(`depois ${palco.manager.pendingDownloadArgs} ${palco.manager.awaitingConfirmation}`);
-    await palco.manager.smartDownload('nova', '360p', 'video', 'chat-8');
+    await palco.manager.smartDownload('nova', '360p', 'video');
     palco.anotar(`no ${await palco.manager.handleConfirmation('No')}`);
-    await palco.manager.smartDownload('nova', '360p', 'video', 'chat-9');
+    await palco.manager.smartDownload('nova', '360p', 'video');
     palco.anotar(`haan ${await palco.manager.handleConfirmation(' Haan')}`);
-    await palco.manager.smartDownload('nova', 'mp3', 'video', 'chat-10');
+    await palco.manager.smartDownload('nova', 'mp3', 'video');
     palco.killFalha = true;
     palco.anotar(`yes ${await palco.manager.handleConfirmation('YES')}`);
   },
@@ -246,24 +246,13 @@ const cenas = {
   async 'confirmação sem processo ativo'(palco) {
     palco.resultados.livre = VIDEO;
     palco.manager.awaitingConfirmation = true;
-    palco.manager.pendingDownloadArgs = { searchQuery: 'livre', format: 'mp3', type: 'video', targetChatId: 'chat-11' };
+    palco.manager.pendingDownloadArgs = { searchQuery: 'livre', format: 'mp3', type: 'video' };
     palco.anotar(`haan ${await palco.manager.handleConfirmation('haan')}`);
     palco.manager.activeDetails = null;
     palco.manager.awaitingConfirmation = true;
     palco.manager.activeProcess = null;
-    await palco.manager.smartDownload('livre', 'mp3', 'video', 'chat-12');
+    await palco.manager.smartDownload('livre', 'mp3', 'video');
     palco.anotar(`no ${await palco.manager.handleConfirmation('no')}`);
-  },
-
-  async 'whatsapp ausente ou com erro'(palco) {
-    palco.resultados.zap = VIDEO;
-    palco.app.whatsappManager = null;
-    await palco.manager.smartDownload('zap', 'mp3', 'video', 'chat-13');
-    palco.processo().fechar(0);
-    palco.app.whatsappManager = { sendReply() { throw new Error('zap fora'); } };
-    palco.manager.sendWhatsappReply('chat-14', 'oi');
-    palco.manager.app = null;
-    palco.manager.sendWhatsappReply('chat-15', 'oi');
   },
 
   async 'janela fechada, ausente ou com erro'(palco) {

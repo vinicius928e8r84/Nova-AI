@@ -122,19 +122,6 @@ function janelaFalsa(estado = {}) {
   return janela;
 }
 
-function appFalso(whatsapp) {
-  return { whatsappManager: whatsapp };
-}
-
-const whatsappFalso = (opcoes = {}) => ({
-  isReady: opcoes.pronto !== false,
-  client: opcoes.semId ? {} : { info: { wid: { _serialized: 'meu-id@c.us' } } },
-  sendReply: async (...argumentos) => {
-    anotar('whatsapp.sendReply', argumentos);
-    if (opcoes.falha) throw new Error(opcoes.falha);
-  },
-});
-
 function instalarConsole() {
   const originais = {};
   for (const nivel of ['log', 'info', 'warn', 'error']) {
@@ -173,7 +160,7 @@ async function rodarCena(cena) {
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: AGORA });
   try {
     const janela = janelaFalsa(cena.janela);
-    const controlador = new AgentSwarmController(janela, appFalso(cena.whatsapp && whatsappFalso(cena.whatsapp)));
+    const controlador = new AgentSwarmController(janela, {});
     const ambiente = { controlador, janela, avancar, ate, descarregar, processo: () => palco.processo, eventos: () => palco.eventos };
     const retornos = await cena.roteiro(ambiente);
     await descarregar();

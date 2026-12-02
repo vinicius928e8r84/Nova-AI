@@ -14,6 +14,8 @@ IPHONE = CONTROLE / 'iphone'
 LOCALIZACAO = CONTROLE / 'localizacao-pela-proxy'
 SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
+AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
+SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
 
 
 class Falha(Exception):
@@ -103,6 +105,28 @@ ETAPAS = (
         '},[l]);const fe=async()=>{wI(!0),Gl("")',
         'onStatus:e=>G("virtual-cam:status",e),streamChunk:e=>{}',
     ), no_lugar(SEM_CANAL / 'remover.py')),
+    Etapa('aviso-do-gps', ('localizacao-pela-proxy',), (
+        'pPararComAviso=async()=>{',
+        'onClick:pPararComAviso,',
+        'longitude:pG.lon,countryCode:pG.countryCode})',
+        '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
+    ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
+    Etapa('sem-mensageria-e-acesso-remoto', (), (
+        'cz=[{name:"send_noti',
+        '}),EI});try{lI();let wI="";if',
+        'x(Km,{size:11}),WI==="licens',
+        '"Registros"})]})]}),G==="cha',
+        'serModalOpen:FI,isVirtualCam',
+        'ose:()=>B(!1)}),g&&b.jsx(gQ,',
+    ), no_lugar(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py')),
+    Etapa('sem-voz-perfil-e-nova-human', (), (
+        'Electron:!1,stealthPrelo',
+        '()=>{var Eb;const GI=()=',
+        '),WI(!1))}),MG=BI.onActi',
+        ',xG,Hl,FG]);;const Dl=Sz',
+        ',J(ul.error);return}ul.s',
+        'ff]"})]})]})]}),r&&b.jsx',
+    ), no_lugar(SEM_FUNCOES / 'voz_perfil_e_nova_human.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

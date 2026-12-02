@@ -25,16 +25,14 @@ const GRAVADORES_DA_PASTA_DO_USUARIO = [
   ['save-nova-voice', ['voz'], 'nova_voice.json'],
   ['save-chats', [[{ a: 1 }]], 'chats.json'],
   ['save-custom-models', [{ openRouter: [], gemini: [] }], 'custom_models.json'],
-  ['save-whatsapp-settings', [{ a: 1 }], 'whatsapp_settings.json'],
   ['save-google-token', ['chave-google'], 'google_key.json'],
   ['save-visual-feed-enabled', [true], 'visual_settings.json'],
   ['save-elevenlabs-settings', [{ a: 1 }], 'elevenlabs_settings.json'],
-  ['save-wa-api-key', ['chave-wa'], 'wa_api_key.json'],
   ['save-gemini-token', ['chave-gemini'], 'secret_key.json'],
 ];
 
 const ARQUIVOS_DO_BACKUP = [
-  'secret_key.json', 'whatsapp_settings.json', 'dashboard_settings.json',
+  'secret_key.json', 'dashboard_settings.json',
   'thinking_settings.json', 'gemini_preference.json', 'visual_settings.json',
   'elevenlabs_settings.json', 'google_key.json', 'groq_key.json', 'openrouter_key.json',
 ];
@@ -45,7 +43,6 @@ const ARQUIVOS_DA_MIGRACAO = [
   'contacts.json', 'notes.json', 'tasks.json', 'secret_key.json',
   'groq_key.json', 'openrouter_key.json', 'thinking_settings.json',
   'gemini_preference.json', 'chats.json', 'custom_models.json',
-  'whatsapp_settings.json',
 ];
 
 function gravar(arquivo, conteudo) {
@@ -169,11 +166,11 @@ test('sync-configuration-backup exportar: junta os arquivos conhecidos em config
   });
 });
 
-test('sync-configuration-backup exportar: os dez arquivos entram na ordem da lista', async () => {
+test('sync-configuration-backup exportar: os nove arquivos entram na ordem da lista', async () => {
   await comPastaDeTrabalho(async (pasta) => {
     const main = carregarMain();
     for (const arquivo of ARQUIVOS_DO_BACKUP.slice().reverse()) gravar(path.join(main.pasta('userData'), arquivo), JSON.stringify({ de: arquivo }));
-    assert.deepStrictEqual(await main.invocar('sync-configuration-backup', { action: 'export' }), { success: true, count: 10 });
+    assert.deepStrictEqual(await main.invocar('sync-configuration-backup', { action: 'export' }), { success: true, count: 9 });
     const backup = JSON.parse(fs.readFileSync(path.join(pasta, 'config_bak_C.dat'), 'utf8'));
     assert.deepStrictEqual(Object.keys(backup), ARQUIVOS_DO_BACKUP);
     assert.deepStrictEqual(backup['groq_key.json'], { de: 'groq_key.json' });

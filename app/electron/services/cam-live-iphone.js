@@ -5,6 +5,7 @@ const { UsbMedia } = require('./cam-live-iphone-midia');
 const { iniciarCodificador } = require('./cam-live-iphone-codificador');
 const { enviarPcm } = require('./cam-live-iphone-pcm');
 const tunel = require('./cam-live-iphone-tunel');
+const { RecuperacaoDaCamera } = require('./cam-live-iphone-recuperacao');
 const BLACK_FRAME = Buffer.from('/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAyAP/bAEMACAQEBAQEBQUFBQUFBgYGBgYGBgYGBgYGBgcHBwgICAcHBwYGBwcICAgICQkJCAgICAkKCgoKDAwLCw4ODhERFP/EAEsAAQEAAAAAAAAAAAAAAAAAAAAIAQEAAAAAAAAAAAAAAAAAAAAAEAEAAAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgAIAAgAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8An8AAAAAAAH//2Q==', 'base64');
 const TAXAS_DE_AUDIO = [8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000];
 const CAMPOS_DA_PONTE = ['hooksReady', 'photoPrepareHookReady', 'photoStillHookReady', 'photoPortRemapHookReady'];
@@ -21,6 +22,12 @@ function ponteNaVersaoDoTransporte(state) {
 function ready(state) {
   if (!ponteNaVersaoDoTransporte(state) || state.faulted) return false;
   return CAMPOS_DA_PONTE.every((campo) => state[campo]);
+}
+
+const FALHA_DA_PONTE = 'A ponte do iPhone marcou uma falha da câmera e liga de novo sozinha quando o app que falhou fecha a câmera. Feche a câmera no iPhone e tente de novo; não precisa reiniciar o serviço de mídia.';
+
+function ponteComMarcaDeFalha(state) {
+  return ponteNaVersaoDoTransporte(state) && !!state.faulted && CAMPOS_DA_PONTE.every((campo) => state[campo]);
 }
 
 function quadrosPorSegundo(valor) {
@@ -51,10 +58,11 @@ function situacaoDaMidia(media) {
 }
 
 class CamLiveIphone {
-  constructor({ getMobileService, send = () => {}, ffmpegPath, spawnProcess = spawn }) {
+  constructor({ getMobileService, send = () => {}, ffmpegPath, spawnProcess = spawn, recuperacao = {} }) {
     this.getMobileService = getMobileService; this.send = send; this.ffmpegPath = ffmpegPath; this.spawnProcess = spawnProcess;
     this.stopping = null; this.generation = 0; this.running = false; this.starting = false; this.active = false; this.status = 'Pronto'; this.error = ''; this.droppedPcm = 0; this.cameraEnabled = false; this.transportQueue = Promise.resolve();
     this.transport = null; this.frameUrl = null; this.socketPath = null;
+    this.recuperacao = new RecuperacaoDaCamera(this, recuperacao);
   }
   _emit(extra = {}) { this.send('camlive:status', { status: this.status, error: this.error, destination: 'iphone', ...extra }); }
   _assert(token) { if (token !== this.generation) throw new Error('Preparação do CAM LIVE cancelada.'); }
@@ -112,6 +120,7 @@ class CamLiveIphone {
       try {
         await writeControl();
         this.cameraEnabled = enabled;
+        this.recuperacao.acompanhar(enabled, writeControl);
       } finally {
         if (!this.cameraEnabled && !this._emUso()) await this.closeTransport();
       }
@@ -146,6 +155,7 @@ class CamLiveIphone {
   }
   async _exigirPonte(token) {
     const state = await this._readState(); this._assert(token);
+    if (ponteComMarcaDeFalha(state)) throw new Error(FALHA_DA_PONTE);
     if (!ready(state)) throw new Error('A ponte de câmera precisa ser a versão 0.1-39 (transporte camuflado) com os hooks de foto prontos. Use Conectar em PHONE CONTROL para atualizar/preparar o iPhone.');
   }
   _configurarFonte(cfg) {
@@ -199,8 +209,16 @@ class CamLiveIphone {
     const active = this._fonteAtiva();
     if (active === this.active) return;
     this.active = active;
-    this.status = active ? 'AO VIVO' : 'Aguardando fonte';
+    this.status = this._rotuloDoStatus();
     this._emit();
+  }
+  _rotuloDoStatus() {
+    if (!this.running) return 'Pronto';
+    return this.active ? 'AO VIVO' : 'Aguardando fonte';
+  }
+  _aoCairOTunel(error, token) {
+    if (this.cameraEnabled || this.running) return this.recuperacao.religarTunel(error, token);
+    return this._fail(error, token);
   }
   async _fail(error, token) {
     if (token !== this.generation || this.failing) return;
