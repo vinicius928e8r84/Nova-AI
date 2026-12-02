@@ -7,8 +7,9 @@ const os = require('os');
 const path = require('path');
 const { RAIZ, esperar, executar } = require('./comum');
 
-const WebSocket = require(path.join(RAIZ, 'app', 'node_modules', 'ws'));
 const PACOTE_DO_CHROME = 'com.android.chrome';
+const TENTATIVAS_DE_ABRIR = 2;
+const PRAZO_DA_ABA_NOVA = 20000;
 const BOTAO_QUE_LIBERA = /text="(Allow[^"]*|Permitir[^"]*|While using the app)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/;
 
 function adbDoAparelho(celular, id) {
@@ -49,6 +50,7 @@ async function listarAbas(porta) {
 
 function avaliar(aba, expressao) {
   return new Promise(resolve => {
+    const WebSocket = require(path.join(RAIZ, 'app', 'node_modules', 'ws'));
     const conexao = new WebSocket(aba.webSocketDebuggerUrl);
     const prazo = setTimeout(() => { conexao.terminate(); resolve({ erro: 'prazo' }); }, 15000);
     conexao.on('open', () => conexao.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: expressao, returnByValue: true, awaitPromise: true } })));
@@ -73,8 +75,32 @@ async function esperarPor(condicao, limiteEmMs) {
 
 const abrirNoChrome = (adb, endereco) => adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', endereco, '-p', PACOTE_DO_CHROME);
 
-function abaDoEndereco(porta, trecho) {
-  return esperarPor(async () => (await listarAbas(porta)).find(aba => aba.url.includes(trecho)), 20000);
+function acordarATela(adb) {
+  adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+  adb('shell', 'wm', 'dismiss-keyguard');
+}
+
+const abaNova = (conhecidas, abas, trecho) => abas.find(aba => !conhecidas.has(aba.id) && aba.url.includes(trecho)) || null;
+
+async function abrirAbaNova(adb, depurador, { endereco, trecho, prazo = PRAZO_DA_ABA_NOVA }) {
+  for (let tentativa = 0; tentativa < TENTATIVAS_DE_ABRIR; tentativa++) {
+    const conhecidas = new Set((await listarAbas(depurador)).map(aba => aba.id));
+    acordarATela(adb);
+    abrirNoChrome(adb, endereco);
+    const aba = await esperarPor(async () => abaNova(conhecidas, await listarAbas(depurador), trecho), prazo);
+    if (aba) return aba;
+  }
+  return null;
+}
+
+const abaPeloId = async (depurador, id) => (await listarAbas(depurador)).find(aba => aba.id === id) || null;
+
+const ativarAba = (depurador, aba) => lerJson(depurador, `/json/activate/${aba.id}`);
+
+async function fecharAbas(depurador, escolher) {
+  const escolhidas = (await listarAbas(depurador)).filter(escolher);
+  for (const aba of escolhidas) await lerJson(depurador, `/json/close/${aba.id}`);
+  return escolhidas.length;
 }
 
 function tocarNoBotaoQueLibera(adb) {
@@ -93,5 +119,5 @@ function fotografarOCelular(celular, id, destino) {
 }
 
 module.exports = {
-  abaDoEndereco, abrirNoChrome, adbDoAparelho, avaliar, esperarPor, fotografarOCelular, ipDoCelular, ipDoPcNaMesmaRede, lerJson, listarAbas, tocarNoBotaoQueLibera,
+  abaNova, abaPeloId, abrirAbaNova, adbDoAparelho, ativarAba, avaliar, esperarPor, fecharAbas, fotografarOCelular, ipDoCelular, ipDoPcNaMesmaRede, lerJson, listarAbas, tocarNoBotaoQueLibera,
 };

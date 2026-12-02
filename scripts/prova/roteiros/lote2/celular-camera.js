@@ -3,11 +3,12 @@
 const path = require('path');
 const { provarOPcCam, provarOSpoofCam } = require('./paginas-de-video');
 const { acharOAndroid, conferir, doApp, esperar, executar, montarOServico, naoDeu, pastaDaEvidencia, prepararOAmbiente, processosPorNome, terminar } = require('./comum');
-const { abaDoEndereco, abrirNoChrome, adbDoAparelho, avaliar, esperarPor, fotografarOCelular, ipDoCelular, ipDoPcNaMesmaRede, lerJson, listarAbas, tocarNoBotaoQueLibera } = require('./chrome-celular');
+const { abaPeloId, abrirAbaNova, adbDoAparelho, ativarAba, avaliar, esperarPor, fecharAbas, fotografarOCelular, ipDoCelular, ipDoPcNaMesmaRede, listarAbas, tocarNoBotaoQueLibera } = require('./chrome-celular');
 
 const PORTA_DA_PONTE = 8899;
 const PORTA_DO_DEPURADOR = 19222;
 const CLICAR_EM_INICIAR = 'document.getElementById("startBtn").click(); "clicado"';
+const BOTAO_DE_INICIAR_PRONTO = 'Boolean(document.getElementById("startBtn"))';
 const PROCEDER_NO_AVISO = 'document.getElementById("details-button").click(); document.getElementById("proceed-link").click(); "aceito"';
 
 async function aceitarOCertificado(aba) {
@@ -24,13 +25,15 @@ async function provarAPonteNoChrome(contexto) {
   const { ponte, adb, ip } = contexto;
   const estado = await ponte.startServer(PORTA_DA_PONTE);
   conferir('a ponte da câmera sobe em https na 8899', estado.active === true && estado.isHttps === true, `https ${estado.isHttps}, porta ${estado.port}`);
-  abrirNoChrome(adb, `https://${ip}:${PORTA_DA_PONTE}/phone-cam`);
-  const aba = await abaDoEndereco(PORTA_DO_DEPURADOR, `${ip}:${PORTA_DA_PONTE}`);
+  const aba = await abrirAbaNova(adb, PORTA_DO_DEPURADOR, { endereco: `https://${ip}:${PORTA_DA_PONTE}/phone-cam`, trecho: `${ip}:${PORTA_DA_PONTE}` });
   if (!aba) return conferir('o Chrome do celular abre https://<endereço local>:8899', false, 'a aba não apareceu');
   const certificado = await aceitarOCertificado(aba);
   conferir('o Chrome do celular mostra o aviso do certificado e o roteiro aceita', certificado.eAviso, certificado.titulo);
-  await esperar(3000);
-  const aberta = await esperarPor(async () => (await listarAbas(PORTA_DO_DEPURADOR)).find(item => item.url.includes('/phone-cam') && !/privacy|erro/i.test(item.title)), 10000);
+  const aberta = await esperarPor(async () => {
+    const atual = await abaPeloId(PORTA_DO_DEPURADOR, aba.id);
+    const pronta = atual && atual.url.includes('/phone-cam') && (await avaliar(atual, BOTAO_DE_INICIAR_PRONTO)).value === true;
+    return pronta ? atual : null;
+  }, 15000);
   conferir('depois de aceitar, a página /phone-cam abre no celular', Boolean(aberta), aberta ? aberta.title : 'sem página');
   if (aberta) await provarOEnvio(contexto, aberta);
   return aberta;
@@ -46,6 +49,7 @@ async function liberarACamera(adb) {
 
 async function provarOEnvio(contexto, aba) {
   const { ponte, adb, celular, id } = contexto;
+  await ativarAba(PORTA_DO_DEPURADOR, aba);
   await avaliar(aba, CLICAR_EM_INICIAR);
   const liberou = await liberarACamera(adb);
   const chegou = await esperarPor(async () => ponte.lastPhoneFrame && (await ponte.getStatus()).sendersCount >= 1, 15000);
@@ -56,8 +60,11 @@ async function provarOEnvio(contexto, aba) {
 
 async function provarORedirecionamento(contexto) {
   const { adb, ip } = contexto;
-  abrirNoChrome(adb, `http://${ip}:${PORTA_DA_PONTE - 1}/`);
-  const redirecionou = await esperarPor(async () => (await listarAbas(PORTA_DO_DEPURADOR)).find(aba => aba.url.startsWith(`https://${ip}:${PORTA_DA_PONTE}`) && aba.url !== `https://${ip}:${PORTA_DA_PONTE}/phone-cam`), 15000);
+  const aba = await abrirAbaNova(adb, PORTA_DO_DEPURADOR, { endereco: `http://${ip}:${PORTA_DA_PONTE - 1}/`, trecho: ip });
+  const redirecionou = aba && await esperarPor(async () => {
+    const atual = await abaPeloId(PORTA_DO_DEPURADOR, aba.id);
+    return atual && atual.url.startsWith(`https://${ip}:${PORTA_DA_PONTE}/`) ? atual : null;
+  }, 15000);
   conferir('o http da 8898 redireciona para o https da 8899 no Chrome do celular', Boolean(redirecionou), redirecionou ? redirecionou.url : 'sem redirecionamento');
 }
 
@@ -84,13 +91,11 @@ async function provarAScrcpy(celular, aparelho) {
   for (const lado of ['back', 'front']) await provarUmLado(ponte, celular, { aparelho, lado });
 }
 
-async function fecharAsAbasNovas(abertas) {
-  for (const aba of await listarAbas(PORTA_DO_DEPURADOR)) {
-    if (!abertas.has(aba.id)) await lerJson(PORTA_DO_DEPURADOR, `/json/close/${aba.id}`);
-  }
-}
+const ABA_DA_PONTE = new RegExp(`:(${PORTA_DA_PONTE - 1}|${PORTA_DA_PONTE})/`);
 
 async function provarOChrome(contexto) {
+  const sobras = await fecharAbas(PORTA_DO_DEPURADOR, aba => ABA_DA_PONTE.test(aba.url));
+  conferir('o Chrome do celular começa sem abas da ponte de rodadas anteriores', (await listarAbas(PORTA_DO_DEPURADOR)).every(aba => !ABA_DA_PONTE.test(aba.url)), `${sobras} aba(s) antiga(s) fechada(s)`);
   const abertas = new Set((await listarAbas(PORTA_DO_DEPURADOR)).map(aba => aba.id));
   try {
     await provarAPonteNoChrome(contexto);
@@ -99,8 +104,8 @@ async function provarOChrome(contexto) {
     const completo = { ...contexto, porta: PORTA_DA_PONTE, depurador: PORTA_DO_DEPURADOR };
     await provarOPcCam(completo, pasta);
     await provarOSpoofCam(completo, pasta);
-    await fecharAsAbasNovas(abertas);
   } finally {
+    await fecharAbas(PORTA_DO_DEPURADOR, aba => !abertas.has(aba.id));
     await contexto.ponte.stopServer();
     contexto.adb('forward', '--remove', `tcp:${PORTA_DO_DEPURADOR}`);
   }
