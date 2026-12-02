@@ -12,7 +12,7 @@ const argumento = (nome) => {
   return indice > 0 ? process.argv[indice + 1] : undefined;
 };
 
-const NUMERO = 498;
+const NUMERO = 504;
 const PARTE = argumento('parte');
 const raizDoHead = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const raizDaMain = path.resolve(argumento('main') || process.env.NOVA_PROVA_MAIN || path.join(path.dirname(raizDoHead), 'main'));

@@ -29,11 +29,11 @@ const clicarNoBotaoDeNumero = (numero) => `(() => {
 const ASSINATURA_DA_TELA = "document.body.innerText.length + ':' + document.querySelectorAll('*').length";
 
 const CANAIS_QUE_SAIRAM = [
-  ['system-fs-op', { operation: 'exists', path: 'nao-existe-498' }],
+  ['system-fs-op', { operation: 'exists', path: 'nao-existe-504' }],
   ['gemini-account:status'],
   ['scan-vault-graph'],
   ['load-history'],
-  ['save-vault-md', { filename: 'prova-498.md', content: 'x' }],
+  ['save-vault-md', { filename: 'prova-504.md', content: 'x' }],
 ];
 
 const CANAIS_QUE_FICAM = ['get-gemini-token', 'get-app-version'];
