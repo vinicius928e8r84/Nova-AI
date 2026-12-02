@@ -109,7 +109,13 @@ function trocarAgenteDeUsuario(detalhes, retorno) {
 function configurarPermissoes(session) {
   session.defaultSession.setPermissionRequestHandler(responderAoPedidoDePermissao);
   session.defaultSession.setPermissionCheckHandler(responderChecagemDePermissao);
-  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ENDERECOS_DO_GOOGLE_E_DO_YOUTUBE }, trocarAgenteDeUsuario);
+  const sessoes = [
+    session.defaultSession,
+    session.fromPartition('persist:nova_global_brain'),
+  ];
+  sessoes.forEach((sessao) => {
+    sessao.webRequest.onBeforeSendHeaders({ urls: ENDERECOS_DO_GOOGLE_E_DO_YOUTUBE }, trocarAgenteDeUsuario);
+  });
 }
 
 function abrirAPoliticaDeConteudo(detalhes, retorno) {

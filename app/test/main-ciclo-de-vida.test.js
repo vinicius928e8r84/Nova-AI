@@ -170,9 +170,9 @@ test('no teste de fumaca todas as permissoes sao negadas', (t) => {
   assert.deepStrictEqual(PERMITIDAS.map((p) => estado.permissoes.checagem({}, p, 'origem', {})), PERMITIDAS.map(() => false));
 });
 
-test('a sessao padrao troca o agente de usuario do Google e do YouTube e tiram as dicas de cliente', (t) => {
+test('a sessao padrao e a do Nova Studio trocam o agente de usuario do Google e do YouTube e tiram as dicas de cliente', (t) => {
   const { estado } = carregarCompleto(t);
-  assert.deepStrictEqual(estado.cabecalhosEnviados.map(({ sessao }) => sessao), ['padrao']);
+  assert.deepStrictEqual(estado.cabecalhosEnviados.map(({ sessao }) => sessao), ['padrao', 'persist:nova_global_brain']);
   for (const { filtro, tratador } of estado.cabecalhosEnviados) {
     assert.deepStrictEqual(filtro, { urls: ['*://*.google.com/*', '*://*.youtube.com/*'] });
     const detalhes = { requestHeaders: { 'User-Agent': 'outro', 'sec-ch-ua': 'a', 'sec-ch-ua-mobile': 'b', 'sec-ch-ua-platform': 'c', Accept: '*/*' } };
