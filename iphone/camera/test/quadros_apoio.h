@@ -275,6 +275,7 @@ static void enviarTudo(int conexao, NSData *dados) {
 @property (atomic, copy) NSString *ultimoPedido;
 @property (atomic, copy) NSData *corpo;
 @property (atomic) int codigo;
+@property (atomic) useconds_t atrasoDaResposta;
 @property (nonatomic) int porta;
 @property (nonatomic) int escuta;
 + (instancetype)noSocketUnix:(NSString *)caminho corpo:(NSData *)corpo;
@@ -330,6 +331,7 @@ static void enviarTudo(int conexao, NSData *dados) {
     NSString *pedido = @(texto);
     self.ultimoPedido = [pedido componentsSeparatedByString:@"\r\n"].firstObject;
     self.pedidos += 1;
+    if (self.atrasoDaResposta) usleep(self.atrasoDaResposta);
     NSData *corpo = self.corpo;
     NSString *cabecalho = [NSString stringWithFormat:@"HTTP/1.0 %d X\r\nContent-Length: %lu\r\nContent-Type: image/jpeg\r\n\r\n", self.codigo, (unsigned long)corpo.length];
     enviarTudo(conexao, [cabecalho dataUsingEncoding:NSUTF8StringEncoding]);
@@ -344,6 +346,7 @@ static void pararProdutor(OBSBridgeContext *ctx) {
     [g_lock unlock];
     if (ctx.timer) dispatch_source_cancel(ctx.timer);
     if (ctx.worker) dispatch_sync(ctx.worker, ^{});
+    if (ctx.buscador) dispatch_sync(ctx.buscador, ^{});
 }
 
 static NSDictionary *descreverAmostra(CMSampleBufferRef amostra) {
@@ -433,7 +436,8 @@ static BOOL configuracaoDoProdutorConfere(OBSBridgeContext *ctx) {
     CFStringRef espaco = CGColorSpaceCopyName((__bridge CGColorSpaceRef)ctx.colorSpace);
     BOOL displayP3 = espaco && CFEqual(espaco, kCGColorSpaceDisplayP3);
     if (espaco) CFRelease(espaco);
-    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
+    BOOL filaDaBusca = [@(dispatch_queue_get_label(ctx.buscador)) isEqual:@"com.aquiles.obsgraphbridge.busca"];
+    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && filaDaBusca && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
 }
 
 static int executarEmProcesso(NSString *executavel, NSString *cenario) {

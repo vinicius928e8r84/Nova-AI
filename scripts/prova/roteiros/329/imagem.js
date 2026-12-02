@@ -65,4 +65,4 @@ function pixelsDiferentes(arquivoA, arquivoB) {
   return { diferentes, total: a.largura * a.altura };
 }
 
-module.exports = { pixelsDiferentes };
+module.exports = { lerPng, pixelsDiferentes };
