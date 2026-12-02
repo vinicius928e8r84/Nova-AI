@@ -363,4 +363,4 @@ function registerShutdown(app, stopServices, processCleanup) {
   return () => state !== 'running';
 }
 
-module.exports = { createProcessCleanup, createWindowsProcessCleanup, parseWindowsProcessTable, registerShutdown };
+module.exports = { createProcessCleanup, createWindowsProcessCleanup, parseWindowsProcessTable, registerShutdown, windowsKillTree };

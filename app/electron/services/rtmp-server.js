@@ -1,4 +1,3 @@
-const NodeMediaServer = require('node-media-server');
 const { spawn, exec, execFile } = require('child_process');
 const path = require('path');
 const { PassThrough } = require('stream');
@@ -23,6 +22,7 @@ const config = {
 function startRtmpServer() {
   if (nms) return;
   try {
+      const NodeMediaServer = require('node-media-server');
       nms = new NodeMediaServer(config);
       nms.run();
       console.log('[RTMP] Node Media Server started on port 11935 (1935 é do MediaMTX neste Mac)');

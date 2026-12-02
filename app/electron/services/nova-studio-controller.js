@@ -2,10 +2,14 @@
 
 const axios = require('axios');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { GoogleGenAI } = require('@google/genai');
 const path = require('path');
 const fs = require('fs');
 const { clipboard } = require('electron');
+
+function criarClienteDoGoogle(token) {
+    const { GoogleGenAI } = require('@google/genai');
+    return new GoogleGenAI({ apiKey: token });
+}
 
 let geminiBrowserEngine = null;
 try {
@@ -129,7 +133,7 @@ class NovaStudioController {
 
         this.app.getGeminiToken().then(token => {
             if (token) {
-                this.nativeImageClient = new GoogleGenAI({ apiKey: token });
+                this.nativeImageClient = criarClienteDoGoogle(token);
             }
         });
     }
@@ -291,7 +295,7 @@ Format: { "intent": "...", "positive": "...", "confirmation_text": "...", "targe
     async generateNativeImage(prompt) {
         if (!this.nativeImageClient) {
             const token = await this.app.getGeminiToken();
-            this.nativeImageClient = new GoogleGenAI({ apiKey: token });
+            this.nativeImageClient = criarClienteDoGoogle(token);
         }
 
         console.log(`[Studio] Calling Google Imagen: ${prompt.substring(0, 100)}...`);
