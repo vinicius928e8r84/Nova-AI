@@ -39,7 +39,7 @@ class AberturaDoTunel {
     if (!this.settled) {
       this.settled = true; clearTimeout(this.timer); this.fechar(); this.reject(error);
     } else if (this.confirmed) {
-      this.fechar(); this.servico._fail(error, this.servico.generation);
+      this.fechar(); this.servico._aoCairOTunel(error, this.servico.generation);
     }
   }
   receberErro(bytes) {
