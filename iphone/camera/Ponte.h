@@ -150,6 +150,7 @@ id numericGetter(id object, const char *name);
 id ivarObject(id object, const char *name);
 id ivarNumber(id object, const char *name);
 NSString *roleForOutput(id physical, id output);
+BOOL ehSaidaDePrevia(id physical, id output);
 BOOL leaseValid(void);
 void marcarFalhaDoGrafo(id graph);
 void soltarFalhaDoGrafo(id graph);

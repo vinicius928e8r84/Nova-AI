@@ -276,11 +276,15 @@ static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext 
 
 static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
     NSString *role = roleForOutput(physical, call->output);
+    BOOL previa = !role && ehSaidaDePrevia(physical, call->output);
+    if (previa) role = @"video";
     if (!role) return forwardConnect(call);
     [g_lock lock];
     OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
+    BOOL videoJaLigado = ctx.videoConnected;
     [g_lock unlock];
     if (!ctx) return NO;
+    if (previa && videoJaLigado) return forwardConnect(call);
     @try {
         return connectThroughReplacement(call, ctx, role);
     } @catch (NSException *exception) {
