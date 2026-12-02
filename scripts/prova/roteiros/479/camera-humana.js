@@ -13,9 +13,16 @@ const DISPARO = ['621', '1950'];
 const FAIXAS = { abrir_ate_o_foco: [2000, 4500], espera_do_foco: [600, 1900], duracao: [60, 140] };
 const SEQUENCIAS = 3;
 
-const naoDeu = motivo => { console.log(`NÃO DEU | câmera com ritmo de mão | ${motivo}`); process.exit(1); };
-const conferencias = [];
-const conferir = (nome, passou, detalhe) => { conferencias.push(passou); console.log(`${passou ? 'ok' : 'FALHOU'} | ${nome} | ${detalhe}`); };
+function naoDeu(motivo) {
+  console.log(`NÃO DEU | câmera com ritmo de mão | ${motivo}`);
+  process.exit(1);
+}
+
+function faltaDaFerramenta() {
+  if (!fs.existsSync(iphoneSh)) return `${iphoneSh} não existe`;
+  if (!fs.existsSync(path.join(venvInstalado, 'bin', 'python'))) return `sem o venv da ferramenta em ${venvInstalado} (instale a ferramenta em ~/.local/share/iphone-auto ou defina IPHONE_AUTO_VENV)`;
+  return null;
+}
 
 function rodarUmaSequencia(arquivoDoRitmo) {
   const inicio = Date.now();
@@ -25,20 +32,37 @@ function rodarUmaSequencia(arquivoDoRitmo) {
   return { gasto: Date.now() - inicio, ritmo: JSON.parse(fs.readFileSync(arquivoDoRitmo, 'utf8')) };
 }
 
-if (!fs.existsSync(iphoneSh)) naoDeu(`${iphoneSh} não existe`);
-if (!fs.existsSync(path.join(venvInstalado, 'bin', 'python'))) naoDeu(`sem o venv da ferramenta em ${venvInstalado} (instale a ferramenta em ~/.local/share/iphone-auto ou defina IPHONE_AUTO_VENV)`);
-const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'prova-camera-humana-'));
-const arquivoDoRitmo = path.join(pasta, 'ritmo.json');
-const corridas = [];
-for (let i = 0; i < SEQUENCIAS; i += 1) corridas.push(rodarUmaSequencia(arquivoDoRitmo));
-
-corridas.forEach(({ gasto, ritmo }, i) => {
-  for (const [nome, [menor, maior]] of Object.entries(FAIXAS)) conferir(`sequência ${i + 1}: ${nome}`, ritmo[nome] >= menor && ritmo[nome] <= maior, `${ritmo[nome]} ms na faixa ${menor} a ${maior}`);
-  const minimo = ritmo.abrir_ate_o_foco + ritmo.espera_do_foco;
-  conferir(`sequência ${i + 1}: tempo gasto`, gasto >= minimo, `${gasto} ms, ao menos os dois intervalos (${minimo} ms)`);
-});
-for (const nome of Object.keys(FAIXAS)) {
-  const seguidos = corridas.slice(1).every(({ ritmo }, i) => ritmo[nome] !== corridas[i].ritmo[nome]);
-  conferir(`${nome} muda de uma sequência para a outra`, seguidos, corridas.map(({ ritmo }) => ritmo[nome]).join(', '));
+function rodarAsSequencias() {
+  const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), 'prova-camera-humana-'));
+  const arquivoDoRitmo = path.join(pasta, 'ritmo.json');
+  return Array.from({ length: SEQUENCIAS }, () => rodarUmaSequencia(arquivoDoRitmo));
 }
-process.exit(conferencias.every(Boolean) ? 0 : 1);
+
+function conferenciasDaSequencia({ gasto, ritmo }, numero) {
+  const dasFaixas = Object.entries(FAIXAS).map(([nome, [menor, maior]]) => ({
+    nome: `sequência ${numero}: ${nome}`,
+    passou: ritmo[nome] >= menor && ritmo[nome] <= maior,
+    detalhe: `${ritmo[nome]} ms na faixa ${menor} a ${maior}`,
+  }));
+  const minimo = ritmo.abrir_ate_o_foco + ritmo.espera_do_foco;
+  return [...dasFaixas, { nome: `sequência ${numero}: tempo gasto`, passou: gasto >= minimo, detalhe: `${gasto} ms, ao menos os dois intervalos (${minimo} ms)` }];
+}
+
+function conferenciasDaMudanca(corridas) {
+  return Object.keys(FAIXAS).map(nome => ({
+    nome: `${nome} muda de uma sequência para a outra`,
+    passou: corridas.slice(1).every(({ ritmo }, i) => ritmo[nome] !== corridas[i].ritmo[nome]),
+    detalhe: corridas.map(({ ritmo }) => ritmo[nome]).join(', '),
+  }));
+}
+
+function main() {
+  const falta = faltaDaFerramenta();
+  if (falta) naoDeu(falta);
+  const corridas = rodarAsSequencias();
+  const conferencias = [...corridas.flatMap((corrida, i) => conferenciasDaSequencia(corrida, i + 1)), ...conferenciasDaMudanca(corridas)];
+  for (const { nome, passou, detalhe } of conferencias) console.log(`${passou ? 'ok' : 'FALHOU'} | ${nome} | ${detalhe}`);
+  process.exit(conferencias.every(({ passou }) => passou) ? 0 : 1);
+}
+
+main();
