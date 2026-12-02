@@ -12,7 +12,7 @@ const PASTA_REAL_DO_YOUTUBE = path.join(PASTA_DO_ELECTRON, '..', 'youtube_auto')
 const AGORA = 1790000000000;
 
 const CANAIS_HANDLE = [
-  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm', 'fetch-youtube-url',
+  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm',
   'save-youtube-settings', 'get-youtube-settings', 'get-exported-files', 'kling:save-video', 'kling:convert-picture-to-video',
   'run-youtube-pipeline', 'start-manual-download', 'cancel-manual-download', 'open-downloader-folder',
 ];
@@ -98,7 +98,7 @@ function chamar(main, canal, evento, ...argumentos) {
   return silenciando(() => main.canais.handle.get(canal)(evento, ...argumentos));
 }
 
-test('o YouTube e o Kling registram os 13 canais handle de hoje', () => {
+test('o YouTube e o Kling registram os 12 canais handle de hoje', () => {
   const { main } = cenario();
   for (const canal of CANAIS_HANDLE) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of CANAIS_HANDLE) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
@@ -128,16 +128,6 @@ test('smart-ytdl-check-confirm devolve a resposta do handleConfirmation, ou fals
   assert.deepStrictEqual(mensagens, ['sim']);
   main.app.ytdlpManager = null;
   assert.strictEqual(await main.invocar('smart-ytdl-check-confirm', 'sim'), false);
-});
-
-test('fetch-youtube-url devolve o que o controlador do enxame acha, ou null sem controlador', async () => {
-  const { main } = cenario();
-  const consultas = [];
-  main.app.agentSwarmController = { executeVisibleYouTubeDownload: async (consulta) => { consultas.push(consulta); return 'https://youtu.be/abc'; } };
-  assert.strictEqual(await main.invocar('fetch-youtube-url', 'musica calma'), 'https://youtu.be/abc');
-  assert.deepStrictEqual(consultas, ['musica calma']);
-  main.app.agentSwarmController = null;
-  assert.strictEqual(await main.invocar('fetch-youtube-url', 'x'), null);
 });
 
 test('start-manual-download repassa url, formato e tipo e responde true; cancel-manual-download devolve o do gerente; sem gerente os dois dao false', async () => {

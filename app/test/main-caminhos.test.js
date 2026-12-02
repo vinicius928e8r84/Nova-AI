@@ -20,8 +20,6 @@ const GRAVADORES_DA_PASTA_DO_USUARIO = [
   ['save-openrouter-token', ['chave-or'], 'openrouter_key.json'],
   ['save-thinking-enabled', [true], 'thinking_settings.json'],
   ['save-prefer-direct-gemini', [true], 'gemini_preference.json'],
-  ['save-child-agent-model', ['modelo'], 'child_agent_model.json'],
-  ['save-child-agent-key', ['chave-filho'], 'child_agent_key.json'],
   ['save-nova-voice', ['voz'], 'nova_voice.json'],
   ['save-chats', [[{ a: 1 }]], 'chats.json'],
   ['save-custom-models', [{ openRouter: [], gemini: [] }], 'custom_models.json'],

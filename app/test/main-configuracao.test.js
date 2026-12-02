@@ -9,7 +9,6 @@ const { carregarComArranqueCompleto } = require('./ajuda/arranque-completo');
 const AUSENTE = Symbol('sem arquivo');
 const AGORA = 1790000000000;
 const VOZ_PADRAO_DA_ELEVENLABS = '21m00Tcm4TlvDq8ikWAM';
-const MODELO_PADRAO_DO_FILHO = 'gemini-3.8-flash';
 
 const LEITORES = [
   { canal: 'get-gemini-token', arquivo: 'secret_key.json', ambiente: 'GEMINI_API_KEY', cenas: [
@@ -76,19 +75,6 @@ const LEITORES = [
     ['{}', undefined, {}],
     ['{quebrado', undefined, { apiKey: '', voiceId: VOZ_PADRAO_DA_ELEVENLABS }],
   ] },
-  { canal: 'get-child-agent-model', arquivo: 'child_agent_model.json', cenas: [
-    [AUSENTE, undefined, MODELO_PADRAO_DO_FILHO],
-    ['{"model":"outro"}', undefined, 'outro'],
-    ['{"model":""}', undefined, MODELO_PADRAO_DO_FILHO],
-    ['{}', undefined, MODELO_PADRAO_DO_FILHO],
-    ['{quebrado', undefined, MODELO_PADRAO_DO_FILHO],
-  ] },
-  { canal: 'get-child-agent-key', arquivo: 'child_agent_key.json', cenas: [
-    [AUSENTE, undefined, ''],
-    ['{"apiKey":"k"}', undefined, 'k'],
-    ['{}', undefined, ''],
-    ['{quebrado', undefined, ''],
-  ] },
   { canal: 'get-nova-voice', arquivo: 'nova_voice.json', cenas: [
     [AUSENTE, undefined, 'female'],
     ['{"voice":"male"}', undefined, 'male'],
@@ -111,8 +97,6 @@ const GRAVADORES = [
   ['save-thinking-enabled', false, 'thinking_settings.json', { enabled: false, updatedAt: AGORA }],
   ['save-visual-feed-enabled', false, 'visual_settings.json', { enabled: false, updatedAt: AGORA }],
   ['save-prefer-direct-gemini', true, 'gemini_preference.json', { preferDirect: true, updatedAt: AGORA }],
-  ['save-child-agent-model', 'm', 'child_agent_model.json', { model: 'm', updatedAt: AGORA }],
-  ['save-child-agent-key', 'k', 'child_agent_key.json', { apiKey: 'k', updatedAt: AGORA }],
   ['save-nova-voice', 'male', 'nova_voice.json', { voice: 'male', updatedAt: AGORA }],
   ['save-elevenlabs-settings', { apiKey: 'k', voiceId: 'v' }, 'elevenlabs_settings.json', { apiKey: 'k', voiceId: 'v' }],
   ['save-custom-models', { openRouter: ['a'], gemini: [] }, 'custom_models.json', { openRouter: ['a'], gemini: [] }],
@@ -248,8 +232,7 @@ test('cada gravador seguido do leitor devolve o que foi gravado', async (t) => {
     ['save-google-token', 'get-google-token', 'k3'],
     ['save-gemini-token', 'get-gemini-token', 'k5'], ['save-thinking-enabled', 'get-thinking-enabled', false],
     ['save-visual-feed-enabled', 'get-visual-feed-enabled', false], ['save-prefer-direct-gemini', 'get-prefer-direct-gemini', true],
-    ['save-child-agent-model', 'get-child-agent-model', 'm'], ['save-child-agent-key', 'get-child-agent-key', 'k6'],
-    ['save-nova-voice', 'get-nova-voice', 'male'], ['save-elevenlabs-settings', 'get-elevenlabs-settings', { apiKey: 'k', voiceId: 'v' }],
+      ['save-nova-voice', 'get-nova-voice', 'male'], ['save-elevenlabs-settings', 'get-elevenlabs-settings', { apiKey: 'k', voiceId: 'v' }],
     ['save-custom-models', 'get-custom-models', { openRouter: ['a'], gemini: ['b'] }],
   ];
   for (const [gravador, leitor, valor] of pares) {

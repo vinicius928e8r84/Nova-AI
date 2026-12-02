@@ -7,7 +7,6 @@ const fs = require('fs');
 const os = require('os');
 const screenshot = require('screenshot-desktop');
 const { registrarSistema } = require('./main.sistema');
-const { registrarTeclado } = require('./main.teclado');
 const { estado } = require('./main.estado');
 const { prepararTesteDeFumaca } = require('./main.fumaca');
 
@@ -74,7 +73,6 @@ function registrarCanais() {
   registrarYoutube();
 
   registrarSistema({ janela: janelaAtual, desligando: () => estado.desligando() });
-  registrarTeclado();
   registrarConfiguracao();
   registrarAtualizador();
   registrarDados();
@@ -85,7 +83,7 @@ function registrarCanais() {
 
   registrarNavegador();
 
-  registrarAgentes({ janela: janelaAtual, enxame: () => estado.enxame });
+  registrarAgentes({ janela: janelaAtual });
 
   estado.farm.registerIPC();
 }

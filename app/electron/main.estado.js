@@ -4,8 +4,6 @@ const estado = {
   servidor: null,
   ytdlp: null,
   cameraVirtual: null,
-  enxame: null,
-  antigravity: null,
   estudio: null,
   farm: null,
   desligando: () => false,

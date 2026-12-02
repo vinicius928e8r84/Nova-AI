@@ -1,20 +1,13 @@
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const axios = require('axios');
 const { spawn } = require('child_process');
-const { app, ipcMain, dialog, shell } = require('electron');
-const { getChildAgentModelPath, getChildAgentKeyPath } = require('./main.caminhos');
+const { app, ipcMain, dialog } = require('electron');
 
-const MENSAGEM_SEM_ANTIGRAVITY = 'Antigravity Controller not initialized';
 const MENSAGEM_SEM_ESTUDIO = 'Studio Controller not initialized';
 const MENSAGEM_SEM_MOTOR_DO_GEMINI = 'Engine not available';
 const MENSAGEM_SEM_SCRIPT_DO_ESTUDIO = 'webui-user.bat not found in selected folder';
 const MENSAGEM_DA_PASTA_INVALIDA = 'Invalid Stable Diffusion path';
-const AVISO_DE_COMANDO = 'ui-command-trigger';
-const AVISO_DE_ACAO = 'nova-action';
-const MODELO_PADRAO_DO_AGENTE_FILHO = 'gemini-3.8-flash';
-const TAMANHO_DA_CHAVE_CURTA = 20;
 const ENDERECO_DO_ESTUDIO = 'http://127.0.0.1:7860/sdapi/v1/options';
 const MILISSEGUNDOS_ENTRE_CONFERENCIAS_DO_ESTUDIO = 3000;
 const CONFERENCIAS_ATE_O_TEMPO_ESGOTAR = 120;
@@ -33,214 +26,8 @@ function janelaViva() {
   return janela && !janela.isDestroyed() ? janela : null;
 }
 
-const semAntigravity = () => ({ success: false, error: MENSAGEM_SEM_ANTIGRAVITY });
 const motorIndisponivel = () => ({ success: false, error: MENSAGEM_SEM_MOTOR_DO_GEMINI });
 const falhaDoServico = (erro) => ({ success: false, error: erro.message });
-
-function focarAJanela() {
-  const janela = janelaViva();
-  if (!janela) return;
-  janela.show();
-  janela.focus();
-}
-
-async function prepararPedidoNoAntigravity(evento, { prompt }) {
-  const controlador = app.antigravityController;
-  if (!controlador) return semAntigravity();
-  return await controlador.preparePrompt(prompt);
-}
-
-async function confirmarPedidoNoAntigravity() {
-  const controlador = app.antigravityController;
-  if (!controlador) return semAntigravity();
-  return { success: await controlador.confirmAndExecute() };
-}
-
-async function cancelarPedidoNoAntigravity() {
-  const controlador = app.antigravityController;
-  if (!controlador) return { success: false };
-  controlador.pendingPrompt = null;
-  controlador.stopMonitoring();
-  controlador.log('Pending prompt cancelled by user.');
-  controlador.restoreWindow();
-  await controlador.minimizeEditor();
-  return { success: true };
-}
-
-async function minimizarEditorDoAntigravity() {
-  const controlador = app.antigravityController;
-  if (!controlador) return { success: false };
-  controlador.stopMonitoring();
-  controlador.restoreWindow();
-  return { success: await controlador.minimizeEditor() };
-}
-
-function criarAcaoDoEditorDoAntigravity(acao) {
-  return async function executarAcaoDoEditor() {
-    const controlador = app.antigravityController;
-    if (!controlador) return { success: false };
-    return { success: await controlador[acao]() };
-  };
-}
-
-const fecharEditorDoAntigravity = criarAcaoDoEditorDoAntigravity('closeEditor');
-const maximizarEditorDoAntigravity = criarAcaoDoEditorDoAntigravity('maximizeEditor');
-
-function alternarMaximizacao(janela) {
-  if (janela.isMaximized()) janela.unmaximize();
-  else janela.maximize();
-}
-
-function mostrarERestaurar(janela) {
-  janela.show();
-  janela.restore();
-}
-
-const comandoDaInterface = (dados) => (janela) => janela.webContents.send(AVISO_DE_COMANDO, dados);
-const acaoDaInterface = (dados) => (janela) => janela.webContents.send(AVISO_DE_ACAO, dados);
-const sensor = (type, action) => comandoDaInterface({ component: 'sensors', type, action });
-
-function abrirPastaDosDownloadsDoNova() {
-  shell.openPath(path.join(os.homedir(), 'Downloads', 'Nova Downloads'));
-}
-
-function tocarVideoDoYoutube(janela, dados) {
-  if (!dados.videoId) return;
-  janela.webContents.send(AVISO_DE_COMANDO, { component: 'youtube', action: 'play', videoId: dados.videoId });
-  console.info('[Main] Nova Player: Playing videoId:', dados.videoId);
-}
-
-const ACOES_DO_NOVA_SELF = new Map([
-  ['window-minimize', (janela) => janela.minimize()],
-  ['window-maximize', alternarMaximizacao],
-  ['window-restore', (janela) => janela.restore()],
-  ['mic-on', sensor('mic', 'turn_on')],
-  ['mic-off', sensor('mic', 'turn_off')],
-  ['camera-on', sensor('camera', 'turn_on')],
-  ['camera-off', sensor('camera', 'turn_off')],
-  ['camera-snapshot', comandoDaInterface({ component: 'camera', action: 'snapshot' })],
-  ['mood-detect-on', comandoDaInterface({ component: 'camera', action: 'mood-detect' })],
-  ['screen-mirror-on', sensor('screen', 'turn_on')],
-  ['screen-mirror-off', sensor('screen', 'turn_off')],
-  ['downloader-open', comandoDaInterface({ component: 'downloader', action: 'open' })],
-  ['downloader-close', comandoDaInterface({ component: 'downloader', action: 'close' })],
-  ['downloader-folder', abrirPastaDosDownloadsDoNova],
-  ['chat-open', comandoDaInterface({ component: 'window', action: 'chat_open' })],
-  ['chat-close', comandoDaInterface({ component: 'window', action: 'chat_close' })],
-  ['chat-clear', acaoDaInterface({ component: 'chat', action: 'clear' })],
-  ['agentic-mode-on', acaoDaInterface({ component: 'agentic', action: 'on' })],
-  ['agentic-mode-off', acaoDaInterface({ component: 'agentic', action: 'off' })],
-  ['voice-male', acaoDaInterface({ component: 'voice', action: 'male' })],
-  ['voice-female', acaoDaInterface({ component: 'voice', action: 'female' })],
-  ['analytics-open', acaoDaInterface({ component: 'analytics', action: 'open' })],
-  ['history-open', acaoDaInterface({ component: 'history', action: 'open' })],
-  ['youtube-play', tocarVideoDoYoutube],
-]);
-
-function executarAcaoDoNovaSelf(evento, dados) {
-  const janela = janelaViva();
-  if (!janela) return;
-  const acao = ACOES_DO_NOVA_SELF.get(dados.action);
-  if (acao) acao(janela, dados);
-}
-
-const ACOES_DA_JANELA = new Map([
-  ['minimize', (janela) => janela.minimize()],
-  ['maximize', alternarMaximizacao],
-  ['fullscreen', (janela) => janela.setFullScreen(!janela.isFullScreen())],
-  ['restore', mostrarERestaurar],
-  ['close', (janela) => janela.close()],
-]);
-
-async function executarComandoDaInterface(evento, pedido) {
-  const janela = janelaViva();
-  if (!janela) return false;
-  if (pedido.component === 'window') {
-    const acao = ACOES_DA_JANELA.get(pedido.action);
-    if (acao) acao(janela);
-  }
-  janela.webContents.send(AVISO_DE_COMANDO, pedido);
-  return true;
-}
-
-function registrarLogDoSistemaNaInterface(evento, { text }) {
-  const janela = janelaViva();
-  if (!janela) return;
-  const hora = new Date().toLocaleTimeString([], { hour12: false });
-  janela.webContents.send('swarm:log', { agent: 'nova', text: `[${hora}] [NOVA] → ${text}` });
-}
-
-async function mudarEstadoDoAgenteDoEnxame(evento, { agentId, status, progress }) {
-  const enxame = app.agentSwarmController;
-  if (!enxame) return false;
-  enxame.setStatus(agentId, status, progress);
-  return true;
-}
-
-async function registrarLogDoAgenteDoEnxame(evento, { agent, text }) {
-  const enxame = app.agentSwarmController;
-  if (!enxame) return false;
-  enxame.log(agent, text);
-  return true;
-}
-
-const lerJson = (caminho) => JSON.parse(fs.readFileSync(caminho, 'utf8'));
-const ehChaveDedicada = (chave) => chave && chave.length > TAMANHO_DA_CHAVE_CURTA;
-
-function lerModeloDoAgenteFilho(configuracao) {
-  const caminho = getChildAgentModelPath();
-  if (!fs.existsSync(caminho)) return;
-  configuracao.model = lerJson(caminho).model || MODELO_PADRAO_DO_AGENTE_FILHO;
-}
-
-function lerChaveDoAgenteFilho(configuracao) {
-  const caminho = getChildAgentKeyPath();
-  if (!fs.existsSync(caminho)) return;
-  const { apiKey } = lerJson(caminho);
-  if (!ehChaveDedicada(apiKey)) return;
-  configuracao.apiKey = apiKey;
-  console.info('[Swarm] Using dedicated child-agent API key.');
-}
-
-const primeiraChaveDaGroq = (dados) => dados.apiKey || dados.groqKey || dados.key || '';
-
-function lerChaveDaGroq(configuracao) {
-  const caminho = path.join(app.getPath('userData'), 'groq_key.json');
-  if (!fs.existsSync(caminho)) return;
-  configuracao.groqKey = primeiraChaveDaGroq(lerJson(caminho));
-  if (configuracao.groqKey) console.info('[Swarm] Groq fallback key loaded.');
-}
-
-function lerConfiguracaoDoAgenteFilho(chaveDoPedido) {
-  const configuracao = { model: MODELO_PADRAO_DO_AGENTE_FILHO, apiKey: chaveDoPedido, groqKey: '' };
-  try {
-    lerModeloDoAgenteFilho(configuracao);
-    lerChaveDoAgenteFilho(configuracao);
-    lerChaveDaGroq(configuracao);
-  } catch (e) { }
-  return configuracao;
-}
-
-async function executarFluxoDoEnxame(evento, { command, apiKey, isDelegated }) {
-  try {
-    const enxame = contexto.enxame();
-    if (!enxame) {
-      console.warn('[Swarm] Controller not initialized yet.');
-      return { handled: false };
-    }
-    const configuracao = lerConfiguracaoDoAgenteFilho(apiKey);
-    const opcoes = { model: configuracao.model, groqKey: configuracao.groqKey };
-    return await enxame.executeWorkflow(command, configuracao.apiKey, isDelegated, opcoes);
-  } catch (e) {
-    console.error('[Swarm] Error:', e);
-    return { handled: false, error: e.message };
-  }
-}
-
-function cancelarEnxame() {
-  const enxame = contexto.enxame();
-  if (enxame) enxame.cancel();
-}
 
 async function executarEdicaoDoEstudio(evento, dados) {
   const controlador = app.novaStudioController;
@@ -379,29 +166,6 @@ function carregarMotorDoGemini() {
   }
 }
 
-function registrarInterface() {
-  ipcMain.handle('focus-app', focarAJanela);
-  ipcMain.on('nova-self', executarAcaoDoNovaSelf);
-  ipcMain.handle('execute-ui-command', executarComandoDaInterface);
-  ipcMain.on('trigger-system-log', registrarLogDoSistemaNaInterface);
-}
-
-function registrarAntigravity() {
-  ipcMain.handle('antigravity:prepare', prepararPedidoNoAntigravity);
-  ipcMain.handle('antigravity:confirm', confirmarPedidoNoAntigravity);
-  ipcMain.handle('antigravity:cancel', cancelarPedidoNoAntigravity);
-  ipcMain.handle('antigravity:close', fecharEditorDoAntigravity);
-  ipcMain.handle('antigravity:minimize', minimizarEditorDoAntigravity);
-  ipcMain.handle('antigravity:maximize', maximizarEditorDoAntigravity);
-}
-
-function registrarEnxame() {
-  ipcMain.handle('trigger-swarm-status', mudarEstadoDoAgenteDoEnxame);
-  ipcMain.handle('trigger-swarm-log', registrarLogDoAgenteDoEnxame);
-  ipcMain.handle('trigger-swarm', executarFluxoDoEnxame);
-  ipcMain.on('cancel-swarm', cancelarEnxame);
-}
-
 function registrarEstudio() {
   ipcMain.handle('studio:execute-edit', executarEdicaoDoEstudio);
   ipcMain.handle('studio:select-sd-path', escolherPastaDoStableDiffusion);
@@ -421,9 +185,6 @@ function registrarContaDoGemini() {
 
 function registrarAgentes(contextoDoMain) {
   contexto = contextoDoMain;
-  registrarInterface();
-  registrarAntigravity();
-  registrarEnxame();
   registrarEstudio();
   registrarContaDoGemini();
 }
