@@ -111,9 +111,10 @@
     }
 
     class JpegEncoder {
-      constructor(aoFalhar, aoPedirProporcao = () => {}) {
+      constructor(aoFalhar, aoPedirProporcao = () => {}, aoSaberACamera = () => {}) {
         this.aoFalhar = aoFalhar;
         this.aoPedirProporcao = aoPedirProporcao;
+        this.aoSaberACamera = aoSaberACamera;
         this.frames = 0;
         this.vivo = true;
         this.ocupado = false;
@@ -144,6 +145,7 @@
         const resposta = await bridge.invoke('camlive:frame', dados);
         if (this.vivo && respostaFalhou(resposta)) throw new Error(motivoDaFalha(resposta, AVISO_DO_ENVIO_USB));
         if (this.vivo) this.aoPedirProporcao(resposta.proporcao || null);
+        if (this.vivo && resposta.camera) this.aoSaberACamera(resposta.camera);
         this.frames++;
       }
 
