@@ -133,7 +133,9 @@ class Palco {
       }
       return require(resolvido);
     } finally {
-      Module._load = carregadorOriginal;
+      Module._load = function (pedido, ...resto) {
+        return pedido === 'yt-search' ? falsos[pedido] : carregadorOriginal.call(this, pedido, ...resto);
+      };
     }
   }
 
@@ -145,6 +147,7 @@ class Palco {
       await cena(this);
     } finally {
       restaurar();
+      Module._load = carregadorOriginal;
       fs.rmSync(this.raiz, { recursive: true, force: true });
     }
     return this.registro;

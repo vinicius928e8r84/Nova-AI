@@ -1,6 +1,5 @@
 'use strict';
 
-const { chromium } = require('playwright');
 const { getDefaultUserAgent } = require('./platform-utils');
 const {
     BROWSER_DATA_DIR, DOWNLOAD_DIR, appendBrowserLog, quarantineBrowserProfile, resolveCdpPort,
@@ -185,11 +184,11 @@ const ferramentasDeCicloDeVida = {
 
     async _abrirComNovaTentativa(launchOptions, launchStarted) {
         try {
-            this.context = await chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
+            this.context = await require('playwright').chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
         } catch (firstErr) {
             appendBrowserLog(`LAUNCH ATTEMPT 1 FAILED after ${Date.now() - launchStarted}ms: ${firstErr.message}`);
             const retryStarted = Date.now();
-            this.context = await chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
+            this.context = await require('playwright').chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
             appendBrowserLog(`launch retry OK in ${Date.now() - retryStarted}ms`);
         }
     },
@@ -199,7 +198,7 @@ const ferramentasDeCicloDeVida = {
         const cleanStarted = Date.now();
         try {
             ensureStandardDownloadPrefs(BROWSER_DATA_DIR, DOWNLOAD_DIR);
-            this.context = await chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
+            this.context = await require('playwright').chromium.launchPersistentContext(BROWSER_DATA_DIR, launchOptions);
         } catch (cleanErr) {
             appendBrowserLog(`LAUNCH FAILED after ${Date.now() - launchStarted}ms (clean profile also failed: ${cleanErr.message}): ${err.message}`);
             throw err;

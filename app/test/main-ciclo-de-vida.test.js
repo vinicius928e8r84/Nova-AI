@@ -195,9 +195,9 @@ test('as respostas de http ganham a politica de conteudo aberta e as de arquivo 
   assert.deepStrictEqual(Object.keys(original), ['X-Outro', 'Content-Security-Policy', 'content-security-policy']);
 });
 
-test('ao ficar pronto o app sobe o RTMP, a ponte do iOS e so entao a janela', (t) => {
+test('ao ficar pronto o app abre a janela e so entao sobe o RTMP e a ponte do iOS', (t) => {
   const { estado } = carregarCompleto(t);
-  const marcos = ['rtmp.start', 'ios-bridge.start', 'ytdlp.novo'];
+  const marcos = ['ytdlp.novo', 'rtmp.start', 'ios-bridge.start'];
   assert.deepStrictEqual(estado.eventos.filter((evento) => marcos.includes(evento)), marcos);
 });
 
