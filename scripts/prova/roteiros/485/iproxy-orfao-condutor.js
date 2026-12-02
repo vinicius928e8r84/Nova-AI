@@ -6,7 +6,9 @@ const path = require('path');
 const { app, BrowserWindow } = require('electron');
 
 const SAIDA = process.env.NOVA_PROVA_485_SAIDA;
-const SETUP_SSH = path.join(process.env.NOVA_LOTE_RAIZ, 'app', 'electron', 'services', 'iphone-setup', 'setup-ssh.js');
+const SERVICOS = path.join(process.env.NOVA_LOTE_RAIZ, 'app', 'electron', 'services');
+const SETUP_SSH = path.join(SERVICOS, 'iphone-setup', 'setup-ssh.js');
+const IPROXY_DO_APP = path.join(SERVICOS, 'iproxy-do-app.js');
 const PRAZO_TOTAL_EM_MS = 150000;
 const PRAZO_DA_JANELA_EM_MS = 110000;
 const LISTA_DE_PROCESSOS = 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)|$($_.ParentProcessId)|$($_.Name)|$($_.CommandLine)" }';
@@ -56,7 +58,9 @@ function iproxyDescendentes(raiz) {
 async function conduzir() {
   await esperarAJanela();
   const tunel = await require(SETUP_SSH).garantirTunelDoAparelho();
-  return { pidDoNova: process.pid, tunel, iproxyDoApp: iproxyDescendentes(process.pid) };
+  const guardados = require(IPROXY_DO_APP).abertos();
+  const filhos = iproxyDescendentes(process.pid);
+  return { pidDoNova: process.pid, tunel, guardados, iproxyGuardados: filhos.filter(processo => guardados.includes(processo.pid)) };
 }
 
 function terminar(codigo) {

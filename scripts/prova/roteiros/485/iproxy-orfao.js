@@ -98,9 +98,10 @@ const descrever = processos => processos.map(processo => `iproxy.exe:${processo.
 
 function conferirOFechamento(resultado, alheio) {
   const depois = iproxyVivos();
-  conferir('o Nova abriu o túnel da porta 2222 com um iproxy dele', resultado.tunel === true && resultado.iproxyDoApp.length > 0, descrever(resultado.iproxyDoApp) || 'nenhum iproxy filho do Nova');
-  const sobras = resultado.iproxyDoApp.filter(processo => depois.get(processo.pid) === processo.comando);
-  conferir('depois de fechar o Nova, nenhum iproxy.exe aberto por ele sobra', sobras.length === 0, sobras.length ? descrever(sobras) : 'nenhuma sobra');
+  const guardados = resultado.iproxyGuardados;
+  conferir('o túnel da porta 2222 abriu e cada pid guardado pelo registro iproxy-do-app é um iproxy.exe filho do Nova', resultado.tunel === true && guardados.length === resultado.guardados.length, `${descrever(guardados)} (guardados: ${resultado.guardados.join(', ')})`);
+  const sobras = guardados.filter(processo => depois.get(processo.pid) === processo.comando);
+  conferir('depois de fechar o Nova, nenhum iproxy.exe guardado pelo registro iproxy-do-app sobra', sobras.length === 0, sobras.length ? descrever(sobras) : 'nenhuma sobra');
   conferir('o iproxy alheio (aberto pelo roteiro, fora do Nova) continua vivo', depois.has(alheio.pid), `iproxy.exe:${alheio.pid} ${PORTA_DO_IPROXY_ALHEIO} 22`);
   for (const processo of sobras) executar('taskkill', ['/F', '/PID', String(processo.pid)]);
 }
@@ -113,6 +114,7 @@ async function provarComOAlheio(pasta, alheio) {
     console.log(fs.readFileSync(path.join(pasta, 'app.log'), 'utf8').slice(-3000));
     return conferir('o Nova respondeu à prova', false, resultado.erro.slice(0, 300));
   }
+  if (!resultado.guardados.length) return naoDeu('o registro iproxy-do-app não guardou nenhum iproxy (a porta 2222 já estava aberta, talvez pela ponte do iPhone); o conserto não foi exercitado');
   conferirOFechamento(resultado, alheio);
 }
 
