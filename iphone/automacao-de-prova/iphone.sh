@@ -39,6 +39,10 @@ case "${1:-}" in
     if [[ $2 == com.apple.springboard ]]; then
       "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto inicio
     else
+      for _ in 1 2; do
+        "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto inicio
+        sleep 1
+      done
       "${ssh_iphone[0]}" -n "${ssh_iphone[@]:1}" "/var/jb/usr/bin/uiopen --bundleid $2"
     fi
     ;;
