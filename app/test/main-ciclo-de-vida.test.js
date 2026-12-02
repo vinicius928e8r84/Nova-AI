@@ -8,6 +8,7 @@ const os = require('os');
 const path = require('path');
 const {
   PASTA_DO_APP,
+  PASTA_DO_MAIN,
   carregarCompleto,
   esperarFila,
   chamadasDaJanela,
@@ -195,10 +196,30 @@ test('as respostas de http ganham a politica de conteudo aberta e as de arquivo 
   assert.deepStrictEqual(Object.keys(original), ['X-Outro', 'Content-Security-Policy', 'content-security-policy']);
 });
 
-test('ao ficar pronto o app sobe o RTMP, a ponte do iOS e so entao a janela', (t) => {
+test('ao ficar pronto o app abre a janela e so entao sobe o RTMP e a ponte do iOS', (t) => {
   const { estado } = carregarCompleto(t);
-  const marcos = ['rtmp.start', 'ios-bridge.start', 'ytdlp.novo'];
+  const marcos = ['ytdlp.novo', 'rtmp.start', 'ios-bridge.start'];
   assert.deepStrictEqual(estado.eventos.filter((evento) => marcos.includes(evento)), marcos);
+});
+
+test('a janela nasce antes do primeiro canal e a pagina so carrega depois do ultimo', (t) => {
+  const estadoDoMain = () => require(path.join(PASTA_DO_MAIN, 'main.estado.js')).estado;
+  const vistos = [];
+  const anotar = (canal) => {
+    const janela = estadoDoMain().janela;
+    vistos.push({ canal, janela: Boolean(janela), carregou: Boolean(janela) && chamadasDaJanela(janela, 'loadURL').length > 0 });
+  };
+  const ipcMain = { handle: anotar, on: anotar, removeHandler() {}, removeAllListeners() {} };
+  const { main } = carregarCompleto(t, { ambiente: { NODE_ENV: 'development' }, electron: { ipcMain } });
+  assert.ok(vistos.length > 100, `so ${vistos.length} canais`);
+  assert.deepStrictEqual(vistos.filter(({ janela, carregou }) => !janela || carregou), []);
+  assert.deepStrictEqual(chamadasDaJanela(main.janelaPrincipal, 'loadURL'), [['loadURL', 'http://localhost:5173']]);
+});
+
+test('antes de o app ficar pronto o main.js nao carrega os arquivos que registram os canais', (t) => {
+  carregarCompleto(t, { instanciaUnica: false });
+  const sobDemanda = ['main.atualizador.js', 'main.config.js', 'main.dados.js', 'main.arquivos.js', 'main.midia.js', 'main.voz.js', 'main.youtube.js', 'main.agentes.js', 'main.celular.js', 'main.cofre.js', 'main.cofre-grafo.js', 'main.sistema.js'];
+  assert.deepStrictEqual(sobDemanda.filter((arquivo) => require.cache[path.join(PASTA_DO_MAIN, arquivo)]), []);
 });
 
 test('um servico que falha ao subir nao impede a janela de abrir', (t) => {
@@ -232,7 +253,7 @@ test('sem o travamento de instancia unica o app pede para sair e nao abre janela
   assert.strictEqual(main.janelas.length, 0);
   assert.strictEqual(main.ouvintesDoApp.has('second-instance'), false);
   assert.strictEqual(main.ouvintesDoApp.has('activate'), false);
-  assert.deepStrictEqual(estado.eventos, ['farm.novo', 'farm.loadProfiles']);
+  assert.deepStrictEqual(estado.eventos, []);
 });
 
 test('activate sem janela recria a janela', async (t) => {

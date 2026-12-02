@@ -1,5 +1,6 @@
 'use strict';
 const tunel = require('./cam-live-iphone-tunel');
+const { AcompanhanteTermico, gravadorPorSsh } = require('./cam-live-iphone-termico');
 
 const LIMITES = {
   intervaloDaVigiaMs: 5000,
@@ -54,6 +55,7 @@ class RecuperacaoDaCamera {
     this.agora = opcoes.agora || Date.now;
     this.esperar = opcoes.esperar || esperaPadrao;
     this.vigia = null; this.timer = null; this.ocupada = false; this.religando = false; this.regravar = null;
+    this.termico = new AcompanhanteTermico({ gravar: gravadorPorSsh(() => this.servico.mobile), tempos: opcoes.termico });
   }
   acompanhar(ligada, regravar) {
     if (!ligada) return this.parar();
@@ -66,6 +68,7 @@ class RecuperacaoDaCamera {
   parar() {
     clearInterval(this.timer);
     this.timer = null; this.vigia = null; this.regravar = null;
+    this.termico.encerrar().catch(() => {});
   }
   semVezParaVigiar() {
     const emAndamento = this.ocupada || this.religando;
@@ -82,6 +85,7 @@ class RecuperacaoDaCamera {
   async avaliar() {
     const estado = await this.lerEstado();
     if (!estado || !this.vigia) return;
+    await this.termico.observar(estado, this.agora()).catch(() => {});
     const decisao = this.vigia.observar(estado, this.agora());
     if (decisao === 'reiniciar') await this.reiniciarOServicoDeMidia();
     if (decisao === 'esgotado') this.avisar(AVISOS.esgotado, true);

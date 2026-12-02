@@ -7,6 +7,7 @@ const { lerArgumentos, RAIZ_DO_REPO } = require('./argumentos');
 const { executarRodada } = require('./rodada');
 const { resumirRodadas } = require('./estatistica');
 const { relatorio } = require('./tabela');
+const { criarVersoes, NaoDeu } = require('./versao');
 
 const GANCHO = path.join(__dirname, 'gancho.js');
 const SEM_INFORMACAO = 'sem informação';
@@ -24,7 +25,7 @@ function caminhoDoEletron(opcoes) {
 }
 
 function descricaoDaMedicao(opcoes, rodadas) {
-  const commit = lerTexto('git', ['rev-parse', '--short', 'HEAD'], RAIZ_DO_REPO);
+  const commit = lerTexto('git', ['rev-parse', '--short', 'HEAD'], opcoes.app);
   const sistema = `${process.platform} ${process.arch}`;
   return `${sistema}, Electron ${rodadas[0].eletron || SEM_INFORMACAO}, commit ${commit}, ${opcoes.rodadas} rodadas depois de ${opcoes.aquecimento} de aquecimento, pasta de dados temporária, medianas em milissegundos.`;
 }
@@ -46,19 +47,34 @@ async function medir(opcoes) {
   return rodadas;
 }
 
-async function principal(argv) {
-  const opcoes = lerArgumentos(argv);
+async function medirEResumir(opcoes) {
   const rodadas = await medir(opcoes);
   const resumo = resumirRodadas(rodadas);
   if (opcoes.saida) fs.writeFileSync(opcoes.saida, JSON.stringify({ descricao: descricaoDaMedicao(opcoes, rodadas), resumo, rodadas }, null, 2));
   process.stdout.write(`${relatorio({ titulo: `Abertura do Nova${opcoes.rotulo ? `: ${opcoes.rotulo}` : ''}`, descricao: descricaoDaMedicao(opcoes, rodadas), resumo })}\n`);
 }
 
+async function medirOutroCommit(opcoes, versoes) {
+  const versao = versoes.montar(opcoes.commit, { appAtual: opcoes.app });
+  try {
+    await medirEResumir({ ...opcoes, app: versao.app, eletron: caminhoDoEletron(opcoes) });
+  } finally {
+    versoes.desmontar(versao.pasta);
+  }
+}
+
+async function principal(argv, versoes = () => criarVersoes({ raiz: RAIZ_DO_REPO })) {
+  const opcoes = lerArgumentos(argv);
+  if (opcoes.commit) await medirOutroCommit(opcoes, versoes());
+  else await medirEResumir(opcoes);
+}
+
 if (require.main === module) {
   principal(process.argv.slice(2)).catch(erro => {
-    process.stderr.write(`${erro.message}\n`);
+    if (erro instanceof NaoDeu) process.stdout.write(`NÃO DEU | medir a abertura em outro commit | ${erro.message}\n`);
+    else process.stderr.write(`${erro.message}\n`);
     process.exit(1);
   });
 }
 
-module.exports = { principal, descricaoDaMedicao };
+module.exports = { principal, descricaoDaMedicao, medirOutroCommit };

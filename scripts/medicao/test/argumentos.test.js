@@ -22,6 +22,12 @@ test('os argumentos trocam números, textos e o modo empacotado', () => {
   assert.equal(opcoes.rotulo, 'Mac');
 });
 
+test('--commit guarda o commit a medir e não vale com o app empacotado', () => {
+  assert.equal(lerArgumentos([]).commit, null);
+  assert.equal(lerArgumentos(['--commit', '9281915']).commit, '9281915');
+  assert.throws(() => lerArgumentos(['--commit', '9281915', '--empacotado']), /--commit mede o app do repositório naquele commit e não vale com --empacotado/);
+});
+
 test('opção desconhecida, valor faltando e número ruim são recusados', () => {
   assert.throws(() => lerArgumentos(['--nada']), /opção desconhecida: --nada/);
   assert.throws(() => lerArgumentos(['--rodadas']), /--rodadas pede um valor/);

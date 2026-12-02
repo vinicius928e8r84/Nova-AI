@@ -2,7 +2,7 @@
 
 const ETAPAS = [
   ['main_comecou', 'Início do processo até o main.js começar'],
-  ['requires_prontos', 'Fim dos require da main (todos os serviços)'],
+  ['requires_prontos', 'Fim dos require da main antes de o Electron ficar pronto'],
   ['app_pronto', 'Electron pronto (app.whenReady)'],
   ['janela_criada', 'Janela criada'],
   ['janela_mostrada', 'Janela mostrada'],

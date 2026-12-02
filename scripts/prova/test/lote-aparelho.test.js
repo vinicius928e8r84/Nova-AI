@@ -16,6 +16,7 @@ function respostaDoIphone(remoto, estado) {
   if (remoto.includes("'/var/jb/usr/bin/dpkg-deb' '-f'") || remoto.includes("'/var/jb/usr/bin/dpkg-query' '-W'")) return { ...PRONTO, saida: '0.1-41\n' };
   if (remoto.includes('instalado difere do deb')) return { ...PRONTO, saida: 'abcdef0123456789\n' };
   if (remoto.includes('SpringBoard$')) return { ...PRONTO, saida: `${++estado.pid} /SpringBoard\n` };
+  if (remoto.endsWith("'mediaserverd'")) return { ...PRONTO, saida: `${++estado.pid} /usr/sbin/mediaserverd\n` };
   return PRONTO;
 }
 

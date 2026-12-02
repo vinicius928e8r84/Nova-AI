@@ -53,7 +53,7 @@ Module._load = function (pedido, ...resto) {
   return carregarOriginal.call(this, pedido, ...resto);
 };
 const BrowserFarmService = require('../browserFarmService');
-Module._load = carregarOriginal;
+test.after(() => { Module._load = carregarOriginal; });
 
 const servicoComPerfilPadrao = () => {
   const servico = new BrowserFarmService(null);

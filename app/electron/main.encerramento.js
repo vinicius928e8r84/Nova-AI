@@ -25,6 +25,7 @@ function pararServicosDaJanela() {
 const tarefasExtras = () => extraShutdownTasks({
   app,
   getIosBridge: () => require('./services/ios-bridge'),
+  getIproxyDoApp: () => require('./services/iproxy-do-app'),
   rtmp: RtmpServerService,
 });
 
@@ -50,6 +51,7 @@ function ligarEncerramentoGerenciado() {
 }
 
 function ligarEncerramento() {
+  require('./services/iproxy-do-app').ligarAoFimDaSessao(app);
   if (process.platform === 'darwin' || process.platform === 'win32') ligarEncerramentoGerenciado();
   else guardBeforeQuit(app, encerrarServicos);
 }

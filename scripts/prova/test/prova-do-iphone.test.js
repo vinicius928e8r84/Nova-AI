@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const { devolverOAparelho, diferencas, instalarOHead, pacotesTocados, preverificar } = require('../prova-do-iphone');
-const { CONFERIR_O_PACOTE, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO } = require('../scripts-do-aparelho');
+const { CONFERIR_O_PACOTE, GUARDAR, GUARDAR_SO_A_CONFIGURACAO, IMPRESSAO, PID_DO_PROCESSO } = require('../scripts-do-aparelho');
 
 const pronto = { codigo: 0, saida: '', erro: '' };
 
@@ -18,6 +18,12 @@ function instalarNoFalso({ estado, falhaNoHead }, remoto) {
 
 function reiniciarNoFalso({ estado }) {
   estado.pid += 1;
+  return pronto;
+}
+
+function reiniciarAMidiaNoFalso({ estado }, argv) {
+  estado.recargas.push(argv.join(' '));
+  if (!estado.midiaPresa) estado.pidDaMidia += 1;
   return pronto;
 }
 
@@ -35,12 +41,14 @@ const RESPONDEDORES = [
   [argv => argv[0] === '/var/jb/usr/bin/dpkg-deb', (_, argv) => comSaida(`v-${versaoDoCaminho(argv[2])}\n`)],
   [argv => argv[0] === '/var/jb/usr/bin/dpkg-query', ({ estado }) => comSaida(`v-${estado.versao.replace('antes', 'anterior')}\n`)],
   [argv => argv[0] === 'killall', reiniciarNoFalso],
+  [argv => argv[0] === '/var/jb/bin/launchctl', reiniciarAMidiaNoFalso],
+  [argv => argv[2] === PID_DO_PROCESSO, ({ estado }, argv) => comSaida(`${estado.pidDaMidia} /usr/sbin/${argv[4]}\n`)],
   [argv => argv.join(' ').startsWith('sh -c ps'), springBoardDoFalso],
   [argv => argv[0] === '/var/jb/usr/bin/novaproxy', respostaDoProxy],
 ];
 
-function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false, ausente = false } = {}) {
-  const contexto = { estado: { versao: ausente ? 'ausente' : 'antes', pid: 100, instalacoes: [], remocoes: [] }, respostaDoHead, falhaNoHead };
+function criarAparelhoFalso({ respostaDoHead = 'igual', falhaNoHead = false, ausente = false, midiaPresa = false } = {}) {
+  const contexto = { estado: { versao: ausente ? 'ausente' : 'antes', pid: 100, pidDaMidia: 500, midiaPresa, instalacoes: [], remocoes: [], recargas: [] }, respostaDoHead, falhaNoHead };
   const chamadas = [];
   const ssh = async (argv, opcoes = {}) => {
     chamadas.push({ argv, opcoes });
@@ -226,4 +234,32 @@ test('conferência: arquivo instalado diferente do deb reprova mesmo com o núme
   const { itens } = await instalarOHead(criarContexto(aparelho), ['camera']);
   assert.equal(itens[0].estado, 'falhou');
   assert.match(itens[0].detalhe, /conferir os arquivos de camera contra o deb saiu com 4: o arquivo .*ObsGraphBridge.dylib instalado difere do deb/);
+});
+
+test('camera: depois de cada dpkg -i o mediaserverd é reiniciado, para o head medido ser o código carregado e não só o arquivo em disco', async () => {
+  const { aparelho, estado, chamadas } = criarAparelhoFalso();
+  const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
+  assert.deepEqual(itens.map(item => item.estado), ['passou', 'passou', 'passou']);
+  assert.equal(estado.recargas.length, 3);
+  assert.equal(estado.recargas[0], '/var/jb/bin/launchctl kickstart -k system/com.apple.mediaserverd');
+  assert.equal(estado.pidDaMidia, 503);
+  const recarga = chamadas.find(({ argv }) => argv[0] === '/var/jb/bin/launchctl');
+  assert.equal(recarga.opcoes.sudo, true);
+  const ordem = chamadas.map(({ argv }) => argv[0]).filter(programa => ['/var/jb/usr/bin/dpkg', '/var/jb/bin/launchctl'].includes(programa));
+  assert.deepEqual(ordem, ['/var/jb/usr/bin/dpkg', '/var/jb/bin/launchctl', '/var/jb/usr/bin/dpkg', '/var/jb/bin/launchctl', '/var/jb/usr/bin/dpkg', '/var/jb/bin/launchctl']);
+});
+
+test('camera: o mediaserverd que não volta com outro pid reprova a instalação e o aparelho ainda é devolvido', async () => {
+  const { aparelho, estado } = criarAparelhoFalso({ midiaPresa: true });
+  const itens = await provarOIphone(criarContexto(aparelho), ['camera']);
+  assert.equal(itens[0].estado, 'falhou');
+  assert.match(itens[0].detalhe, /recarregar camera: o mediaserverd não voltou com outro pid \(antes 500\)/);
+  assert.equal(itens.at(-1).nome, 'iPhone camera: volta ao estado anterior');
+  assert.equal(estado.versao, 'antes');
+});
+
+test('proxy: pacote sem recarga não reinicia processo nenhum', async () => {
+  const { aparelho, estado } = criarAparelhoFalso();
+  await provarOIphone(criarContexto(aparelho), ['proxy']);
+  assert.deepEqual(estado.recargas, []);
 });

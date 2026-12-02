@@ -1,5 +1,3 @@
-const ytSearch = require('yt-search');
-
 const LIMITE_DA_PLAYLIST = 50;
 
 function primeiroResultado(resposta, lista, erro) {
@@ -8,13 +6,15 @@ function primeiroResultado(resposta, lista, erro) {
     return itens[0];
 }
 
+const buscarNoYtSearch = consulta => require('yt-search')(consulta);
+
 async function buscarPlaylist(consulta) {
-    const playlist = primeiroResultado(await ytSearch(consulta + ' full playlist'), 'playlists', 'No playlist found.');
+    const playlist = primeiroResultado(await buscarNoYtSearch(consulta + ' full playlist'), 'playlists', 'No playlist found.');
     return { url: playlist.url, title: playlist.title, totalCount: playlist.videoCount || 1 };
 }
 
 async function buscarVideo(consulta) {
-    const video = primeiroResultado(await ytSearch(consulta), 'videos', 'No video found.');
+    const video = primeiroResultado(await buscarNoYtSearch(consulta), 'videos', 'No video found.');
     return { url: video.url, title: video.title, totalCount: 1 };
 }
 

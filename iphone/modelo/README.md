@@ -19,6 +19,9 @@ Contrato com o app: `~/OpenBot/Shared/NOVA-AI-MODELO-SPOOF-SPEC.md`.
 | `layout/DEBIAN/postinst` | `chmod 4755` no `novamodel` (setuid root, mesmo padrão do `novaproxy`). |
 | `layout/DEBIAN/prerm` | Antes de remover, restaura o modelo real. |
 | `test/teste-novamodel.cjs` | Valida JSON do banco, contrato do control file, whitelist MG (em `GanchosMobileGestalt.m`) e os ProductTypes da spec. |
+| `termico/Tweak.m`, `termico/Controle.m`, `termico/Decisao.m`, `NovaThermal.plist` | Segundo tweak do pacote (`NovaThermal.dylib`), à parte do spoof de modelo: só no TikTok, Instagram e WhatsApp, gancha `-[NSProcessInfo thermalState]` e devolve o estado do `/var/tmp/nova-thermal-control.json`. |
+| `termico/ler.m` | CLI `/var/jb/usr/bin/novathermal [--com-gancho]`: imprime o `thermalState` do próprio processo, com ou sem o gancho carregado. |
+| `test/termico.sh` | Teste do Mac (roda junto com `caracterizacao.sh` no `rodar.sh`): compila o tweak térmico com o controle e o Substrate de mentira e confere o estado devolvido em cada cena. |
 | `test/caracterizacao.sh` | Teste do Mac (roda no job macOS da CI): compila a CLI e o tweak com o banco, o control file e o MobileGestalt de mentira e compara a saída de 63 cenas com `test/caracterizacao.esperado.txt`. A lista de arquivos vem do `Makefile`. |
 
 ## Como funciona o tweak
@@ -154,3 +157,15 @@ e envia o `productType` no apply (ex.: iPhone 13 = `iPhone14,5`).
 - Comportamento no aparelho (Ajustes → Sobre, apps lendo `MGCopyAnswer`) — fora do escopo
   do app; é do tweak.
 - IPC real no Electron (não há harness aqui); validado por sintaxe + mock do serviço.
+
+## Estado térmico coerente com a câmera (NovaThermal)
+
+Com a câmera real ligada por minutos o `thermalState` do iPhone sobe; com a câmera injetada ficava em 0 e o TikTok notava a diferença. O Nova (Mac) grava `/var/tmp/nova-thermal-control.json` pelo SSH enquanto a câmera injetada está aberta (`app/electron/services/cam-live-iphone-termico.js`):
+
+```json
+{ "enabled": true, "thermalState": 1, "validForSeconds": 90 }
+```
+
+- A curva é 0 até 35 s de câmera aberta, 1 de 35 s a 255 s e 2 depois (medidos na pesquisa `docs/pesquisas/camera-iphone/bateria-e-estado-termico.md`). Fechar a câmera ou desligar a injeção grava `{ "enabled": false }`.
+- O tweak devolve o estado do arquivo só se `enabled` for `true`, o estado for um inteiro de 0 a 3 e o arquivo tiver no máximo `validForSeconds` de idade; em qualquer outro caso (arquivo ausente, quebrado, grande demais, vencido, com data no futuro) devolve o estado real. Se o Mac cair, o estado volta ao real em até 90 s.
+- Cada processo registra no log (`NovaThermal: <bundle> lê estado ...`) só quando o valor devolvido muda, com o `errno` da leitura do controle, para ver se o app consegue ler o arquivo.

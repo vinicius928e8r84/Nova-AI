@@ -3,7 +3,6 @@
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
-const { chromium, firefox } = require('playwright');
 const { ehCelular } = require('./farm-perfil');
 const { parseProxy } = require('./farm-rede');
 const { SCRIPT_FURTIVO } = require('./farm-scripts-da-pagina');
@@ -27,10 +26,12 @@ const ARGUMENTOS_DO_TLS_ABERTO = ['--ssl-version-min=tls1.2'];
 
 const metodoDoExecutavel = nome => (typeof nome === 'string' && Object.hasOwn(METODO_DO_EXECUTAVEL, nome) ? METODO_DO_EXECUTAVEL[nome] : null);
 
+const lancadorDoPlaywright = nome => require('playwright')[nome === 'firefox' ? 'firefox' : 'chromium'];
+
 function escolherNavegador(farm, perfil) {
   const nome = perfil.browser || 'chrome';
   const metodo = metodoDoExecutavel(nome);
-  return { nome, executavel: metodo ? farm[metodo]() : null, lancador: nome === 'firefox' ? firefox : chromium };
+  return { nome, executavel: metodo ? farm[metodo]() : null, lancador: lancadorDoPlaywright(nome) };
 }
 
 const pastaDoPerfil = perfilId => path.join(app.getPath('userData'), 'farm_profiles', perfilId);
