@@ -18,5 +18,5 @@ else
 fi
 
 clang -g -O0 -fsanitize=address -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/ciclo_do_grafo_test" "$D/ciclo_do_grafo_test.m" $FONTES
-"$T/ciclo_do_grafo_test" 2>&1 | head -80
+"$T/ciclo_do_grafo_test" > "$T/saida.txt" 2>&1; echo "codigo=$?"; grep -v "^ok " "$T/saida.txt" | head -70
 exit 0
