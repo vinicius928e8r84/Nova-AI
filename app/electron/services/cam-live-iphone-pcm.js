@@ -4,6 +4,7 @@ const { ehBytes } = require('./cam-live-iphone-quadro');
 const MAIOR_BLOCO = 64 * 1024;
 const MAIOR_FILA = 128 * 1024;
 const ESPERA_DO_DRENO = 500;
+const TAXA_DA_FILA_REMOTA = 48000;
 
 function recusa(error) {
   return { ok: false, error };
@@ -61,10 +62,20 @@ async function esperarDreno(servico, entrada, token) {
   return null;
 }
 
+function comAmbiente(servico, bytes) {
+  return servico.ambiente ? servico.ambiente.preencher(bytes) : bytes;
+}
+
+function entregarNaFilaRemota(servico, bytes) {
+  if (servico.sampleRate !== TAXA_DA_FILA_REMOTA || !servico.media || !servico.media.pcmBlock) return;
+  servico.media.pcmBlock(bytes);
+}
+
 function gravarPcm(servico, bytes) {
   try {
     servico.pcmBlocked = !servico.encoder.stdin.write(bytes);
     servico.pcmAt = Date.now();
+    entregarNaFilaRemota(servico, bytes);
     return { ok: true, backpressure: servico.pcmBlocked };
   } catch (_) {
     return recusa('Não foi possível enviar o áudio ao encoder.');
@@ -83,7 +94,7 @@ async function enviarPcm(servico, { data, sampleRate } = {}) {
     const recusado = await esperarDreno(servico, entrada, servico.generation);
     if (recusado) return recusado;
   }
-  return gravarPcm(servico, bytes);
+  return gravarPcm(servico, comAmbiente(servico, bytes));
 }
 
 module.exports = { enviarPcm };
