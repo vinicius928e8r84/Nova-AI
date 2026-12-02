@@ -254,7 +254,7 @@ static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call)
 
 static id stillReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call) {
     if (!ctx.stillSource) {
-        TamanhoDeSaida foto = tamanhoDaFoto(ctx.portaDaCamera);
+        TamanhoDeSaida foto = tamanhoDaFoto(ctx.portaDaCamera, formatoEhDeVideo(ctx.videoWidth, ctx.videoHeight));
         ctx.stillSource = createVideoSource(call->graph, @"OBSBridgeStill", foto.largura, foto.altura);
     }
     return outputForPort(ctx.stillSource, @"OBSBridgeStill");

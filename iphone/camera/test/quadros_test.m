@@ -70,7 +70,7 @@ static void cenarioVideo(void) {
     OBSBridgeContext *ctx = novoContexto();
     rodarAmostras(ctx, ^NSArray *{ return [fonte(ctx.videoSource) amostras]; }, 3);
     NSArray *amostras = [fonte(ctx.videoSource) amostras];
-    verificar(@"vídeo: o pedido sai com o caminho da URL pelo socket", [servidor.ultimoPedido isEqual:[@"GET " stringByAppendingString:[caminhoDoQuadro stringByAppendingString:@" HTTP/1.0"]]]);
+    verificar(@"vídeo: o pedido sai com o caminho da URL e a proporção em retrato pelo socket", [servidor.ultimoPedido isEqual:[@"GET " stringByAppendingString:[caminhoDoQuadro stringByAppendingString:@"?proporcao=1188x1584 HTTP/1.0"]]]);
     verificar(@"vídeo: cada pedido atendido vira uma amostra", amostras.count >= 3 && amostras.count == g_emittedVideo);
     verificar(@"vídeo: nada de foto, gravação nem falha", g_emittedStill == 0 && g_emittedRecord == 0 && g_fetchFailures == 0);
     verificar(@"vídeo: 1584 x 1188, 420f, porta OBSBridgeVideo, mestre", [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(1584, 1188, '420f', @"OBSBridgeVideo")]);
@@ -258,9 +258,14 @@ static BOOL tamanhoIgual(TamanhoDeSaida tamanho, size_t largura, size_t altura) 
 }
 
 static void cenarioTabelaDeTamanhos(void) {
-    verificar(@"tabela: foto traseira 4032 x 3024", tamanhoIgual(tamanhoDaFoto(@"PortTypeBack"), 4032, 3024));
-    verificar(@"tabela: foto frontal 3088 x 2320", tamanhoIgual(tamanhoDaFoto(@"PortTypeFront"), 3088, 2320));
-    verificar(@"tabela: foto sem porta conhecida usa a traseira", tamanhoIgual(tamanhoDaFoto(nil), 4032, 3024) && tamanhoIgual(tamanhoDaFoto(@"OBSBridgeStill"), 4032, 3024));
+    verificar(@"tabela: foto traseira 4032 x 3024", tamanhoIgual(tamanhoDaFoto(@"PortTypeBack", NO), 4032, 3024));
+    verificar(@"tabela: foto frontal 3088 x 2320", tamanhoIgual(tamanhoDaFoto(@"PortTypeFront", NO), 3088, 2320));
+    verificar(@"tabela: foto sem porta conhecida usa a traseira", tamanhoIgual(tamanhoDaFoto(nil, NO), 4032, 3024) && tamanhoIgual(tamanhoDaFoto(@"OBSBridgeStill", NO), 4032, 3024));
+    verificar(@"tabela: foto em modo vídeo, traseira 3520 x 1980 e frontal 3840 x 2160", tamanhoIgual(tamanhoDaFoto(@"PortTypeBack", YES), 3520, 1980) && tamanhoIgual(tamanhoDaFoto(@"PortTypeFront", YES), 3840, 2160));
+    verificar(@"tabela: 16:9 e 1,5 ou mais é modo vídeo, 4:3 não", formatoEhDeVideo(1920, 1080) && formatoEhDeVideo(1080, 1920) && formatoEhDeVideo(1280, 720) && formatoEhDeVideo(1920, 1088) && !formatoEhDeVideo(1584, 1188) && !formatoEhDeVideo(1440, 1080) && !formatoEhDeVideo(640, 480) && !formatoEhDeVideo(0, 0));
+    verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(1584, 1188) == 270 && rotacaoDaSaida(1920, 1080) == 270 && rotacaoDaSaida(1080, 1920) == 0 && rotacaoDaSaida(720, 1280) == 0 && rotacaoDaSaida(480, 480) == 270);
+    verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(1584, 1188), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(1920, 1080), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(1080, 1920), 1080, 1920));
+    verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(1584, 1188)) isEqual:@"proporcao=1188x1584"]);
     verificar(@"tabela: gravação 1920 x 1080 nas duas câmeras", tamanhoIgual(tamanhoDaGravacao(@"PortTypeBack"), 1920, 1080) && tamanhoIgual(tamanhoDaGravacao(@"PortTypeFront"), 1920, 1080));
     verificar(@"tabela: prévia sem formato do app, traseira 1584 x 1188", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 0, 0), 1584, 1188));
     verificar(@"tabela: prévia sem formato do app, frontal 1440 x 1080", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 0, 0), 1440, 1080));
@@ -305,6 +310,53 @@ static void cenarioFrontalFoto(void) {
     verificar(@"frontal foto: os quatro cantos giram como na traseira", fotos.count >= 1 && lumasConferem((__bridge CMSampleBufferRef)fotos[0], lumasDoVideo()));
 }
 
+static void cenarioProporcaoPedida(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *emVideo = novoContexto();
+    emVideo.videoWidth = 1920;
+    emVideo.videoHeight = 1080;
+    rodarPedidos(emVideo, servidor, 2);
+    verificar(@"proporção: prévia 16:9 pede 1080x1920", [servidor.ultimoPedido hasSuffix:@"?proporcao=1080x1920 HTTP/1.0"]);
+    OBSBridgeContext *emFoto = novoContexto();
+    int antes = servidor.pedidos;
+    rodarPedidos(emFoto, servidor, antes + 2);
+    verificar(@"proporção: prévia 4:3 pede 1188x1584", [servidor.ultimoPedido hasSuffix:@"?proporcao=1188x1584 HTTP/1.0"]);
+    OBSBridgeContext *gravando = novoContexto();
+    gravando.recordSource = [FonteFalsa fonteChamada:@"gravacao"];
+    antes = servidor.pedidos;
+    rodarPedidos(gravando, servidor, antes + 2);
+    verificar(@"proporção: gravando pede 1080x1920, mesmo com a prévia em 4:3", [servidor.ultimoPedido hasSuffix:@"?proporcao=1080x1920 HTTP/1.0"]);
+}
+
+static void cenarioFotoEmModoVideo(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoComFoto();
+    ctx.videoWidth = 1920;
+    ctx.videoHeight = 1080;
+    rodarPedidos(ctx, servidor, 6);
+    NSArray *fotos = [fonte(ctx.stillSource) amostras];
+    verificar(@"foto em modo vídeo: traseira 3520 x 1980, 420f", fotos.count >= 1 && [descreverAmostra((__bridge CMSampleBufferRef)fotos[0]) isEqual:descricaoEsperada(3520, 1980, '420f', @"OBSBridgeStill")]);
+    verificar(@"foto em modo vídeo: o vídeo segue o formato do app, 1920 x 1080", [descreverAmostra((__bridge CMSampleBufferRef)[fonte(ctx.videoSource) amostras][0]) isEqual:descricaoEsperada(1920, 1080, '420f', @"OBSBridgeVideo")]);
+    OBSBridgeContext *frontal = contextoFrontal();
+    frontal.stillSource = [FonteFalsa fonteChamada:@"foto"];
+    frontal.videoWidth = 1920;
+    frontal.videoHeight = 1080;
+    rodarPedidos(frontal, servidor, servidor.pedidos + 6);
+    NSArray *fotosDaFrontal = [fonte(frontal.stillSource) amostras];
+    verificar(@"foto em modo vídeo: frontal 3840 x 2160, 420f, última porta frontal", fotosDaFrontal.count >= 1 && [descreverAmostra((__bridge CMSampleBufferRef)fotosDaFrontal[0]) isEqual:descricaoEsperadaDaCamera(3840, 2160, '420f', @"OBSBridgeStill", @"PortTypeFront")]);
+}
+
+static void cenarioPreviaEmRetrato(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = novoContexto();
+    ctx.videoWidth = 720;
+    ctx.videoHeight = 1280;
+    rodarAmostras(ctx, ^NSArray *{ return [fonte(ctx.videoSource) amostras]; }, 3);
+    NSArray *amostras = [fonte(ctx.videoSource) amostras];
+    verificar(@"prévia em retrato: 720 x 1280 sem girar, pede 720x1280", amostras.count >= 1 && [descreverAmostra((__bridge CMSampleBufferRef)amostras[0]) isEqual:descricaoEsperada(720, 1280, '420f', @"OBSBridgeVideo")] && [servidor.ultimoPedido hasSuffix:@"?proporcao=720x1280 HTTP/1.0"]);
+    verificar(@"prévia em retrato: sem girar os quatro cantos ficam onde estavam", lumasConferem((__bridge CMSampleBufferRef)amostras[0], lumasSemGirar()));
+}
+
 static void cenarioFrontalGravacao(void) {
     ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
     OBSBridgeContext *ctx = contextoFrontal();
@@ -326,7 +378,8 @@ static const struct Cenario cenarios[] = {
     {"concessao-perdida", cenarioSemConcessaoNoMeio}, {"sem-mestre", cenarioSemMestre}, {"partida", cenarioPartida},
     {"tabela-de-tamanhos", cenarioTabelaDeTamanhos}, {"frontal-video", cenarioFrontalVideo},
     {"frontal-video-do-app", cenarioFrontalVideoNoTamanhoDoApp}, {"frontal-foto", cenarioFrontalFoto},
-    {"frontal-gravacao", cenarioFrontalGravacao}
+    {"frontal-gravacao", cenarioFrontalGravacao}, {"proporcao-pedida", cenarioProporcaoPedida},
+    {"foto-em-modo-video", cenarioFotoEmModoVideo}, {"previa-em-retrato", cenarioPreviaEmRetrato}
 };
 
 static int rodarCenario(const char *nome) {

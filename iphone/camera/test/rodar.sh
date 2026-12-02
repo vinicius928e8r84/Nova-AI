@@ -12,9 +12,9 @@ if [ -f "$P/Tweak.x" ]; then
     DEFINE=-DPONTE_INTEIRA
     OUTRAS=
 else
-    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m $P/Soquete.m"
+    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m $P/Soquete.m"
     DEFINE=
-    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Soquete.m"
+    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Soquete.m"
 fi
 
 for otimizacao in -O0 -O2; do

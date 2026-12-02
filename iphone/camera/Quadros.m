@@ -45,6 +45,7 @@ typedef struct {
     BOOL temFonteDeFoto;
     TamanhoDeSaida foto;
     NSString *camera;
+    int rotacaoDaPrevia;
 } EstadoDasFontes;
 
 typedef struct {
@@ -54,42 +55,6 @@ typedef struct {
     id compressor;
     id entradaDoCompressor;
 } AmostrasDoQuadro;
-
-static NSString *const kPortaFrontal = @"PortTypeFront";
-static NSString *const kPortaTraseira = @"PortTypeBack";
-
-BOOL portaEhFrontal(NSString *porta) {
-    return [porta isEqualToString:kPortaFrontal];
-}
-
-NSString *portaDaCameraOuTraseira(NSString *porta) {
-    return portaEhFrontal(porta) ? kPortaFrontal : kPortaTraseira;
-}
-
-static BOOL medidaDaSaidaPlausivel(NSUInteger medida, NSUInteger menor, NSUInteger maior) {
-    return medida >= menor && medida <= maior;
-}
-
-static BOOL saidaPlausivel(NSUInteger largura, NSUInteger altura) {
-    return medidaDaSaidaPlausivel(largura, 320, 4096) && medidaDaSaidaPlausivel(altura, 240, 4096);
-}
-
-static TamanhoDeSaida tamanhoPar(NSUInteger largura, NSUInteger altura) {
-    return (TamanhoDeSaida){largura & ~(NSUInteger)1, altura & ~(NSUInteger)1};
-}
-
-TamanhoDeSaida tamanhoDaPrevia(NSString *porta, NSUInteger largura, NSUInteger altura) {
-    if (saidaPlausivel(largura, altura)) return tamanhoPar(largura, altura);
-    return portaEhFrontal(porta) ? tamanhoPar(1440, 1080) : tamanhoPar(1584, 1188);
-}
-
-TamanhoDeSaida tamanhoDaFoto(NSString *porta) {
-    return portaEhFrontal(porta) ? tamanhoPar(3088, 2320) : tamanhoPar(4032, 3024);
-}
-
-TamanhoDeSaida tamanhoDaGravacao(NSString *porta) {
-    return tamanhoPar(1920, 1080);
-}
 
 static BOOL VCPFormatSupported(OSType fmt) {
     return fmt == kCVPixelFormatType_32BGRA || fmt == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange ||
@@ -184,6 +149,10 @@ static CGImageRef imageFromJPEG(NSData *data) {
     return image;
 }
 
+static NSString *enderecoComConsulta(NSString *endereco, NSString *consulta) {
+    return consulta.length ? [endereco stringByAppendingFormat:@"?%@", consulta] : endereco;
+}
+
 static CGImageRef quadroPelaRede(NSString *address, NSURLSession *session) {
     dispatch_semaphore_t signal = dispatch_semaphore_create(0);
     __block NSData *data = nil;
@@ -201,13 +170,13 @@ static CGImageRef quadroPelaRede(NSString *address, NSURLSession *session) {
     return imageFromJPEG(data);
 }
 
-static CGImageRef copyFrame(NSString *address, NSString *socketPath, NSURLSession *session) {
+static CGImageRef copyFrame(NSString *address, NSString *socketPath, NSURLSession *session, NSString *consulta) {
     if (socketPath.length) {
         NSURL *url = [NSURL URLWithString:address];
-        NSData *data = httpGetOverUnix(socketPath, url.path, 2, 2*1024*1024);
+        NSData *data = httpGetOverUnix(socketPath, enderecoComConsulta(url.path, consulta), 2, 2*1024*1024);
         return imageFromJPEG(data);
     }
-    return quadroPelaRede(address, session);
+    return quadroPelaRede(enderecoComConsulta(address, consulta), session);
 }
 
 static NSDictionary *atributosDeCor(CGColorSpaceRef space) {
@@ -300,8 +269,9 @@ static EstadoDasFontes lerFontes(OBSBridgeContext *ctx) {
     [g_lock lock];
     NSString *camera = portaDaCameraOuTraseira(ctx.portaDaCamera);
     TamanhoDeSaida previa = tamanhoDaPrevia(camera, ctx.videoWidth, ctx.videoHeight);
-    TamanhoDeSaida foto = tamanhoDaFoto(camera);
-    EstadoDasFontes fontes = {previa.largura, previa.altura, ctx.stillSource != nil, foto, camera};
+    TamanhoDeSaida foto = tamanhoDaFoto(camera, formatoEhDeVideo(previa.largura, previa.altura));
+    EstadoDasFontes fontes = {previa.largura, previa.altura, ctx.stillSource != nil, foto, camera,
+        rotacaoDaSaida(previa.largura, previa.altura)};
     [g_lock unlock];
     return fontes;
 }
@@ -323,7 +293,7 @@ static BOOL compressorPronto(id compressor, id entrada) {
 
 static CMSampleBufferRef amostraDeVideo(OBSBridgeContext *ctx, OrigemDoQuadro origem, EstadoDasFontes fontes) {
     SaidaDoQuadro saida = {fontes.largura, fontes.altura, @"OBSBridgeVideo", ctx.masterSource,
-        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270, fontes.camera};
+        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, fontes.rotacaoDaPrevia, fontes.camera};
     return copySample(origem, saida);
 }
 
@@ -427,6 +397,15 @@ static BOOL concessaoAtiva(OBSBridgeContext *ctx) {
     return ativa;
 }
 
+static NSString *consultaDoQuadro(OBSBridgeContext *ctx, EstadoDasFontes fontes) {
+    [g_lock lock];
+    BOOL gravando = ctx.recordSource != nil || compressorPronto(ctx.recordCompressor, ctx.recordInput);
+    [g_lock unlock];
+    TamanhoDeSaida gravacao = tamanhoDaGravacao(fontes.camera);
+    TamanhoDeSaida alvo = gravando ? gravacao : (TamanhoDeSaida){fontes.largura, fontes.altura};
+    return consultaDaProporcao(proporcaoDoQuadroPedido(alvo.largura, alvo.altura));
+}
+
 static void produce(OBSBridgeContext *ctx) {
     @autoreleasepool {
         BOOL tickDaSequencia = tickDaSequenciaDeFoto();
@@ -434,7 +413,7 @@ static void produce(OBSBridgeContext *ctx) {
         if (!pedido.ativo || !ctx.masterSource) return;
         EstadoDasFontes fontes = lerFontes(ctx);
         if (sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia)) emitStillSequence(ctx);
-        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession);
+        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession, consultaDoQuadro(ctx, fontes));
         if (!image) { __atomic_add_fetch(&g_fetchFailures, 1, __ATOMIC_RELAXED); return; }
         AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, pedido, fontes);
         CGImageRelease(image);

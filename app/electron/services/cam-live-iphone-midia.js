@@ -6,6 +6,9 @@ const { ehBytes, quadroJpeg } = require('./cam-live-iphone-quadro');
 const MEDIA_TOKEN = /^[0-9a-f]{32}$/;
 const UNAVAILABLE = 'Indisponível';
 const MAIOR_SEQUENCIA = 0xffffffffffffffffn;
+const MENOR_LADO_DA_PROPORCAO = 120;
+const MAIOR_LADO_DA_PROPORCAO = 4096;
+const VALIDADE_DA_PROPORCAO_MS = 3000;
 
 function responder(res, status, data, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(data) });
@@ -29,6 +32,20 @@ function atenderAudio(media, url, res) {
   return batch ? responder(res, 200, batch, 'application/octet-stream') : responder(res, 503, UNAVAILABLE);
 }
 
+const ladoDaProporcaoValido = (lado) => lado >= MENOR_LADO_DA_PROPORCAO && lado <= MAIOR_LADO_DA_PROPORCAO;
+const razaoDaProporcaoValida = (razao) => razao >= 1 / 3 && razao <= 3;
+
+function proporcaoPlausivel({ w, h }) {
+  return [w, h].every(ladoDaProporcaoValido) && razaoDaProporcaoValida(w / h);
+}
+
+function proporcaoDoTexto(texto) {
+  const partes = /^(\d{2,4})x(\d{2,4})$/.exec(String(texto || ''));
+  if (!partes) return null;
+  const proporcao = { w: Number(partes[1]), h: Number(partes[2]) };
+  return proporcaoPlausivel(proporcao) ? proporcao : null;
+}
+
 function lerUrl(req) {
   try { return new URL(req.url, 'http://127.0.0.1'); } catch (_) { return null; }
 }
@@ -37,7 +54,10 @@ function atenderPedido(media, req, res) {
   if (req.method !== 'GET') return responder(res, 405, 'Método não permitido');
   const url = lerUrl(req);
   if (!url) return responder(res, 400, 'URL inválida');
-  if (url.pathname === media.framePath) return atenderQuadro(media, res);
+  if (url.pathname === media.framePath) {
+    media.registrarProporcao(url.searchParams.get('proporcao'));
+    return atenderQuadro(media, res);
+  }
   if (url.pathname === media.audioPath) return atenderAudio(media, url, res);
   return responder(res, 404, 'Não encontrado');
 }
@@ -65,14 +85,24 @@ class UsbMedia {
   constructor({ now = Date.now, idleFrame = null, token = crypto.randomBytes(16).toString('hex') } = {}) {
     if (!MEDIA_TOKEN.test(String(token))) throw new Error('Token de mídia inválido.');
     this.token = String(token);
-    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false;
+    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false; this.proporcaoPedida = null; this.proporcaoEm = 0;
   }
   get framePath() { return `/s/${this.token}/frame.jpg`; }
   get audioPath() { return `/s/${this.token}/audio`; }
   frame(data) {
     const quadro = quadroJpeg(data);
     if (!quadro.ok) return quadro;
-    this.latestFrame = Buffer.from(quadro.bytes); this.frameAt = this.now(); return { ok: true };
+    this.latestFrame = Buffer.from(quadro.bytes); this.frameAt = this.now();
+    const proporcao = this.proporcaoAtual();
+    return proporcao ? { ok: true, proporcao } : { ok: true };
+  }
+  registrarProporcao(texto) {
+    const proporcao = proporcaoDoTexto(texto);
+    if (proporcao) { this.proporcaoPedida = proporcao; this.proporcaoEm = this.now(); }
+  }
+  proporcaoAtual() {
+    if (!this.proporcaoPedida || this.now() - this.proporcaoEm > VALIDADE_DA_PROPORCAO_MS) return null;
+    return { ...this.proporcaoPedida };
   }
   audioPacket(data) {
     if (!ehBytes(data)) return pacoteInvalido();
@@ -102,7 +132,7 @@ class UsbMedia {
     await new Promise((resolve, reject) => { this.server.once('error', reject); this.server.listen(0, '127.0.0.1', resolve); });
     return this.server.address().port;
   }
-  clearSource() { this.latestFrame = null; this.audio = []; }
+  clearSource() { this.latestFrame = null; this.audio = []; this.proporcaoPedida = null; }
   async close() {
     const server = this.server; this.server = null;
     this.clearSource();
