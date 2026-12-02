@@ -36,8 +36,13 @@ function lerArgumentos(argv) {
     Object.assign(opcoes, lida);
     posicao += avanco;
   }
+  return conferirAsOpcoes(opcoes);
+}
+
+function conferirAsOpcoes(opcoes) {
   if (opcoes.rodadas < 1) throw new Error('--rodadas pede pelo menos 1');
-  if (opcoes.commit && opcoes.empacotado) throw new Error('--commit mede o app do repositório naquele commit e não vale com --empacotado');
+  const outroCommitEmpacotado = opcoes.commit && opcoes.empacotado;
+  if (outroCommitEmpacotado) throw new Error('--commit mede o app do repositório naquele commit e não vale com --empacotado');
   return opcoes;
 }
 
