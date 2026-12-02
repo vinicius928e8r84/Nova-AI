@@ -173,10 +173,63 @@ static OBSBridgeContext *masterContextForGraph(id graph) {
     return found;
 }
 
-static BOOL connectRecordingChain(const ConnectCall *call, id replacement, id funnel, NSArray *inputs) {
-    if (!forwardConnectBetween(call, call->output, inputs[0])) return forwardConnect(call);
-    return forwardConnectBetween(call, replacement, inputs[1]) &&
-        forwardConnectBetween(call, getObject(funnel, "output"), call->input);
+typedef struct {
+    __unsafe_unretained id output;
+    __unsafe_unretained id input;
+} LigacaoDaGravacao;
+
+static const char *const kListasDoGrafo[3] = {"_nodes", "_sourceNodes", "_connections"};
+
+static BOOL grafoComListas(id graph) {
+    for (int i = 0; i < 3; i++) {
+        Ivar ivar = graph ? class_getInstanceVariable(object_getClass(graph), kListasDoGrafo[i]) : NULL;
+        if (!ivar || ![object_getIvar(graph, ivar) isKindOfClass:[NSMutableArray class]]) return NO;
+    }
+    return YES;
+}
+
+static void tirarDasListasDoGrafo(id graph, id objeto) {
+    if (!objeto || !grafoComListas(graph)) return;
+    for (int i = 0; i < 3; i++) [ivarObject(graph, kListasDoGrafo[i]) removeObjectIdenticalTo:objeto];
+}
+
+static void soltarLigacaoDaEntrada(id graph, id input) {
+    id conexao = getObject(input, "connection");
+    if (!hasABI(object_getClass(conexao), "detach", "B16@0:8")) return;
+    ((BOOL (*)(id, SEL))objc_msgSend)(conexao, sel_registerName("detach"));
+    tirarDasListasDoGrafo(graph, conexao);
+}
+
+static void tirarDoGrafo(id graph, id node) {
+    tirarDasListasDoGrafo(graph, node);
+    if (hasABI(object_getClass(node), "setGraph:", "v24@0:8@16"))
+        ((void (*)(id, SEL, id))objc_msgSend)(node, sel_registerName("setGraph:"), nil);
+}
+
+static void desfazerGravacaoDireta(const ConnectCall *call, OBSBridgeContext *ctx,
+                                   const LigacaoDaGravacao *ligacoes, NSUInteger feitas) {
+    while (feitas > 0) soltarLigacaoDaEntrada(call->graph, ligacoes[--feitas].input);
+    tirarDoGrafo(call->graph, ctx.recordFunnel);
+    tirarDoGrafo(call->graph, ctx.recordSource);
+    ctx.recordSource = nil;
+    ctx.recordFunnel = nil;
+    ctx.recordInputs = nil;
+}
+
+static BOOL connectRecordingChain(const ConnectCall *call, OBSBridgeContext *ctx, id replacement, NSArray *inputs) {
+    id saidaDoFunil = getObject(ctx.recordFunnel, "output");
+    LigacaoDaGravacao ligacoes[3] = {{call->output, inputs[0]}, {replacement, inputs[1]}, {saidaDoFunil, call->input}};
+    NSUInteger feitas = 0;
+    @try {
+        while (feitas < 3 && forwardConnectBetween(call, ligacoes[feitas].output, ligacoes[feitas].input)) feitas++;
+    } @catch (NSException *exception) {
+        desfazerGravacaoDireta(call, ctx, ligacoes, feitas);
+        forwardConnect(call);
+        @throw;
+    }
+    if (feitas == 3) return YES;
+    desfazerGravacaoDireta(call, ctx, ligacoes, feitas);
+    return NO;
 }
 
 static NSArray *recordFunnelInputs(id funnel) {
@@ -187,7 +240,7 @@ static NSArray *recordFunnelInputs(id funnel) {
 
 static BOOL connectRecordingFunnel(const ConnectCall *call) {
     OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
-    if (!recordContext || recordContext.recordSource) return forwardConnect(call);
+    if (!recordContext || recordContext.recordSource || !grafoComListas(call->graph)) return forwardConnect(call);
     id recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
         videoAttributes(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
     id funnel = recordSource ? createRecordFunnel(call->graph) : nil;
@@ -196,9 +249,12 @@ static BOOL connectRecordingFunnel(const ConnectCall *call) {
     recordContext.recordSource = recordSource;
     recordContext.recordFunnel = funnel;
     recordContext.recordInputs = @[inputs[0], inputs[1], call->input];
-    BOOL connected = connectRecordingChain(call, outputForPort(recordSource, @"OBSBridgeRecord"), funnel, inputs);
-    if (connected) { [g_lock lock]; g_recordConnections++; [g_lock unlock]; }
-    return connected;
+    if (!connectRecordingChain(call, recordContext, outputForPort(recordSource, @"OBSBridgeRecord"), inputs))
+        return forwardConnect(call);
+    [g_lock lock];
+    g_recordConnections++;
+    [g_lock unlock];
+    return YES;
 }
 
 static BOOL isRecordingCompressor(id destination) {

@@ -1,19 +1,32 @@
-@interface FalsoGrafo : NSObject
+@interface FalsoGrafo : NSObject {
+    NSMutableArray *_nodes;
+    NSMutableArray *_sourceNodes;
+    NSMutableArray *_connections;
+}
 @property (nonatomic, strong) id applicationID;
 @property (nonatomic) BOOL aceitaNos;
-@property (nonatomic, strong) NSMutableArray *nos;
+@property (nonatomic, readonly) NSMutableArray *nos;
+@property (nonatomic, readonly) NSMutableArray *conexoes;
+@property (nonatomic, readonly) NSMutableArray *fontes;
 @end
 
 @implementation FalsoGrafo
 - (instancetype)init {
     self = [super init];
     _aceitaNos = YES;
-    _nos = [NSMutableArray array];
+    _nodes = [NSMutableArray array];
+    _sourceNodes = [NSMutableArray array];
+    _connections = [NSMutableArray array];
     return self;
 }
+- (NSMutableArray *)nos { return _nodes; }
+- (NSMutableArray *)conexoes { return _connections; }
+- (NSMutableArray *)fontes { return _sourceNodes; }
 - (BOOL)addNode:(id)no error:(id *)erro {
-    if (_aceitaNos) [_nos addObject:no];
-    return _aceitaNos;
+    if (!_aceitaNos) return NO;
+    [_nodes addObject:no];
+    if (![no respondsToSelector:NSSelectorFromString(@"inputs")]) [_sourceNodes addObject:no];
+    return YES;
 }
 @end
 
@@ -29,9 +42,23 @@
 
 @interface FalsaEntrada : NSObject
 @property (nonatomic, strong) id node;
+@property (nonatomic, strong) id connection;
 @end
 
 @implementation FalsaEntrada
+@end
+
+@interface FalsaConexao : NSObject
+@property (nonatomic, weak) FalsaEntrada *entrada;
+@property (nonatomic) NSUInteger soltas;
+@end
+
+@implementation FalsaConexao
+- (BOOL)detach {
+    self.soltas++;
+    self.entrada.connection = nil;
+    return YES;
+}
 @end
 
 @interface FalsoFisico : NSObject
@@ -61,6 +88,9 @@ static BOOL retornoDoOriginal;
 static BOOL originalLanca;
 static BOOL lancaSoNaPrimeira;
 static BOOL criacaoDeNoFalha;
+static BOOL registraConexoes;
+static NSUInteger recusaNaChamada;
+static NSUInteger lancaNaChamada;
 static const char *const abiDoFunil = "@24@0:8i16I20";
 static NSString *const seletorDaLigacao = @"connectOutput:toInput:pipelineStage:";
 
@@ -72,11 +102,21 @@ static BOOL chamadaDoOriginal(NSUInteger posicao, id grafo, id saida, id entrada
     return [chamadaNaPosicao(posicao) isEqual:@[grafo, seletorDaLigacao, saida, entrada, @"etapa"]];
 }
 
+static void registrarConexao(FalsoGrafo *grafo, FalsaEntrada *entrada) {
+    FalsaConexao *conexao = [FalsaConexao new];
+    conexao.entrada = entrada;
+    entrada.connection = conexao;
+    [grafo.conexoes addObject:conexao];
+}
+
 static BOOL originalDeTeste(id grafo, id saida, id entrada, id etapa) {
     [chamadasAoOriginal addObject:@[grafo, seletorDaLigacao, saida, entrada, etapa]];
-    BOOL lancaAgora = originalLanca && (!lancaSoNaPrimeira || chamadasAoOriginal.count == 1);
+    BOOL lancaAgora = (originalLanca && (!lancaSoNaPrimeira || chamadasAoOriginal.count == 1)) ||
+        chamadasAoOriginal.count == lancaNaChamada;
     if (lancaAgora) @throw [NSException exceptionWithName:@"ExcecaoDeTeste" reason:@"teste" userInfo:nil];
-    return retornoDoOriginal;
+    BOOL ligou = retornoDoOriginal && chamadasAoOriginal.count != recusaNaChamada;
+    if (ligou && registraConexoes) registrarConexao(grafo, entrada);
+    return ligou;
 }
 
 static void instalarOriginalDeTeste(void) {
@@ -188,6 +228,9 @@ static void prepararGrafoDeTeste(void) {
     originalLanca = NO;
     lancaSoNaPrimeira = NO;
     criacaoDeNoFalha = NO;
+    registraConexoes = NO;
+    recusaNaChamada = 0;
+    lancaNaChamada = 0;
 }
 
 static FalsoGrafo *novoGrafo(void) {
@@ -811,114 +854,7 @@ static void fonteMestre(void) {
     conferir(@"grafo: o mesmo físico mantém o vídeo marcado", contextoDe(primeiro).videoConnected, YES);
 }
 
-static Cena *cenaDeGravacaoDireta(FalsoFisico **fisico) {
-    prepararGrafoDeTeste();
-    Cena *cena = [Cena comSaida:@"saida do sensor" entrada:novaEntrada([objc_getClass("BWVideoCompressorNode") new])];
-    *fisico = fisicoLigadoPeloVideo(cena.grafo, nil, nil);
-    [chamadasAoOriginal removeAllObjects];
-    [nosCriados removeAllObjects];
-    g_directRecording = YES;
-    return cena;
-}
-
-static void gravacaoDiretaLigaNaOrdem(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    conferir(@"gravação direta: liga", [cena ligar], YES);
-    conferir(@"gravação direta: chama o original três vezes", chamadasAoOriginal.count == 3, YES);
-    conferir(@"gravação direta: liga o sensor à primeira entrada do funil", chamadaDoOriginal(0, cena.grafo, cena.saida, @"entrada0"), YES);
-    conferir(@"gravação direta: liga a fonte de gravação à segunda entrada", chamadaDoOriginal(1, cena.grafo, @"saida:OBSBridgeRecord", @"entrada1"), YES);
-    conferir(@"gravação direta: liga o funil ao compressor", chamadaDoOriginal(2, cena.grafo, @"saida:funil", cena.entrada), YES);
-}
-
-static void gravacaoDiretaCriaOsNos(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    [cena ligar];
-    NSDictionary *funil = noCriadoNaPosicao(1);
-    conferir(@"gravação direta: cria dois nós", nosCriados.count == 2, YES);
-    conferir(@"gravação direta: cria a fonte de 1920x1080 em faixa de vídeo",
-        fonteCriadaNaPosicao(0, @"OBSBridgeRecord", atributosDoVideo(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)), YES);
-    conferir(@"gravação direta: cria o funil", [funil[@"classe"] isEqual:@"BWFunnelNode"], YES);
-    conferir(@"gravação direta: cria o funil de duas entradas", [funil[@"entradas"] isEqual:@2], YES);
-    conferir(@"gravação direta: cria o funil de vídeo", [funil[@"tipo"] isEqual:@(kCMMediaType_Video)], YES);
-    conferir(@"gravação direta: põe a fonte e o funil no grafo", cena.grafo.nos.count == 3, YES);
-}
-
-static void gravacaoDiretaGuardaNoContexto(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    [cena ligar];
-    OBSBridgeContext *contexto = contextoDe(fisico);
-    conferir(@"gravação direta: guarda a fonte", contexto.recordSource != nil, YES);
-    conferir(@"gravação direta: guarda o funil", [NSStringFromClass([contexto.recordFunnel class]) isEqual:@"BWFunnelNode"], YES);
-    conferir(@"gravação direta: guarda as entradas", [contexto.recordInputs isEqual:@[@"entrada0", @"entrada1", cena.entrada]], YES);
-    conferir(@"gravação direta: conta a conexão", g_recordConnections == 1, YES);
-    conferir(@"gravação direta: conta o redirecionamento", g_redirected == 1, YES);
-    conferir(@"gravação direta: não marca falha", g_faulted, NO);
-}
-
-static void gravacaoDiretaSoUmaVez(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    [cena ligar];
-    conferir(@"gravação direta: segunda ligação repassa ao original", [cena ligar], YES);
-    conferir(@"gravação direta: segunda ligação liga o sensor ao compressor", chamadaDoOriginal(3, cena.grafo, cena.saida, cena.entrada), YES);
-    conferir(@"gravação direta: segunda ligação não conta a conexão", g_recordConnections == 1, YES);
-}
-
-static void gravacaoDiretaParaNaPrimeiraFalha(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    retornoDoOriginal = NO;
-    conferir(@"gravação direta: se a primeira ligação falha, devolve o não do caminho real", [cena ligar], NO);
-    conferir(@"gravação direta: se a primeira ligação falha, tenta o sensor no compressor", chamadasAoOriginal.count == 2 && chamadaDoOriginal(1, cena.grafo, cena.saida, cena.entrada), YES);
-    conferir(@"gravação direta: se a primeira ligação falha, não conta", g_recordConnections == 0, YES);
-}
-
-static void gravacaoDiretaSemContextoMestre(void) {
-    prepararGrafoDeTeste();
-    Cena *cena = [Cena comSaida:@"saida do sensor" entrada:novaEntrada([objc_getClass("BWVideoCompressorNode") new])];
-    [g_redirectedGraphs addObject:chaveDe(cena.grafo)];
-    g_directRecording = YES;
-    conferir(@"gravação direta: sem contexto mestre do grafo repassa ao original", [cena ligar], YES);
-    conferir(@"gravação direta: sem contexto mestre não cria nada", nosCriados.count == 0, YES);
-    conferir(@"gravação direta: sem contexto mestre liga o sensor ao compressor", [cena chamouOriginalNaPosicao:0], YES);
-}
-
-static void gravacaoDiretaComGrafoQueNaoAceita(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    cena.grafo.aceitaNos = NO;
-    conferir(@"gravação direta: fonte que o grafo não aceita repassa ao original", [cena ligar], YES);
-    conferir(@"gravação direta: fonte que o grafo não aceita liga o sensor ao compressor", chamadasAoOriginal.count == 1 && [cena chamouOriginalNaPosicao:0], YES);
-    conferir(@"gravação direta: fonte que o grafo não aceita não fica guardada", contextoDe(fisico).recordSource == nil, YES);
-}
-
-static void gravacaoDiretaComFunilInvalido(void) {
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    entradasDoFunil = @[@"entrada0"];
-    conferir(@"gravação direta: funil com uma entrada repassa ao original", [cena ligar], YES);
-    conferir(@"gravação direta: funil com uma entrada liga o sensor ao compressor", chamadasAoOriginal.count == 1 && [cena chamouOriginalNaPosicao:0], YES);
-    conferir(@"gravação direta: funil com uma entrada não fica guardado", contextoDe(fisico).recordFunnel == nil, YES);
-    cena = cenaDeGravacaoDireta(&fisico);
-    entradasDoFunil = (NSArray *)@"não é lista";
-    conferir(@"gravação direta: funil sem lista de entradas repassa ao original", [cena ligar], YES);
-}
-
-static void gravacaoDiretaComFunilDeAssinaturaDiferente(void) {
-    objc_disposeClassPair(objc_getClass("BWFunnelNode"));
-    instalarFunil("@24@0:8i16i20");
-    FalsoFisico *fisico = nil;
-    Cena *cena = cenaDeGravacaoDireta(&fisico);
-    conferir(@"gravação direta: funil com assinatura diferente repassa ao original", [cena ligar], YES);
-    conferir(@"gravação direta: funil com assinatura diferente liga o sensor ao compressor", chamadasAoOriginal.count == 1 && [cena chamouOriginalNaPosicao:0], YES);
-    conferir(@"gravação direta: funil com assinatura diferente não vai ao grafo", cena.grafo.nos.count == 2, YES);
-    conferir(@"gravação direta: funil com assinatura diferente não fica guardado", contextoDe(fisico).recordFunnel == nil, YES);
-    objc_disposeClassPair(objc_getClass("BWFunnelNode"));
-    instalarFunil(abiDoFunil);
-}
+#include "gravacao_direta.h"
 
 static void contratoDaConcessaoDoGrafo(void) {
     concessaoSemOriginal();
@@ -969,17 +905,6 @@ static void contratoDasFalhasDoGrafo(void) {
     limiteDeContextosCuradoPeloQuintoGrafo();
     marcaDeFalhaPeloOriginalQueRecusaECuradaPeloGrafo();
     fonteMestre();
-}
-
-static void contratoDaGravacaoDireta(void) {
-    gravacaoDiretaLigaNaOrdem();
-    gravacaoDiretaCriaOsNos();
-    gravacaoDiretaGuardaNoContexto();
-    gravacaoDiretaSoUmaVez();
-    gravacaoDiretaParaNaPrimeiraFalha();
-    gravacaoDiretaSemContextoMestre();
-    gravacaoDiretaComGrafoQueNaoAceita();
-    gravacaoDiretaComFunilInvalido();
 }
 
 static void contratoDoGrafo(void) {
