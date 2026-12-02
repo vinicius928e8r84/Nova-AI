@@ -7,8 +7,8 @@ const { execFileSync } = require('child_process');
 
 const RAIZ = process.env.NOVA_LOTE_RAIZ || process.cwd();
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
-const AUTOMACAO = path.join(RAIZ, 'iphone', 'automacao-de-prova', 'iphone.sh');
 const CASA = os.userInfo().homedir;
+const AUTOMACAO = path.join(CASA, '.local', 'share', 'iphone-auto', 'iphone.sh');
 const HOMEBREW = '/opt/homebrew/bin';
 const FERRAMENTAS_USB = ['iproxy', 'idevice_id', 'ideviceinfo', 'ideviceinstaller'];
 const ESTADO = '/var/tmp/obs-graph-bridge-status.json';
@@ -165,6 +165,7 @@ async function provarNoMac() {
 
 async function principal() {
   if (process.platform !== 'darwin') return naoDeu('foto no aparelho', 'o iPhone desta prova é o 8 Plus do Mac, na porta 2222 que o app usa');
+  if (!fs.existsSync(AUTOMACAO)) return naoDeu('tocar no aparelho', `o iphone.sh instalado, com o venv ao lado, não está em ${AUTOMACAO}`);
   if (!fs.existsSync(path.join(HOMEBREW, 'exiftool'))) return naoDeu('ler o EXIF da foto', 'exiftool não está em /opt/homebrew/bin');
   await provarNoMac();
   process.exitCode = conferencias.length && conferencias.every(Boolean) ? 0 : 1;
