@@ -4,5 +4,6 @@ JB=/var/jb
 
 "$JB/usr/bin/novamodel" clear >/dev/null 2>&1 || true
 rm -f /var/tmp/nova-model-control.json 2>/dev/null || true
+rm -f /var/tmp/nova-thermal-control.json /var/tmp/nova-thermal-control.json.nova-next 2>/dev/null || true
 
 exit 0
