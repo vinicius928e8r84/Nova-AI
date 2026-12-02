@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const { encerrarOAdbDoLote } = require('./adb-do-lote');
 const { usarOsArquivos } = require('./arquivos-da-maquina');
 const { criarAparelho } = require('./aparelho');
 const { ErroDeDialogo } = require('./dialogo');
@@ -32,6 +33,7 @@ const limparOsPacotes = maquina => (maquina.pacotes ? maquina.pacotes.limpar() :
 
 async function apagarARodada(maquina, raiz) {
   try {
+    await encerrarOAdbDoLote(maquina, raiz);
     await usarOsArquivos(maquina).remover([raiz]);
   } finally {
     await limparOsPacotes(maquina);

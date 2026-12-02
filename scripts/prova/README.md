@@ -63,7 +63,7 @@ Na PR, a seção "Prova real" leva os resultados de Mac e Windows, a tabela de i
 
 Em `~/Nova-AI-reservas/<data>-lote/<pr>/`, na máquina que rodou o lote: `itens.json`, `itens/NN-nome.main.txt` e `.head.txt`, `tela-main.png`, `tela-head.png`, `nota.md`, `publicacao.txt`, o `corpo-anterior.md` da PR e, no iPhone, o `.deb` anterior de cada pacote.
 
-No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote.
+No fim o lote imprime a tabela `PR | head | mac | windows | o que faltou`. Falha numa PR não para o lote. No Windows, antes de apagar `nova-lote`, o lote encerra com `adb kill-server` só o adb que roda de dentro dessa pasta (o que o app da rodada baixou); se a limpeza do fim falhar mesmo assim, a tabela sai inteira e um `AVISO:` depois dela diz o que apagar à mão.
 
 ## Diálogos do sistema
 
