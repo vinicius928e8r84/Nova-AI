@@ -19,6 +19,15 @@ const executarGh = (repo, args) => new Promise((resolve, reject) => {
   });
 });
 
+async function fecharSemPerderATabela(mesa) {
+  try {
+    await fecharAMesa(mesa);
+    return [];
+  } catch (erro) {
+    return [`AVISO: a limpeza do fim do lote falhou (${erro.message}); as provas da tabela valem, mas apague ${mesa.raiz} à mão antes da próxima rodada`];
+  }
+}
+
 async function provarOsPendentes(opcoes, dependencias) {
   const { pendentes, comProva } = await acharPendentes(dependencias.gh, opcoes);
   const aProvar = pendentes.filter(pr => pr.deConfianca && !jaPassouNaPlataforma(pr, opcoes));
@@ -26,10 +35,12 @@ async function provarOsPendentes(opcoes, dependencias) {
   const linhas = [];
   try {
     for (const pr of pendentes) linhas.push(await provarAPr(mesa, opcoes, dependencias, pr));
-  } finally {
-    if (mesa) await fecharAMesa(mesa);
+  } catch (erro) {
+    if (mesa) await fecharAMesa(mesa).catch(() => null);
+    throw erro;
   }
-  return { linhas, comProva };
+  const avisos = mesa ? await fecharSemPerderATabela(mesa) : [];
+  return { linhas, comProva, avisos };
 }
 
 const erroDoLote = (erro, vigia) => (vigia.dialogo() ? new ErroDeDialogo(vigia.dialogo()) : erro);
