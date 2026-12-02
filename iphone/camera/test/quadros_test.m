@@ -257,14 +257,18 @@ static BOOL tamanhoIgual(TamanhoDeSaida tamanho, size_t largura, size_t altura) 
     return tamanho.largura == largura && tamanho.altura == altura;
 }
 
+static TamanhoDeSaida tam(size_t largura, size_t altura) {
+    return (TamanhoDeSaida){largura, altura};
+}
+
 static void conferirFormatoDeVideo(void) {
-    verificar(@"tabela: 16:9 e 1,5 ou mais é modo vídeo, 4:3 não", formatoEhDeVideo(1920, 1080) && formatoEhDeVideo(1080, 1920) && formatoEhDeVideo(1280, 720) && formatoEhDeVideo(1920, 1088) && !formatoEhDeVideo(1584, 1188) && !formatoEhDeVideo(1440, 1080) && !formatoEhDeVideo(640, 480) && !formatoEhDeVideo(0, 0));
+    verificar(@"tabela: 16:9 e 1,5 ou mais é modo vídeo, 4:3 não", formatoEhDeVideo(tam(1920, 1080)) && formatoEhDeVideo(tam(1080, 1920)) && formatoEhDeVideo(tam(1280, 720)) && formatoEhDeVideo(tam(1920, 1088)) && !formatoEhDeVideo(tam(1584, 1188)) && !formatoEhDeVideo(tam(1440, 1080)) && !formatoEhDeVideo(tam(640, 480)) && !formatoEhDeVideo(tam(0, 0)));
 }
 
 static void conferirRotacaoEProporcao(void) {
-    verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(1584, 1188) == 270 && rotacaoDaSaida(1920, 1080) == 270 && rotacaoDaSaida(1080, 1920) == 0 && rotacaoDaSaida(720, 1280) == 0 && rotacaoDaSaida(480, 480) == 270);
-    verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(1584, 1188), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(1920, 1080), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(1080, 1920), 1080, 1920));
-    verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(1584, 1188)) isEqual:@"proporcao=1188x1584"]);
+    verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(tam(1584, 1188)) == 270 && rotacaoDaSaida(tam(1920, 1080)) == 270 && rotacaoDaSaida(tam(1080, 1920)) == 0 && rotacaoDaSaida(tam(720, 1280)) == 0 && rotacaoDaSaida(tam(480, 480)) == 270);
+    verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(tam(1584, 1188)), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1920, 1080)), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1080, 1920)), 1080, 1920));
+    verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(tam(1584, 1188))) isEqual:@"proporcao=1188x1584"]);
 }
 
 static void conferirTabelaDaFotoEDaGravacao(void) {
@@ -276,10 +280,10 @@ static void conferirTabelaDaFotoEDaGravacao(void) {
 }
 
 static void conferirTabelaDaPrevia(void) {
-    verificar(@"tabela: prévia sem formato do app, traseira 1584 x 1188", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 0, 0), 1584, 1188));
-    verificar(@"tabela: prévia sem formato do app, frontal 1440 x 1080", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 0, 0), 1440, 1080));
-    verificar(@"tabela: prévia segue o formato que o app pede", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 640, 480), 640, 480) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 1280, 720), 1280, 720));
-    verificar(@"tabela: prévia fora dos limites volta ao padrão da câmera", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", 4097, 1080), 1584, 1188) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", 319, 240), 1440, 1080));
+    verificar(@"tabela: prévia sem formato do app, traseira 1584 x 1188", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(0, 0)), 1584, 1188));
+    verificar(@"tabela: prévia sem formato do app, frontal 1440 x 1080", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(0, 0)), 1440, 1080));
+    verificar(@"tabela: prévia segue o formato que o app pede", tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(640, 480)), 640, 480) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(1280, 720)), 1280, 720));
+    verificar(@"tabela: prévia fora dos limites volta ao padrão da câmera", tamanhoIgual(tamanhoDaPrevia(@"PortTypeBack", tam(4097, 1080)), 1584, 1188) && tamanhoIgual(tamanhoDaPrevia(@"PortTypeFront", tam(319, 240)), 1440, 1080));
 }
 
 static void conferirPortasDaTabela(void) {

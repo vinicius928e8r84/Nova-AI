@@ -11,39 +11,46 @@ NSString *portaDaCameraOuTraseira(NSString *porta) {
     return portaEhFrontal(porta) ? kPortaFrontal : kPortaTraseira;
 }
 
-static BOOL medidaDaSaidaPlausivel(NSUInteger medida, NSUInteger menor, NSUInteger maior) {
-    return medida >= menor && medida <= maior;
+static const TamanhoDeSaida kMenorPreviaPlausivel = {320, 240};
+static const TamanhoDeSaida kMaiorPreviaPlausivel = {4096, 4096};
+static const TamanhoDeSaida kPreviaFrontal = {1440, 1080};
+static const TamanhoDeSaida kPreviaTraseira = {1584, 1188};
+static const TamanhoDeSaida kFotoFrontal = {3088, 2320};
+static const TamanhoDeSaida kFotoTraseira = {4032, 3024};
+static const TamanhoDeSaida kFotoFrontalEmVideo = {3840, 2160};
+static const TamanhoDeSaida kFotoTraseiraEmVideo = {3520, 1980};
+static const TamanhoDeSaida kGravacao = {1920, 1080};
+
+static BOOL saidaPlausivel(TamanhoDeSaida tamanho) {
+    return tamanho.largura >= kMenorPreviaPlausivel.largura && tamanho.largura <= kMaiorPreviaPlausivel.largura &&
+           tamanho.altura >= kMenorPreviaPlausivel.altura && tamanho.altura <= kMaiorPreviaPlausivel.altura;
 }
 
-static BOOL saidaPlausivel(NSUInteger largura, NSUInteger altura) {
-    return medidaDaSaidaPlausivel(largura, 320, 4096) && medidaDaSaidaPlausivel(altura, 240, 4096);
+static TamanhoDeSaida tamanhoPar(TamanhoDeSaida tamanho) {
+    return (TamanhoDeSaida){tamanho.largura & ~(size_t)1, tamanho.altura & ~(size_t)1};
 }
 
-static TamanhoDeSaida tamanhoPar(NSUInteger largura, NSUInteger altura) {
-    return (TamanhoDeSaida){largura & ~(NSUInteger)1, altura & ~(NSUInteger)1};
+TamanhoDeSaida tamanhoDaPrevia(NSString *porta, TamanhoDeSaida pedido) {
+    if (saidaPlausivel(pedido)) return tamanhoPar(pedido);
+    return portaEhFrontal(porta) ? kPreviaFrontal : kPreviaTraseira;
 }
 
-TamanhoDeSaida tamanhoDaPrevia(NSString *porta, NSUInteger largura, NSUInteger altura) {
-    if (saidaPlausivel(largura, altura)) return tamanhoPar(largura, altura);
-    return portaEhFrontal(porta) ? tamanhoPar(1440, 1080) : tamanhoPar(1584, 1188);
-}
-
-BOOL formatoEhDeVideo(NSUInteger largura, NSUInteger altura) {
-    NSUInteger maior = MAX(largura, altura), menor = MIN(largura, altura);
+BOOL formatoEhDeVideo(TamanhoDeSaida formato) {
+    size_t maior = MAX(formato.largura, formato.altura), menor = MIN(formato.largura, formato.altura);
     return menor > 0 && maior * 10 >= menor * 15;
 }
 
 TamanhoDeSaida tamanhoDaFoto(NSString *porta, BOOL modoDeVideo) {
-    if (modoDeVideo) return portaEhFrontal(porta) ? tamanhoPar(3840, 2160) : tamanhoPar(3520, 1980);
-    return portaEhFrontal(porta) ? tamanhoPar(3088, 2320) : tamanhoPar(4032, 3024);
+    if (modoDeVideo) return portaEhFrontal(porta) ? kFotoFrontalEmVideo : kFotoTraseiraEmVideo;
+    return portaEhFrontal(porta) ? kFotoFrontal : kFotoTraseira;
 }
 
-int rotacaoDaSaida(NSUInteger largura, NSUInteger altura) {
-    return altura > largura ? 0 : 270;
+int rotacaoDaSaida(TamanhoDeSaida formato) {
+    return formato.altura > formato.largura ? 0 : 270;
 }
 
-TamanhoDeSaida proporcaoDoQuadroPedido(NSUInteger largura, NSUInteger altura) {
-    return largura > altura ? (TamanhoDeSaida){altura, largura} : (TamanhoDeSaida){largura, altura};
+TamanhoDeSaida proporcaoDoQuadroPedido(TamanhoDeSaida formato) {
+    return formato.largura > formato.altura ? (TamanhoDeSaida){formato.altura, formato.largura} : formato;
 }
 
 NSString *consultaDaProporcao(TamanhoDeSaida proporcao) {
@@ -51,5 +58,5 @@ NSString *consultaDaProporcao(TamanhoDeSaida proporcao) {
 }
 
 TamanhoDeSaida tamanhoDaGravacao(NSString *porta) {
-    return tamanhoPar(1920, 1080);
+    return kGravacao;
 }

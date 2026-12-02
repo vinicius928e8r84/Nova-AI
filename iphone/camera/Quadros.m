@@ -268,10 +268,10 @@ static PedidoDoQuadro lerPedido(OBSBridgeContext *ctx) {
 static EstadoDasFontes lerFontes(OBSBridgeContext *ctx) {
     [g_lock lock];
     NSString *camera = portaDaCameraOuTraseira(ctx.portaDaCamera);
-    TamanhoDeSaida previa = tamanhoDaPrevia(camera, ctx.videoWidth, ctx.videoHeight);
-    TamanhoDeSaida foto = tamanhoDaFoto(camera, formatoEhDeVideo(previa.largura, previa.altura));
+    TamanhoDeSaida previa = tamanhoDaPrevia(camera, (TamanhoDeSaida){ctx.videoWidth, ctx.videoHeight});
+    TamanhoDeSaida foto = tamanhoDaFoto(camera, formatoEhDeVideo(previa));
     EstadoDasFontes fontes = {previa.largura, previa.altura, ctx.stillSource != nil, foto, camera,
-        rotacaoDaSaida(previa.largura, previa.altura)};
+        rotacaoDaSaida(previa)};
     [g_lock unlock];
     return fontes;
 }
@@ -404,7 +404,7 @@ static NSString *consultaDoQuadro(OBSBridgeContext *ctx, EstadoDasFontes fontes)
     [g_lock unlock];
     TamanhoDeSaida gravacao = tamanhoDaGravacao(fontes.camera);
     TamanhoDeSaida alvo = gravando ? gravacao : (TamanhoDeSaida){fontes.largura, fontes.altura};
-    return consultaDaProporcao(proporcaoDoQuadroPedido(alvo.largura, alvo.altura));
+    return consultaDaProporcao(proporcaoDoQuadroPedido(alvo));
 }
 
 static void produce(OBSBridgeContext *ctx) {
