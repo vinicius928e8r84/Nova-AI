@@ -101,49 +101,63 @@ async function carregarEUsar(arquivo, pacote, falso, usar) {
   return pedidos.filter(pedido => pedido === pacote).length;
 }
 
-test('escolherNavegador carrega o playwright só na escolha e entrega o lançador do Firefox ou o do Chromium', async () => {
+function escolhaDoNavegador() {
   const farm = { getChromeExecutablePath: () => 'chrome-do-teste', getFirefoxExecutablePath: () => 'firefox-do-teste' };
-  const playwright = { chromium: { nome: 'chromium' }, firefox: { nome: 'firefox' } };
   const escolhas = [];
-  const pedidos = await carregarEUsar('services/farm-lancador.js', 'playwright', playwright, ({ escolherNavegador }) => {
-    escolhas.push(escolherNavegador(farm, { browser: 'firefox' }), escolherNavegador(farm, {}));
-  });
-  assert.strictEqual(pedidos, 2);
-  assert.deepStrictEqual(escolhas.map(({ nome, executavel, lancador }) => [nome, executavel, lancador.nome]), [
-    ['firefox', 'firefox-do-teste', 'firefox'],
-    ['chrome', 'chrome-do-teste', 'chromium'],
-  ]);
-});
-
-test('buscarNoYoutube carrega o yt-search só na busca e devolve o primeiro vídeo e a primeira playlist', async () => {
-  const consultas = [];
-  const ytSearch = async consulta => {
-    consultas.push(consulta);
-    return { videos: [{ url: 'https://video', title: 'Vídeo' }], playlists: [{ url: 'https://lista', title: 'Lista', videoCount: 7 }] };
+  return {
+    falso: { chromium: { nome: 'chromium' }, firefox: { nome: 'firefox' } },
+    usar: ({ escolherNavegador }) => escolhas.push(escolherNavegador(farm, { browser: 'firefox' }), escolherNavegador(farm, {})),
+    observar: () => escolhas.map(({ nome, executavel, lancador }) => [nome, executavel, lancador.nome]),
+    pedidos: 2,
+    esperado: [['firefox', 'firefox-do-teste', 'firefox'], ['chrome', 'chrome-do-teste', 'chromium']],
   };
-  const resultados = [];
-  const pedidos = await carregarEUsar('services/ytdlp-pedido.js', 'yt-search', ytSearch, async ({ buscarNoYoutube }) => {
-    resultados.push(await buscarNoYoutube({ type: 'video', searchQuery: 'gatos' }));
-    resultados.push(await buscarNoYoutube({ type: 'playlist', searchQuery: 'gatos' }));
-  });
-  assert.strictEqual(pedidos, 2);
-  assert.deepStrictEqual(resultados, [
-    { url: 'https://video', title: 'Vídeo', totalCount: 1 },
-    { url: 'https://lista', title: 'Lista', totalCount: 7 },
-  ]);
-  assert.deepStrictEqual(consultas, ['gatos', 'gatos full playlist']);
-});
+}
 
-test('startRtmpServer carrega o node-media-server só ao subir o servidor, uma vez, na porta de sempre', async () => {
+function buscaNoYoutube() {
+  const consultas = [];
+  const resultados = [];
+  return {
+    falso: async consulta => {
+      consultas.push(consulta);
+      return { videos: [{ url: 'https://video', title: 'Vídeo' }], playlists: [{ url: 'https://lista', title: 'Lista', videoCount: 7 }] };
+    },
+    usar: async ({ buscarNoYoutube }) => {
+      resultados.push(await buscarNoYoutube({ type: 'video', searchQuery: 'gatos' }), await buscarNoYoutube({ type: 'playlist', searchQuery: 'gatos' }));
+    },
+    observar: () => ({ resultados, consultas }),
+    pedidos: 2,
+    esperado: {
+      resultados: [{ url: 'https://video', title: 'Vídeo', totalCount: 1 }, { url: 'https://lista', title: 'Lista', totalCount: 7 }],
+      consultas: ['gatos', 'gatos full playlist'],
+    },
+  };
+}
+
+function subidaDoRtmp() {
   const criados = [];
   class ServidorFalso {
     constructor(configuracao) { this.configuracao = configuracao; criados.push(this); }
     run() { this.rodando = true; }
   }
-  const pedidos = await carregarEUsar('services/rtmp-server.js', 'node-media-server', ServidorFalso, ({ startRtmpServer }) => {
-    startRtmpServer();
-    startRtmpServer();
+  return {
+    falso: ServidorFalso,
+    usar: ({ startRtmpServer }) => { startRtmpServer(); startRtmpServer(); },
+    observar: () => criados.map(({ rodando, configuracao }) => [rodando, configuracao.rtmp.port]),
+    pedidos: 1,
+    esperado: [[true, 11935]],
+  };
+}
+
+const USADOS_NA_HORA = [
+  { nome: 'escolherNavegador carrega o playwright só na escolha e entrega o lançador do Firefox ou o do Chromium', arquivo: 'services/farm-lancador.js', pacote: 'playwright', montar: escolhaDoNavegador },
+  { nome: 'buscarNoYoutube carrega o yt-search só na busca e devolve o primeiro vídeo e a primeira playlist', arquivo: 'services/ytdlp-pedido.js', pacote: 'yt-search', montar: buscaNoYoutube },
+  { nome: 'startRtmpServer carrega o node-media-server só ao subir o servidor, uma vez, na porta de sempre', arquivo: 'services/rtmp-server.js', pacote: 'node-media-server', montar: subidaDoRtmp },
+];
+
+for (const { nome, arquivo, pacote, montar } of USADOS_NA_HORA) {
+  test(nome, async () => {
+    const { falso, usar, observar, pedidos, esperado } = montar();
+    assert.strictEqual(await carregarEUsar(arquivo, pacote, falso, usar), pedidos);
+    assert.deepStrictEqual(observar(), esperado);
   });
-  assert.strictEqual(pedidos, 1);
-  assert.deepStrictEqual(criados.map(({ rodando, configuracao }) => [rodando, configuracao.rtmp.port]), [[true, 11935]]);
-});
+}
