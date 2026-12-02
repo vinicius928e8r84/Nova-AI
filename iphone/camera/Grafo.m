@@ -9,6 +9,7 @@ unsigned long g_redirected;
 unsigned long g_contextLimitHits;
 unsigned long g_startHookDispatchMisses;
 unsigned long g_recordConnections;
+NSMutableDictionary<NSValue *, NSValue *> *g_fisicosDevolvidos;
 BOOL (*g_originalConnect)(id, SEL, id, id, id);
 
 typedef struct {
@@ -22,7 +23,6 @@ typedef struct {
 typedef struct {
     BOOL active;
     BOOL previouslyRedirected;
-    BOOL requested;
 } ConnectLease;
 
 @implementation OBSBridgeContext
@@ -141,11 +141,6 @@ static id outputForPort(id source, NSString *port) {
     return ((id (*)(id, SEL, id))objc_msgSend)(source, sel_registerName("outputForPortType:"), port);
 }
 
-static BOOL refuseWithFault(id graph) {
-    marcarFalhaDoGrafo(graph);
-    return NO;
-}
-
 static BOOL forwardConnectBetween(const ConnectCall *call, id output, id input) {
     return g_originalConnect(call->graph, call->selector, output, input, call->stage);
 }
@@ -165,7 +160,6 @@ static ConnectLease readConnectLease(id graph, id appID) {
         [g_observedAppIDs addObject:appID];
     lease.active = leaseValid();
     lease.previouslyRedirected = [g_redirectedGraphs containsObject:keyForObject(graph)];
-    lease.requested = g_enabled && [[NSDate date] timeIntervalSince1970] < g_expires;
     [g_lock unlock];
     return lease;
 }
@@ -180,24 +174,29 @@ static OBSBridgeContext *masterContextForGraph(id graph) {
 }
 
 static BOOL connectRecordingChain(const ConnectCall *call, id replacement, id funnel, NSArray *inputs) {
-    return forwardConnectBetween(call, call->output, inputs[0]) &&
-        forwardConnectBetween(call, replacement, inputs[1]) &&
+    if (!forwardConnectBetween(call, call->output, inputs[0])) return forwardConnect(call);
+    return forwardConnectBetween(call, replacement, inputs[1]) &&
         forwardConnectBetween(call, getObject(funnel, "output"), call->input);
+}
+
+static NSArray *recordFunnelInputs(id funnel) {
+    NSArray *inputs = getObject(funnel, "inputs");
+    BOOL usable = [inputs isKindOfClass:[NSArray class]] && inputs.count == 2;
+    return usable ? inputs : nil;
 }
 
 static BOOL connectRecordingFunnel(const ConnectCall *call) {
     OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
-    if (!recordContext || recordContext.recordSource) return NO;
-    recordContext.recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
+    if (!recordContext || recordContext.recordSource) return forwardConnect(call);
+    id recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
         videoAttributes(1920, 1080, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
-    if (!recordContext.recordSource) return NO;
-    id replacement = outputForPort(recordContext.recordSource, @"OBSBridgeRecord");
-    id funnel = createRecordFunnel(call->graph);
-    NSArray *inputs = getObject(funnel, "inputs");
-    if (![inputs isKindOfClass:[NSArray class]] || inputs.count != 2) return NO;
+    id funnel = recordSource ? createRecordFunnel(call->graph) : nil;
+    NSArray *inputs = recordFunnelInputs(funnel);
+    if (!inputs) return forwardConnect(call);
+    recordContext.recordSource = recordSource;
     recordContext.recordFunnel = funnel;
     recordContext.recordInputs = @[inputs[0], inputs[1], call->input];
-    BOOL connected = connectRecordingChain(call, replacement, funnel, inputs);
+    BOOL connected = connectRecordingChain(call, outputForPort(recordSource, @"OBSBridgeRecord"), funnel, inputs);
     if (connected) { [g_lock lock]; g_recordConnections++; [g_lock unlock]; }
     return connected;
 }
@@ -239,6 +238,12 @@ static id videoReplacementOutput(OBSBridgeContext *ctx, const ConnectCall *call)
     return outputForPort(ctx.videoSource, @"OBSBridgeVideo");
 }
 
+static id secondImageReplacementOutput(OBSBridgeContext *ctx, id graph) {
+    if (!ctx.secondImageSource)
+        ctx.secondImageSource = createVideoSource(graph, @"OBSBridgeSecondImage", ctx.videoWidth, ctx.videoHeight);
+    return outputForPort(ctx.secondImageSource, @"OBSBridgeSecondImage");
+}
+
 static id stillReplacementOutput(OBSBridgeContext *ctx, id graph) {
     if (!ctx.stillSource) ctx.stillSource = createVideoSource(graph, @"OBSBridgeStill", 4032, 3024);
     return outputForPort(ctx.stillSource, @"OBSBridgeStill");
@@ -251,51 +256,102 @@ static id metadataReplacementOutput(OBSBridgeContext *ctx, id graph) {
 
 static id replacementOutputForRole(OBSBridgeContext *ctx, NSString *role, const ConnectCall *call) {
     if ([role isEqual:@"video"]) return videoReplacementOutput(ctx, call);
+    if ([role isEqual:@"segundaImagem"]) return secondImageReplacementOutput(ctx, call->graph);
     if ([role isEqual:@"still"]) return stillReplacementOutput(ctx, call->graph);
     return metadataReplacementOutput(ctx, call->graph);
 }
 
-static void markRoleConnected(OBSBridgeContext *ctx, NSString *role) {
-    if ([role isEqual:@"video"]) ctx.videoConnected = YES;
+static void markRoleConnected(OBSBridgeContext *ctx, NSString *role, id output) {
+    if ([role isEqual:@"video"]) { ctx.videoConnected = YES; ctx.replacedVideoOutput = output; }
+    else if ([role isEqual:@"segundaImagem"]) ctx.secondImageConnected = YES;
     else if ([role isEqual:@"still"]) ctx.stillConnected = YES;
     else ctx.metadataConnected = YES;
 }
 
 static BOOL connectThroughReplacement(const ConnectCall *call, OBSBridgeContext *ctx, NSString *role) {
     id replacement = replacementOutputForRole(ctx, role, call);
-    if (!replacement) return refuseWithFault(call->graph);
-    BOOL connected = forwardConnectBetween(call, replacement, call->input);
+    if (!replacement || !forwardConnectBetween(call, replacement, call->input)) return NO;
+    noteRedirectedGraph(call->graph);
     [g_lock lock];
-    if (connected) {
-        markRoleConnected(ctx, role);
-        g_redirected++;
-    } else marcarFalhaDoGrafo(call->graph);
+    markRoleConnected(ctx, role, call->output);
+    g_redirected++;
     [g_lock unlock];
-    return connected;
+    return YES;
 }
 
-static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
-    NSString *role = roleForOutput(physical, call->output);
-    BOOL previa = !role && ehSaidaDePrevia(physical, call->output);
-    if (previa) role = @"video";
-    if (!role) return forwardConnect(call);
+static void devolverFisico(id physical, id graph) {
     [g_lock lock];
-    OBSBridgeContext *ctx = contextForGraphAndPhysical(call->graph, physical);
-    BOOL videoJaLigado = ctx.videoConnected;
+    if (!g_fisicosDevolvidos) g_fisicosDevolvidos = [NSMutableDictionary new];
+    g_fisicosDevolvidos[keyForObject(physical)] = keyForObject(graph);
     [g_lock unlock];
-    if (!ctx) return NO;
-    if (previa && videoJaLigado) return forwardConnect(call);
+}
+
+BOOL fisicoDevolvido(id physical) {
+    [g_lock lock];
+    BOOL devolvido = g_fisicosDevolvidos[keyForObject(physical)] != nil;
+    [g_lock unlock];
+    return devolvido;
+}
+
+void esquecerFisicosDevolvidos(id graph) {
+    [g_lock lock];
+    NSValue *grafo = keyForObject(graph);
+    for (NSValue *fisico in [g_fisicosDevolvidos allKeysForObject:grafo]) [g_fisicosDevolvidos removeObjectForKey:fisico];
+    [g_lock unlock];
+}
+
+static BOOL ligarPeloFisicoReal(const ConnectCall *call, id physical) {
+    devolverFisico(physical, call->graph);
+    return forwardConnect(call);
+}
+
+static void registrarExcecaoDaLigacao(NSException *exception) {
+    NSString *razao = [NSString stringWithFormat:@"connect %@: %@", exception.name, exception.reason ?: @""];
+    NSLog(@"OBSGraphBridge: %@", razao);
+    [g_lock lock];
+    g_lastCommitError = razao;
+    [g_lock unlock];
+}
+
+static BOOL tentarSubstituto(const ConnectCall *call, OBSBridgeContext *ctx, NSString *role) {
     @try {
         return connectThroughReplacement(call, ctx, role);
     } @catch (NSException *exception) {
-        return refuseWithFault(call->graph);
+        registrarExcecaoDaLigacao(exception);
+        return NO;
     }
 }
 
-static BOOL connectWithoutLease(const ConnectCall *call, ConnectLease lease, id appID) {
-    if (lease.previouslyRedirected) return NO;
-    if (lease.requested && appAllowed(appID)) return NO;
-    return forwardConnect(call);
+static NSString *papelNoContexto(id physical, id output, OBSBridgeContext *ctx) {
+    NSString *role = roleForOutput(physical, output);
+    BOOL imagem = [role isEqual:@"video"] || (!role && ehSaidaDePrevia(physical, output));
+    if (!imagem) return role;
+    id dona = ctx.replacedVideoOutput;
+    return dona && dona != output ? @"segundaImagem" : @"video";
+}
+
+static BOOL saidaSubstituivel(id physical, id output) {
+    return roleForOutput(physical, output) != nil || ehSaidaDePrevia(physical, output);
+}
+
+static BOOL levaMidiaAnexa(id output) {
+    return [getObject(output, "specifiedAttachedMediaKeys") count] > 0;
+}
+
+static OBSBridgeContext *contextoDoFisico(id graph, id physical) {
+    [g_lock lock];
+    OBSBridgeContext *ctx = contextForGraphAndPhysical(graph, physical);
+    [g_lock unlock];
+    return ctx;
+}
+
+static BOOL connectPhysicalOutput(const ConnectCall *call, id physical) {
+    if (!saidaSubstituivel(physical, call->output) || fisicoDevolvido(physical)) return forwardConnect(call);
+    if (levaMidiaAnexa(call->output)) return ligarPeloFisicoReal(call, physical);
+    OBSBridgeContext *ctx = contextoDoFisico(call->graph, physical);
+    if (ctx && tentarSubstituto(call, ctx, papelNoContexto(physical, call->output, ctx))) return YES;
+    marcarFalhaDoGrafo(call->graph);
+    return ligarPeloFisicoReal(call, physical);
 }
 
 static BOOL isDirectRecordingConnect(const ConnectCall *call, ConnectLease lease) {
@@ -303,27 +359,22 @@ static BOOL isDirectRecordingConnect(const ConnectCall *call, ConnectLease lease
     return isRecordingCompressor(getObject(call->input, "node"));
 }
 
+static id fisicoDaSaida(id output) {
+    id node = getObject(output, "node");
+    return node && [node isKindOfClass:g_physicalClass] ? node : nil;
+}
+
 static BOOL connectUnderLease(const ConnectCall *call, ConnectLease lease) {
     if (isDirectRecordingConnect(call, lease)) return connectRecordingFunnel(call);
-    id physical = getObject(call->output, "node");
-    if (!physical || ![physical isKindOfClass:g_physicalClass]) return forwardConnect(call);
-    noteRedirectedGraph(call->graph);
+    id physical = fisicoDaSaida(call->output);
+    if (!physical) return forwardConnect(call);
     return connectPhysicalOutput(call, physical);
 }
 
-static BOOL grafoDaCameraOuTocado(id graph, id appID) {
-    [g_lock lock];
-    BOOL tocado = g_faulted || [g_redirectedGraphs containsObject:keyForObject(graph)] ||
-        [g_grafosEsquecidos containsObject:keyForObject(graph)];
-    [g_lock unlock];
-    return tocado || appAllowed(appID);
-}
-
-static BOOL recusarPorExcecao(id graph, NSException *exception) {
-    [g_lock lock];
-    g_lastCommitError = [NSString stringWithFormat:@"connect %@: %@", exception.name, exception.reason ?: @""];
-    [g_lock unlock];
-    return refuseWithFault(graph);
+static BOOL connectWithoutLease(const ConnectCall *call, ConnectLease lease) {
+    id physical = lease.previouslyRedirected ? fisicoDaSaida(call->output) : nil;
+    if (physical && saidaSubstituivel(physical, call->output)) return ligarPeloFisicoReal(call, physical);
+    return forwardConnect(call);
 }
 
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage) {
@@ -331,14 +382,8 @@ BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage) {
         if (!g_originalConnect) return NO;
         ConnectCall call = {graph, selector, output, input, stage};
         id appID = getObject(graph, "applicationID");
-        @try {
-            ConnectLease lease = readConnectLease(graph, appID);
-            if (!lease.active) return connectWithoutLease(&call, lease, appID);
-            if (!appAllowed(appID)) return lease.previouslyRedirected ? NO : forwardConnect(&call);
-            return connectUnderLease(&call, lease);
-        } @catch (NSException *exception) {
-            if (!grafoDaCameraOuTocado(graph, appID)) @throw;
-            return recusarPorExcecao(graph, exception);
-        }
+        ConnectLease lease = readConnectLease(graph, appID);
+        if (!lease.active || !appAllowed(appID)) return connectWithoutLease(&call, lease);
+        return connectUnderLease(&call, lease);
     }
 }

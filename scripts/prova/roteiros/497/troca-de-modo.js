@@ -117,62 +117,95 @@ async function fotoSaiDaCamera() {
   return { antes, depois };
 }
 
-async function percorrerAsVoltas() {
-    const pids = new Set([pidDoMediaserverd()]);
-    for (let volta = 1; volta <= VOLTAS_DA_ROTA; volta++) {
-        for (const [nome, gestoDoModo] of MODOS) {
-            gesto(...gestoDoModo);
-            await esperar(ESPERA_DE_CADA_MODO_MS);
-            const pid = pidDoMediaserverd();
-            pids.add(pid);
-            conferir(`volta ${volta}, modo ${nome}: mediaserverd`, pid !== null && pids.size === 1, `pid ${pid}, pids vistos até aqui ${[...pids].join(', ')}`);
-        }
+async function percorrerAsVoltas(pidInicial) {
+  const pids = new Set([pidInicial]);
+  for (let volta = 1; volta <= VOLTAS_DA_ROTA; volta++) {
+    for (const [nome, gestoDoModo] of MODOS) {
+      gesto(...gestoDoModo);
+      await esperar(ESPERA_DE_CADA_MODO_MS);
+      const pid = pidDoMediaserverd();
+      pids.add(pid);
+      conferir(`volta ${volta}, modo ${nome}: mediaserverd`, pids.size === 1, `pid ${pid}, pids vistos desde antes da Camera ${[...pids].join(', ')}`);
     }
-    return pids;
+  }
+  return pids;
 }
 
-function contarNoLog(arquivo, expressao) {
-  return fs.readFileSync(arquivo, 'utf8').split('\n').filter(linha => expressao.test(linha)).length;
+const linhasDoLog = arquivo => fs.readFileSync(arquivo, 'utf8').split('\n').filter(Boolean);
+const contarNoLog = (linhas, expressao) => linhas.filter(linha => expressao.test(linha)).length;
+
+const PROIBIDOS_NO_LOG = [
+  ['nenhum "Parent of shared pool output" no log do aparelho', /Parent of shared pool output should have a prepared pool/],
+  ['nenhum "Output can\'t be nil" no log do aparelho', /Output can't be nil/],
+  ['nenhum "Passthrough outputs are supposed to have a non-nil format" no log do aparelho', /Passthrough outputs are supposed to have a non-nil format/],
+  ['o mediaserverd não abortou por exceção', /mediaserverd.*Terminating app due to uncaught exception/]
+];
+
+function conferirOLog(arquivo) {
+  const linhas = linhasDoLog(arquivo);
+  conferir('o log do aparelho não está vazio', linhas.length > 0, `${linhas.length} linha(s)`);
+  for (const [nome, expressao] of PROIBIDOS_NO_LOG) {
+    const ocorrencias = contarNoLog(linhas, expressao);
+    conferir(nome, ocorrencias === 0, `${ocorrencias} ocorrência(s)`);
+  }
+}
+
+function abrirOLog(pasta) {
+  const arquivo = path.join(pasta, 'syslog.txt');
+  const processo = spawn('bash', [AUTOMACAO, 'log', String(SEGUNDOS_DO_LOG)], { stdio: ['ignore', fs.openSync(arquivo, 'w'), 'ignore'], env: ambienteDoGesto(), cwd: PASTA_DA_AUTOMACAO });
+  return { arquivo, processo };
+}
+
+async function ligarAInjecao(servico) {
+  const [aparelho = {}] = await servico.celular.getIosDevices();
+  const partida = await servico.camLive.start({ target: 'iphone', sampleRate: 48000, fps: 30, deviceId: aparelho.id });
+  if (!partida.ok) return { motivo: `o Nova não abriu a transmissão: ${partida.error || 'sem motivo'}` };
+  const pararAFonte = alimentarAFonte(servico.camLive);
+  await esperar(3000);
+  const ligada = await servico.camera.setCameraInjection(true);
+  if (!ligada.success) return { pararAFonte, motivo: `a injeção não ligou: ${ligada.error || 'sem motivo'}` };
+  return { pararAFonte };
+}
+
+async function percorrerARota() {
+  const pidInicial = pidDoMediaserverd();
+  conferir('o mediaserverd tem pid antes de abrir a Camera', pidInicial !== null, `pid ${pidInicial}`);
+  acordarEAbrirACamera();
+  await esperar(8000);
+  const estado = lerEstado();
+  conferir('a ponte pegou o grafo da Camera', Number(estado.graphStarts) >= 1, `graphStarts=${estado.graphStarts}`);
+  const pids = await percorrerAsVoltas(pidInicial);
+  const final = lerEstado();
+  console.log(`estado final da ponte: faulted=${final.faulted} graphStarts=${final.graphStarts} graphsReleased=${final.graphsReleased} fetchFailures=${final.fetchFailures}`);
+  conferir('o mediaserverd é o mesmo de antes da Camera até o fim', pids.size === 1, `pids vistos: ${[...pids].join(', ')}`);
+  conferir('a Camera segue aberta', pidDe(COMANDO_DA_CAMERA) !== null, `pid ${pidDe(COMANDO_DA_CAMERA)}`);
+  const fotos = await fotoSaiDaCamera();
+  conferir('a Camera ainda tira foto depois da troca de modo', fotos.depois > fotos.antes, `arquivos em DCIM: ${fotos.antes} antes, ${fotos.depois} depois`);
+}
+
+async function encerrar(servico, log, pararAFonte) {
+  pararAFonte();
+  try { await servico.camera.setCameraInjection(false); } catch {}
+  try { await servico.camLive.stop(); await servico.camera.stop(); } catch {}
+  try { noAparelho(CONTROLE_EM_OBSERVE); } catch {}
+  log.processo.kill();
+  await esperar(1000);
 }
 
 async function principal() {
   if (!automacaoInstalada()) return naoDeu('troca de modo com a injeção ligada', `a automação do iPhone não está em ${PASTA_DA_AUTOMACAO}`);
   const pasta = prepararOAmbiente();
   const servico = montarOServico();
-  const arquivoDoLog = path.join(pasta, 'syslog.txt');
-  const log = spawn('bash', [AUTOMACAO, 'log', String(SEGUNDOS_DO_LOG)], { stdio: ['ignore', fs.openSync(arquivoDoLog, 'w'), 'ignore'], env: ambienteDoGesto(), cwd: PASTA_DA_AUTOMACAO });
-  let pararAFonte = () => {};
+  const log = abrirOLog(pasta);
+  let injecao = { pararAFonte: () => {} };
   try {
-    const [aparelho = {}] = await servico.celular.getIosDevices();
-    const partida = await servico.camLive.start({ target: 'iphone', sampleRate: 48000, fps: 30, deviceId: aparelho.id });
-    if (!partida.ok) return naoDeu('troca de modo com a injeção ligada', `o Nova não abriu a transmissão: ${partida.error || 'sem motivo'}`);
-    pararAFonte = alimentarAFonte(servico.camLive);
-    await esperar(3000);
-    const ligada = await servico.camera.setCameraInjection(true);
-    if (!ligada.success) return naoDeu('troca de modo com a injeção ligada', `a injeção não ligou: ${ligada.error || 'sem motivo'}`);
+    injecao = { pararAFonte: () => {}, ...await ligarAInjecao(servico) };
+    if (injecao.motivo) return naoDeu('troca de modo com a injeção ligada', injecao.motivo);
     await esperar(2000);
-    acordarEAbrirACamera();
-    await esperar(8000);
-    const estado = lerEstado();
-    conferir('a ponte pegou o grafo da Camera', Number(estado.graphStarts) >= 1, `graphStarts=${estado.graphStarts}`);
-    const pids = await percorrerAsVoltas();
-    const final = lerEstado();
-    console.log(`estado final da ponte: faulted=${final.faulted} graphStarts=${final.graphStarts} graphsReleased=${final.graphsReleased} fetchFailures=${final.fetchFailures}`);
-    conferir('o mediaserverd é o mesmo do começo ao fim', pids.size === 1, `pids vistos: ${[...pids].join(', ')}`);
-    conferir('a Camera segue aberta', pidDe(COMANDO_DA_CAMERA) !== null, `pid ${pidDe(COMANDO_DA_CAMERA)}`);
-    const fotos = await fotoSaiDaCamera();
-    conferir('a Camera ainda tira foto depois da troca de modo', fotos.depois > fotos.antes, `arquivos em DCIM: ${fotos.antes} antes, ${fotos.depois} depois`);
+    await percorrerARota();
   } finally {
-    pararAFonte();
-    try { await servico.camera.setCameraInjection(false); } catch {}
-    try { await servico.camLive.stop(); await servico.camera.stop(); } catch {}
-    try { noAparelho(CONTROLE_EM_OBSERVE); } catch {}
-    log.kill();
-    await esperar(1000);
-    const mortes = contarNoLog(arquivoDoLog, /Parent of shared pool output should have a prepared pool/);
-    const abortos = contarNoLog(arquivoDoLog, /mediaserverd.*Terminating app due to uncaught exception/);
-    conferir('nenhum "Parent of shared pool output" no log do aparelho', mortes === 0, `${mortes} ocorrência(s)`);
-    conferir('o mediaserverd não abortou por exceção', abortos === 0, `${abortos} aborto(s)`);
+    await encerrar(servico, log, injecao.pararAFonte);
+    conferirOLog(log.arquivo);
     fs.rmSync(pasta, { recursive: true, force: true });
   }
 }

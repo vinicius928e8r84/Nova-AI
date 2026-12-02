@@ -37,10 +37,15 @@ static BOOL noMapeado(id node, id graph) {
     return g_contexts[chaveDe(node)] != nil || grafoRedirecionado(graph);
 }
 
-id physicalClockOverride(id node, SEL selector) {
+static BOOL fisicoNoMapa(id node) {
     [g_lock lock];
     BOOL mapped = g_contexts[chaveDe(node)] != nil;
     [g_lock unlock];
+    return mapped && !fisicoDevolvido(node);
+}
+
+id physicalClockOverride(id node, SEL selector) {
+    BOOL mapped = fisicoNoMapa(node);
     if (mapped) return (__bridge id)CMClockGetHostTimeClock();
     return g_originalPhysicalClock ? g_originalPhysicalClock(node, selector) : nil;
 }
@@ -59,10 +64,10 @@ static id conexaoDaSaida(id source, const char *getter, NSString *port) {
 }
 
 static void retomarConexoesDasFontes(OBSBridgeContext *ctx) {
-    id sources[4] = {ctx.videoSource, ctx.stillSource, ctx.metadataSource, ctx.recordSource};
-    const char *getters[4] = {"outputForPortType:", "outputForPortType:", "output", "outputForPortType:"};
-    NSString *ports[4] = {@"OBSBridgeVideo", @"OBSBridgeStill", nil, @"OBSBridgeRecord"};
-    for (int i = 0; i < 4; i++) {
+    id sources[5] = {ctx.videoSource, ctx.secondImageSource, ctx.stillSource, ctx.metadataSource, ctx.recordSource};
+    const char *getters[5] = {"outputForPortType:", "outputForPortType:", "outputForPortType:", "output", "outputForPortType:"};
+    NSString *ports[5] = {@"OBSBridgeVideo", @"OBSBridgeSecondImage", @"OBSBridgeStill", nil, @"OBSBridgeRecord"};
+    for (int i = 0; i < 5; i++) {
         if (sources[i]) retomarConexao(conexaoDaSaida(sources[i], getters[i], ports[i]));
     }
 }
@@ -85,6 +90,8 @@ static BOOL prontoParaIniciar(OBSBridgeContext *ctx, id graph) {
 }
 
 BOOL suppressedPhysicalStart(id node, SEL selector, void *error) {
+    if (fisicoDevolvido(node))
+        return g_originalPhysicalStart ? g_originalPhysicalStart(node, selector, error) : NO;
     [g_lock lock];
     OBSBridgeContext *ctx = g_contexts[chaveDe(node)];
     id graph = getObject(node, "graph");
@@ -98,15 +105,15 @@ BOOL suppressedPhysicalStart(id node, SEL selector, void *error) {
 
 BOOL suppressedPhysicalStop(id node, SEL selector, void *error) {
     [g_lock lock];
-    BOOL mapped = noMapeado(node, getObject(node, "graph"));
+    BOOL mapped = noMapeado(node, getObject(node, "graph")) && !fisicoDevolvido(node);
     [g_lock unlock];
     if (mapped) return YES;
     return g_originalPhysicalStop ? g_originalPhysicalStop(node, selector, error) : NO;
 }
 
 int32_t suppressedPhysicalPools(id node, SEL selector, id source) {
+    BOOL mapped = fisicoNoMapa(node);
     [g_lock lock];
-    BOOL mapped = g_contexts[chaveDe(node)] != nil;
     BOOL active = leaseValid();
     [g_lock unlock];
     if (mapped && active) return 0;
@@ -170,6 +177,7 @@ BOOL bridgeGraphStart(id graph, SEL selector, void *error) {
 
 static void registrarExcecaoDoCommit(id graph, NSException *exception, id *error) {
     NSString *reason = [NSString stringWithFormat:@"%@: %@", exception.name, exception.reason ?: @""];
+    NSLog(@"OBSGraphBridge: commit %@", reason);
     [g_lock lock];
     marcarFalhaDoGrafo(graph);
     g_lastCommitError = reason;
@@ -198,7 +206,7 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
     if (!g_originalGraphCommit) return NO;
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
-    BOOL tocado = mapped || g_faulted || [g_grafosEsquecidos containsObject:chaveDe(graph)];
+    BOOL tocado = mapped || [g_grafosEsquecidos containsObject:chaveDe(graph)];
     [g_lock unlock];
     BOOL committed = NO;
     @try {
@@ -291,6 +299,7 @@ static void esquecerGrafo(id graph, NSArray<NSValue *> *keys) {
     [g_redirectedGraphs removeObject:chaveDe(graph)];
     soltarFalhaDoGrafo(graph);
     [g_lock unlock];
+    esquecerFisicosDevolvidos(graph);
 }
 
 BOOL bridgeGraphStop(id graph, SEL selector, void *error) {
