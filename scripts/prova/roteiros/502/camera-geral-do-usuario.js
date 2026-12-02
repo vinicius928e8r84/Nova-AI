@@ -23,6 +23,14 @@ function lerAjusteGeral(reg) {
   }
 }
 
+function saidaDoRegQuery(reg) {
+  try {
+    return reg('query', CHAVE_GERAL_DO_USUARIO, '/v', 'Value').replace(/\s+/g, ' ').trim();
+  } catch (erro) {
+    return `consulta falhou: ${erro.message}`;
+  }
+}
+
 function restaurarAllow(reg) {
   gravarAjusteGeral(reg, 'Allow');
   return lerAjusteGeral(reg) === 'Allow';
@@ -72,7 +80,7 @@ async function executar({ reg = regDoWindows, lerAjustes = lerAjustesDaCamera, e
   } finally {
     const restaurado = restaurarAllow(reg);
     estado.negado = false;
-    linhas.push(linha(restaurado, 'o ajuste geral do usuário voltou a Allow', `reg query: ${lerAjusteGeral(reg)}`));
+    linhas.push(linha(restaurado, 'o ajuste geral do usuário voltou a Allow', `reg query final: ${saidaDoRegQuery(reg)}`));
   }
   return { linhas, falhou: linhas.some((texto) => !texto.startsWith('OK')) };
 }
@@ -84,6 +92,8 @@ function restaurarAoSerInterrompido(estado) {
   };
   process.once('SIGINT', restaurar);
   process.once('SIGTERM', restaurar);
+  process.once('SIGHUP', restaurar);
+  process.once('SIGBREAK', restaurar);
 }
 
 async function main() {

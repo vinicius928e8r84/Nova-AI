@@ -30,6 +30,7 @@ test('desliga só o ajuste geral do usuário, confere a negada e restaura Allow'
   assert.ok(linhas.every((texto) => texto.startsWith('OK')), linhas.join('\n'));
   assert.deepStrictEqual(registro.gravacoes, [[CHAVE_GERAL_DO_USUARIO, 'Deny'], [CHAVE_GERAL_DO_USUARIO, 'Allow']]);
   assert.strictEqual(registro.valores[CHAVE_GERAL_DO_USUARIO], 'Allow');
+  assert.match(linhas[linhas.length - 1], /reg query final: .*Value REG_SZ Allow$/);
 });
 
 test('restaura Allow mesmo quando a conferência quebra no meio', async () => {
