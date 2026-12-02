@@ -12,6 +12,7 @@ const IDADE_MAXIMA_DO_PACOTE = 200;
 const MENOR_LADO_DA_PROPORCAO = 120;
 const MAIOR_LADO_DA_PROPORCAO = 4096;
 const VALIDADE_DA_PROPORCAO_MS = 3000;
+const CAMERAS_CONHECIDAS = new Set(['frontal', 'traseira']);
 
 function responder(res, status, data, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(data) });
@@ -59,6 +60,7 @@ function atenderPedido(media, req, res) {
   if (!url) return responder(res, 400, 'URL inválida');
   if (url.pathname === media.framePath) {
     media.registrarProporcao(url.searchParams.get('proporcao'));
+    media.registrarCamera(url.searchParams.get('camera'));
     return atenderQuadro(media, res);
   }
   if (url.pathname === media.audioPath) return atenderAudio(media, url, res);
@@ -88,7 +90,7 @@ class UsbMedia {
   constructor({ now = Date.now, idleFrame = null, token = crypto.randomBytes(16).toString('hex') } = {}) {
     if (!MEDIA_TOKEN.test(String(token))) throw new Error('Token de mídia inválido.');
     this.token = String(token);
-    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false; this.proporcaoPedida = null; this.proporcaoEm = 0;
+    this.now = now; this.idleFrame = idleFrame; this.latestFrame = null; this.frameAt = 0; this.audioAt = 0; this.sequence = 0n; this.audio = []; this.server = null; this.seguraOUltimo = false; this.proporcaoPedida = null; this.proporcaoEm = 0; this.cameraPedida = null; this.cameraEm = 0;
   }
   get framePath() { return `/s/${this.token}/frame.jpg`; }
   get audioPath() { return `/s/${this.token}/audio`; }
@@ -96,8 +98,14 @@ class UsbMedia {
     const quadro = quadroJpeg(data);
     if (!quadro.ok) return quadro;
     this.latestFrame = Buffer.from(quadro.bytes); this.frameAt = this.now();
-    const proporcao = this.proporcaoAtual();
-    return proporcao ? { ok: true, proporcao } : { ok: true };
+    const proporcao = this.proporcaoAtual(), camera = this.cameraAtual();
+    return { ok: true, ...(proporcao && { proporcao }), ...(camera && { camera }) };
+  }
+  registrarCamera(texto) {
+    if (CAMERAS_CONHECIDAS.has(texto)) { this.cameraPedida = texto; this.cameraEm = this.now(); }
+  }
+  cameraAtual() {
+    return this.cameraPedida && this.now() - this.cameraEm <= VALIDADE_DA_PROPORCAO_MS ? this.cameraPedida : null;
   }
   registrarProporcao(texto) {
     const proporcao = proporcaoDoTexto(texto);
@@ -135,7 +143,7 @@ class UsbMedia {
     await new Promise((resolve, reject) => { this.server.once('error', reject); this.server.listen(0, '127.0.0.1', resolve); });
     return this.server.address().port;
   }
-  clearSource() { this.latestFrame = null; this.audio = []; this.proporcaoPedida = null; }
+  clearSource() { this.latestFrame = null; this.audio = []; this.proporcaoPedida = null; this.cameraPedida = null; }
   async close() {
     const server = this.server; this.server = null;
     this.clearSource();
