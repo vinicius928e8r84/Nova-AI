@@ -46,7 +46,7 @@ const CENARIOS = [
     id: 'camera-video-traseiro',
     app: 'camera',
     coleta: { video: true },
-    passos: [abrir('camera'), esperar(3000), tocar('camera.modoVideo'), esperar(1500), tocar('camera.obturador'), esperar(12000), tocar('camera.obturador'), esperar(4000), tocar('camera.modoFoto'), voltarAoInicio(), esperar(1000)],
+    passos: [abrir('camera'), esperar(3000), tocar('camera.modoVideo'), esperar(1500), tocar('camera.obturador'), esperar(12000), tocar('camera.obturador'), esperar(4000), tocar('camera.modoFotoNoVideo'), voltarAoInicio(), esperar(1000)],
   },
   {
     id: 'safari-aberturas-espacadas',
