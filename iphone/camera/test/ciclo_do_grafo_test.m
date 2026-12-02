@@ -244,6 +244,31 @@ static void commitComExcecao(void) {
     conferir(@"commit: sem ponteiro de erro guarda só a razão", [g_lastCommitError isEqual:@"NomeFalso: razao falsa"] && g_faulted);
 }
 
+static void commitComExcecaoEmGrafoTocado(void) {
+    preparar();
+    GrafoFalso *comFalha = novoGrafo(@"app.falso");
+    g_originalGraphCommit = commitOriginal;
+    id erro = nil;
+    marcarFalhaDoGrafo(novoGrafo(@"app.falso"));
+    conferir(@"commit: grafo fora do mapa com falha no processo recusa em vez de relançar", !commitDe(comFalha, CommitExcecao, &erro));
+    conferir(@"commit: grafo fora do mapa com falha guarda o erro e não conta commit", [[erro localizedDescription] isEqual:@"NomeFalso: razao falsa"] && g_graphCommits == 0);
+    preparar();
+    g_originalGraphCommit = commitOriginal;
+    GrafoFalso *esquecido = novoGrafo(@"app.falso");
+    g_grafosEsquecidos = [NSMutableOrderedSet orderedSetWithObject:chaveDe(esquecido)];
+    conferir(@"commit: grafo esquecido recusa em vez de relançar", !commitDe(esquecido, CommitExcecao, NULL));
+    conferir(@"commit: grafo esquecido marca falha", g_faulted);
+}
+
+static void commitComExcecaoEmGrafoIntocadoRelanca(void) {
+    preparar();
+    g_originalGraphCommit = commitOriginal;
+    NSException *relancada = nil;
+    @try { commitDe(novoGrafo(@"app.falso"), CommitExcecao, NULL); } @catch (NSException *excecao) { relancada = excecao; }
+    conferir(@"commit: grafo intocado relança a exceção", [relancada.name isEqual:@"NomeFalso"]);
+    conferir(@"commit: grafo intocado não marca falha", !g_faulted && g_lastCommitError == nil);
+}
+
 static void commitComExcecaoCuradoPeloGrafoSolto(void) {
     preparar();
     GrafoFalso *grafo = novoGrafo(@"app.falso");
@@ -467,6 +492,8 @@ int main(int argc, const char *argv[]) {
         commitDoGrafoMapeado();
         commitComErro();
         commitComExcecao();
+        commitComExcecaoEmGrafoTocado();
+        commitComExcecaoEmGrafoIntocadoRelanca();
         commitComExcecaoCuradoPeloGrafoSolto();
         commitForaDoMapa();
         inicioDoGrafoMapeado();

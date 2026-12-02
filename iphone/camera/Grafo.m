@@ -311,14 +311,34 @@ static BOOL connectUnderLease(const ConnectCall *call, ConnectLease lease) {
     return connectPhysicalOutput(call, physical);
 }
 
+static BOOL grafoDaCameraOuTocado(id graph, id appID) {
+    [g_lock lock];
+    BOOL tocado = g_faulted || [g_redirectedGraphs containsObject:keyForObject(graph)] ||
+        [g_grafosEsquecidos containsObject:keyForObject(graph)];
+    [g_lock unlock];
+    return tocado || appAllowed(appID);
+}
+
+static BOOL recusarPorExcecao(id graph, NSException *exception) {
+    [g_lock lock];
+    g_lastCommitError = [NSString stringWithFormat:@"connect %@: %@", exception.name, exception.reason ?: @""];
+    [g_lock unlock];
+    return refuseWithFault(graph);
+}
+
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage) {
     @autoreleasepool {
         if (!g_originalConnect) return NO;
         ConnectCall call = {graph, selector, output, input, stage};
         id appID = getObject(graph, "applicationID");
-        ConnectLease lease = readConnectLease(graph, appID);
-        if (!lease.active) return connectWithoutLease(&call, lease, appID);
-        if (!appAllowed(appID)) return lease.previouslyRedirected ? NO : forwardConnect(&call);
-        return connectUnderLease(&call, lease);
+        @try {
+            ConnectLease lease = readConnectLease(graph, appID);
+            if (!lease.active) return connectWithoutLease(&call, lease, appID);
+            if (!appAllowed(appID)) return lease.previouslyRedirected ? NO : forwardConnect(&call);
+            return connectUnderLease(&call, lease);
+        } @catch (NSException *exception) {
+            if (!grafoDaCameraOuTocado(graph, appID)) @throw;
+            return recusarPorExcecao(graph, exception);
+        }
     }
 }

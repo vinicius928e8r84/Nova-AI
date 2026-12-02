@@ -198,12 +198,13 @@ BOOL bridgeGraphCommit(id graph, SEL selector, long long configurationID, id *er
     if (!g_originalGraphCommit) return NO;
     [g_lock lock];
     BOOL mapped = grafoRedirecionado(graph);
+    BOOL tocado = mapped || g_faulted || [g_grafosEsquecidos containsObject:chaveDe(graph)];
     [g_lock unlock];
     BOOL committed = NO;
     @try {
         committed = g_originalGraphCommit(graph, selector, configurationID, error);
     } @catch (NSException *exception) {
-        if (!mapped) @throw;
+        if (!tocado) @throw;
         registrarExcecaoDoCommit(graph, exception, error);
     }
     if (mapped) contarCommit(committed, error);

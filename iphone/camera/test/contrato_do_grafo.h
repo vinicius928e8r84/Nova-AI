@@ -163,6 +163,7 @@ static void zerarEstadoDaPonte(void) {
     g_grafosComFalha = [NSMutableSet new];
     g_faultsCleared = 0;
     g_grafosEsquecidos = nil;
+    g_lastCommitError = nil;
     g_graphsReleased = 0;
     g_expires = 0;
     g_directRecording = NO;
@@ -593,6 +594,30 @@ static void excecaoDoOriginal(void) {
     conferir(@"grafo: exceção do original chamou o original uma vez", chamadasAoOriginal.count == 1, YES);
 }
 
+static void excecaoDoOriginalForaDoFisico(void) {
+    prepararGrafoDeTeste();
+    originalLanca = YES;
+    FalsoGrafo *grafo = novoGrafo();
+    FalsaSaida *saida = [FalsaSaida new];
+    saida.node = [NSObject new];
+    conferir(@"grafo: exceção do original numa saída comum da Camera recusa", ligarNoGrafo(grafo, saida, novaEntrada(nil)), NO);
+    conferir(@"grafo: exceção do original numa saída comum marca falha", g_faulted, YES);
+    conferir(@"grafo: exceção do original numa saída comum guarda o erro", [g_lastCommitError hasPrefix:@"connect ExcecaoDeTeste: teste"], YES);
+}
+
+static void excecaoDoOriginalEmAplicativoDeFora(void) {
+    prepararGrafoDeTeste();
+    originalLanca = YES;
+    g_allowedAppIDs = [NSSet setWithObject:@"outro.app"];
+    FalsoGrafo *grafo = novoGrafo();
+    FalsaSaida *saida = [FalsaSaida new];
+    saida.node = [NSObject new];
+    NSException *relancada = nil;
+    @try { ligarNoGrafo(grafo, saida, novaEntrada(nil)); } @catch (NSException *excecao) { relancada = excecao; }
+    conferir(@"grafo: exceção do original em aplicativo fora da lista é relançada", [relancada.name isEqual:@"ExcecaoDeTeste"], YES);
+    conferir(@"grafo: exceção relançada não marca falha", g_faulted, NO);
+}
+
 static void limiteDeContextos(void) {
     prepararGrafoDeTeste();
     for (int i = 0; i < 4; i++) fisicoLigadoPeloVideo(novoGrafo(), nil, nil);
@@ -856,6 +881,8 @@ static void contratoDasFalhasDoGrafo(void) {
     grafoQueNaoAceitaNos();
     fonteQueNaoNasce();
     excecaoDoOriginal();
+    excecaoDoOriginalForaDoFisico();
+    excecaoDoOriginalEmAplicativoDeFora();
     limiteDeContextos();
     marcaDeFalhaCuradaPeloGrafoSolto();
     grafoReligadoSaiDosEsquecidos();

@@ -14,22 +14,23 @@ const PASTA_DA_AUTOMACAO = process.env.IPHONE_AUTO_DIR || path.join(CASA, '.loca
 const AUTOMACAO = path.join(PASTA_DA_AUTOMACAO, 'iphone.sh');
 const QUADRO = fs.readFileSync(path.join(RAIZ, 'test', 'cam-live', 'fixtures', 'tiny.jpg'));
 const PCM_DE_100_MS = Buffer.alloc(48000 / 10 * 2 * 2);
-const SEGUNDOS_DO_LOG = 180;
+const SEGUNDOS_DO_LOG = 480;
+const VOLTAS_DA_ROTA = 3;
 const ESPERA_DE_CADA_MODO_MS = 10000;
 const ESPERA_DA_FOTO_MS = 5000;
-const DISPARADOR = ['tap', 621, 1800];
+const DISPARADOR = ['tap', 621, 2037];
 const DESLIZAR_PARA_A_ESQUERDA = ['swipe', 750, 1000, 450, 1000];
 const DESLIZAR_PARA_A_DIREITA = ['swipe', 450, 1000, 750, 1000];
 const MODOS = [
   ['retrato', DESLIZAR_PARA_A_ESQUERDA],
   ['quadrada', DESLIZAR_PARA_A_ESQUERDA],
+  ['de volta ao retrato', DESLIZAR_PARA_A_DIREITA],
   ['foto', DESLIZAR_PARA_A_DIREITA],
-  ['foto de novo', DESLIZAR_PARA_A_DIREITA],
-  ['video', DESLIZAR_PARA_A_DIREITA],
-  ['camera lenta', DESLIZAR_PARA_A_DIREITA],
-  ['volta a foto', DESLIZAR_PARA_A_ESQUERDA],
-  ['volta a foto de novo', DESLIZAR_PARA_A_ESQUERDA],
-  ['trocar de camera', ['tap', 1100, 1800]]
+  ['vídeo', DESLIZAR_PARA_A_DIREITA],
+  ['câmera lenta', DESLIZAR_PARA_A_DIREITA],
+  ['de volta ao vídeo', DESLIZAR_PARA_A_ESQUERDA],
+  ['de volta à foto', DESLIZAR_PARA_A_ESQUERDA],
+  ['troca de câmera', ['tap', 1127, 2037]]
 ];
 const CONTROLE_EM_OBSERVE = 'printf "%s" "{\\"mode\\":\\"observe\\"}" > /var/tmp/obs-graph-bridge-control.json';
 const COMANDO_DO_MEDIASERVERD = "ps -ax -o pid=,command= | grep 'sbin/mediaserverd$'";
@@ -116,16 +117,18 @@ async function fotoSaiDaCamera() {
   return { antes, depois };
 }
 
-async function percorrerOsModos() {
-  const pids = new Set([pidDoMediaserverd()]);
-  for (const [nome, gestoDoModo] of MODOS) {
-    gesto(...gestoDoModo);
-    await esperar(ESPERA_DE_CADA_MODO_MS);
-    const pid = pidDoMediaserverd();
-    pids.add(pid);
-    conferir(`mediaserverd no modo ${nome}`, pid !== null && pids.size === 1, `pid ${pid}, pids vistos até aqui ${[...pids].join(', ')}`);
-  }
-  return pids;
+async function percorrerAsVoltas() {
+    const pids = new Set([pidDoMediaserverd()]);
+    for (let volta = 1; volta <= VOLTAS_DA_ROTA; volta++) {
+        for (const [nome, gestoDoModo] of MODOS) {
+            gesto(...gestoDoModo);
+            await esperar(ESPERA_DE_CADA_MODO_MS);
+            const pid = pidDoMediaserverd();
+            pids.add(pid);
+            conferir(`volta ${volta}, modo ${nome}: mediaserverd`, pid !== null && pids.size === 1, `pid ${pid}, pids vistos até aqui ${[...pids].join(', ')}`);
+        }
+    }
+    return pids;
 }
 
 function contarNoLog(arquivo, expressao) {
@@ -152,7 +155,7 @@ async function principal() {
     await esperar(8000);
     const estado = lerEstado();
     conferir('a ponte pegou o grafo da Camera', Number(estado.graphStarts) >= 1, `graphStarts=${estado.graphStarts}`);
-    const pids = await percorrerOsModos();
+    const pids = await percorrerAsVoltas();
     const final = lerEstado();
     console.log(`estado final da ponte: faulted=${final.faulted} graphStarts=${final.graphStarts} graphsReleased=${final.graphsReleased} fetchFailures=${final.fetchFailures}`);
     conferir('o mediaserverd é o mesmo do começo ao fim', pids.size === 1, `pids vistos: ${[...pids].join(', ')}`);
