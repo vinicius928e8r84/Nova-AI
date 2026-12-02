@@ -482,6 +482,7 @@ int main(int argc, const char *argv[]) {
         paradaDoGrafoForaDoMapa();
         paradaDoGrafoDaCameraSemOriginal();
     }
+    aquietarProdutores();
     printf(falhas ? "CICLO DO GRAFO: %d FALHAS\n" : "CICLO DO GRAFO: TODOS OS TESTES PASSARAM\n", falhas);
     return falhas ? 1 : 0;
 }
