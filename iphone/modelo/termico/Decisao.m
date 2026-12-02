@@ -2,8 +2,12 @@
 
 static const NSInteger kMaiorEstadoTermico = 3;
 
+static BOOL EhVerdadeiroDeVerdade(id valor) {
+    return valor && CFGetTypeID((__bridge CFTypeRef)valor) == CFBooleanGetTypeID() && [valor boolValue];
+}
+
 static BOOL ControleVale(NSDictionary *controle, NSTimeInterval idade) {
-    if (![controle[@"enabled"] isEqual:@YES]) return NO;
+    if (!EhVerdadeiroDeVerdade(controle[@"enabled"])) return NO;
     NSNumber *validade = controle[@"validForSeconds"];
     if (![validade isKindOfClass:[NSNumber class]]) return NO;
     return idade >= 0 && idade <= validade.doubleValue;
