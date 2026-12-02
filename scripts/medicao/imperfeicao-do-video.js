@@ -7,21 +7,34 @@ const QUADROS_PADRAO = 300;
 const APOIOS = ['mao', 'suporte'];
 const CANAIS_RGB = 3;
 
+const LEITURAS = { apoio: String, quadros: Number, ffmpeg: String, ffprobe: String };
+const USO = 'uso: node scripts/medicao/imperfeicao-do-video.js <video.mov> [--apoio mao|suporte] [--quadros 300]';
+
+function lerOpcao(opcoes, nome, valor) {
+  if (!LEITURAS[nome]) throw new Error(`opção desconhecida: --${nome}`);
+  if (valor === undefined) throw new Error(`--${nome} pede um valor`);
+  opcoes[nome] = LEITURAS[nome](valor);
+}
+
+function conferirAsOpcoes(opcoes) {
+  const problemas = [
+    [!opcoes.arquivo, USO],
+    [!APOIOS.includes(opcoes.apoio), `--apoio é ${APOIOS.join(' ou ')}`],
+    [!Number.isInteger(opcoes.quadros) || opcoes.quadros < 2, '--quadros pede um inteiro de 2 para cima'],
+  ];
+  const primeiro = problemas.find(([falhou]) => falhou);
+  if (primeiro) throw new Error(primeiro[1]);
+  return opcoes;
+}
+
 function lerArgumentos(argv) {
   const opcoes = { arquivo: null, apoio: 'suporte', quadros: QUADROS_PADRAO, ffmpeg: process.env.NOVA_FFMPEG || 'ffmpeg', ffprobe: process.env.NOVA_FFPROBE || 'ffprobe' };
   for (let posicao = 0; posicao < argv.length; posicao++) {
     const atual = argv[posicao];
-    if (!atual.startsWith('--')) { opcoes.arquivo = atual; continue; }
-    const valor = argv[++posicao];
-    if (valor === undefined) throw new Error(`${atual} pede um valor`);
-    const nome = atual.slice(2);
-    if (!['apoio', 'quadros', 'ffmpeg', 'ffprobe'].includes(nome)) throw new Error(`opção desconhecida: ${atual}`);
-    opcoes[nome] = nome === 'quadros' ? Number(valor) : valor;
+    if (atual.startsWith('--')) lerOpcao(opcoes, atual.slice(2), argv[++posicao]);
+    else opcoes.arquivo = atual;
   }
-  if (!opcoes.arquivo) throw new Error('uso: node scripts/medicao/imperfeicao-do-video.js <video.mov> [--apoio mao|suporte] [--quadros 300]');
-  if (!APOIOS.includes(opcoes.apoio)) throw new Error(`--apoio é ${APOIOS.join(' ou ')}`);
-  if (!Number.isInteger(opcoes.quadros) || opcoes.quadros < 2) throw new Error('--quadros pede um inteiro de 2 para cima');
-  return opcoes;
+  return conferirAsOpcoes(opcoes);
 }
 
 function tamanhoExibido(ffprobe, arquivo) {

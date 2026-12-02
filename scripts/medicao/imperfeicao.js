@@ -42,7 +42,7 @@ function percentil(valores, fracao) {
 
 const maiorAbsoluto = (valores) => valores.reduce((maior, valor) => Math.max(maior, Math.abs(valor)), 0);
 
-function somaDosQuadrados(referencia, movido, largura, recorte, dx, dy) {
+function somaDosQuadrados({ referencia, movido, largura }, recorte, dx, dy) {
   let soma = 0;
   for (let y = recorte.y; y < recorte.y + recorte.lado; y += PASSO_DA_AMOSTRA) {
     const linhaDaReferencia = y * largura, linhaMovida = (y + dy) * largura + dx;
@@ -64,9 +64,9 @@ function recorteCentral(largura, altura, busca) {
   return { x: Math.floor((largura - lado) / 2), y: Math.floor((altura - lado) / 2), lado };
 }
 
-function deslocamento(referencia, movido, largura, altura, busca = BUSCA_DO_DESLOCAMENTO) {
-  const recorte = recorteCentral(largura, altura, busca);
-  const custo = (dx, dy) => somaDosQuadrados(referencia, movido, largura, recorte, dx, dy);
+function deslocamento(par, busca = BUSCA_DO_DESLOCAMENTO) {
+  const recorte = recorteCentral(par.largura, par.altura, busca);
+  const custo = (dx, dy) => somaDosQuadrados(par, recorte, dx, dy);
   let melhor = { dx: 0, dy: 0, custo: Infinity };
   for (let dy = -busca; dy <= busca; dy++) {
     for (let dx = -busca; dx <= busca; dx++) {
@@ -80,18 +80,19 @@ function deslocamento(referencia, movido, largura, altura, busca = BUSCA_DO_DESL
   return { dx: melhor.dx + finoX, dy: melhor.dy + finoY };
 }
 
+function mediaDoBloco(luma, largura, { x, y }) {
+  let soma = 0;
+  for (let linha = y; linha < y + LADO_DO_BLOCO; linha++) {
+    for (let coluna = x; coluna < x + LADO_DO_BLOCO; coluna++) soma += luma[linha * largura + coluna];
+  }
+  return soma / (LADO_DO_BLOCO * LADO_DO_BLOCO);
+}
+
 function mediasDosBlocos(luma, largura, altura) {
   const colunas = Math.floor(largura / LADO_DO_BLOCO), linhas = Math.floor(altura / LADO_DO_BLOCO);
   const medias = new Float32Array(colunas * linhas);
-  for (let linha = 0; linha < linhas; linha++) {
-    for (let coluna = 0; coluna < colunas; coluna++) {
-      let soma = 0;
-      for (let y = 0; y < LADO_DO_BLOCO; y++) {
-        const inicio = (linha * LADO_DO_BLOCO + y) * largura + coluna * LADO_DO_BLOCO;
-        for (let x = 0; x < LADO_DO_BLOCO; x++) soma += luma[inicio + x];
-      }
-      medias[linha * colunas + coluna] = soma / (LADO_DO_BLOCO * LADO_DO_BLOCO);
-    }
+  for (let indice = 0; indice < medias.length; indice++) {
+    medias[indice] = mediaDoBloco(luma, largura, { x: (indice % colunas) * LADO_DO_BLOCO, y: Math.floor(indice / colunas) * LADO_DO_BLOCO });
   }
   return { medias, colunas, linhas };
 }
@@ -189,7 +190,7 @@ function criarMedidor() {
       medias.push(media(luma));
       ladoMenor = Math.min(quadro.largura, quadro.altura);
       if (anterior) {
-        deslocamentos.push(deslocamento(lumaAnterior, luma, quadro.largura, quadro.altura));
+        deslocamentos.push(deslocamento({ referencia: lumaAnterior, movido: luma, largura: quadro.largura, altura: quadro.altura }));
         ruidos.push(ruidoTemporal(anterior, quadro, lumaAnterior));
       }
       anterior = quadro; lumaAnterior = luma;

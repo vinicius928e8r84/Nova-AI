@@ -192,10 +192,11 @@ window.CamLiveDesenho = (function () {
       return SAIDA_DO_USB;
     }
 
+    const sessaoComImperfeicao = () => Boolean(imperfeicao && contexto.imperfeicaoDoUsb);
+
     function comImperfeicao(canvas) {
-      const parametros = contexto.imperfeicaoDoUsb;
-      if (!imperfeicao || !parametros || !transmitindoPeloUsb()) return canvas;
-      return imperfeicao.aplicar(canvas, parametros);
+      if (!sessaoComImperfeicao() || !transmitindoPeloUsb()) return canvas;
+      return imperfeicao.aplicar(canvas, contexto.imperfeicaoDoUsb);
     }
 
     function encaixarNaCaixa(canvas) {
