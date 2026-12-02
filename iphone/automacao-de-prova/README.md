@@ -6,11 +6,6 @@ Ferramenta do Mac de prova, independente do Nova. Rode todos os comandos sob o m
 cd "$HOME/.local/share/iphone-auto"
 lockf -t 600 "${IPHONE_AUTO_LOCK:-/tmp/fm-mac.lock}" /bin/bash -c '
   set -e
-  ./iphone.sh abrir com.apple.springboard
-  sleep 1
-  ./iphone.sh abrir com.apple.springboard
-  sleep 1
-  ./iphone.sh shot inicio.png
   ./iphone.sh abrir com.apple.camera
   sleep 1
   ./iphone.sh shot camera.png
@@ -19,7 +14,7 @@ lockf -t 600 "${IPHONE_AUTO_LOCK:-/tmp/fm-mac.lock}" /bin/bash -c '
 
 - `shot <arquivo.png>` grava no Mac. `abrir com.apple.springboard` pressiona Início para acordar a tela ou voltar à tela inicial; não desbloqueia um aparelho que exija código.
 - `tap <x> <y>` e `swipe <x1> <y1> <x2> <y2> [ms]` usam pixels da captura, a partir do canto superior esquerdo. O gesto dura 350 ms por padrão. A prova foi feita em retrato.
-- `abrir <bundle>` usa `uiopen`; faça uma captura em seguida para confirmar que o app apareceu.
+- `abrir <bundle>` pressiona Início duas vezes, com 1 s entre elas, e só então usa `uiopen`: a tela apagada acorda, a tela bloqueada sem código vai para a tela inicial e o app que já estava aberto vai para o fundo e volta. Com a tela apagada ou bloqueada, o `uiopen` abre o app sem câmera ativa, e a ponte não recebe nenhum quadro. Faça uma captura em seguida para confirmar que o app apareceu.
 - `log <segundos>` transmite o log do iPhone para a saída padrão por até o tempo solicitado (1 a 999 segundos).
 
 ## Instalação
