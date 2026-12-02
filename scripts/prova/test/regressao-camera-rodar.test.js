@@ -10,6 +10,8 @@ const TOQUES = require('../camera/regressao/toques.json');
 const amostra = (pid, quadros) => ({ pid, emittedVideo: quadros, emittedStill: 0, emittedRecord: 0, redirected: 0, faulted: false, graphCommitFailures: 0, contextLimitHits: 0 });
 const GUARDADO = { impressao: '0.1-41\nabc', versao: '0.1-41', anterior: '/x/anterior.deb', impressaoAntes: '/x/impressao-antes.txt' };
 
+const RESERVA = '/casa/Nova-AI-reservas/20261202-120000-prova-camera';
+
 function montar({ modo = 'regressao', apps = ['camera'], pacote = null, restaurou = true, guardarFalha = false, injecaoFalha = false, abrirFalha = false } = {}) {
   const eventos = [];
   const aparelho = {
@@ -53,7 +55,10 @@ function montar({ modo = 'regressao', apps = ['camera'], pacote = null, restauro
       if (injecaoFalha) throw new Error('nenhum iPhone por USB');
       return { desligar: async () => eventos.push('desligar a injeção') };
     },
-    reservar: async () => eventos.push('reservar'),
+    reservar: async () => {
+      eventos.push('reservar');
+      return RESERVA;
+    },
   };
   return { deps, eventos };
 }
@@ -101,15 +106,16 @@ test('se o pacote anterior não foi guardado, nada é restaurado e o relatório 
   assert.match(saida.linhas.join('\n'), /veja se há reserva/);
 });
 
-test('modo calibrar não liga a injeção, captura cada app com grade, lista os toques a preencher e guarda a pasta', async () => {
+test('modo calibrar não liga a injeção, captura cada app com grade na pasta de reserva, lista os toques a preencher e guarda a pasta', async () => {
   const { deps, eventos } = montar({ modo: 'calibrar', apps: ['camera', 'safari'] });
   const saida = await rodarProva(deps);
   assert.equal(saida.codigo, 0);
   assert.ok(!eventos.includes('ligar a injeção'));
   assert.ok(eventos.includes('abrir com.apple.camera'));
   assert.ok(eventos.some(evento => evento.startsWith('pagina modo=ciclos')));
-  assert.ok(eventos.includes('grade /tmp/x/camera.png /tmp/x/camera-grade.png 100'));
-  assert.match(saida.linhas.join('\n'), /calibrar \| camera \| \/tmp\/x\/camera-grade\.png \| toques a preencher: camera\.modoFoto, camera\.modoVideo, camera\.obturador, camera\.trocarCamera/);
+  assert.ok(eventos.includes(`grade ${RESERVA}/camera.png ${RESERVA}/camera-grade.png 100`));
+  assert.ok(saida.linhas.includes(`calibrar | camera | ${RESERVA}/camera-grade.png | toques a preencher: camera.modoFoto, camera.modoVideo, camera.obturador, camera.trocarCamera`));
+  assert.match(saida.linhas.join('\n'), /calibrar \| camera \| .*camera-grade\.png \| toques a preencher: camera\.modoFoto, camera\.modoVideo, camera\.obturador, camera\.trocarCamera/);
   assert.match(saida.linhas.join('\n'), /calibrar \| safari \| .* \| toques a preencher: safari\.permitirCamera/);
   assert.equal(saida.manterPasta, true);
 });
@@ -118,7 +124,7 @@ test('a grade usa 50 px de passo na captura pequena do iPhone 8', async () => {
   const { deps, eventos } = montar({ modo: 'calibrar', apps: ['instagram'] });
   deps.aparelho.modelo = async () => 'iPhone10,1';
   await rodarProva(deps);
-  assert.ok(eventos.includes('grade /tmp/x/instagram.png /tmp/x/instagram-grade.png 50'));
+  assert.ok(eventos.includes(`grade ${RESERVA}/instagram.png ${RESERVA}/instagram-grade.png 50`));
 });
 
 test('modo calibrar com modelo fora de toques.json falha dizendo que falta a chave', async () => {
@@ -127,6 +133,39 @@ test('modo calibrar com modelo fora de toques.json falha dizendo que falta a cha
   const saida = await rodarProva(deps);
   assert.equal(saida.codigo, 1);
   assert.match(saida.linhas.join('\n'), /iPhone99,9 não está em toques\.json/);
+});
+
+test('na regressão, o app com toque sem coordenada é calibrado na mesma rodada e o NÃO DEU aponta a captura com grade da reserva', async () => {
+  const { deps, eventos } = montar({ apps: ['camera', 'safari', 'tiktok'] });
+  const saida = await rodarProva(deps);
+  const texto = saida.linhas.join('\n');
+  assert.ok(eventos.includes(`capturar ${RESERVA}/camera.png`));
+  assert.ok(eventos.includes(`grade ${RESERVA}/tiktok.png ${RESERVA}/tiktok-grade.png 100`));
+  assert.ok(!eventos.includes(`capturar ${RESERVA}/safari.png`), 'o Safari não precisou de toque nesta rodada');
+  assert.ok(eventos.indexOf(`capturar ${RESERVA}/tiktok.png`) < eventos.indexOf('desligar a injeção'));
+  assert.match(texto, new RegExp(`NÃO DEU \\| camera \\| falta calibrar o toque camera\\.modoFoto, camera\\.obturador \\(camera-foto-traseira, modelo iPhone10,2\\); captura com grade para calibrar: ${RESERVA}/camera-grade\\.png`));
+  assert.match(texto, new RegExp(`NÃO DEU \\| tiktok \\| falta calibrar o toque tiktok\\.botaoMais .*; captura com grade para calibrar: ${RESERVA}/tiktok-grade\\.png`));
+  assert.equal(eventos.filter(evento => evento === `capturar ${RESERVA}/camera.png`).length, 1, 'uma captura por app, mesmo com três cenários sem toque');
+});
+
+test('na regressão, a captura para calibrar que para vira FALHOU e os NÃO DEU continuam no relatório', async () => {
+  const { deps } = montar({ apps: ['tiktok'] });
+  deps.desenharGrade = async () => {
+    throw new Error('grade.py saiu com 1: o arquivo não é PNG');
+  };
+  const saida = await rodarProva(deps);
+  const texto = saida.linhas.join('\n');
+  assert.equal(saida.codigo, 1);
+  assert.match(texto, /FALHOU \| calibrar-o-que-faltou \| calibrar \| as capturas para calibrar tiktok pararam: grade\.py saiu com 1/);
+  assert.match(texto, /NÃO DEU \| tiktok \| falta calibrar o toque tiktok\.botaoMais/);
+  assert.match(texto, /ok \| preparo-e-restauracao \| R1/);
+});
+
+test('sem pasta de reserva, as capturas para calibrar ficam na pasta da rodada', async () => {
+  const { deps, eventos } = montar({ apps: ['whatsapp'] });
+  deps.reservar = async () => undefined;
+  await rodarProva(deps);
+  assert.ok(eventos.includes('capturar /tmp/x/whatsapp.png'));
 });
 
 test('os argumentos: padrão é a regressão nos cinco apps; --app repete; valor ruim é erro', () => {

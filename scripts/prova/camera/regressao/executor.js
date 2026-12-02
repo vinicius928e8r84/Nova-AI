@@ -9,8 +9,8 @@ const FOTO = /\.(heic|jpe?g)$/i;
 const VIDEO = /\.mov$/i;
 const SEM_PERMISSAO_DA_CAMERA = 'NotAllowedError';
 
-function naoDeu(cenario, detalhe) {
-  return { app: cenario.app, cenario: cenario.id, medida: null, estado: 'nao-deu', detalhe };
+function naoDeu(cenario, detalhe, toquesQueFaltam = []) {
+  return { app: cenario.app, cenario: cenario.id, medida: null, estado: 'nao-deu', detalhe, toquesQueFaltam };
 }
 
 function falhouAntes(cenario, erro) {
@@ -49,7 +49,7 @@ async function medirOVideo(execucao, antes) {
 
 function medirAPagina(cenario, execucao, injecao) {
   const resultado = lerResultadoDoSafari(execucao.textoDaPagina || '');
-  if (semPermissao(resultado)) return [naoDeu(cenario, 'o Safari pediu permissão da câmera: falta calibrar o toque safari.permitirCamera')];
+  if (semPermissao(resultado)) return [naoDeu(cenario, 'o Safari pediu permissão da câmera: falta calibrar o toque safari.permitirCamera', ['safari.permitirCamera'])];
   return [...injecao, ...verificarPagina(execucao.contexto, { resultado, vezes: execucao.vezesDaPagina })];
 }
 
@@ -63,7 +63,7 @@ async function medidasDoCenario(cenario, execucao, antes) {
 
 async function executarCenario(cenario, { ambiente, modelo, toques, limites }) {
   const faltando = toquesSemCoordenada(toques, modelo, toquesObrigatorios(cenario));
-  if (faltando.length) return [naoDeu(cenario, `falta calibrar o toque ${faltando.join(', ')} (${cenario.id}, modelo ${modelo})`)];
+  if (faltando.length) return [naoDeu(cenario, `falta calibrar o toque ${faltando.join(', ')} (${cenario.id}, modelo ${modelo})`, faltando)];
   const execucao = { ambiente, modelo, toques, contexto: { limites, cenario: cenario.id, app: cenario.app }, amostras: [] };
   try {
     const antes = await ambiente.listarMidia();
