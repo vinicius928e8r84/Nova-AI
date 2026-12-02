@@ -32,6 +32,22 @@ const RECURSOS = [
 
 const valorDe = (recurso, contexto, ambiente) => ambiente[recurso.variavel] || recurso.onde(contexto);
 
+const FERRAMENTAS_USB = 'NOVA_PROVA_FERRAMENTAS_USB';
+
+const podeMontarAsFerramentas = (maquina, ambiente) => Boolean(maquina.ferramentasUsb) && !ambiente[FERRAMENTAS_USB];
+
+async function montarAsFerramentasQueFaltam(maquina, home, recursos) {
+  const falta = recursos.faltas.find(item => item.variavel === FERRAMENTAS_USB);
+  if (!falta) return recursos;
+  try {
+    const pasta = await maquina.ferramentasUsb.montar(home);
+    return { ambiente: { ...recursos.ambiente, [FERRAMENTAS_USB]: pasta }, faltas: recursos.faltas.filter(item => item !== falta) };
+  } catch (erro) {
+    const conserto = `o lote não conseguiu montá-las pelo MSYS2 (${erro.message}); ${falta.conserto}`;
+    return { ...recursos, faltas: recursos.faltas.map(item => (item === falta ? { ...falta, conserto } : item)) };
+  }
+}
+
 async function acharOsRecursosDoPc(maquina, home, ambiente = {}) {
   if (maquina.nome !== 'windows') return SEM_RECURSOS;
   const { caminho } = maquina;
@@ -44,7 +60,8 @@ async function acharOsRecursosDoPc(maquina, home, ambiente = {}) {
     if (await arquivos.existe(valor)) achados[recurso.variavel] = valor;
     else faltas.push({ variavel: recurso.variavel, conserto: recurso.conserto });
   }
-  return { ambiente: achados, faltas };
+  const recursos = { ambiente: achados, faltas };
+  return podeMontarAsFerramentas(maquina, ambiente) ? montarAsFerramentasQueFaltam(maquina, home, recursos) : recursos;
 }
 
 const jaDito = (resposta, falta) => resposta.naoDeu.some(parte => `${parte.oQue} ${parte.motivo}`.includes(falta.variavel));
