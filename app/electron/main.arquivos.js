@@ -2,8 +2,6 @@ const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow, dialog, shell, ipcMain } = require('electron');
 const mime = require('mime-types');
-const { PDFParse } = require('pdf-parse');
-const mammoth = require('mammoth');
 
 const LIMITE_DO_ANEXO_EM_BYTES = 50 * 1024 * 1024;
 const ITENS_DA_LISTA_DE_PASTA = 50;
@@ -129,14 +127,14 @@ function ehTexto(arquivo) {
 
 async function lerPdf({ buffer }) {
   console.info('[File-Reader] Parsing PDF...');
-  const dados = await PDFParse(buffer);
+  const dados = await require('pdf-parse').PDFParse(buffer);
   console.info(`[File-Reader] PDF Parsed. Content length: ${dados.text?.length || 0}`);
   return { content: dados.text };
 }
 
 async function lerDocx({ buffer }) {
   console.info('[File-Reader] Parsing Docx...');
-  const resultado = await mammoth.extractRawText({ buffer });
+  const resultado = await require('mammoth').extractRawText({ buffer });
   console.info(`[File-Reader] Docx Parsed. Content length: ${resultado.value?.length || 0}`);
   return { content: resultado.value };
 }

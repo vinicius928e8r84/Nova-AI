@@ -174,6 +174,7 @@ function criarSubstitutos(ambiente, diario) {
       sshKeygen: () => 'SSH-KEYGEN',
     },
     '../ios-tools': { tool: (nome) => `FERRAMENTA-${nome}` },
+    '../iproxy-do-app': { lembrar: (processo) => processo },
     '../iphone-ssh': {
       paths: () => ({ dir: ambiente.pastaDoSsh, key: path.join(ambiente.pastaDoSsh, 'id_iphone'), knownHosts: path.join(ambiente.pastaDoSsh, 'known_hosts') }),
     },

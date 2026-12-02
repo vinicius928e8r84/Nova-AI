@@ -20,9 +20,10 @@ function menuTemplate(platform) {
   return null;
 }
 
-function extraShutdownTasks({app, getIosBridge, rtmp}) {
+function extraShutdownTasks({app, getIosBridge, getIproxyDoApp, rtmp}) {
   return [
     () => getIosBridge().stop(),
+    () => getIproxyDoApp().encerrarTodos(),
     () => app.camLiveService?.iphone.stop(),
     () => app.camLiveService?.stop(),
     () => app.liveCamBridgeService?.stopServer(),
