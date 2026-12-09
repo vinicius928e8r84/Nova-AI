@@ -22,7 +22,7 @@ Cada execução grava um log em `~/.local/state/nova-release/logs/`. Qualquer fa
 
 ## Insumos
 
-Ferramentas que não estão no git (ffmpeg, yt-dlp, cloudflared, adb, scrcpy, ios-tools, `nova-cam-spoofer.apk`) entram no pacote a partir de uma pasta de insumos por sistema, fora do repositório.
+Ferramentas que não estão no git (ffmpeg, cloudflared, adb, scrcpy, ios-tools, `nova-cam-spoofer.apk`) entram no pacote a partir de uma pasta de insumos por sistema, fora do repositório.
 
 - Windows: `node scripts/release/montar-insumos-windows.js <pasta-de-destino> [instalação]` monta a pasta a partir de uma instalação atual, sem os navegadores (o app usa o Chrome instalado).
 - Mac: `scripts/release/montar-insumos-mac.sh` monta `~/nova-release/insumos/mac` no Mac de prova a partir do Homebrew (libimobiledevice e ffmpeg, com as bibliotecas copiadas e religadas) e dos downloads oficiais de yt-dlp e cloudflared. `conferir-insumos-mac.sh` lista o que falta.

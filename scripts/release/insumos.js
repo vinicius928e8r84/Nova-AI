@@ -6,7 +6,6 @@ const path = require('path');
 const OBRIGATORIOS = {
   windows: [
     'bin/ffmpeg.exe',
-    'bin/yt-dlp.exe',
     'bin/adb.exe',
     'cloudflared.exe',
     'nova-cam-spoofer.apk',
@@ -17,7 +16,6 @@ const OBRIGATORIOS = {
     'ios-tools/bin/ideviceinfo',
     'ios-tools/bin/ideviceinstaller',
     'bin/ffmpeg',
-    'bin/yt-dlp',
     'bin/cloudflared',
     'nova-cam-spoofer.apk',
   ],

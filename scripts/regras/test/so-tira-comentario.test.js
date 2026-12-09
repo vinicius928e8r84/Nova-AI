@@ -92,14 +92,14 @@ test('registro: sem repositório legível, ninguém é aprovado (fica ALTA, como
 
 test('registro: arquivo sensível que só perde comentário não conta como ALTA; o que mexe no código continua', () => {
   const sensivel = { caminho: 'app/electron/services/cdp-shim.js', adicionadas: ['const a = 1;'] };
-  const outro = { caminho: 'app/electron/services/ytdlp-manager.js', adicionadas: ['const b = 1;'] };
+  const outro = { caminho: 'app/electron/services/rtmp-server.js', adicionadas: ['const b = 1;'] };
   const base = { head: HEAD, rotulos: [], registros: [REVISAO], corpo: `${DESCRICAO}\n\nAtenção: BAIXA\n` };
   const so = new Set([sensivel.caminho]);
   assert.equal(conferir({ ...base, arquivos: [sensivel], semComentario: so }).ok, true);
   assert.equal(conferir({ ...base, arquivos: [sensivel] }).ok, false);
   const misto = conferir({ ...base, arquivos: [sensivel, outro], semComentario: so });
   assert.equal(misto.ok, false);
-  assert.match(misto.mensagem, /ytdlp-manager\.js/);
+  assert.match(misto.mensagem, /rtmp-server\.js/);
 });
 
 test('registro: o revisor que diz Risco: ALTA ainda exige a prova, mesmo com o arquivo só perdendo comentário', () => {

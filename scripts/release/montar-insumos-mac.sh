@@ -12,8 +12,6 @@ python3 "$aqui/empacotar-binarios-mac.py" "$trabalho/ffmpeg" ffmpeg
 cp -R "$trabalho/ffmpeg/bin/." "$destino/bin/"
 rm -rf "$destino/lib"
 cp -R "$trabalho/ffmpeg/lib" "$destino/lib"
-curl -fsSL -o "$destino/bin/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
-chmod 755 "$destino/bin/yt-dlp"
 curl -fsSL -o "$trabalho/cloudflared.tgz" https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz
 tar -xzf "$trabalho/cloudflared.tgz" -C "$destino/bin" cloudflared
 chmod 755 "$destino/bin/cloudflared"

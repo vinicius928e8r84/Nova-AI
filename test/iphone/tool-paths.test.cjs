@@ -84,11 +84,9 @@ test('GPS do iPhone: Mac mantém a lista de antes e Windows procura .exe, Script
   assert.equal(tp.gpsTool('idevicesetlocation', { ...winOpts, exists: () => false }), null);
 });
 
-test('ícone, yt-dlp e ffmpeg seguem o sistema nos dois lados', () => {
+test('ícone e ffmpeg seguem o sistema nos dois lados', () => {
   assert.equal(tp.iconFile(mac), 'nova-icon.png');
   assert.equal(tp.iconFile(win), 'nova.ico');
-  assert.equal(tp.exe('yt-dlp', mac), 'yt-dlp');
-  assert.equal(tp.exe('yt-dlp', win), 'yt-dlp.exe');
   assert.equal(tp.exe('ffmpeg', mac), 'ffmpeg');
   assert.equal(tp.exe('ffmpeg', win), 'ffmpeg.exe');
   const dentro = { ...win, exists: (f) => f === 'C:\\app\\resources\\bin\\ffmpeg.exe' };
