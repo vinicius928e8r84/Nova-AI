@@ -5,17 +5,13 @@ const FERRAMENTAS = {
   'cam-live': { rotulo: 'CAM LIVE', hoje: 'CAM LIVE', faz: 'Cenas montadas no PC e transmitidas para o iPhone.', dentro: ['Cenas', 'Áudio', 'Transmitir para o iPhone'], janela: 'solta' },
   'ponte-de-camera': { rotulo: 'Ponte de Câmera', hoje: 'Ponte de Câmera Móvel · Ponte de Câmera ao Vivo', faz: 'A câmera vai do celular para o PC e do PC para o celular.', dentro: ['Celular → PC', 'PC → Celular', 'Wi-Fi local direto'], janela: 'solta' },
   'controle-do-celular': { rotulo: 'Controle do Celular', hoje: 'Controle do Celular', faz: 'iPhone e Android na mão: toque, apps, identidade e câmera.', dentro: ['Dispositivos', 'Controles', 'Aplicativos', 'Navegador', 'Identidade simulada', 'Sequestro de câmera'], janela: 'solta' },
-  'gravacao-de-tela': { rotulo: 'Gravação de Tela', hoje: 'Gravação de Tela', faz: 'Grava a tela em 1080p ou 720p, com áudio do sistema ou microfone.', dentro: ['Fonte', 'Qualidade', 'Áudio'], janela: 'solta' },
-  'baixador': { rotulo: 'Baixador', hoje: 'Baixador Nova · Baixador', faz: 'Baixa vídeo ou MP3 a partir de um link.', dentro: ['Um item ou playlist', 'Monitor da área de transferência'], janela: 'solta' },
-  'estudio-de-fotos': { rotulo: 'Estúdio de Fotos', hoje: 'Estúdio de Fotos · Estúdio de Foto', faz: 'Editor de imagem: recorte, perspectiva, texto, borracha e filtros.', dentro: ['Recortar', 'Perspectiva', 'Texto', 'Borracha mágica', 'Filtros'], janela: 'solta' },
   'fazenda-de-navegadores': { rotulo: 'Fazenda de Navegadores', hoje: 'Fazenda de Navegadores', faz: 'Vários perfis de navegador executando a mesma ação.', dentro: ['Controle da fazenda', 'Painel de perfis', 'Registros ao vivo'], janela: 'cheia' },
-  'sinais-de-negociacao': { rotulo: 'Sinais de Negociação', hoje: 'Sinais de Negociação · Sinais de Trade', faz: 'Sinais técnicos de mercado: spot, futuros e scalping.', dentro: ['Spot', 'Futuros', 'Scalping'], janela: 'cheia' },
   'ajustes': { rotulo: 'Ajustes', hoje: 'Central de Controle (escondida acima de 768 px de largura)', faz: 'Chaves de API, licença, YouTube e sobre.', dentro: ['Geral', 'API', 'Núcleo Pro', 'Automação do YouTube', 'Sobre'], janela: 'solta' },
 };
 
 const parametros = new URLSearchParams(location.search);
 const NOME = (parametros.get('nome') || '').trim() || '[NOME]';
-const DURACAO_DA_ABERTURA = 3200;
+const DURACAO_DA_ABERTURA = 2000;
 
 function rotuloDe(id) {
   const f = FERRAMENTAS[id];

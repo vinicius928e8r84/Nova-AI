@@ -69,3 +69,11 @@ tr.escondido td { background: #fff7e0; }
   .d-cabeca { grid-template-columns: auto minmax(0, 1fr); }
   .d-cabeca .botao { grid-column: 1 / -1; width: fit-content; }
 }
+.etiqueta.s { background: #8a2c2c; }
+tr.sai td { background: #fbefee; }
+tr.sai td:nth-child(n+2) { color: #8b8c93; text-decoration: line-through; text-decoration-color: #c9a5a5; }
+.mudou { margin-top: 36px; padding: 6px 24px 18px; border: 2px solid var(--realce); border-radius: 14px; background: #eef1ff; }
+.mudou h2 { margin-top: 14px; padding-top: 0; border-top: 0; font-size: 22px; }
+.mudou ol { margin: 0; padding-left: 22px; max-width: 72em; }
+.mudou li { margin-bottom: 8px; }
+a { color: var(--realce); }

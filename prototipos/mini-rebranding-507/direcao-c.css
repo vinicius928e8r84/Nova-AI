@@ -8,13 +8,12 @@ body { background: var(--papel); color: var(--tinta); font-family: 'Instrument S
 .ab-versao { margin-left: auto; color: var(--apagado); text-transform: none; letter-spacing: 0; }
 .ab-numeros { align-self: end; display: flex; gap: 1.1vw; padding-bottom: 1.2vh; font: 400 clamp(12px, 1vw, 17px)/1 var(--mono); color: var(--apagado); }
 .ab-numeros i { font-style: normal; opacity: 0; animation: tique .25s ease both; }
-.ab-numeros i:nth-child(1) { animation-delay: .3s; } .ab-numeros i:nth-child(2) { animation-delay: .52s; } .ab-numeros i:nth-child(3) { animation-delay: .74s; }
-.ab-numeros i:nth-child(4) { animation-delay: .96s; } .ab-numeros i:nth-child(5) { animation-delay: 1.18s; } .ab-numeros i:nth-child(6) { animation-delay: 1.4s; }
-.ab-numeros i:nth-child(7) { animation-delay: 1.62s; } .ab-numeros i:nth-child(8) { animation-delay: 1.84s; } .ab-numeros i:nth-child(9) { animation-delay: 2.06s; }
-.ab-numeros i:nth-child(10) { animation-delay: 2.28s; } .ab-numeros i:nth-child(11) { animation-delay: 2.5s; color: var(--selo); }
-.ab-nome { font: 500 clamp(96px, 15vw, 320px)/.86 var(--serifa); font-variation-settings: 'opsz' 144; letter-spacing: -.045em; padding-bottom: 4vh; animation: assenta 1s cubic-bezier(.2, .7, .2, 1) both; }
+.ab-numeros i:nth-child(1) { animation-delay: .2s; } .ab-numeros i:nth-child(2) { animation-delay: .42s; } .ab-numeros i:nth-child(3) { animation-delay: .64s; }
+.ab-numeros i:nth-child(4) { animation-delay: .86s; } .ab-numeros i:nth-child(5) { animation-delay: 1.08s; } .ab-numeros i:nth-child(6) { animation-delay: 1.3s; }
+.ab-numeros i:nth-child(7) { animation-delay: 1.52s; color: var(--selo); }
+.ab-nome { font: 500 clamp(96px, 15vw, 320px)/.86 var(--serifa); font-variation-settings: 'opsz' 144; letter-spacing: -.045em; padding-bottom: 4vh; animation: assenta .7s cubic-bezier(.2, .7, .2, 1) both; }
 .ab-regua { height: 6px; margin: 0 -4.5vw; background: var(--fio); }
-.ab-regua i { display: block; height: 100%; background: var(--selo); transform-origin: left; animation: regua 3s linear both; }
+.ab-regua i { display: block; height: 100%; background: var(--selo); transform-origin: left; animation: regua 1.9s linear both; }
 @keyframes tique { to { opacity: 1; } }
 @keyframes regua { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes assenta { from { opacity: 0; transform: translateY(5vh); } to { opacity: 1; transform: none; } }
@@ -22,9 +21,9 @@ body { background: var(--papel); color: var(--tinta); font-family: 'Instrument S
 #painel { display: grid; grid-template-columns: minmax(0, 41fr) minmax(0, 59fr); }
 .indice { display: flex; flex-direction: column; min-height: 0; padding: clamp(20px, 3.2vh, 40px) clamp(24px, 2.6vw, 52px) clamp(14px, 2vh, 24px); border-right: 1px solid var(--tinta); }
 .marca b { font: 600 clamp(30px, 2.9vw, 58px)/1 var(--serifa); font-variation-settings: 'opsz' 144; letter-spacing: -.035em; }
-.lista { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding: 1vh 0; }
-.lista h2 { margin: 1.2vh 0 .2vh; padding-bottom: .9vh; border-bottom: 1px solid var(--tinta); font: 500 clamp(10px, .76vw, 13px)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-.lista button { display: flex; align-items: baseline; gap: 1.1vw; width: 100%; padding: clamp(3px, .75vh, 10px) 0; border-bottom: 1px solid var(--fio); font: 400 clamp(20px, 2vw, 40px)/1.12 var(--serifa); font-variation-settings: 'opsz' 60; letter-spacing: -.02em; transition: padding-left .2s ease, color .2s; }
+.lista { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: .6vh; padding: 1vh 0; }
+.lista h2 { margin: 3vh 0 .2vh; padding-bottom: .9vh; border-bottom: 1px solid var(--tinta); font: 500 clamp(10px, .76vw, 13px)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.lista button { display: flex; align-items: baseline; gap: 1.1vw; width: 100%; padding: clamp(6px, 1.3vh, 16px) 0; border-bottom: 1px solid var(--fio); font: 400 clamp(24px, 2.5vw, 50px)/1.12 var(--serifa); font-variation-settings: 'opsz' 60; letter-spacing: -.02em; transition: padding-left .2s ease, color .2s; }
 .lista button i { flex: none; width: 2.2em; font: 400 clamp(10px, .76vw, 13px)/1 var(--mono); font-style: normal; color: var(--apagado); letter-spacing: 0; }
 .lista button.escolhido { padding-left: 1vw; font-style: italic; color: var(--selo); }
 .lista button.escolhido i { color: var(--selo); }
