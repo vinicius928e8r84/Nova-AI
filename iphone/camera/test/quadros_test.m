@@ -270,12 +270,12 @@ static NSData *jpegDaCor(CGFloat cinza) {
 
 static BOOL ehLente(NSDictionary *d, NSString *modelo, double distancia, double numeroF, double equivalente) {
     return [d[@"LensModel"] isEqual:modelo] && quase(d[@"FocalLength"], distancia, 0.001) &&
-        quase(d[@"Fnumber"], numeroF, 0.001) && quase(d[@"FocalLengthIn35mmFilm"], equivalente, 0);
+        quase(d[@"Fnumber"], numeroF, 0.001) && quase(d[@"FocalLenIn35mmFilm"], equivalente, 0);
 }
 
 static void cenarioLentes(void) {
     NSDictionary *traseira = metadadosDeExposicao(@"iPhone10,2", @"PortTypeBack", 0.5);
-    NSSet *chaves = [NSSet setWithObjects:@"ExposureTime", @"ISOSpeedRating", @"BrightnessValue", @"Fnumber", @"FocalLength", @"FocalLengthIn35mmFilm", @"LensModel", @"ExposureBiasValue", nil];
+    NSSet *chaves = [NSSet setWithObjects:@"ExposureTime", @"ISOSpeedRating", @"BrightnessValue", @"Fnumber", @"FocalLength", @"FocalLenIn35mmFilm", @"LensModel", @"ExposureBiasValue", nil];
     verificar(@"lente: as oito chaves de exposição e lente, nem mais nem menos", [[NSSet setWithArray:traseira.allKeys] isEqual:chaves]);
     verificar(@"lente traseira: dupla, 3,99 mm f/1,8, 28 mm no filme de 35 mm", ehLente(traseira, @"iPhone 8 Plus back dual camera 3.99mm f/1.8", 3.99, 1.8, 28));
     verificar(@"lente traseira: sem viés de exposição", quase(traseira[@"ExposureBiasValue"], 0, 0));
