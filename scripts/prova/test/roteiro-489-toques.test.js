@@ -20,16 +20,24 @@ test('cada app tem rota que abre a câmera e termina segurando o disparador para
   }
 });
 
+const LARGURA_DA_CAPTURA = 1242;
+const ALTURA_DA_CAPTURA = 2208;
+const dentroDe = (valor, limite) => valor >= 0 && valor < limite;
+const entre = (valor, minimo, maximo) => valor >= minimo && valor <= maximo;
+const pontoNaCaptura = ([x, y]) => dentroDe(x, LARGURA_DA_CAPTURA) && dentroDe(y, ALTURA_DA_CAPTURA);
+
+function pontosDoGesto([modo, ...valores]) {
+  const numeros = (modo === 'tap' ? valores : valores.slice(0, 4)).map(Number);
+  return numeros.filter((_, i) => i % 2 === 0).map((x, i) => [x, numeros[2 * i + 1]]);
+}
+
+const duracaoAceitaPeloToque = ([modo, ...valores]) => modo !== 'swipe' || entre(Number(valores[4]), 100, 5000);
+const gestosDasRotas = () => APLICATIVOS.flatMap(id => ROTAS[id].passos.map(({ gesto }) => ({ id, gesto })));
+
 test('os gestos ficam dentro da captura de 1242×2208 e no tempo que o toque.py aceita', () => {
-  for (const id of APLICATIVOS) {
-    for (const { gesto } of ROTAS[id].passos) {
-      const [modo, ...valores] = gesto;
-      const pontos = (modo === 'tap' ? valores : valores.slice(0, 4)).map(Number);
-      for (let i = 0; i < pontos.length; i += 2) {
-        assert.ok(pontos[i] >= 0 && pontos[i] < 1242 && pontos[i + 1] >= 0 && pontos[i + 1] < 2208, `${id}: ${gesto.join(' ')}`);
-      }
-      if (modo === 'swipe') assert.ok(Number(valores[4]) >= 100 && Number(valores[4]) <= 5000, `${id}: ${gesto.join(' ')}`);
-    }
+  for (const { id, gesto } of gestosDasRotas()) {
+    assert.ok(pontosDoGesto(gesto).every(pontoNaCaptura), `${id}: ${gesto.join(' ')}`);
+    assert.ok(duracaoAceitaPeloToque(gesto), `${id}: ${gesto.join(' ')}`);
   }
 });
 
