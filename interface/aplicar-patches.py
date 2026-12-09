@@ -139,7 +139,7 @@ ETAPAS = (
         se_ainda_nao_aplicada(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py', 'deg); } }"})]})};function S'),
         no_lugar(SEM_FUNCOES / 'assistente.py'),
     )),
-    Etapa('sem-baixador-fotos-gravador-e-sinais', ('sem-assistente', 'sem-canal-de-instalacao'), (
+    Etapa('sem-baixador-fotos-gravador-e-sinais', ('sem-assistente',), (
         '()=>({success:!0})},farm:{loadPr',
         '!0),G}var jn',
         'l]})},_$=["f',
