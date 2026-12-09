@@ -186,7 +186,7 @@ void bridgeGNRRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void fetchAudio(void);
 void fetchPcm(void);
 void limparFilaDePcm(void);
-void substituirPcmDaFila(id node, CMSampleBufferRef sample);
+void substituirPcmDaFila(CMSampleBufferRef sample);
 void bridgeMovieSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeCompressorRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeQueueSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);

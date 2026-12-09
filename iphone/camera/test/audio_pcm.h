@@ -61,7 +61,7 @@ static void encherFilaDePcm(NSArray<NSData *> *blocos, unsigned long long primei
 
 static NSData *passarPelaFila(CMFormatDescriptionRef formato, NSUInteger tamanho) {
     CMSampleBufferRef amostra = amostraDeAudio(formato, blocoDePcm(tamanho, 0xEE));
-    substituirPcmDaFila(noDeAudio, amostra);
+    substituirPcmDaFila(amostra);
     NSData *bytes = bytesDaAmostra(amostra);
     CFRelease(amostra);
     return bytes;
@@ -102,6 +102,16 @@ static void trocaDePcm(void) {
     CFRelease(formato);
 }
 
+static void microfoneNumGrafoProprio(void) {
+    prepararPcm();
+    encherFilaDePcm(@[blocoDePcm(4, 0x33)], 1);
+    id grafoDoVideo = [NSObject new];
+    g_redirectedGraphs = [NSMutableSet setWithObject:[NSValue valueWithPointer:(__bridge const void *)grafoDoVideo]];
+    CMFormatDescriptionRef formato = formatoDePcm(48000, 1, 16, NO);
+    conferir(@"pcm: o microfone chega num grafo próprio, fora dos redirecionados, e é trocado enquanto o vídeo do app está redirecionado", [passarPelaFila(formato, 4) isEqualToData:blocoDePcm(4, 0x33)] && g_pcmSubstituido == 1, YES);
+    CFRelease(formato);
+}
+
 static void filaDePcmAparada(void) {
     prepararPcm();
     NSMutableArray *blocos = [NSMutableArray array];
@@ -132,10 +142,10 @@ static void formatosQueNaoSaoDaFila(void) {
     semTrocaDePcm(@"pcm: AAC", formatoDeAudio(kAudioFormatMPEG4AAC), ^{});
     semTrocaDePcm(@"pcm: vídeo", formatoDeVideo(), ^{});
     semTrocaDePcm(@"pcm: injeção desligada", formatoDePcm(48000, 1, 16, NO), ^{ g_audioInjection = NO; });
-    semTrocaDePcm(@"pcm: grafo não redirecionado", formatoDePcm(48000, 1, 16, NO), ^{ [g_redirectedGraphs removeAllObjects]; });
+    semTrocaDePcm(@"pcm: nenhum grafo de vídeo redirecionado", formatoDePcm(48000, 1, 16, NO), ^{ [g_redirectedGraphs removeAllObjects]; });
     semTrocaDePcm(@"pcm: concessão desligada", formatoDePcm(48000, 1, 16, NO), ^{ g_enabled = NO; });
     prepararPcm();
-    substituirPcmDaFila(noDeAudio, NULL);
+    substituirPcmDaFila(NULL);
     conferir(@"pcm: amostra nula não faz nada", g_pcmSubstituido + g_pcmSilenciado + g_pcmNaoTrocado == 0, YES);
 }
 
@@ -188,6 +198,7 @@ static void buscasDePcm(void) {
     buscaDePcmEmSequencia(YES, @"socket", @"HTTP/1.0");
     buscaDePcmEmSequencia(NO, @"rede", @"HTTP/1.1");
     trocaDePcm();
+    microfoneNumGrafoProprio();
     filaDePcmAparada();
     formatosQueNaoSaoDaFila();
     quadrosInvalidosDePcm(@"pcm: bloco de tamanho ímpar", @[blocoDePcm(4, 1), blocoDePcm(5, 2), blocoDePcm(4, 3)], 4);

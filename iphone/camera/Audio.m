@@ -287,10 +287,15 @@ static BOOL amostraDePcmDaFila(CMSampleBufferRef sample) {
     return formatoDePcmDaFila(CMAudioFormatDescriptionGetStreamBasicDescription(format));
 }
 
-static NSData *pcmParaSubstituir(id node, size_t tamanho) {
+static BOOL algumGrafoComInjecaoDeAudio(void) {
+    if (!leaseValid() || !g_audioInjection) return NO;
+    return g_redirectedGraphs.count > 0;
+}
+
+static NSData *pcmParaSubstituir(size_t tamanho) {
     [g_lock lock];
     NSMutableData *saida = nil;
-    if (injecaoDeAudioAtiva(getObject(node, "graph"))) {
+    if (algumGrafoComInjecaoDeAudio()) {
         NSUInteger levados = MIN((NSUInteger)tamanho, filaDePcm().length);
         saida = [NSMutableData dataWithLength:tamanho];
         if (levados) memcpy(saida.mutableBytes, filaDePcm().bytes, levados);
@@ -301,12 +306,12 @@ static NSData *pcmParaSubstituir(id node, size_t tamanho) {
     return saida;
 }
 
-void substituirPcmDaFila(id node, CMSampleBufferRef sample) {
+void substituirPcmDaFila(CMSampleBufferRef sample) {
     if (!amostraDePcmDaFila(sample)) return;
     CMBlockBufferRef bloco = CMSampleBufferGetDataBuffer(sample);
     size_t tamanho = bloco ? CMBlockBufferGetDataLength(bloco) : 0;
     if (!tamanho || tamanho % 2) return;
-    NSData *pcm = pcmParaSubstituir(node, tamanho);
+    NSData *pcm = pcmParaSubstituir(tamanho);
     if (!pcm) return;
     if (CMBlockBufferReplaceDataBytes(pcm.bytes, bloco, 0, tamanho)) { __atomic_add_fetch(&g_pcmNaoTrocado, 1, __ATOMIC_RELAXED); return; }
     __atomic_add_fetch(&g_pcmSubstituido, 1, __ATOMIC_RELAXED);
