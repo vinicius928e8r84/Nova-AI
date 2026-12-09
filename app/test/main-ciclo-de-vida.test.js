@@ -198,7 +198,7 @@ test('as respostas de http ganham a politica de conteudo aberta e as de arquivo 
 
 test('ao ficar pronto o app abre a janela e so entao sobe o RTMP e a ponte do iOS', (t) => {
   const { estado } = carregarCompleto(t);
-  const marcos = ['ytdlp.novo', 'rtmp.start', 'ios-bridge.start'];
+  const marcos = ['rtmp.start', 'ios-bridge.start'];
   assert.deepStrictEqual(estado.eventos.filter((evento) => marcos.includes(evento)), marcos);
 });
 
@@ -231,7 +231,7 @@ test('um servico que falha ao subir nao impede a janela de abrir', (t) => {
     },
   });
   assert.strictEqual(main.janelas.length, 1);
-  assert.strictEqual(estado.criados.ytdlp.length, 1);
+  assert.strictEqual(estado.criados.estudio.length, 1);
 });
 
 test('uma segunda instancia traz a primeira para a frente, restaurando se estiver minimizada', (t) => {

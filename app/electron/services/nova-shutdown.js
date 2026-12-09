@@ -152,7 +152,7 @@ function createProcessCleanup(electronHelpersPath) {
 
 const WINDOWS_NOVA_TOOLS = new Set([
   'ffmpeg', 'ffprobe', 'scrcpy', 'adb', 'iproxy', 'ssh', 'python', 'pythonw', 'py',
-  'cmd', 'powershell', 'pwsh', 'node', 'yt-dlp',
+  'cmd', 'powershell', 'pwsh', 'node',
 ]);
 const WINDOWS_AUTOMATED_BROWSERS = new Set(['chrome', 'msedge']);
 

@@ -25,43 +25,6 @@ const CANAL_DE_STATUS_DO_PIPELINE = 'youtube-pipeline-status';
 const falha = (error) => ({ success: false, error });
 const falhaDoServico = (erro) => falha(erro.message);
 
-async function estatisticasDoYtdl() {
-  return { totalDownloads: 0 };
-}
-
-async function baixarAutomaticamente(evento, { searchQuery, format, type }) {
-  if (!app.ytdlpManager) return false;
-  await app.ytdlpManager.smartDownload(searchQuery, format, type);
-  return true;
-}
-
-async function confirmarDownloadInteligente(evento, mensagem) {
-  if (!app.ytdlpManager) return false;
-  return await app.ytdlpManager.handleConfirmation(mensagem);
-}
-
-async function iniciarDownloadManual(evento, { url, format, type }) {
-  if (!app.ytdlpManager) return false;
-  await app.ytdlpManager.manualDownload(url, format, type);
-  return true;
-}
-
-async function cancelarDownloadManual() {
-  if (!app.ytdlpManager) return false;
-  return app.ytdlpManager.cancelManualDownload();
-}
-
-async function abrirPastaDosDownloads() {
-  try {
-    const pasta = path.join(os.homedir(), 'Downloads', 'Nova Downloads');
-    if (!fs.existsSync(pasta)) fs.mkdirSync(pasta, { recursive: true });
-    shell.showItemInFolder(pasta);
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
 function criarPastaDoYoutube() {
   if (fs.existsSync(PASTA_DO_YOUTUBE)) return null;
   try {
@@ -339,9 +302,6 @@ async function rodarPipelineDoYoutube(evento, args = {}) {
 }
 
 function registrarYoutube() {
-  ipcMain.handle('get-ytdl-stats', estatisticasDoYtdl);
-  ipcMain.handle('start-autonomous-download', baixarAutomaticamente);
-  ipcMain.handle('smart-ytdl-check-confirm', confirmarDownloadInteligente);
   ipcMain.handle('save-youtube-settings', salvarConfiguracaoDoYoutube);
   ipcMain.handle('get-youtube-settings', lerConfiguracaoDoYoutube);
   ipcMain.handle('get-exported-files', listarArquivosExportados);
@@ -352,9 +312,6 @@ function registrarYoutube() {
   ipcMain.handle('kling:convert-picture-to-video', criarConversorDeImagemEmVideo(servicoDoKling));
 
   ipcMain.handle('run-youtube-pipeline', rodarPipelineDoYoutube);
-  ipcMain.handle('start-manual-download', iniciarDownloadManual);
-  ipcMain.handle('cancel-manual-download', cancelarDownloadManual);
-  ipcMain.handle('open-downloader-folder', abrirPastaDosDownloads);
 }
 
 module.exports = { registrarYoutube };

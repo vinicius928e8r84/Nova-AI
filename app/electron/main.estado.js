@@ -2,7 +2,6 @@ const estado = {
   janela: null,
   bandeja: null,
   servidor: null,
-  ytdlp: null,
   cameraVirtual: null,
   estudio: null,
   farm: null,

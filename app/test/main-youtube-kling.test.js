@@ -12,9 +12,12 @@ const PASTA_REAL_DO_YOUTUBE = path.join(PASTA_DO_ELECTRON, '..', 'youtube_auto')
 const AGORA = 1790000000000;
 
 const CANAIS_HANDLE = [
-  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm',
   'save-youtube-settings', 'get-youtube-settings', 'get-exported-files', 'kling:save-video', 'kling:convert-picture-to-video',
-  'run-youtube-pipeline', 'start-manual-download', 'cancel-manual-download', 'open-downloader-folder',
+  'run-youtube-pipeline',
+];
+const CANAIS_DO_BAIXADOR = [
+  'get-ytdl-stats', 'start-autonomous-download', 'smart-ytdl-check-confirm',
+  'start-manual-download', 'cancel-manual-download', 'open-downloader-folder',
 ];
 
 function silenciando(funcao) {
@@ -98,72 +101,18 @@ function chamar(main, canal, evento, ...argumentos) {
   return silenciando(() => main.canais.handle.get(canal)(evento, ...argumentos));
 }
 
-test('o YouTube e o Kling registram os 12 canais handle de hoje', () => {
+test('o YouTube e o Kling registram os 6 canais handle de hoje', () => {
   const { main } = cenario();
   for (const canal of CANAIS_HANDLE) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of CANAIS_HANDLE) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
 });
 
-test('get-ytdl-stats responde zero downloads', async () => {
+test('os canais do Baixador nao existem mais', () => {
   const { main } = cenario();
-  assert.deepStrictEqual(await main.invocar('get-ytdl-stats'), { totalDownloads: 0 });
-});
-
-test('start-autonomous-download chama o smartDownload com a busca, o formato e o tipo e responde true, ou false sem gerente', async () => {
-  const { main } = cenario();
-  const chamadas = [];
-  main.app.ytdlpManager = { smartDownload: async (...argumentos) => { chamadas.push(argumentos); } };
-  assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'lofi', format: 'mp3', type: 'audio' }), true);
-  assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'jazz', format: 'mp4', type: 'video' }), true);
-  assert.deepStrictEqual(chamadas, [['lofi', 'mp3', 'audio'], ['jazz', 'mp4', 'video']]);
-  main.app.ytdlpManager = null;
-  assert.strictEqual(await main.invocar('start-autonomous-download', { searchQuery: 'x' }), false);
-});
-
-test('smart-ytdl-check-confirm devolve a resposta do handleConfirmation, ou false sem gerente', async () => {
-  const { main } = cenario();
-  const mensagens = [];
-  main.app.ytdlpManager = { handleConfirmation: async (mensagem) => { mensagens.push(mensagem); return 'confirmado'; } };
-  assert.strictEqual(await main.invocar('smart-ytdl-check-confirm', 'sim'), 'confirmado');
-  assert.deepStrictEqual(mensagens, ['sim']);
-  main.app.ytdlpManager = null;
-  assert.strictEqual(await main.invocar('smart-ytdl-check-confirm', 'sim'), false);
-});
-
-test('start-manual-download repassa url, formato e tipo e responde true; cancel-manual-download devolve o do gerente; sem gerente os dois dao false', async () => {
-  const { main } = cenario();
-  const chamadas = [];
-  main.app.ytdlpManager = {
-    manualDownload: async (...argumentos) => { chamadas.push(argumentos); },
-    cancelManualDownload: () => 'cancelado',
-  };
-  assert.strictEqual(await main.invocar('start-manual-download', { url: 'https://v', format: 'mp4', type: 'video' }), true);
-  assert.deepStrictEqual(chamadas, [['https://v', 'mp4', 'video']]);
-  assert.strictEqual(await main.invocar('cancel-manual-download'), 'cancelado');
-  main.app.ytdlpManager = null;
-  assert.strictEqual(await main.invocar('start-manual-download', { url: 'u' }), false);
-  assert.strictEqual(await main.invocar('cancel-manual-download'), false);
-});
-
-test('open-downloader-folder cria Downloads/Nova Downloads na casa do usuario, mostra a pasta e responde true', async () => {
-  const mostradas = [];
-  const { main, raiz } = cenario({ eletron: { shell: { showItemInFolder: (pasta) => mostradas.push(pasta) } } });
-  const pasta = path.join(raiz, 'casa', 'Downloads', 'Nova Downloads');
-  assert.strictEqual(await main.invocar('open-downloader-folder'), true);
-  assert.ok(fs.statSync(pasta).isDirectory());
-  assert.strictEqual(await main.invocar('open-downloader-folder'), true);
-  assert.deepStrictEqual(mostradas, [pasta, pasta]);
-});
-
-test('open-downloader-folder responde false quando nao consegue criar a pasta ou mostrar', async () => {
-  const mostradas = [];
-  const { main, raiz } = cenario({ eletron: { shell: { showItemInFolder: (pasta) => mostradas.push(pasta) } } });
-  fs.mkdirSync(path.join(raiz, 'casa'), { recursive: true });
-  fs.writeFileSync(path.join(raiz, 'casa', 'Downloads'), 'arquivo no lugar da pasta');
-  assert.strictEqual(await main.invocar('open-downloader-folder'), false);
-  assert.deepStrictEqual(mostradas, []);
-  const quebrada = cenario({ eletron: { shell: { showItemInFolder: () => { throw new Error('sem shell'); } } } });
-  assert.strictEqual(await quebrada.main.invocar('open-downloader-folder'), false);
+  for (const canal of CANAIS_DO_BAIXADOR) {
+    assert.ok(!main.canais.handle.has(canal), `handle ${canal}`);
+    assert.ok(!main.canais.on.has(canal), `on ${canal}`);
+  }
 });
 
 const ENV_PADRAO = 'VIDEO_DIR=./videos\nDEFAULT_PRIVACY=private\nDEFAULT_CATEGORY=22\nWHISPER_MODEL=base\n';
