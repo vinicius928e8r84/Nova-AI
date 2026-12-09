@@ -25,7 +25,7 @@
 <div class="doca-camadas">
 <div class="doca-titulo"><span class="rotulo">Cena</span><b>Cena 1</b><span class="rotulo empurra" id="conta"></span></div>
 <ul class="camadas" id="camadas"></ul>
-<div class="ferramentas"><button type="button" class="pilula" data-acao="adicionar" title="Adicionar foto, vídeo, áudio, captura..." aria-label="Adicionar foto, vídeo, áudio, captura...">+</button><button type="button" class="pilula" data-acao="remover" title="Remover" aria-label="Remover" data-precisa-de-selecao>−</button><button type="button" class="pilula" data-acao="subir" title="Subir" aria-label="Subir" data-precisa-de-selecao>↑</button><button type="button" class="pilula" data-acao="descer" title="Descer" aria-label="Descer" data-precisa-de-selecao>↓</button><button type="button" class="pilula" data-acao="renomear" title="Renomear" aria-label="Renomear" data-precisa-de-selecao>Renomear</button><button type="button" class="pilula empurra" data-acao="propriedades" data-precisa-de-selecao>Propriedades</button></div>
+<div class="ferramentas"><button type="button" class="pilula" data-acao="adicionar" title="Adicionar foto, vídeo, áudio, captura..." aria-label="Adicionar foto, vídeo, áudio, captura...">+</button><button type="button" class="pilula" data-acao="remover" title="Remover" aria-label="Remover" data-precisa-de-selecao>−</button><button type="button" class="pilula" data-acao="subir" title="Subir" aria-label="Subir" data-precisa-de-selecao>↑</button><button type="button" class="pilula" data-acao="descer" title="Descer" aria-label="Descer" data-precisa-de-selecao>↓</button><button type="button" class="pilula empurra" data-acao="propriedades" data-precisa-de-selecao>Propriedades</button></div>
 </div>
 </section>
 <section class="ficha">
@@ -43,18 +43,18 @@
 <div class="doca-cabeca"><span class="rotulo">Mixer de áudio</span></div>
 <div id="mixer"></div>
 <div class="saida" id="saida"><span class="rotulo">Saída</span><span class="nivel"><i></i></span><span class="dado" id="saida-db"></span></div>
-<p class="faz nota">Só entra o som de vídeos e áudios da cena. O CAM LIVE nunca usa o microfone nem o áudio do computador.</p>
+<p class="faz nota">Só toca o som dos vídeos e áudios da cena, nunca o microfone.</p>
 </div>
 <div class="doca">
 <div class="doca-cabeca"><span class="rotulo">Controles</span><button type="button" class="pilula" data-acao="configuracoes">Configurações</button></div>
-<dl class="dados"><div><dt>Destino</dt><dd data-st="destino"></dd></div><div><dt>Rede</dt><dd data-st="rede"></dd></div><div><dt>Áudio</dt><dd>Cenas → iPhone</dd></div><div><dt>Saída</dt><dd data-st="saida"></dd></div></dl>
+<dl class="dados"><div><dt>Destino</dt><dd data-st="destino"></dd></div><div><dt>Saída</dt><dd data-st="saida"></dd></div></dl>
 </div>
 </aside>
 </div>
 <div class="acoes"><button type="button" class="acao" id="transmitir" data-acao="transmitir"><span>Transmitir para o iPhone</span><span class="seta">→</span></button></div>
 </section>
 </main>
-<footer class="rodape"><span class="estado" data-st="status">Pronto</span><span data-st="fps">0 fps</span><span data-st="kbps">0 kb/s</span><span>Quadros perdidos: 0</span><span>Congestão: 0%</span><span>Atrasados: 0</span><span>Bitrate: 2500 kbps</span><span class="aviso empurra"></span></footer>
+<footer class="rodape"><span class="estado" data-st="status">Pronto</span><span data-no-ar hidden data-st="fps">0 fps</span><span data-no-ar hidden data-st="kbps">0 kb/s</span><span data-no-ar hidden>Quadros perdidos: 0</span><span data-no-ar hidden>Congestão: 0%</span><span data-no-ar hidden>Atrasados: 0</span><span class="aviso empurra"></span></footer>
 <div class="folha-fundo" id="folha-configuracoes" hidden>
 <section class="folha" role="dialog" aria-label="Configurações">
 <div class="folha-topo"><h2>Configurações</h2><button type="button" class="pilula" data-acao="fechar">Fechar ✕</button></div>

@@ -59,7 +59,7 @@
   <p class="dica">Uma resposta basta. Marque, escreva se quiser, aperte “Enviar esta resposta” e depois <b>“Send to Agent”</b>, no canto de baixo à direita. Também pode clicar em cima de qualquer tela acima e anotar ali mesmo.</p>
 
   <div class="perguntas">
-    <form class="pergunta" data-lavish-question="aprovacao" onsubmit="enviar(event,'As oito telas refeitas','aprovacao')">
+    <form class="pergunta" data-lavish-question="aprovacao" data-envio="um" data-titulo="As oito telas refeitas">
       <h3>1 · Agora faz sentido com o painel que você escolheu?</h3>
       <p class="ajuda">Minha recomendação: seguir com esta linguagem, e você aponta retoques tela a tela se houver.</p>
       <div class="opcoes">
@@ -72,7 +72,7 @@
       <p class="guardado" role="status"></p>
     </form>
 
-    <form class="pergunta" data-lavish-question="telas-a-retocar" onsubmit="enviarMulti(event,'Telas a retocar','telas-a-retocar')">
+    <form class="pergunta" data-lavish-question="telas-a-retocar" data-envio="varias" data-titulo="Telas a retocar">
       <h3>2 · Alguma tela para retocar?</h3>
       <p class="ajuda">Só se houver. Deixe em branco se todas estão bem.</p>
       <div class="opcoes grade">
@@ -100,7 +100,7 @@
 
   <div class="final">
     <p>Se preferir responder fora daqui, copie tudo e cole no chat:</p>
-    <button type="button" class="copiar" onclick="copiarTudo(this)">Copiar todas as respostas</button>
+    <button type="button" class="copiar">Copiar todas as respostas</button>
     <span id="copia-status" role="status" style="margin-left:12px;font-size:14px;"></span>
   </div>
 

@@ -34,6 +34,21 @@ medidor), controles com o estado da transmissão, e as folhas Configurações e 
 existe no CAM LIVE de hoje; nada foi inventado. O app tem uma cena só (“Cena 1”): várias cenas
 com troca entre elas seria função nova e ficou de fora.
 
+## Última passada: mais simples de usar (pedido do dono ao aprovar)
+O dono aprovou o conjunto e pediu uma última revisão para deixar o uso mínimo, simples e prático.
+Nenhuma função saiu; o que é avançado ou opcional passou a abrir num clique (`<details class="mais">`)
+e o que só repetia informação foi cortado:
+- **Criar vídeo com IA** — velocidade, tom e idade da voz ficam em “Ajuste fino da voz”; a chave
+  Kling opcional abre num clique; os contadores zerados saíram do rodapé e moram em “Arquivos exportados”.
+- **Studio** — o estado “Núcleo Pro ativo” aparece uma vez só, no topo.
+- **Câmera Virtual** — um lugar só para escolher o vídeo (antes eram dois, um embaixo do outro).
+- **Ponte de Câmera** — ordem do uso: ler o código, ver a transmissão, e por último os caminhos sem
+  código; rede e IP abrem num clique.
+- **Ajustes · Automação do YouTube** — primeiro os campos das chaves; o guia de como consegui-las abre num clique.
+- **CAM LIVE** — renomear é por duplo clique ou em Propriedades (saiu o botão); os controles mostram
+  só destino e saída; os números da transmissão só aparecem no rodapé enquanto ela está no ar.
+- **Rodapés** — saíram as legendas que só repetiam o nome da tela.
+
 ## Página do dono
 `pagina-do-dono.html` — antes/depois por tela, a lista do que cada tela faz, troca de tamanho
 (1920×1080 / 1280×800) e de nome, link para abrir o painel e cada protótipo clicável, o que mudou desde a primeira volta, e as perguntas.

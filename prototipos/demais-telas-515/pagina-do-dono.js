@@ -78,7 +78,7 @@ function enviar(ev,titulo,chave){
   const f=ev.currentTarget;
   const dados=new FormData(f);
   const partes=[];
-  for(const [k,v] of dados.entries()){const t=String(v).trim(); if(t) partes.push(t);}
+  for(const v of dados.values()){const t=String(v).trim(); if(t) partes.push(t);}
   const aviso=f.querySelector('.guardado');
   if(!partes.length){aviso.style.color='#ff6a3d';aviso.textContent='Marque uma opção ou escreva algo antes de enviar.';return;}
   const texto=`${titulo} → ${partes.join(' · ')}`;
@@ -106,7 +106,7 @@ function mandar(texto,chave,f,aviso,data){
     aviso.textContent='Página aberta fora do Lavish. Use “Copiar todas as respostas” lá embaixo.';
   }
 }
-function copiarTudo(btn){
+function copiarTudo(){
   const out=[];
   document.querySelectorAll('form.pergunta').forEach(f=>{
     const titulo=f.querySelector('h3').textContent.replace(/\s+/g,' ').trim();
@@ -120,4 +120,7 @@ function copiarTudo(btn){
   const st=document.getElementById('copia-status');
   navigator.clipboard?.writeText(txt).then(()=>{st.textContent='Copiado.';},()=>{st.textContent='Copie manualmente: '+txt;});
 }
+const ENVIOS={um:enviar,varias:enviarMulti};
+document.querySelectorAll('form.pergunta[data-envio]').forEach(f=>f.addEventListener('submit',ev=>ENVIOS[f.dataset.envio](ev,f.dataset.titulo,f.dataset.lavishQuestion)));
+document.querySelector('button.copiar').addEventListener('click',copiarTudo);
 montar();

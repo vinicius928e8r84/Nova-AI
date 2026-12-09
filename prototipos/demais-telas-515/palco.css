@@ -161,3 +161,10 @@ body.neutro .cor { color: var(--tinta); }
 .cena-item { padding: .6em 0; border-bottom: 1px solid var(--cor); font-size: clamp(14px, calc(1.1 * var(--u)), 19px); }
 .pilulas.miudas .pilula { padding: .4em .8em; }
 .medidor i { flex: 1; height: 1px; background: var(--apagado); }
+.mais { margin-top: 1.8vh; }
+.mais summary { display: inline-flex; align-items: center; gap: .7em; list-style: none; cursor: pointer; font: 500 clamp(10px, calc(.72 * var(--u)), 12px)/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); transition: color .18s; }
+.mais summary::-webkit-details-marker { display: none; }
+.mais summary::before { content: '+'; color: var(--cor); font-size: 1.3em; }
+.mais[open] summary::before { content: '−'; }
+.mais summary:hover { color: var(--tinta); }
+.visor .dado { margin-top: .9em; }

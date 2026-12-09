@@ -144,8 +144,8 @@ function pintarEstado() {
   escrever('status', noAr ? 'Ao vivo' : 'Pronto');
   escrever('fps', `${noAr ? fpsDaSaida() : 0} fps`);
   escrever('kbps', `${noAr ? KBPS_NO_AR : 0} kb/s`);
-  escrever('destino', pelaRede ? 'Servidor RTMP' : 'iPhone por USB');
-  escrever('rede', pelaRede ? 'Endereço e chave' : 'Automática');
+  escrever('destino', pelaRede ? 'Servidor RTMP' : 'iPhone por USB · automático');
+  todos('[data-no-ar]').forEach((e) => { e.hidden = !noAr; });
   escrever('saida', `${largura}×${altura} @ ${fpsDaSaida()} fps`);
 }
 
@@ -278,7 +278,6 @@ const ACOES = {
   remover,
   subir: () => moverNaPilha(-1),
   descer: () => moverNaPilha(1),
-  renomear: () => editarNome,
   propriedades: abrirPropriedades,
   configuracoes: () => abrirFolha('configuracoes'),
   fechar: fecharFolhas,
@@ -293,9 +292,8 @@ function aoClicarNoEstudio(evento) {
   if (!evento.target.closest('#menu, [data-acao="adicionar"]')) um('#menu').hidden = true;
   if (!alvo || evento.target.isContentEditable) return;
   if (alvo.dataset.acao === 'selecionar' && alvo.dataset.id === estudio.selecionada) return;
-  const depois = ACOES[alvo.dataset.acao](alvo.dataset, alvo);
+  ACOES[alvo.dataset.acao](alvo.dataset, alvo);
   pintar();
-  if (typeof depois === 'function') depois();
 }
 
 function aoMexerNoEstudio(evento) {
