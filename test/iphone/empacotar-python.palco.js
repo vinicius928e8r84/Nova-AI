@@ -155,13 +155,17 @@ function ordenarManifesto(texto, cena) {
   return cena.ordenar ? entradas.sort((a, b) => a.file.localeCompare(b.file)) : entradas;
 }
 
+function comandoComAspas(erro) {
+  return erro.replace(/Command (\[.*\]) returned/, "Command '$1' returned");
+}
+
 function diarioDaExecucao(caminhos, cena, resposta) {
   const { raiz, runtime } = caminhos;
   const manifesto = lerTexto(path.join(runtime, 'manifest.json'), raiz);
   return {
     codigo: resposta.codigo,
     stdout: normalizar(resposta.stdout, [raiz]),
-    erro: normalizar(ultimaLinha(resposta.stderr), [raiz]),
+    erro: comandoComAspas(normalizar(ultimaLinha(resposta.stderr), [raiz])),
     arvore: fotografar(runtime, '', raiz),
     manifesto: ordenarManifesto(manifesto, cena),
     runPython: lerTexto(path.join(runtime, 'run-python'), raiz),
@@ -191,4 +195,4 @@ function rodarCena(python, cena) {
   }
 }
 
-module.exports = { rodarCena, escrever, escreverMachO, VERSAO };
+module.exports = { rodarCena, comandoComAspas, escrever, escreverMachO, VERSAO };
