@@ -7,7 +7,7 @@ const { spawnSync } = require('child_process');
 
 const raiz = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const iphoneSh = path.join(raiz, 'iphone', 'automacao-de-prova', 'iphone.sh');
-const venvInstalado = process.env.IPHONE_AUTO_VENV || path.join(os.homedir(), '.local', 'share', 'iphone-auto', 'venv');
+const venvInstalado = process.env.IPHONE_AUTO_VENV || path.join(os.userInfo().homedir, '.local', 'share', 'iphone-auto', 'venv');
 const FOCO = ['621', '900'];
 const DISPARO = ['621', '1950'];
 const FAIXAS = { abrir_ate_o_foco: [2000, 4500], espera_do_foco: [600, 1900], duracao: [60, 140] };
