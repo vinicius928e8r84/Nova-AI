@@ -18,6 +18,7 @@ const CAMPOS_DESTA_PR = ['ExposureTime', 'FNumber', 'ISO', 'BrightnessValue', 'F
 const CAMPOS_DE_FORA = ['ApertureValue', 'ShutterSpeedValue', 'ExposureProgram', 'ExposureMode', 'LensInfo', 'SubjectArea', 'WhiteBalance'];
 const LENTE_DA_PESQUISA = 'iPhone 8 Plus back dual camera 3.99mm f/1.8';
 const LIMITE_DO_GESTO_MS = 30000;
+const LIMITE_DA_PARADA_MS = 20000;
 const conferencias = [];
 
 const doApp = nome => require(path.join(SERVICOS, nome));
@@ -33,7 +34,7 @@ function encerrarOGrupo(filho) {
 function gesto(...argumentos) {
   const nome = `iphone.sh ${argumentos.join(' ')}`;
   return new Promise((resolve, reject) => {
-    const filho = spawn('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore', detached: true });
+    const filho = spawn('bash', [AUTOMACAO, ...argumentos], { stdio: 'ignore', detached: true, env: { ...process.env, HOME: CASA } });
     const estouro = setTimeout(() => {
       encerrarOGrupo(filho);
       reject(new Error(`${nome} passou de ${LIMITE_DO_GESTO_MS / 1000} s e foi encerrado`));
@@ -52,6 +53,20 @@ async function acordarATela() {
   await esperar(1000);
   await gesto('abrir', 'com.apple.springboard');
   await esperar(1000);
+}
+
+const comLimite = (promessa, ms) => Promise.race([promessa, esperar(ms)]);
+
+function matarOsTuneis({ camLive, camera }) {
+  for (const tunel of [camLive.tunnel, camera.tunnelProcess]) {
+    if (tunel) tunel.kill('SIGKILL');
+  }
+}
+
+async function pararOServico(servico) {
+  await comLimite(servico.camLive.stop().catch(() => {}), LIMITE_DA_PARADA_MS);
+  await comLimite(servico.camera.stop().catch(() => {}), LIMITE_DA_PARADA_MS);
+  matarOsTuneis(servico);
 }
 
 function conferir(nome, passou, detalhe) {
@@ -190,8 +205,7 @@ async function provarNoMac() {
     await servico.camera.setCameraInjection(false);
   } finally {
     pararAFonte();
-    await servico.camLive.stop();
-    await servico.camera.stop();
+    await pararOServico(servico);
     fs.rmSync(pasta, { recursive: true, force: true });
   }
 }
@@ -208,7 +222,7 @@ if (require.main === module) {
   principal().catch(erro => {
     console.error(`FALHOU | a prova parou | ${erro.message}`);
     process.exitCode = 1;
-  });
+  }).finally(() => process.exit());
 }
 
 module.exports = { valoresDoModelo, camposDeForaQueFaltam };
