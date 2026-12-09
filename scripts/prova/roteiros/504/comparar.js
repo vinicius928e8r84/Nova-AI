@@ -17,7 +17,8 @@ const PARTE = argumento('parte');
 const raizDoHead = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const raizDaMain = path.resolve(argumento('main') || process.env.NOVA_PROVA_MAIN || path.join(path.dirname(raizDoHead), 'main'));
 const TEMPO_DO_ELETRON_EM_MS = 480000;
-const TEXTOS_DO_ASSISTENTE = ['Potência de IA', 'Cérebro', 'Conversas', 'Nova Sessão', 'Limpar sessão de chat'];
+const TEXTOS_DA_MAIN = ['Potência de IA', 'Cérebro', 'Conversas'];
+const TEXTOS_DO_ASSISTENTE = [...TEXTOS_DA_MAIN, 'Nova Sessão', 'Limpar sessão de chat'];
 const SEM_MANIPULADOR = /No handler registered/;
 const ERRO_DE_CODIGO = /No handler registered|is not a function|Cannot read prop|is not defined/;
 const mostra = (tela, texto) => tela.toLocaleUpperCase('pt-BR').includes(texto.toLocaleUpperCase('pt-BR'));
@@ -70,7 +71,7 @@ async function verNoApp({ lado, raiz, pasta }) {
 async function provarSemAssistente(pasta) {
   const main = await verNoApp({ lado: 'main', raiz: raizDaMain, pasta });
   const head = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
-  const faltamNaMain = TEXTOS_DO_ASSISTENTE.filter((texto) => !mostra(main.textoDaTelaInicial, texto));
+  const faltamNaMain = TEXTOS_DA_MAIN.filter((texto) => !mostra(main.textoDaTelaInicial, texto));
   assert.deepStrictEqual(faltamNaMain, [], `main: a tela inicial não mostrou ${faltamNaMain.join(', ')}; a conferência do head não provaria nada`);
   const sobrasNoHead = TEXTOS_DO_ASSISTENTE.filter((texto) => mostra(head.textoDaTelaInicial, texto));
   assert.deepStrictEqual(sobrasNoHead, [], `head: a tela inicial ainda mostra ${sobrasNoHead.join(', ')}`);
@@ -81,8 +82,8 @@ async function provarSemAssistente(pasta) {
   for (const canal of Object.keys(head.canaisQueFicam)) assert.strictEqual(head.canaisQueFicam[canal], 'respondeu', `head: o canal ${canal} deveria continuar (${head.canaisQueFicam[canal]})`);
   const erros = head.errosDaAbertura.filter((erro) => ERRO_DE_CODIGO.test(erro));
   assert.deepStrictEqual(erros, [], `head: o console da abertura tem erro de código: ${JSON.stringify(erros)}`);
-  console.log(`main: a tela inicial mostra ${TEXTOS_DO_ASSISTENTE.join(', ')}; os canais ${Object.keys(main.canaisQueSairam).join(', ')} existem`);
-  console.log(`head: a tela inicial sem nenhum desses textos; esses canais respondem "${SEM_MANIPULADOR.source}"; ${Object.keys(head.canaisQueFicam).join(' e ')} seguem respondendo; botões ${JSON.stringify(head.botoes.filter(Boolean))}`);
+  console.log(`main: a tela inicial mostra ${TEXTOS_DA_MAIN.join(', ')}; os canais ${Object.keys(main.canaisQueSairam).join(', ')} existem`);
+  console.log(`head: a tela inicial sem nenhum de ${TEXTOS_DO_ASSISTENTE.join(', ')}; esses canais respondem "${SEM_MANIPULADOR.source}"; ${Object.keys(head.canaisQueFicam).join(' e ')} seguem respondendo; botões ${JSON.stringify(head.botoes.filter(Boolean))}`);
   return 'no app inteiro (main.js real, dados temporários) a tela inicial da main mostra o assistente e a do head não, e os canais do assistente deixaram de existir no head enquanto a chave do Gemini e a versão do app seguem respondendo';
 }
 
@@ -109,7 +110,8 @@ async function provarBotoes(pasta) {
   assert.deepStrictEqual(mortos, [], `head: botões que não fazem nada: ${JSON.stringify(mortos.map((clique) => clique.nome))}`);
   const comErro = head.cliques.filter((clique) => clique.erros.some((erro) => ERRO_DE_CODIGO.test(erro)));
   assert.deepStrictEqual(comErro, [], `head: botões com erro de código no console: ${JSON.stringify(comErro.map((clique) => [clique.nome, clique.erros]))}`);
-  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}`);
+  const estreitos = head.cliques.filter((clique) => clique.naJanelaEstreita).map((clique) => clique.nome);
+  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
   return `no app inteiro do head (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial mudam a tela ao clicar e nenhum deixa erro de código no console`;
 }
 

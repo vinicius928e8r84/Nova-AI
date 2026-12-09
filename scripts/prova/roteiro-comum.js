@@ -63,14 +63,24 @@ function itemDoApp(main, head) {
   return { nome: NOME_DO_APP, origem: 'comum', estado: ok ? 'passou' : 'falhou', detalhe: ok ? head.resultado.title : detalheDaAbertura(head), main: textoDaAbertura(main), head: textoDaAbertura(head) };
 }
 
-function itemDaTela(main, head) {
-  const menuMain = menuDaAbertura(main);
-  const menuHead = menuDaAbertura(head);
-  const mesmo = menuHead.length > 0 && menuMain.join('|') === menuHead.join('|');
-  const detalhe = mesmo ? `${menuHead.length} entradas de menu iguais` : `menu da main: ${menuMain.length} entradas; do head: ${menuHead.length}`;
-  return { nome: NOME_DA_TELA, origem: 'comum', estado: mesmo ? 'passou' : 'falhou', detalhe, main: menuMain.join('\n'), head: menuHead.join('\n') };
+function declaracaoDoMenuVale(menuMain, menuHead, menuSem) {
+  return menuSem.every(entrada => menuMain.includes(entrada) && !menuHead.includes(entrada));
 }
 
-const itensDoApp = (main, head) => [itemDoApp(main, head), itemDaTela(main, head)];
+function detalheDaTela(mesmo, menuMain, menuHead, menuSem) {
+  if (!mesmo) return `menu da main: ${menuMain.length} entradas; do head: ${menuHead.length}`;
+  const tiradas = menuSem.length ? `; a PR tira de propósito: ${menuSem.join(', ')}` : '';
+  return `${menuHead.length} entradas de menu iguais${tiradas}`;
+}
 
-module.exports = { abrirAMain, abrirSemMexerNosDadosDoDono, itensDoApp, menuDe };
+function itemDaTela(main, head, menuSem = []) {
+  const menuMain = menuDaAbertura(main);
+  const menuHead = menuDaAbertura(head);
+  const esperado = menuMain.filter(entrada => !menuSem.includes(entrada));
+  const mesmo = menuHead.length > 0 && declaracaoDoMenuVale(menuMain, menuHead, menuSem) && esperado.join('|') === menuHead.join('|');
+  return { nome: NOME_DA_TELA, origem: 'comum', estado: mesmo ? 'passou' : 'falhou', detalhe: detalheDaTela(mesmo, menuMain, menuHead, menuSem), main: menuMain.join('\n'), head: menuHead.join('\n') };
+}
+
+const itensDoApp = (main, head, roteiro) => [itemDoApp(main, head), itemDaTela(main, head, (roteiro && roteiro.menuSem) || [])];
+
+module.exports = { abrirAMain, abrirSemMexerNosDadosDoDono, itemDaTela, itensDoApp, menuDe };
