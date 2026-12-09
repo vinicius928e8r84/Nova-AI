@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção B · Trilho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<link rel="stylesheet" href="direcao-b.css">
+</head>
+<body class="fase-abertura">
+
+<div id="abertura">
+  <div class="ab-nome"><i class="glifo"><i></i><i></i><i></i></i><span data-nome></span></div>
+  <div class="ab-trilho">
+    <i class="ab-fio"></i>
+    <div class="ab-no n1"><i></i><b>01</b><span>Produzir</span></div>
+    <div class="ab-no n2"><i></i><b>02</b><span>Pôr na câmera</span></div>
+    <div class="ab-no n3"><i></i><b>03</b><span>Aparelho</span></div>
+  </div>
+  <span class="ab-versao">versão 1.1.15</span>
+</div>
+
+<div id="painel">
+  <header class="topo">
+    <div class="marca"><i class="glifo"><i></i><i></i><i></i></i><b data-nome></b></div>
+    <div class="topo-direita">
+      <span class="versao">1.1.15</span>
+      <button type="button" class="ajustes" data-abre="ajustes">Ajustes</button>
+    </div>
+  </header>
+
+  <div class="trilho grade">
+    <i class="fio"></i>
+    <div class="no"><i></i><b>01</b><span>Produzir</span></div>
+    <div class="no"><i></i><b>02</b><span>Pôr na câmera</span></div>
+    <div class="no"><i></i><b>03</b><span>Aparelho</span></div>
+  </div>
+
+  <main class="estacoes grade">
+    <section class="estacao e1">
+      <button type="button" class="bloco bloco-grande" data-abre="envio-com-ia">
+        <span class="fita"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="b-nome" data-rotulo="envio-com-ia"></span>
+        <span class="b-faz" data-faz="envio-com-ia"></span>
+        <span class="b-dentro" data-dentro="envio-com-ia"></span>
+      </button>
+      <button type="button" class="bloco" data-abre="nova-studio">
+        <span class="b-nome" data-rotulo="nova-studio"></span>
+        <span class="b-faz" data-faz="nova-studio"></span>
+      </button>
+      <div class="fontes">
+        <span class="fontes-titulo">Outras fontes de mídia</span>
+        <button type="button" class="bloco bloco-pequeno" data-abre="gravacao-de-tela"><span class="b-nome" data-rotulo="gravacao-de-tela"></span></button>
+        <button type="button" class="bloco bloco-pequeno" data-abre="baixador"><span class="b-nome" data-rotulo="baixador"></span></button>
+        <button type="button" class="bloco bloco-pequeno" data-abre="estudio-de-fotos"><span class="b-nome" data-rotulo="estudio-de-fotos"></span></button>
+      </div>
+    </section>
+
+    <section class="estacao e2">
+      <button type="button" class="bloco" data-abre="camera-virtual">
+        <span class="b-nome" data-rotulo="camera-virtual"></span>
+        <span class="b-faz" data-faz="camera-virtual"></span>
+        <span class="b-dentro" data-dentro="camera-virtual"></span>
+      </button>
+      <button type="button" class="bloco" data-abre="cam-live">
+        <span class="b-nome" data-rotulo="cam-live"></span>
+        <span class="b-faz" data-faz="cam-live"></span>
+        <span class="b-dentro" data-dentro="cam-live"></span>
+      </button>
+      <button type="button" class="bloco" data-abre="ponte-de-camera">
+        <span class="b-nome" data-rotulo="ponte-de-camera"></span>
+        <span class="b-faz" data-faz="ponte-de-camera"></span>
+        <span class="b-dentro" data-dentro="ponte-de-camera"></span>
+      </button>
+    </section>
+
+    <section class="estacao e3">
+      <button type="button" class="bloco bloco-aparelho" data-abre="controle-do-celular">
+        <span class="aparelho"><i></i><b></b></span>
+        <span class="b-nome" data-rotulo="controle-do-celular"></span>
+        <span class="b-faz" data-faz="controle-do-celular"></span>
+        <span class="b-dentro">iPhone  ·  Android</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="fora">
+    <span class="fora-titulo">Fora do trilho</span>
+    <button type="button" data-abre="fazenda-de-navegadores" data-rotulo="fazenda-de-navegadores"></button>
+    <button type="button" data-abre="sinais-de-negociacao" data-rotulo="sinais-de-negociacao"></button>
+  </footer>
+</div>
+
+<script src="comum.js"></script>
+</body>
+</html>

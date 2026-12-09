@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção C · Índice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<link rel="stylesheet" href="direcao-c.css">
+</head>
+<body class="fase-abertura">
+
+<div id="abertura">
+  <div class="ab-topo"><span>vídeo por IA</span><span>câmera do iPhone</span><span class="ab-versao">versão 1.1.15</span></div>
+  <div class="ab-numeros"><i>01</i><i>02</i><i>03</i><i>04</i><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><i>11</i></div>
+  <div class="ab-nome"><span data-nome></span><i class="ponto"></i></div>
+  <div class="ab-regua"><i></i></div>
+</div>
+
+<div id="painel">
+  <aside class="indice">
+    <header class="marca"><b><span data-nome></span><i class="ponto"></i></b></header>
+    <nav class="lista">
+      <h2>Vídeo por IA</h2>
+      <button type="button" data-item="envio-com-ia" data-abre="envio-com-ia"><i>01</i><span data-rotulo="envio-com-ia"></span></button>
+      <button type="button" data-item="nova-studio" data-abre="nova-studio"><i>02</i><span data-rotulo="nova-studio"></span></button>
+      <h2>Câmera do iPhone</h2>
+      <button type="button" data-item="camera-virtual" data-abre="camera-virtual"><i>03</i><span data-rotulo="camera-virtual"></span></button>
+      <button type="button" data-item="cam-live" data-abre="cam-live"><i>04</i><span data-rotulo="cam-live"></span></button>
+      <button type="button" data-item="ponte-de-camera" data-abre="ponte-de-camera"><i>05</i><span data-rotulo="ponte-de-camera"></span></button>
+      <button type="button" data-item="controle-do-celular" data-abre="controle-do-celular"><i>06</i><span data-rotulo="controle-do-celular"></span></button>
+      <h2>Outras ferramentas</h2>
+      <button type="button" data-item="gravacao-de-tela" data-abre="gravacao-de-tela"><i>07</i><span data-rotulo="gravacao-de-tela"></span></button>
+      <button type="button" data-item="baixador" data-abre="baixador"><i>08</i><span data-rotulo="baixador"></span></button>
+      <button type="button" data-item="estudio-de-fotos" data-abre="estudio-de-fotos"><i>09</i><span data-rotulo="estudio-de-fotos"></span></button>
+      <button type="button" data-item="fazenda-de-navegadores" data-abre="fazenda-de-navegadores"><i>10</i><span data-rotulo="fazenda-de-navegadores"></span></button>
+      <button type="button" data-item="sinais-de-negociacao" data-abre="sinais-de-negociacao"><i>11</i><span data-rotulo="sinais-de-negociacao"></span></button>
+    </nav>
+    <footer class="pe">
+      <button type="button" data-abre="ajustes">Ajustes</button>
+      <button type="button" id="trocar-tema">Papel / Tinta</button>
+      <span>versão 1.1.15</span>
+    </footer>
+  </aside>
+
+  <section class="ficha">
+    <div class="f-cabeca"><span class="f-numero" id="f-numero"></span><span class="f-grupo" id="f-grupo"></span></div>
+    <h1 class="f-nome" id="f-nome"></h1>
+    <p class="f-faz" id="f-faz"></p>
+    <ul class="f-dentro" id="f-dentro"></ul>
+    <div class="f-base">
+      <button type="button" class="f-abrir" id="f-abrir">Abrir <span>→</span></button>
+      <figure class="f-previa"><img id="f-previa" alt=""><figcaption>a tela de hoje</figcaption></figure>
+    </div>
+  </section>
+</div>
+
+<script src="comum.js"></script>
+<script src="direcao-c.js"></script>
+</body>
+</html>
