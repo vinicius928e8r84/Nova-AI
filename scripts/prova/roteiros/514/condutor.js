@@ -22,6 +22,7 @@ const PAUSA_EM_MS = 500;
 const ESPERA_DA_TELA_EM_MS = 4000;
 const ESPERA_DO_CLIQUE_EM_MS = 1800;
 const NIVEL_DE_ERRO = 3;
+const JANELA_ESTREITA = { screenPosition: 'mobile', screenSize: { width: 430, height: 900 }, viewSize: { width: 430, height: 900 }, deviceScaleFactor: 0, scale: 1 };
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
 for (const nome of PASTAS_DO_APP) {
@@ -87,18 +88,36 @@ async function abrirOsPaineis(janela) {
   }
 }
 
+async function medirOClique(janela, numero, errosAntes) {
+  const antes = await executar(janela, pagina.ASSINATURA_DA_TELA);
+  const clicou = await executar(janela, pagina.clicarNoBotaoDeNumero(numero));
+  await esperar(ESPERA_DO_CLIQUE_EM_MS);
+  const depois = await executar(janela, pagina.ASSINATURA_DA_TELA);
+  return { clicou, mudouATela: antes !== depois, erros: errosDesde(errosAntes) };
+}
+
+async function medirNaJanelaEstreita(janela, numero) {
+  const errosAntes = diario.erros.length;
+  janela.webContents.enableDeviceEmulation(JANELA_ESTREITA);
+  try {
+    await esperar(PAUSA_EM_MS);
+    await executar(janela, pagina.clicarNosIrmaosDoBotao(numero));
+    await esperar(ESPERA_DO_CLIQUE_EM_MS);
+    return await medirOClique(janela, numero, errosAntes);
+  } finally {
+    janela.webContents.disableDeviceEmulation();
+  }
+}
+
 async function clicarEmCadaBotao(janela) {
   diario.cliques = [];
   const total = (await executar(janela, pagina.NOMES_DOS_BOTOES)).length;
   for (let numero = 0; numero < total; numero++) {
     await recarregar(janela);
     const nome = (await executar(janela, pagina.NOMES_DOS_BOTOES))[numero];
-    const errosAntes = diario.erros.length;
-    const antes = await executar(janela, pagina.ASSINATURA_DA_TELA);
-    const clicou = await executar(janela, pagina.clicarNoBotaoDeNumero(numero));
-    await esperar(ESPERA_DO_CLIQUE_EM_MS);
-    const depois = await executar(janela, pagina.ASSINATURA_DA_TELA);
-    diario.cliques.push({ numero, nome, clicou, mudouATela: antes !== depois, erros: errosDesde(errosAntes) });
+    const naJanelaEstreita = await executar(janela, pagina.botaoOculto(numero));
+    const medida = naJanelaEstreita ? await medirNaJanelaEstreita(janela, numero) : await medirOClique(janela, numero, diario.erros.length);
+    diario.cliques.push({ numero, nome, naJanelaEstreita, ...medida });
   }
 }
 

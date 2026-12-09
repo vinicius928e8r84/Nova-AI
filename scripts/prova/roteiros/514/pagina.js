@@ -26,6 +26,18 @@ const clicarNoBotaoDeNumero = (numero) => `(() => {
   return true;
 })()`;
 
+const botaoOculto = (numero) => `(() => {
+  const botao = document.querySelectorAll('button')[${numero}];
+  return !botao || botao.getClientRects().length === 0;
+})()`;
+
+const clicarNosIrmaosDoBotao = (numero) => `(() => {
+  const botao = document.querySelectorAll('button')[${numero}];
+  if (!botao || !botao.parentElement) return false;
+  for (const irmao of botao.parentElement.querySelectorAll('button')) if (irmao !== botao) irmao.click();
+  return true;
+})()`;
+
 const ASSINATURA_DA_TELA = "document.body.innerText.length + ':' + document.querySelectorAll('*').length";
 
 const CANAIS_QUE_SAIRAM = [
@@ -44,4 +56,4 @@ const CHAVES_DA_PONTE = "Object.keys(window.electronAPI).sort()";
 
 const chamarCanal = (canal, argumento) => `window.electronAPI.invoke(${JSON.stringify(canal)}${argumento === undefined ? '' : `, ${JSON.stringify(argumento)}`}).then(() => 'respondeu', (erro) => String(erro && erro.message || erro))`;
 
-module.exports = { PAINEIS, PAGINA_PRONTA, NOMES_DOS_BOTOES, clicarNoBotaoDeNome, clicarNoBotaoDeNumero, ASSINATURA_DA_TELA, CANAIS_QUE_SAIRAM, CANAIS_QUE_FICAM, CHAVES_DA_PONTE, chamarCanal };
+module.exports = { PAINEIS, PAGINA_PRONTA, NOMES_DOS_BOTOES, clicarNoBotaoDeNome, clicarNoBotaoDeNumero, botaoOculto, clicarNosIrmaosDoBotao, ASSINATURA_DA_TELA, CANAIS_QUE_SAIRAM, CANAIS_QUE_FICAM, CHAVES_DA_PONTE, chamarCanal };
