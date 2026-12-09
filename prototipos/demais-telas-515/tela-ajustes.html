@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · Ajustes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .ficha { border: 1px solid var(--fio); border-radius: 16px; padding: 22px 24px; background: var(--fundo-alto); }
+  .ficha + .ficha, .duo-ficha { margin-top: 16px; }
+  .ficha .rot { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); }
+  .ficha .val { font-size: 18px; font-weight: 700; margin-top: 8px; }
+  .duo-ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+</style>
+</head>
+<body>
+<div class="janela">
+  <div class="lateral">
+    <nav class="lateral-nav">
+      <div class="lateral-marca"><i class="glifo"></i><span data-nome></span></div>
+      <a aria-current="true">▦ Geral</a>
+      <a>⌁ API</a>
+      <a>◆ Núcleo Pro</a>
+      <a>▸ Automação do YouTube</a>
+      <a>◍ Sobre</a>
+      <span class="sep"></span>
+      <a style="color:var(--apagado)">⤶ Sair</a>
+    </nav>
+    <div class="lateral-corpo">
+      <h1>Perfil principal</h1>
+      <div class="duo-ficha">
+        <div class="ficha"><span class="rot">Compilação da plataforma</span><div class="val">v1.0.11 (Android Mobile Edition)</div></div>
+        <div class="ficha"><span class="rot">Núcleo do host</span><div class="val">Android</div></div>
+      </div>
+      <div class="ficha" style="margin-top:16px">
+        <span class="rot">Ajustes</span>
+        <p style="margin:10px 0 0;font-size:14px;color:var(--apagado);line-height:1.6">Chaves de API, licença e automação do YouTube ficam nas abas ao lado. Este é o botão de Ajustes que o painel novo ganha — hoje a Central de Controle só aparecia em janela estreita.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>

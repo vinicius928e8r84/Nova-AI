@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · Fazenda de Navegadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .tela { display: grid; grid-template-columns: 320px 1fr; min-height: 0; flex: 1; }
+  .controle { border-right: 1px solid var(--fio); background: var(--fundo-alto); padding: 22px 20px; overflow: auto; }
+  .conteudo { overflow: auto; padding: 24px 28px; }
+  .bloco + .bloco { margin-top: 18px; }
+  .slider { appearance: none; width: 100%; height: 5px; border-radius: 99px; background: var(--fio); margin-top: 8px; }
+  .slider::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--tinta); }
+  .resumo { border: 1px solid var(--fio); border-radius: 12px; padding: 14px 16px; font-size: 13px; }
+  .resumo .l { display: flex; justify-content: space-between; padding: 4px 0; color: var(--apagado); }
+  .resumo .l b { color: var(--tinta); }
+  .perfil-cartao { border: 1px solid var(--fio); border-radius: 14px; padding: 18px 20px; }
+  .barra-prog { height: 6px; border-radius: 99px; background: var(--fio); margin: 10px 0; overflow: hidden; }
+  .barra-prog i { display: block; height: 100%; width: 100%; background: var(--verde); }
+</style>
+</head>
+<body>
+<div class="janela">
+  <div class="jan-barra">
+    <button class="jan-voltar">← Voltar ao painel</button>
+    <div class="jan-titulo"><b>Fazenda de Navegadores</b><span class="jan-olho">Também no app · automação</span></div>
+    <div class="jan-dir"><span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span></div>
+  </div>
+
+  <div class="abas" style="margin:16px 28px 0;border-radius:14px">
+    <button class="aba" aria-selected="true">Controle da fazenda</button>
+    <button class="aba">Painel de perfis</button>
+    <button class="aba">Registros ao vivo</button>
+  </div>
+
+  <div class="tela">
+    <aside class="controle">
+      <div class="bloco"><span class="rotulo-campo">URL de destino</span><input class="campo" placeholder="https://youtube.com/watch?v=…"></div>
+      <div class="bloco"><span class="rotulo-campo">Ação</span><div class="escolhas"><button class="escolha">Assistir</button><button class="escolha" aria-pressed="true">Curtir</button><button class="escolha">Inscrever</button><button class="escolha">Comentar</button><button class="escolha">Compartilhar</button></div></div>
+      <div class="bloco"><span class="rotulo-campo">Lote simultâneo — 3</span><input class="slider" type="range" value="30"></div>
+      <div class="bloco"><span class="rotulo-campo">Intervalo de lançamento (s) — 10</span><input class="slider" type="range" value="20"></div>
+      <div class="bloco"><span class="rotulo-campo">Atraso da ação (s) — 30</span><input class="slider" type="range" value="40"></div>
+      <div class="bloco resumo">
+        <div class="l"><span>Perfis</span><b>1 selecionado</b></div>
+        <div class="l"><span>Lotes</span><b>1</b></div>
+        <div class="l"><span>Tempo estimado</span><b>~1 min</b></div>
+      </div>
+      <button class="botao largo" style="margin-top:16px">▶ Iniciar fazenda</button>
+      <div class="linha" style="gap:8px;margin-top:10px"><button class="botao fantasma" style="flex:1">Cópia de segurança</button><button class="botao fantasma" style="flex:1">Restaurar</button></div>
+    </aside>
+
+    <div class="conteudo">
+      <div class="linha" style="margin-bottom:16px"><span class="olho">1 perfil · clique para selecionar</span><span class="espaco"></span><span class="olho" style="cursor:pointer">Todos · Nenhum</span></div>
+      <div class="perfil-cartao">
+        <div class="linha"><b style="font-size:15px">Mobile Device</b><span class="espaco"></span><span class="selo ativo">● Ativo</span></div>
+        <div class="barra-prog"><i></i></div>
+        <div class="linha" style="font-size:12px;color:var(--apagado)"><span>▦ Android Chrome</span><span class="espaco"></span><span style="color:var(--verde)">◆ 100% anônimo</span></div>
+        <div style="font-size:12px;color:var(--apagado);margin-top:6px">Nenhum e-mail definido</div>
+        <button class="botao fantasma largo" style="margin-top:14px">⊕ Abrir navegador de login</button>
+      </div>
+      <p style="font-size:12px;color:var(--quase);margin-top:20px;max-width:560px">Abra o navegador de login em qualquer perfil para abrir um Chrome real. Entre com o seu e-mail — a sessão é salva automaticamente e a próxima execução da fazenda a reaproveita.</p>
+    </div>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>

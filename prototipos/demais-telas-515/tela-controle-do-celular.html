@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · Controle do Celular</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .sub { display: flex; gap: 2px; padding: 0 28px; border-bottom: 1px solid var(--fio); overflow-x: auto; }
+  .sub button { padding: 15px 16px; font-size: 13px; font-weight: 600; color: var(--apagado); border-bottom: 2px solid transparent; white-space: nowrap; }
+  .sub button[aria-selected="true"] { color: var(--anil); border-bottom-color: var(--anil); }
+  .vazio-disp { border: 1.5px dashed var(--fio); border-radius: 16px; padding: 70px 20px; text-align: center; color: var(--apagado); }
+  .vazio-disp .ico { font-size: 44px; opacity: .4; display: block; margin-bottom: 14px; }
+  .vazio-disp b { color: var(--tinta); font-size: 16px; }
+</style>
+</head>
+<body class="palco-camera">
+<div class="janela">
+  <div class="jan-barra">
+    <button class="jan-voltar">← Voltar ao painel</button>
+    <div class="jan-titulo"><b>Controle do Celular</b><span class="jan-olho">02 · Câmera do iPhone · Suíte de hardware</span></div>
+    <div class="jan-dir"><button class="botao fantasma" style="padding:9px 16px">Reparar ADB</button><span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span></div>
+  </div>
+
+  <div class="fita" style="justify-content:flex-start">
+    <span class="olho">Plataforma</span>
+    <div class="grupo" style="display:flex;gap:2px;padding:3px;border:1px solid var(--fio);border-radius:10px;background:var(--fundo-fundo)">
+      <button class="mini" style="padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;color:var(--apagado)"> iPhone</button>
+      <button class="mini" style="padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;background:var(--anil);color:#0b0b0d">Android</button>
+    </div>
+    <span class="res" style="margin-left:auto;color:var(--apagado)">USB · Wi-Fi · ADB</span>
+  </div>
+
+  <div class="sub">
+    <button aria-selected="true">Dispositivos (0)</button>
+    <button>Controles</button>
+    <button>Aplicativos</button>
+    <button>Navegador</button>
+    <button>Identidade simulada</button>
+    <button>Sequestro de câmera</button>
+  </div>
+
+  <div class="jan-corpo">
+    <span class="olho" style="display:block;margin-bottom:14px">Androids conectados</span>
+    <div class="vazio-disp">
+      <span class="ico">▯</span>
+      <b>Nenhum Android conectado.</b>
+      <p style="margin:8px 0 0;font-size:13px">Conecte o celular por USB com a depuração USB ativada.</p>
+    </div>
+    <div class="linha" style="margin:22px 0 12px;gap:8px">
+      <button class="escolha" aria-pressed="true">Conexão direta por IP</button>
+      <button class="escolha">Código de pareamento (Android 11+)</button>
+      <button class="escolha">Guia de conexão</button>
+      <span class="espaco"></span>
+      <button class="botao fantasma">⤢ Buscar na rede automaticamente</button>
+    </div>
+    <div class="linha" style="gap:8px">
+      <input class="campo mono" placeholder="ex.: 192.0.2.15 ou 192.0.2.15:5555">
+      <button class="botao">Conectar</button>
+    </div>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>

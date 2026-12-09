@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · Câmera Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .passo { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--acento); color: #0b0b0d; font-family: 'JetBrains Mono', monospace; font-size: 12px; align-items: center; justify-content: center; margin-right: 10px; }
+</style>
+</head>
+<body class="palco-camera">
+<div class="janela">
+  <div class="jan-barra">
+    <button class="jan-voltar">← Voltar ao painel</button>
+    <div class="jan-titulo"><b>Câmera Virtual</b><span class="jan-olho">02 · Câmera do iPhone</span></div>
+    <div class="jan-dir">
+      <span class="jan-pilula" style="color:var(--anil);border-color:rgba(142,162,255,.4)">Identidade simulada</span>
+      <span class="jan-pilula">Avançado</span>
+      <span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span>
+    </div>
+  </div>
+
+  <div class="jan-corpo">
+    <div class="duo" style="align-items:start">
+      <div class="cartao">
+        <h3 style="margin:0 0 4px;font-size:16px"><span class="passo">1</span>Enviar vídeo de câmera</h3>
+        <div class="solta" style="margin:16px 0">
+          <span class="ico">⬆</span><b>Toque para escolher / enviar vídeo</b>
+          <small>Suporta MP4, WebM, MOV, MKV, JPG, PNG</small>
+        </div>
+        <h3 style="margin:22px 0 10px;font-size:16px"><span class="passo">2</span>Controles de vídeo ao vivo</h3>
+        <div class="visor" style="min-height:200px"><span class="ico">▱</span><span class="legenda">Nenhum vídeo selecionado</span></div>
+      </div>
+
+      <div class="cartao">
+        <div class="linha" style="margin-bottom:16px"><h3 style="margin:0;font-size:16px"><span class="passo">3</span>Escanear com a câmera do celular</h3><span class="espaco"></span><span class="selo ativo">● 1 conectado</span></div>
+        <div class="qr">
+          <svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#0b0b0d"><rect x="0" y="0" width="7" height="7"/><rect x="2" y="2" width="3" height="3" fill="#fff"/><rect x="22" y="0" width="7" height="7"/><rect x="24" y="2" width="3" height="3" fill="#fff"/><rect x="0" y="22" width="7" height="7"/><rect x="2" y="24" width="3" height="3" fill="#fff"/><rect x="9" y="2" width="2" height="2"/><rect x="13" y="0" width="2" height="4"/><rect x="17" y="3" width="2" height="2"/><rect x="10" y="9" width="3" height="2"/><rect x="15" y="10" width="4" height="3"/><rect x="21" y="9" width="2" height="4"/><rect x="25" y="10" width="2" height="2"/><rect x="2" y="10" width="2" height="3"/><rect x="5" y="14" width="3" height="2"/><rect x="10" y="15" width="2" height="4"/><rect x="14" y="16" width="3" height="3"/><rect x="20" y="15" width="4" height="2"/><rect x="25" y="16" width="2" height="3"/><rect x="9" y="21" width="2" height="3"/><rect x="13" y="22" width="4" height="2"/><rect x="19" y="21" width="2" height="4"/><rect x="23" y="23" width="3" height="3"/><rect x="26" y="20" width="2" height="2"/></g></svg>
+        </div>
+        <p style="text-align:center;color:var(--apagado);font-size:13px;margin:16px 0 10px">Escaneie com iPhone, iPad ou Android. Abre direto no navegador e reproduz o vídeo como câmera ao vivo.</p>
+        <p class="mono" style="text-align:center;font-size:12px;color:var(--anil)">Adaptador: Mobile Device (127.0.0.1)</p>
+        <div class="linha" style="margin-top:12px;gap:8px">
+          <input class="campo mono" value="https://203.0.113.7:8899/spoof-cam" readonly>
+          <button class="botao fantasma" style="padding:12px 18px">Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="linha" style="margin-top:20px;gap:12px">
+      <button class="botao fantasma">⬇ Instalar em todos os apps</button>
+      <button class="botao">Ligar câmera virtual</button>
+    </div>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>

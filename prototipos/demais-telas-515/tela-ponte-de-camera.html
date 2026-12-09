@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · Ponte de Câmera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+</head>
+<body class="palco-camera">
+<div class="janela">
+  <div class="jan-barra">
+    <button class="jan-voltar">← Voltar ao painel</button>
+    <div class="jan-titulo"><b>Ponte de Câmera</b><span class="jan-olho">02 · Câmera do iPhone</span></div>
+    <div class="jan-dir">
+      <div class="abas"><button class="aba" aria-selected="true">Celular → PC</button><button class="aba">PC → Celular</button></div>
+      <span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span>
+    </div>
+  </div>
+
+  <div class="jan-corpo">
+    <div class="duo" style="align-items:start">
+      <div class="cartao">
+        <div class="linha" style="margin-bottom:18px"><span class="olho">⚡ Busca rápida de celulares</span><span class="espaco"></span><span class="selo ativo">Wi-Fi SSL direto</span></div>
+        <div class="qr">
+          <svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#0b0b0d"><rect x="0" y="0" width="7" height="7"/><rect x="2" y="2" width="3" height="3" fill="#fff"/><rect x="22" y="0" width="7" height="7"/><rect x="24" y="2" width="3" height="3" fill="#fff"/><rect x="0" y="22" width="7" height="7"/><rect x="2" y="24" width="3" height="3" fill="#fff"/><rect x="10" y="2" width="2" height="3"/><rect x="14" y="0" width="3" height="2"/><rect x="18" y="3" width="2" height="2"/><rect x="9" y="10" width="3" height="2"/><rect x="14" y="9" width="2" height="4"/><rect x="19" y="10" width="4" height="2"/><rect x="25" y="11" width="2" height="2"/><rect x="2" y="11" width="2" height="2"/><rect x="5" y="15" width="2" height="3"/><rect x="11" y="15" width="3" height="2"/><rect x="15" y="16" width="2" height="4"/><rect x="20" y="15" width="3" height="3"/><rect x="25" y="17" width="2" height="2"/><rect x="10" y="22" width="2" height="4"/><rect x="14" y="23" width="3" height="2"/><rect x="18" y="21" width="2" height="3"/><rect x="22" y="24" width="4" height="2"/></g></svg>
+        </div>
+        <div style="text-align:center;margin:14px 0"><button class="botao fantasma">⚡ Wi-Fi local direto</button></div>
+        <p style="text-align:center;color:var(--apagado);font-size:13px;margin:0 0 16px">Escaneie com o iPhone ou outro celular para transmitir a câmera do celular ao vivo para o PC.</p>
+        <span class="rotulo-campo">IP de internet / Wi-Fi do dispositivo</span>
+        <div class="linha" style="gap:8px">
+          <input class="campo mono" value="203.0.113.7">
+          <button class="botao fantasma" style="padding:12px 16px;white-space:nowrap">⚡ Detectar IP</button>
+        </div>
+        <div class="linha" style="gap:8px;margin-top:10px">
+          <input class="campo mono" value="http://203.0.113.7:8899/index.html" readonly>
+          <button class="botao fantasma" style="padding:12px 16px">Copiar</button>
+        </div>
+      </div>
+
+      <div class="cartao" style="display:flex;flex-direction:column">
+        <div class="linha" style="margin-bottom:16px"><span class="olho">Transmissão móvel ao vivo</span><span class="espaco"></span><span class="jan-pilula">1080p HD</span></div>
+        <div class="visor" style="flex:1;min-height:360px">
+          <div style="text-align:center"><span class="ico">▱</span><div style="margin-top:14px;color:var(--tinta);font-weight:600">Aguardando transmissão do celular</div><div style="font-size:12px;color:var(--apagado);margin-top:4px">Inicie a câmera no app ou escaneie o código.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cartao" style="margin-top:18px">
+      <div class="linha"><span class="olho" style="color:var(--anil)">Transmissão direta da câmera do celular</span><span class="espaco"></span><span class="olho">nenhuma leitura necessária</span></div>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--apagado)">Você pode ativar a câmera deste celular imediatamente e fazer a transmissão ao vivo.</p>
+    </div>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>

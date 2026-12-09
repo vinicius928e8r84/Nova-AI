@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>As demais telas, no visual novo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina-do-dono.css">
+</head>
+<body>
+<main>
+  <p class="sobre"><span class="glifo"></span> Nova · mini rebranding · direção A</p>
+  <h1>As demais telas que ficam,<br>no visual novo</h1>
+  <p class="resumo">A abertura e o painel principal já estão na direção <b>A (Dois palcos)</b> que você escolheu. Aqui estão <b>as outras oito telas</b> que continuam no app, cada uma vestida na mesma linguagem — <b>antes e depois</b>, lado a lado. Nada do que cada tela faz mudou: só a aparência. O nome do produto aparece como marcador <span class="mono">[NOME]</span>, trocável.</p>
+
+  <h2>O que já está decidido</h2>
+  <ul class="assentado">
+    <li>Direção <b>A — Dois palcos</b>: vídeo por IA de um lado, câmera do iPhone do outro.</li>
+    <li>Sem o bloco "Status do Sistema"; com um botão de <b>Ajustes</b>; abertura de até 2 s.</li>
+    <li><b>Fazenda de Navegadores</b> fica no rodapé do painel.</li>
+    <li>Saem do app: assistente, sinais de negociação, estúdio de fotos, baixador e gravação de tela.</li>
+  </ul>
+
+  <h2>Como ler esta página</h2>
+  <p class="dica">Cada bloco tem a tela de <b>hoje</b> (antes) e a <b>proposta</b> (depois), e a lista do que a tela faz. Troque o tamanho e o nome aqui embaixo; o botão <b>Abrir protótipo</b> abre a tela nova clicável, em tela cheia. A cor de cada tela segue o seu palco:</p>
+  <div class="legenda-cores">
+    <span class="pastilha"><span class="ponto" style="background:#ff6a3d"></span> Vídeo por IA</span>
+    <span class="pastilha"><span class="ponto" style="background:#8ea2ff"></span> Câmera do iPhone</span>
+    <span class="pastilha"><span class="ponto" style="background:#f3efe8"></span> Utilitárias (Fazenda, Ajustes)</span>
+  </div>
+
+  <div class="controles">
+    <fieldset class="tamanho">
+      <legend>Tamanho</legend>
+      <label><input type="radio" name="tam" value="1920x1080" checked> 1920×1080</label>
+      <label><input type="radio" name="tam" value="1280x800"> 1280×800</label>
+    </fieldset>
+    <label class="campo-nome"><span>Nome</span><input id="nome" type="text" placeholder="[NOME]" maxlength="18" autocomplete="off" list="nomes"></label>
+    <datalist id="nomes"><option value="Diafrago"><option value="Obturela"><option value="Cenaluz"><option value="Takeluz"><option value="Lentivo"><option value="Camova"></datalist>
+  </div>
+
+  <div id="telas"></div>
+
+  <h2>O que eu queria saber de você</h2>
+  <p class="dica">Marque e escreva à vontade. Cada pergunta tem o seu botão de enviar; depois é só apertar <b>“Send to Agent”</b>, no canto de baixo à direita. Pode também anotar direto em qualquer tela acima.</p>
+
+  <div class="perguntas">
+    <form class="pergunta" data-lavish-question="aprovacao" onsubmit="enviar(event,'Aprovação geral das demais telas','aprovacao')">
+      <h3>1 · As demais telas, na direção A — seguimos?</h3>
+      <p class="ajuda">A proposta de todas as oito, do jeito que estão aqui.</p>
+      <div class="opcoes">
+        <label class="op"><input type="radio" name="resposta" value="Aprovado — seguir assim"><span><b>Aprovado</b><small>Pode fechar as telas nessa linguagem.</small></span></label>
+        <label class="op"><input type="radio" name="resposta" value="Aprovado com retoques"><span><b>Aprovado, com uns retoques</b><small>Digo embaixo o que ajustar.</small></span></label>
+        <label class="op"><input type="radio" name="resposta" value="Ainda não — refazer"><span><b>Ainda não</b><small>Precisa de outra volta.</small></span></label>
+      </div>
+      <textarea name="observacao" rows="2" placeholder="Observação (opcional)"></textarea>
+      <button class="enviar" type="submit">Enviar esta resposta</button>
+      <p class="guardado" role="status"></p>
+    </form>
+
+    <form class="pergunta" data-lavish-question="telas-a-retocar" onsubmit="enviarMulti(event,'Telas a retocar','telas-a-retocar')">
+      <h3>2 · Alguma tela que destoa?</h3>
+      <p class="ajuda">Marque as que você quer que eu reveja. Deixe em branco se todas estão bem.</p>
+      <div class="opcoes grade">
+        <label class="op"><input type="checkbox" name="tela" value="Criar vídeo com IA"><span>Criar vídeo com IA</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Studio"><span>Studio</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Câmera Virtual"><span>Câmera Virtual</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="CAM LIVE"><span>CAM LIVE</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Ponte de Câmera"><span>Ponte de Câmera</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Controle do Celular"><span>Controle do Celular</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Fazenda de Navegadores"><span>Fazenda de Navegadores</span></label>
+        <label class="op"><input type="checkbox" name="tela" value="Ajustes"><span>Ajustes</span></label>
+      </div>
+      <textarea name="o-que-ajustar" rows="2" placeholder="O que ajustar nessas telas?"></textarea>
+      <button class="enviar" type="submit">Enviar esta resposta</button>
+      <p class="guardado" role="status"></p>
+    </form>
+
+    <form class="pergunta" data-lavish-question="cor-por-palco" onsubmit="enviar(event,'Cor por palco','cor-por-palco')">
+      <h3>3 · A cor por palco faz sentido?</h3>
+      <p class="ajuda">Laranja nas telas de vídeo, índigo nas de câmera, branco nas utilitárias.</p>
+      <div class="opcoes">
+        <label class="op"><input type="radio" name="resposta" value="Sim, mantém"><span><b>Faz sentido, mantém</b></span></label>
+        <label class="op"><input type="radio" name="resposta" value="Uma cor só"><span><b>Prefiro uma cor só</b><small>Sem dividir por palco.</small></span></label>
+        <label class="op"><input type="radio" name="resposta" value="Outra ideia"><span><b>Tenho outra ideia</b><small>Escrevo embaixo.</small></span></label>
+      </div>
+      <textarea name="observacao" rows="2" placeholder="Observação (opcional)"></textarea>
+      <button class="enviar" type="submit">Enviar esta resposta</button>
+      <p class="guardado" role="status"></p>
+    </form>
+
+    <form class="pergunta" data-lavish-question="nome" onsubmit="enviar(event,'Nome do produto','nome')">
+      <h3>4 · Qual nome entra no lugar de <span class="mono">[NOME]</span>?</h3>
+      <p class="ajuda">Se já tiver um, escreva. Senão, deixo o marcador.</p>
+      <input type="text" name="resposta" placeholder="ex.: Diafrago (ou deixe em branco)" maxlength="40">
+      <button class="enviar" type="submit">Enviar esta resposta</button>
+      <p class="guardado" role="status"></p>
+    </form>
+  </div>
+
+  <div class="final">
+    <p>Se preferir responder fora daqui, copie tudo e cole no chat:</p>
+    <button type="button" class="copiar" onclick="copiarTudo(this)">Copiar todas as respostas</button>
+    <span id="copia-status" role="status" style="margin-left:12px;font-size:14px;"></span>
+  </div>
+
+  <p class="rodape"><span class="glifo"></span> Protótipo estático e clicável · telas renderizadas do app no head da PR da remoção do assistente · nada copiado de outro produto.</p>
+</main>
+
+<script src="pagina-do-dono.js"></script>
+</body>
+</html>

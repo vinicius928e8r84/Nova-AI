@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela · CAM LIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .fita { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--fio); }
+  .fita .grupo { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--fio); border-radius: 10px; background: var(--fundo-fundo); }
+  .fita .mini { padding: 7px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--apagado); }
+  .fita .mini[aria-pressed="true"] { background: var(--acento); color: #0b0b0d; }
+  .fita select { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--fio); background: var(--fundo-fundo); font-size: 13px; }
+  .fita .res { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--anil); }
+  .canvas { flex: 1; min-height: 0; margin: 16px 20px; border: 1px solid var(--fio); border-radius: 12px; background: #050507; display: grid; place-items: center; }
+  .barras { display: flex; height: 48%; aspect-ratio: 3/4; border-radius: 4px; overflow: hidden; }
+  .barras i { flex: 1; } 
+  .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--fio); border-top: 1px solid var(--fio); border-bottom: 1px solid var(--fio); }
+  .tres > div { background: var(--fundo-alto); padding: 16px 18px; min-height: 150px; }
+  .tres h4 { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; }
+  .cena-linha { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 8px 0; color: var(--apagado); }
+</style>
+</head>
+<body class="palco-camera">
+<div class="janela">
+  <div class="jan-barra">
+    <div class="jan-titulo"><b>▸ CAM LIVE</b><span class="jan-pilula">Desconectado</span></div>
+    <div class="jan-dir"><span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span><button class="jan-voltar" style="padding:7px 12px">✕</button></div>
+  </div>
+
+  <div class="fita">
+    <div class="grupo"><button class="mini">Computador</button><button class="mini" aria-pressed="true">Celular</button></div>
+    <select><option>16:9 (celular comum)</option></select>
+    <div class="grupo"><button class="mini" aria-pressed="true">HD 720p</button><button class="mini">Full HD 1080p</button></div>
+    <div class="grupo"><button class="mini">Deitado</button><button class="mini" aria-pressed="true">Em pé</button></div>
+    <span class="res">720×1280</span>
+  </div>
+
+  <div class="canvas">
+    <div class="barras"><i style="background:#c8c8c8"></i><i style="background:#c8c800"></i><i style="background:#00c8c8"></i><i style="background:#00c800"></i><i style="background:#c800c8"></i><i style="background:#c80000"></i><i style="background:#0000c8"></i></div>
+  </div>
+
+  <div class="tres">
+    <div>
+      <h4>▦ Cenas</h4>
+      <div class="cena-linha">◉ ⬚ Padrão de teste <span class="espaco"></span><span class="olho">padrão</span></div>
+    </div>
+    <div>
+      <h4>◂ Áudio</h4>
+      <p style="font-size:13px;color:var(--apagado);line-height:1.5;margin:0">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</p>
+    </div>
+    <div>
+      <h4>(( )) Controles</h4>
+      <button class="botao largo" style="margin-bottom:10px">Transmitir para o iPhone</button>
+      <button class="botao fantasma largo" style="margin-bottom:12px">⚙ Configurações</button>
+      <p class="mono" style="font-size:11px;color:var(--apagado);line-height:1.6;margin:0">Destino: iPhone por USB · Rede automática · Áudio das cenas → iPhone · 720×1280 @ 30 fps</p>
+    </div>
+  </div>
+
+  <div class="rodape-janela">
+    <span class="vivo"><span class="ponto"></span>Pronto</span>
+    <span>0 fps</span><span>0 kb/s</span><span>Quadros perdidos: 0</span><span>Congestão: 0%</span><span>Bitrate: 2500 kbps</span>
+  </div>
+</div>
+<script src="comum.js"></script>
+</body>
+</html>
