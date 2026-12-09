@@ -1,18 +1,18 @@
 # Protótipo descartável: 3 direções para a abertura e o painel principal
 
-Três variações da abertura e do painel principal, trocadas por `?variant=A|B|C` em `index.html`, feitas para o ticket [Protótipo: 3 direções para a abertura e o painel principal](https://github.com/vinicius928e8r84/Nova-AI/issues/507) do mapa [Mini rebranding](https://github.com/vinicius928e8r84/Nova-AI/issues/506).
+Três variações da abertura e do painel principal, trocadas por `?variant=A|B|C` em `visor.html`, feitas para o ticket [Protótipo: 3 direções para a abertura e o painel principal](https://github.com/vinicius928e8r84/Nova-AI/issues/507) do mapa [Mini rebranding](https://github.com/vinicius928e8r84/Nova-AI/issues/506).
 
 Isto é protótipo: não é código do app, não entra na `main` e não é para virar produção como está.
 
 ## Como abrir
 
-Dê dois cliques em `index.html`, ou sirva a pasta:
+Dê dois cliques em `visor.html`, ou sirva a pasta:
 
 ```
 python3 -m http.server 8507 --directory prototipos/mini-rebranding-507
 ```
 
-e abra `http://localhost:8507/`.
+e abra `http://localhost:8507/visor.html`.
 
 - `←` e `→` (ou as setas da barra) trocam a direção.
 - `1920×1080` e `1280×800` trocam o tamanho da janela simulada.
@@ -23,7 +23,7 @@ e abra `http://localhost:8507/`.
 
 | Arquivo | O que é |
 | --- | --- |
-| `index.html` | Visor com a barra de troca |
+| `visor.html` | Visor com a barra de troca |
 | `direcao-a.*` | A · Dois palcos: a tela dividida entre vídeo por IA e câmera do iPhone |
 | `direcao-b.*` | B · Trilho: três estações, de produzir o vídeo até o aparelho |
 | `direcao-c.*` | C · Índice: lista numerada à esquerda, ficha da ferramenta à direita |
