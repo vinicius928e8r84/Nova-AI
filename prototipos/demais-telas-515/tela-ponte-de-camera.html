@@ -3,55 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tela · Ponte de Câmera</title>
+<title>Ponte de Câmera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comum.css">
+<link rel="stylesheet" href="palco.css">
 </head>
-<body class="palco-camera">
-<div class="janela">
-  <div class="jan-barra">
-    <button class="jan-voltar">← Voltar ao painel</button>
-    <div class="jan-titulo"><b>Ponte de Câmera</b><span class="jan-olho">02 · Câmera do iPhone</span></div>
-    <div class="jan-dir">
-      <div class="abas"><button class="aba" aria-selected="true">Celular → PC</button><button class="aba">PC → Celular</button></div>
-      <span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span>
-    </div>
-  </div>
+<body class="camera solta">
+<div class="palco-aberto">
+<header class="topo">
+<div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
+<div class="topo-direita"></div>
+</header>
+<main class="cena">
+<section class="lombada">
+<div class="arte arte-lente"><i></i><i></i><i></i><i></i></div>
+<p class="olho">02 · Câmera do iPhone</p>
+<h1>Ponte de<br>Câmera</h1>
+<p class="faz">A câmera vai do celular para o PC e do PC para o celular.</p>
+<ul class="abas"><li><button type="button" data-troca="aba:celular-pc" aria-pressed="true"><span>Celular → PC</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:pc-celular" aria-pressed="false"><span>PC → Celular</span><span class="seta">→</span></button></li></ul>
+</section>
+<section class="ficha">
+<div class="aba-corpo" data-quando="aba:celular-pc">
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><div class="cabeca"><h2>Busca rápida de celulares</h2><span class="estado vivo">Wi-Fi direto · SSL</span></div><p class="faz">Leia com o iPhone ou outro celular para transmitir a câmera do celular ao vivo para o PC.</p><div class="corpo"><div class="lado"><div class="corpo sem-margem"><div class="pilulas"><button type="button" class="pilula" data-diz="aqui a ponte passa para o Wi-Fi local direto">Wi-Fi local direto</button></div><div><span class="rotulo">IP de internet / Wi-Fi do dispositivo</span><div class="linha"><input class="campo mono" value="203.0.113.7"><button type="button" class="pilula" data-diz="IP detectado: 203.0.113.7">Detectar IP automaticamente</button></div></div><div class="linha"><input class="campo mono" value="http://203.0.113.7:8899/index.html" readonly><button type="button" class="pilula" data-diz="endereço copiado">Copiar</button></div></div><div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" fill="#0b0b0d"><path d="M0 0h7v7H0zM22 0h7v7h-7zM0 22h7v7H0z"/><path fill="#f3efe8" d="M1 1h5v5H1zM23 1h5v5h-5zM1 23h5v5H1z"/><path d="M2 2h3v3H2zM24 2h3v3h-3zM2 24h3v3H2zM9 2h2v2H9zM13 0h2v4h-2zM17 3h2v2h-2zM10 9h3v2h-3zM15 10h4v3h-4zM21 9h2v4h-2zM25 10h2v2h-2zM2 10h2v3H2zM5 14h3v2H5zM10 15h2v4h-2zM14 16h3v3h-3zM20 15h4v2h-4zM25 16h2v3h-2zM9 21h2v3H9zM13 22h4v2h-4zM19 21h2v4h-2zM23 23h3v3h-3zM26 20h2v2h-2z"/></svg></div></div></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Transmissão direta da câmera do celular</h2><p class="faz">Nenhuma leitura necessária: dá para ligar a câmera deste celular agora e transmitir ao vivo.</p><div class="corpo"><div class="linha"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Traseira</button><button type="button" class="pilula" aria-pressed="false">Frontal (selfie)</button></div><button type="button" class="pilula" data-diz="aqui a câmera traseira começa a transmitir">Iniciar câmera traseira no app</button></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><div class="cabeca"><h2>Câmera Android via ADB</h2><span class="estado">Sem celular USB/Wi-Fi</span></div><div class="corpo"><div class="linha"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Câmera traseira</button><button type="button" class="pilula" aria-pressed="false">Frontal (selfie)</button></div><button type="button" class="pilula" data-diz="aqui abre a câmera do Android pelo scrcpy">Abrir câmera scrcpy 60 fps</button></div></div></div></section>
+<section class="passo"><span class="n">04</span><div><div class="cabeca"><h2>Transmissão móvel ao vivo</h2><span class="estado">Pronto · 1080p HD</span></div><div class="corpo"><div class="visor"><div class="arte arte-lente mini"><i></i><i></i><i></i><i></i></div><h2>Aguardando transmissão do celular</h2><p class="faz">Inicie a câmera no app ou leia o código QR acima.</p></div></div></div></section>
+</div>
 
-  <div class="jan-corpo">
-    <div class="duo" style="align-items:start">
-      <div class="cartao">
-        <div class="linha" style="margin-bottom:18px"><span class="olho">⚡ Busca rápida de celulares</span><span class="espaco"></span><span class="selo ativo">Wi-Fi SSL direto</span></div>
-        <div class="qr">
-          <svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#0b0b0d"><rect x="0" y="0" width="7" height="7"/><rect x="2" y="2" width="3" height="3" fill="#fff"/><rect x="22" y="0" width="7" height="7"/><rect x="24" y="2" width="3" height="3" fill="#fff"/><rect x="0" y="22" width="7" height="7"/><rect x="2" y="24" width="3" height="3" fill="#fff"/><rect x="10" y="2" width="2" height="3"/><rect x="14" y="0" width="3" height="2"/><rect x="18" y="3" width="2" height="2"/><rect x="9" y="10" width="3" height="2"/><rect x="14" y="9" width="2" height="4"/><rect x="19" y="10" width="4" height="2"/><rect x="25" y="11" width="2" height="2"/><rect x="2" y="11" width="2" height="2"/><rect x="5" y="15" width="2" height="3"/><rect x="11" y="15" width="3" height="2"/><rect x="15" y="16" width="2" height="4"/><rect x="20" y="15" width="3" height="3"/><rect x="25" y="17" width="2" height="2"/><rect x="10" y="22" width="2" height="4"/><rect x="14" y="23" width="3" height="2"/><rect x="18" y="21" width="2" height="3"/><rect x="22" y="24" width="4" height="2"/></g></svg>
-        </div>
-        <div style="text-align:center;margin:14px 0"><button class="botao fantasma">⚡ Wi-Fi local direto</button></div>
-        <p style="text-align:center;color:var(--apagado);font-size:13px;margin:0 0 16px">Escaneie com o iPhone ou outro celular para transmitir a câmera do celular ao vivo para o PC.</p>
-        <span class="rotulo-campo">IP de internet / Wi-Fi do dispositivo</span>
-        <div class="linha" style="gap:8px">
-          <input class="campo mono" value="203.0.113.7">
-          <button class="botao fantasma" style="padding:12px 16px;white-space:nowrap">⚡ Detectar IP</button>
-        </div>
-        <div class="linha" style="gap:8px;margin-top:10px">
-          <input class="campo mono" value="http://203.0.113.7:8899/index.html" readonly>
-          <button class="botao fantasma" style="padding:12px 16px">Copiar</button>
-        </div>
-      </div>
-
-      <div class="cartao" style="display:flex;flex-direction:column">
-        <div class="linha" style="margin-bottom:16px"><span class="olho">Transmissão móvel ao vivo</span><span class="espaco"></span><span class="jan-pilula">1080p HD</span></div>
-        <div class="visor" style="flex:1;min-height:360px">
-          <div style="text-align:center"><span class="ico">▱</span><div style="margin-top:14px;color:var(--tinta);font-weight:600">Aguardando transmissão do celular</div><div style="font-size:12px;color:var(--apagado);margin-top:4px">Inicie a câmera no app ou escaneie o código.</div></div>
-        </div>
-      </div>
-    </div>
-    <div class="cartao" style="margin-top:18px">
-      <div class="linha"><span class="olho" style="color:var(--anil)">Transmissão direta da câmera do celular</span><span class="espaco"></span><span class="olho">nenhuma leitura necessária</span></div>
-      <p style="margin:8px 0 0;font-size:13px;color:var(--apagado)">Você pode ativar a câmera deste celular imediatamente e fazer a transmissão ao vivo.</p>
-    </div>
-  </div>
+</div>
+<div class="aba-corpo" data-quando="aba:pc-celular" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><div class="cabeca"><h2>Busca rápida de celulares</h2><span class="estado vivo">Wi-Fi direto · SSL</span></div><p class="faz">Leia com qualquer celular para ver a webcam do PC ao vivo.</p><div class="corpo"><div class="lado"><div class="corpo sem-margem"><div class="pilulas"><button type="button" class="pilula" data-diz="aqui a ponte passa para o Wi-Fi local direto">Wi-Fi local direto</button></div><div><span class="rotulo">IP de internet / Wi-Fi do dispositivo</span><div class="linha"><input class="campo mono" value="203.0.113.7"><button type="button" class="pilula" data-diz="IP detectado: 203.0.113.7">Detectar IP automaticamente</button></div></div><div class="linha"><input class="campo mono" value="http://203.0.113.7:8899/index.html" readonly><button type="button" class="pilula" data-diz="endereço copiado">Copiar</button></div></div><div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" fill="#0b0b0d"><path d="M0 0h7v7H0zM22 0h7v7h-7zM0 22h7v7H0z"/><path fill="#f3efe8" d="M1 1h5v5H1zM23 1h5v5h-5zM1 23h5v5H1z"/><path d="M2 2h3v3H2zM24 2h3v3h-3zM2 24h3v3H2zM9 2h2v2H9zM13 0h2v4h-2zM17 3h2v2h-2zM10 9h3v2h-3zM15 10h4v3h-4zM21 9h2v4h-2zM25 10h2v2h-2zM2 10h2v3H2zM5 14h3v2H5zM10 15h2v4h-2zM14 16h3v3h-3zM20 15h4v2h-4zM25 16h2v3h-2zM9 21h2v3H9zM13 22h4v2h-4zM19 21h2v4h-2zM23 23h3v3h-3zM26 20h2v2h-2z"/></svg></div></div></div></div></section>
+<section class="passo"><span class="n">02</span><div><div class="cabeca"><h2>Transmissão da webcam do PC</h2><span class="estado">Pronto · 1080p HD</span></div><div class="corpo"><div class="visor"><div class="arte arte-lente mini"><i></i><i></i><i></i><i></i></div><h2>Transmissão do PC inativa</h2><p class="faz">Inicie a transmissão para mandar a webcam do PC aos celulares.</p></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui a webcam do PC começa a transmitir"><span>Iniciar transmissão da webcam do PC</span><span class="seta">→</span></button></div>
+</div>
+</section>
+</main>
+<footer class="rodape"><span>Ponte local WebSocket e WebRTC de baixa latência</span><span>·</span><span><span data-nome></span> OS v1.11</span><span class="aviso empurra"></span></footer>
 </div>
 <script src="comum.js"></script>
 </body>

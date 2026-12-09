@@ -3,34 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tela · Studio</title>
+<title>Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comum.css">
-<style>
-  .moldura-gen { flex: 1; min-height: 0; margin: 26px 28px; border: 1px solid var(--fio); border-radius: 18px; background: var(--fundo-fundo); display: grid; place-items: center; position: relative; overflow: hidden; }
-  .moldura-gen::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, rgba(255,106,61,.10), transparent 60%); }
-  .gen-centro { position: relative; text-align: center; color: var(--apagado); max-width: 440px; }
-  .gen-centro .ico { font-size: 44px; opacity: .5; }
-  .gen-centro h2 { font-size: 24px; color: var(--tinta); margin: 14px 0 8px; font-weight: 700; }
-  .gen-centro small { font-size: 12px; }
-</style>
+<link rel="stylesheet" href="palco.css">
 </head>
-<body class="palco-video">
-<div class="janela">
-  <div class="jan-barra">
-    <button class="jan-voltar">← Voltar ao painel</button>
-    <div class="jan-titulo"><b><span data-nome></span> Studio</b><span class="jan-olho">01 · Vídeo por IA</span></div>
-    <div class="jan-dir"><span class="jan-pilula vivo" style="color:var(--verde)">● Núcleo ativo</span></div>
-  </div>
-  <div class="moldura-gen">
-    <div class="gen-centro">
-      <span class="ico">◈</span>
-      <h2>Gerador de vídeo por IA</h2>
-      <small>O gerador roda nesta janela própria. A tela e o fluxo são os de hoje; só a moldura muda para a nova linguagem visual.</small>
-    </div>
-  </div>
+<body class="video solta">
+<div class="palco-aberto">
+<header class="topo">
+<div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
+<div class="topo-direita"><span class="estado vivo">Núcleo Pro ativo</span></div>
+</header>
+<main class="cena">
+<section class="lombada">
+<div class="arte arte-quadros"><i></i><i></i><i></i><i></i></div>
+<p class="olho">01 · Vídeo por IA</p>
+<h1><span data-nome></span><br>Studio</h1>
+<p class="faz">Gerador de vídeo por IA numa janela própria.</p>
+<dl class="dados extra abaixo"><div><dt>Abre como</dt><dd>Janela solta</dd></div><div><dt>Núcleo Pro</dt><dd>Ativo</dd></div></dl>
+</section>
+<section class="ficha">
+<div class="aba-corpo"><div class="palco-do-visor"><div class="visor"><div class="arte arte-quadros mini"><i></i><i></i><i></i><i></i></div><h2>O gerador abre aqui</h2><p class="faz">É uma página externa que só carrega dentro do app. Nada muda nela: muda a janela em volta.</p></div></div></div>
+</section>
+</main>
+<footer class="rodape"><span>Janela do gerador</span><span>·</span><span>Núcleo Pro</span><span class="aviso empurra"></span></footer>
 </div>
 <script src="comum.js"></script>
 </body>

@@ -3,103 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tela · Criar vídeo com IA</title>
+<title>Criar vídeo com IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comum.css">
-<style>
-  .tela { display: grid; grid-template-columns: 1fr 340px; min-height: 0; flex: 1; }
-  .conteudo { overflow: auto; padding: 24px 28px; }
-  .conteudo::-webkit-scrollbar { width: 10px; } .conteudo::-webkit-scrollbar-thumb { background: var(--fio); border-radius: 99px; }
-  .painel-dir { border-left: 1px solid var(--fio); background: var(--fundo-alto); padding: 24px 22px; display: flex; flex-direction: column; }
-  .estatisticas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 22px; }
-  .estat { border: 1px solid var(--fio); border-radius: 14px; padding: 16px; }
-  .estat b { font-size: 30px; font-weight: 700; display: block; line-height: 1; }
-  .estat span { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--apagado); }
-  .grade-voz { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .vazio-exp { margin: auto 0; text-align: center; color: var(--quase); }
-  .vazio-exp .ico { font-size: 34px; display: block; margin-bottom: 10px; }
-  .slider { appearance: none; width: 100%; height: 5px; border-radius: 99px; background: var(--fio); margin-top: 10px; }
-  .slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--acento); }
-  .idades { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
-  .idade { border: 1px solid var(--fio); border-radius: 12px; padding: 12px; text-align: center; }
-  .idade b { display: block; font-size: 14px; } .idade span { font-size: 11px; color: var(--apagado); }
-</style>
+<link rel="stylesheet" href="palco.css">
 </head>
-<body class="palco-video">
-<div class="janela">
-  <div class="jan-barra">
-    <button class="jan-voltar">← Voltar ao painel</button>
-    <div class="jan-titulo"><b>Criar vídeo com IA</b><span class="jan-olho">01 · Vídeo por IA</span></div>
-    <div class="jan-dir"><span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span></div>
-  </div>
+<body class="video cheia">
+<div class="palco-aberto">
+<header class="topo">
+<div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
+<div class="topo-direita"></div>
+</header>
+<main class="cena">
+<section class="lombada">
+<div class="arte arte-quadros"><i></i><i></i><i></i><i></i></div>
+<p class="olho">01 · Vídeo por IA</p>
+<h1>Criar vídeo<br>com IA</h1>
+<p class="faz">O roteiro vira vídeo narrado, pronto para publicar.</p>
+<ul class="abas"><li><button type="button" data-troca="aba:criador" aria-pressed="true"><span>Criador de IA</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:foto" aria-pressed="false"><span>Foto → Vídeo</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:recortador" aria-pressed="false"><span>Recortador Seguro</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:mesclador" aria-pressed="false"><span>Mesclador de Vídeos</span><span class="seta">→</span></button></li></ul>
+</section>
+<section class="ficha">
+<div class="aba-corpo" data-quando="aba:criador">
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Escreva o prompt e o roteiro</h2><p class="faz">Cada frase vira um slide animado, sincronizado com a narração.</p><div class="corpo"><textarea class="campo" rows="2" placeholder="O espaço é um lugar cheio de maravilhas. Hoje vamos ver as galáxias mais distantes."></textarea></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Escolha o tema e o estilo</h2><div class="corpo"><div class="grade2"><div><span class="rotulo">Tema visual</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Geração de vídeo por IA</button><button type="button" class="pilula" aria-pressed="false">Animação 3D</button><button type="button" class="pilula" aria-pressed="false">Cinematográfico realista</button></div></div><div><span class="rotulo">Proporção do vídeo</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Shorts (9:16)</button><button type="button" class="pilula" aria-pressed="false">YouTube (16:9)</button></div></div></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><h2>Narração em voz</h2><div class="corpo"><div class="grade2"><div><span class="rotulo">Idioma</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Urdu (Paquistão)</button><button type="button" class="pilula" aria-pressed="false">Hindi (Índia)</button><button type="button" class="pilula" aria-pressed="false">Inglês (EUA)</button></div></div><div><span class="rotulo">Personagem de voz</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Asad <small>masculina natural</small></button><button type="button" class="pilula" aria-pressed="false">Uzma <small>feminina natural</small></button></div></div><div><span class="rotulo">Velocidade · <span data-valor-de="velocidade">50</span>%</span><input type="range" id="velocidade" value="50"></div><div><span class="rotulo">Tom · <span data-valor-de="tom">50</span>%</span><input type="range" id="tom" value="50"></div></div><div><span class="rotulo">Tom de idade da voz</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Adulto <small>padrão natural</small></button><button type="button" class="pilula" aria-pressed="false">Idoso <small>firme</small></button><button type="button" class="pilula" aria-pressed="false">Criança <small>enérgica</small></button><button type="button" class="pilula" aria-pressed="false">Adolescente <small>animada</small></button></div></div></div></div></section>
+<section class="passo"><span class="n">04</span><div><h2>Música de fundo</h2><p class="faz">Opcional.</p><div class="corpo"><div class="linha"><button type="button" class="pilula" data-diz="aqui abre a escolha do arquivo de áudio">Escolher áudio</button><span class="dado">nenhum arquivo escolhido</span></div><div class="pilulas" data-varias><button type="button" class="pilula" aria-pressed="true">Cortar o áudio para caber na duração do vídeo</button></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui o app monta o vídeo com a narração"><span>Criar vídeo completo com IA</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:foto" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Selecione a imagem</h2><p class="faz">Envie ou escolha qualquer imagem para animar em vídeo.</p><div class="corpo"><button type="button" class="solte" data-diz="aqui abre a escolha da imagem"><div class="arte arte-quadros mini"><i></i><i></i><i></i><i></i></div><span><b>Clique ou solte a imagem aqui</b><span class="dado">PNG · JPG · WebP · JPEG</span></span></button></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Movimento e estilo da câmera</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Zoom cinematográfico</button><button type="button" class="pilula" aria-pressed="false">Mover para a direita</button><button type="button" class="pilula" aria-pressed="false">Mover para a esquerda</button><button type="button" class="pilula" aria-pressed="false">Revelação em zoom out</button><button type="button" class="pilula" aria-pressed="false">Órbita 3D</button></div><div><span class="rotulo">Prompt de movimento / diretrizes</span><input class="campo" placeholder="A câmera se aproxima devagar do rosto"></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><h2>Proporção e duração</h2><div class="corpo"><div class="grade2"><div><span class="rotulo">Proporção do vídeo</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Paisagem (16:9)</button><button type="button" class="pilula" aria-pressed="false">Shorts / Reel (9:16)</button><button type="button" class="pilula" aria-pressed="false">Quadrado (1:1)</button></div></div><div><span class="rotulo">Duração</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">5 segundos</button><button type="button" class="pilula" aria-pressed="false">10 segundos</button></div></div></div><div><span class="rotulo">Chave de API Kling AI · opcional</span><input class="campo mono" placeholder="sem chave: motor de movimento próprio, grátis e instantâneo"></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui o app anima a imagem"><span>Converter imagem em vídeo (Kling)</span><span class="seta">→</span></button><button type="button" class="acao segunda" data-diz="aqui o app anima a foto pelo fal.ai"><span>Converter com IA fal.ai · anima a foto de verdade</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:recortador" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>URL do vídeo do YouTube</h2><div class="corpo"><input class="campo mono" placeholder="https://youtube.com/watch?v=…"></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Formato de saída</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Original <small>sem corte</small></button><button type="button" class="pilula" aria-pressed="false">Vertical (9:16) <small>Shorts · Reels</small></button><button type="button" class="pilula" aria-pressed="false">Horizontal (16:9) <small>padrão</small></button></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><h2>Método de fatiamento</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Divisão automática</button><button type="button" class="pilula" aria-pressed="false">Marcações de tempo personalizadas</button></div><div><span class="rotulo">Duração do segmento · segundos</span><input class="campo mono" value="60"></div></div></div></section>
+<section class="passo"><span class="n">04</span><div><div class="cabeca"><h2>Proteção anti-copyright</h2><span class="estado vivo">Ativo</span></div><div class="corpo"><div class="pilulas" data-varias><button type="button" class="pilula" aria-pressed="true">Espelho horizontal seguro</button><button type="button" class="pilula" aria-pressed="true">Recorte de zoom dinâmico</button><button type="button" class="pilula" aria-pressed="true">Ajuste de saturação de cor</button></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui o app baixa o vídeo e corta os clipes"><span>Baixar e criar clipes</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:mesclador" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Envie os clipes de vídeo</h2><div class="corpo"><button type="button" class="solte" data-diz="aqui abre a escolha dos clipes"><div class="arte arte-quadros mini"><i></i><i></i><i></i><i></i></div><span><b>Toque para selecionar os clipes</b><span class="dado">MP4 · MOV · AVI · MKV</span></span></button></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Formato de saída</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Vertical (9:16) <small>Shorts · Reels · TikTok</small></button><button type="button" class="pilula" aria-pressed="false">Horizontal (16:9) <small>YouTube padrão</small></button></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><h2>Sobreposição de áudio</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">Voz TTS</button><button type="button" class="pilula" aria-pressed="false">Áudio personalizado</button><button type="button" class="pilula" aria-pressed="false">Sem áudio</button></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui o app junta os clipes e exporta"><span>Mesclar e exportar vídeo</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:exportados" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">00</span><div><div class="cabeca"><h2>Arquivos exportados</h2><span class="estado">0 arquivos</span></div><p class="faz">Nenhum arquivo exportado ainda. Crie um vídeo ou clipe com IA.</p><div class="corpo"><div class="linha"><button type="button" class="pilula" data-diz="aqui a lista de exportados é limpa">Limpar</button></div></div></div></section>
+</div>
 
-  <div class="abas cheia" style="margin: 16px 28px 0; border-radius: 14px;">
-    <button class="aba" aria-selected="true">Criador de IA</button>
-    <button class="aba">Foto → Vídeo</button>
-    <button class="aba">Recortador Seguro</button>
-    <button class="aba">Mesclador de Vídeos</button>
-  </div>
-
-  <div class="tela">
-    <div class="conteudo">
-      <div class="cartao">
-        <div class="secao-num"><i>1</i><div><h3>Escreva o prompt e o roteiro</h3><p>Cada frase vira um slide animado sincronizado com a voz de IA.</p></div></div>
-        <textarea class="campo" rows="4" placeholder="ex.: O espaço é um lugar misterioso cheio de maravilhas. Hoje exploramos os segredos de galáxias distantes."></textarea>
-      </div>
-
-      <div class="cartao">
-        <div class="secao-num"><i>2</i><div><h3>Escolha o tema e o estilo</h3></div></div>
-        <div class="duo">
-          <div>
-            <span class="rotulo-campo">Tema visual / imagens</span>
-            <select class="campo"><option>Geração de vídeo por IA (estilo Flux/Sora)</option><option>Estilo de animação 3D</option><option>Cinematográfico realista</option></select>
-          </div>
-          <div>
-            <span class="rotulo-campo">Proporção do vídeo</span>
-            <div class="escolhas"><button class="escolha" aria-pressed="true">Shorts (9:16)</button><button class="escolha">YouTube (16:9)</button></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cartao">
-        <div class="secao-num"><i>3</i><div><h3>Narração em voz</h3></div></div>
-        <div class="grade-voz">
-          <div><span class="rotulo-campo">Idioma</span><select class="campo"><option>Urdu (Paquistão)</option><option>Hindi (Índia)</option><option>Inglês dos EUA</option></select></div>
-          <div><span class="rotulo-campo">Personagem de voz</span><select class="campo"><option>Asad — voz masculina natural</option><option>Uzma — voz feminina natural</option></select></div>
-          <div><span class="rotulo-campo">Velocidade (50%)</span><input class="slider" type="range" value="50"></div>
-          <div><span class="rotulo-campo">Tom (50%)</span><input class="slider" type="range" value="50"></div>
-        </div>
-        <div style="margin-top:18px"><span class="rotulo-campo">Tom de idade da voz</span>
-          <div class="idades">
-            <div class="idade" style="border-color:var(--acento)"><b>Adulto</b><span>padrão natural</span></div>
-            <div class="idade"><b>Idoso</b><span>firme</span></div>
-            <div class="idade"><b>Criança</b><span>enérgica</span></div>
-            <div class="idade"><b>Adolescente</b><span>animada</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cartao">
-        <div class="secao-num"><i>4</i><div><h3>Música de fundo (opcional)</h3></div></div>
-        <div class="linha"><button class="botao fantasma">Escolher áudio</button><span class="olho">nenhum arquivo escolhido</span></div>
-      </div>
-
-      <button class="botao largo" style="margin-top:20px">Criar vídeo completo com IA</button>
-    </div>
-
-    <aside class="painel-dir">
-      <div class="estatisticas">
-        <div class="estat"><b>0</b><span>Exportados</span></div>
-        <div class="estat"><b>0</b><span>Clipes YT</span></div>
-        <div class="estat"><b>0</b><span>Áudios</span></div>
-      </div>
-      <div class="linha" style="margin-bottom:16px"><b style="font-size:15px">Arquivos exportados (0)</b><span class="espaco"></span><button class="olho" style="cursor:pointer">Limpar</button></div>
-      <input class="campo" placeholder="Pesquisar arquivos exportados…" style="margin-bottom:14px">
-      <div class="vazio-exp"><span class="ico">▦</span>Nenhum arquivo exportado ainda.<br><small>Crie um vídeo com IA acima.</small></div>
-    </aside>
-  </div>
+</div>
+</section>
+</main>
+<footer class="rodape"><span>0 clipes do YouTube criados</span><span>·</span><span>0 faixas de áudio mixadas</span><button type="button" class="pilula" data-troca="aba:exportados" aria-pressed="false">Arquivos exportados <small>0</small></button><span class="aviso empurra"></span></footer>
 </div>
 <script src="comum.js"></script>
 </body>

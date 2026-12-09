@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="direcao-a.css">
+</head>
+<body>
+
+<div id="painel">
+  <header class="topo">
+    <div class="marca"><i class="glifo"></i><b data-nome></b></div>
+    <div class="topo-direita">
+      <span class="versao">1.1.15</span>
+      <button type="button" class="ajustes" data-abre="ajustes">Ajustes</button>
+    </div>
+  </header>
+
+  <main class="palcos">
+    <section class="palco palco-video">
+      <div class="arte arte-quadros"><i></i><i></i><i></i><i></i></div>
+      <p class="olho">01 · Vídeo por IA</p>
+      <h1>Criar<br>vídeo</h1>
+      <ul class="entradas">
+        <li><button type="button" data-abre="envio-com-ia"><span class="e-nome" data-rotulo="envio-com-ia"></span><span class="e-faz" data-faz="envio-com-ia"></span><span class="e-dentro" data-dentro="envio-com-ia"></span><span class="seta">→</span></button></li>
+        <li><button type="button" data-abre="nova-studio"><span class="e-nome" data-rotulo="nova-studio"></span><span class="e-faz" data-faz="nova-studio"></span><span class="e-dentro" data-dentro="nova-studio"></span><span class="seta">→</span></button></li>
+      </ul>
+    </section>
+
+    <section class="palco palco-camera">
+      <div class="arte arte-lente"><i></i><i></i><i></i><i></i></div>
+      <p class="olho">02 · Câmera do iPhone</p>
+      <h1>Câmera<br>do iPhone</h1>
+      <ul class="entradas">
+        <li><button type="button" data-abre="camera-virtual"><span class="e-nome" data-rotulo="camera-virtual"></span><span class="e-faz" data-faz="camera-virtual"></span><span class="e-dentro" data-dentro="camera-virtual"></span><span class="seta">→</span></button></li>
+        <li><button type="button" data-abre="cam-live"><span class="e-nome" data-rotulo="cam-live"></span><span class="e-faz" data-faz="cam-live"></span><span class="e-dentro" data-dentro="cam-live"></span><span class="seta">→</span></button></li>
+        <li><button type="button" data-abre="ponte-de-camera"><span class="e-nome" data-rotulo="ponte-de-camera"></span><span class="e-faz" data-faz="ponte-de-camera"></span><span class="e-dentro" data-dentro="ponte-de-camera"></span><span class="seta">→</span></button></li>
+        <li><button type="button" data-abre="controle-do-celular"><span class="e-nome" data-rotulo="controle-do-celular"></span><span class="e-faz" data-faz="controle-do-celular"></span><span class="e-dentro" data-dentro="controle-do-celular"></span><span class="seta">→</span></button></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="outras">
+    <span class="outras-titulo">Também no app</span>
+    <button type="button" data-abre="fazenda-de-navegadores" data-rotulo="fazenda-de-navegadores"></button>
+  </footer>
+</div>
+
+<script src="painel.js"></script>
+</body>
+</html>

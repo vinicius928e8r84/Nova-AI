@@ -3,65 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tela · Controle do Celular</title>
+<title>Controle do Celular</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comum.css">
-<style>
-  .sub { display: flex; gap: 2px; padding: 0 28px; border-bottom: 1px solid var(--fio); overflow-x: auto; }
-  .sub button { padding: 15px 16px; font-size: 13px; font-weight: 600; color: var(--apagado); border-bottom: 2px solid transparent; white-space: nowrap; }
-  .sub button[aria-selected="true"] { color: var(--anil); border-bottom-color: var(--anil); }
-  .vazio-disp { border: 1.5px dashed var(--fio); border-radius: 16px; padding: 70px 20px; text-align: center; color: var(--apagado); }
-  .vazio-disp .ico { font-size: 44px; opacity: .4; display: block; margin-bottom: 14px; }
-  .vazio-disp b { color: var(--tinta); font-size: 16px; }
-</style>
+<link rel="stylesheet" href="palco.css">
 </head>
-<body class="palco-camera">
-<div class="janela">
-  <div class="jan-barra">
-    <button class="jan-voltar">← Voltar ao painel</button>
-    <div class="jan-titulo"><b>Controle do Celular</b><span class="jan-olho">02 · Câmera do iPhone · Suíte de hardware</span></div>
-    <div class="jan-dir"><button class="botao fantasma" style="padding:9px 16px">Reparar ADB</button><span class="jan-glifo"><i class="glifo"></i><span data-nome></span></span></div>
-  </div>
+<body class="camera solta">
+<div class="palco-aberto">
+<header class="topo">
+<div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
+<div class="topo-direita"><button type="button" class="pilula" data-diz="aqui o app reinicia o ADB">Reparar ADB</button></div>
+</header>
+<main class="cena">
+<section class="lombada">
+<div class="arte arte-lente"><i></i><i></i><i></i><i></i></div>
+<p class="olho">02 · Câmera do iPhone</p>
+<h1>Controle<br>do Celular</h1>
+<p class="faz">iPhone e Android na mão: toque, apps, identidade e câmera.</p>
+<div class="extra"><div><span class="rotulo">Plataforma</span><div class="pilulas"><button type="button" class="pilula" data-troca="so:iphone" aria-pressed="false">iPhone <small>0</small></button><button type="button" class="pilula" data-troca="so:android" aria-pressed="true">Android <small>0</small></button></div></div></div><ul class="abas"><li><button type="button" data-troca="aba:dispositivos" aria-pressed="true"><span>Dispositivos (0)</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:controles" aria-pressed="false"><span>Controles</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:aplicativos" aria-pressed="false"><span>Aplicativos</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:navegador" aria-pressed="false"><span>Navegador</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:identidade" aria-pressed="false"><span>Identidade simulada</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:sequestro" aria-pressed="false"><span>Sequestro de câmera</span><span class="seta">→</span></button></li></ul>
+</section>
+<section class="ficha">
+<div class="aba-corpo" data-quando="aba:dispositivos"><div class="rolo"><div data-quando="so:android">
+<section class="passo"><span class="n">01</span><div><div class="cabeca"><h2>Androids conectados</h2><span class="estado">0 aparelhos</span></div><p class="faz">Nenhum Android conectado. Conecte o celular por USB com a depuração USB ativada.</p></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Conexão sem cabo</h2><div class="corpo"><div class="pilulas"><button type="button" class="pilula" data-troca="conexao:ip" aria-pressed="true">Conexão direta por IP</button><button type="button" class="pilula" data-troca="conexao:codigo" aria-pressed="false">Código de pareamento · Android 11+</button><button type="button" class="pilula" data-troca="conexao:guia" aria-pressed="false">Guia de conexão</button><button type="button" class="pilula" data-diz="aqui o app procura celulares na rede">Buscar na rede automaticamente</button></div><div data-quando="conexao:ip"><div class="linha"><input class="campo mono" placeholder="ex.: 192.0.2.15 ou 192.0.2.15:5555"><button type="button" class="pilula" data-diz="aqui o app conecta no IP digitado">Conectar</button></div></div><div data-quando="conexao:codigo" hidden><div class="linha"><input class="campo mono" placeholder="IP:porta de pareamento"><input class="campo mono" placeholder="código de 6 dígitos"><button type="button" class="pilula" data-diz="aqui o app pareia com o código">Parear</button></div></div><p class="faz" data-quando="conexao:guia" hidden>Conecte o celular por USB e selecione alternar para Wi-Fi, ou digite o IP do celular.</p></div></div></section>
+</div><div data-quando="so:iphone" hidden>
+<section class="passo"><span class="n">01</span><div><div class="cabeca"><h2>iPhones conectados</h2><span class="estado">Sem ADB</span></div><p class="faz">Nenhum iPhone conectado. Conecte o iPhone por USB e toque em Confiar neste computador.</p><div class="corpo"><div><span class="rotulo">Modo iPhone</span><div class="pilulas" data-varias><button type="button" class="pilula" aria-pressed="true">USB</button><button type="button" class="pilula" aria-pressed="true">Atalhos</button><button type="button" class="pilula" aria-pressed="true">Câmera por jailbreak</button></div></div></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Como conectar o seu iPhone</h2><div class="corpo"><ol class="lista"><li>Conecte o iPhone ao Mac com um cabo USB.</li><li>No iPhone, toque em <b>Confiar</b> quando aparecer “Confiar neste computador?”.</li><li>O aparelho aparece acima com o ID <b>ios-…</b>. Selecione e clique em Conectar para abrir o console USB.</li><li>Wi-Fi e Bluetooth usam os atalhos <b><span data-nome></span> WiFi On</b> e <b><span data-nome></span> WiFi Off</b> no app Atalhos do iPhone.</li><li>A câmera exige jailbreak e o OBSGraphBridge (instalar-iphone.command).</li></ol><p class="dado">Conexão por IP, pareamento e busca na rede são exclusivos do Android (ADB).</p></div></div></section>
+</div></div></div>
+<div class="aba-corpo" data-quando="aba:controles" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">—</span><div><div class="cabeca"><h2>Controles</h2><span class="estado">Sem aparelho</span></div><p class="faz">Esta aba precisa de um aparelho conectado e não foi capturada para o protótipo. Os controles de hoje entram aqui, nas mesmas linhas.</p></div></section>
+</div>
 
-  <div class="fita" style="justify-content:flex-start">
-    <span class="olho">Plataforma</span>
-    <div class="grupo" style="display:flex;gap:2px;padding:3px;border:1px solid var(--fio);border-radius:10px;background:var(--fundo-fundo)">
-      <button class="mini" style="padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;color:var(--apagado)"> iPhone</button>
-      <button class="mini" style="padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;background:var(--anil);color:#0b0b0d">Android</button>
-    </div>
-    <span class="res" style="margin-left:auto;color:var(--apagado)">USB · Wi-Fi · ADB</span>
-  </div>
+</div>
+<div class="aba-corpo" data-quando="aba:aplicativos" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">—</span><div><div class="cabeca"><h2>Aplicativos</h2><span class="estado">Sem aparelho</span></div><p class="faz">Esta aba precisa de um aparelho conectado e não foi capturada para o protótipo. Os controles de hoje entram aqui, nas mesmas linhas.</p></div></section>
+</div>
 
-  <div class="sub">
-    <button aria-selected="true">Dispositivos (0)</button>
-    <button>Controles</button>
-    <button>Aplicativos</button>
-    <button>Navegador</button>
-    <button>Identidade simulada</button>
-    <button>Sequestro de câmera</button>
-  </div>
+</div>
+<div class="aba-corpo" data-quando="aba:navegador" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">—</span><div><div class="cabeca"><h2>Navegador</h2><span class="estado">Sem aparelho</span></div><p class="faz">Esta aba precisa de um aparelho conectado e não foi capturada para o protótipo. Os controles de hoje entram aqui, nas mesmas linhas.</p></div></section>
+</div>
 
-  <div class="jan-corpo">
-    <span class="olho" style="display:block;margin-bottom:14px">Androids conectados</span>
-    <div class="vazio-disp">
-      <span class="ico">▯</span>
-      <b>Nenhum Android conectado.</b>
-      <p style="margin:8px 0 0;font-size:13px">Conecte o celular por USB com a depuração USB ativada.</p>
-    </div>
-    <div class="linha" style="margin:22px 0 12px;gap:8px">
-      <button class="escolha" aria-pressed="true">Conexão direta por IP</button>
-      <button class="escolha">Código de pareamento (Android 11+)</button>
-      <button class="escolha">Guia de conexão</button>
-      <span class="espaco"></span>
-      <button class="botao fantasma">⤢ Buscar na rede automaticamente</button>
-    </div>
-    <div class="linha" style="gap:8px">
-      <input class="campo mono" placeholder="ex.: 192.0.2.15 ou 192.0.2.15:5555">
-      <button class="botao">Conectar</button>
-    </div>
-  </div>
+</div>
+<div class="aba-corpo" data-quando="aba:identidade" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">—</span><div><div class="cabeca"><h2>Identidade simulada</h2><span class="estado">Sem aparelho</span></div><p class="faz">Esta aba precisa de um aparelho conectado e não foi capturada para o protótipo. Os controles de hoje entram aqui, nas mesmas linhas.</p></div></section>
+</div>
+
+</div>
+<div class="aba-corpo" data-quando="aba:sequestro" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">—</span><div><div class="cabeca"><h2>Sequestro de câmera</h2><span class="estado">Sem aparelho</span></div><p class="faz">Esta aba precisa de um aparelho conectado e não foi capturada para o protótipo. Os controles de hoje entram aqui, nas mesmas linhas.</p></div></section>
+</div>
+
+</div>
+</section>
+</main>
+<footer class="rodape"><span>Suíte de hardware</span><span>·</span><span data-quando="so:android">USB · Wi-Fi · ADB</span><span data-quando="so:iphone" hidden>USB · Atalhos · Jailbreak</span><span class="aviso empurra"></span></footer>
 </div>
 <script src="comum.js"></script>
 </body>

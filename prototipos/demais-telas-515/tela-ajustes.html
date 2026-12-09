@@ -3,44 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tela · Ajustes</title>
+<title>Ajustes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comum.css">
-<style>
-  .ficha { border: 1px solid var(--fio); border-radius: 16px; padding: 22px 24px; background: var(--fundo-alto); }
-  .ficha + .ficha, .duo-ficha { margin-top: 16px; }
-  .ficha .rot { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); }
-  .ficha .val { font-size: 18px; font-weight: 700; margin-top: 8px; }
-  .duo-ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-</style>
+<link rel="stylesheet" href="palco.css">
 </head>
-<body>
-<div class="janela">
-  <div class="lateral">
-    <nav class="lateral-nav">
-      <div class="lateral-marca"><i class="glifo"></i><span data-nome></span></div>
-      <a aria-current="true">▦ Geral</a>
-      <a>⌁ API</a>
-      <a>◆ Núcleo Pro</a>
-      <a>▸ Automação do YouTube</a>
-      <a>◍ Sobre</a>
-      <span class="sep"></span>
-      <a style="color:var(--apagado)">⤶ Sair</a>
-    </nav>
-    <div class="lateral-corpo">
-      <h1>Perfil principal</h1>
-      <div class="duo-ficha">
-        <div class="ficha"><span class="rot">Compilação da plataforma</span><div class="val">v1.0.11 (Android Mobile Edition)</div></div>
-        <div class="ficha"><span class="rot">Núcleo do host</span><div class="val">Android</div></div>
-      </div>
-      <div class="ficha" style="margin-top:16px">
-        <span class="rot">Ajustes</span>
-        <p style="margin:10px 0 0;font-size:14px;color:var(--apagado);line-height:1.6">Chaves de API, licença e automação do YouTube ficam nas abas ao lado. Este é o botão de Ajustes que o painel novo ganha — hoje a Central de Controle só aparecia em janela estreita.</p>
-      </div>
-    </div>
-  </div>
+<body class="neutro solta">
+<div class="palco-aberto">
+<header class="topo">
+<div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
+<div class="topo-direita"><button type="button" class="pilula" data-volta>Sair</button></div>
+</header>
+<main class="cena">
+<section class="lombada">
+<div class="arte arte-glifo"><i></i><i></i><i></i><i></i></div>
+<p class="olho">Central de controle</p>
+<h1>Ajustes</h1>
+<p class="faz">Chaves de API, licença, YouTube e sobre.</p>
+<ul class="abas"><li><button type="button" data-troca="aba:geral" aria-pressed="true"><span>Geral</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:api" aria-pressed="false"><span>API</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:nucleo" aria-pressed="false"><span>Núcleo Pro</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:youtube" aria-pressed="false"><span>Automação do YouTube</span><span class="seta">→</span></button></li><li><button type="button" data-troca="aba:sobre" aria-pressed="false"><span>Sobre</span><span class="seta">→</span></button></li></ul>
+</section>
+<section class="ficha">
+<div class="aba-corpo" data-quando="aba:geral">
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Perfil principal</h2><div class="corpo"><dl class="dados"><div><dt>Compilação da plataforma</dt><dd>v1.0.11 (Android Mobile Edition)</dd></div><div><dt>Núcleo do host</dt><dd>Android</dd></div></dl></div></div></section>
+</div>
+
+</div>
+<div class="aba-corpo" data-quando="aba:api" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Chaves de segurança</h2><p class="faz">Endpoints provisionados.</p><div class="corpo"><div><span class="rotulo">Chave do motor Gemini</span><input class="campo mono" type="password" value="exemplo-de-chave"></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui a chave é salva"><span>Atualizar registros</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:nucleo" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2><span data-nome></span> · macOS local</h2><p class="faz">Esta versão local não exige chave de ativação. As funções estão disponíveis; configure as suas próprias contas e chaves de IA nos respectivos painéis.</p></div></section>
+</div>
+
+</div>
+<div class="aba-corpo" data-quando="aba:youtube" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2>Guia de configuração</h2><p class="faz">As chaves de API do upload automático.</p><div class="corpo"><ol class="lista"><li><b>Chave de API do Gemini.</b> Pegue a sua em aistudio.google.com/apikey. Ela escreve o título e a descrição do vídeo.</li><li><b>API do YouTube (client_secret.json).</b> No Google Cloud Console: crie um projeto, ative a YouTube Data API v3, monte a tela de consentimento OAuth como Externo com o seu e-mail em Usuários de teste, e crie um ID do cliente OAuth do tipo App de desktop. Baixe o JSON.</li><li><b>Etapa final.</b> Abra o JSON baixado, copie todo o texto e cole na caixa abaixo.</li></ol></div></div></section>
+<section class="passo"><span class="n">02</span><div><h2>Vídeo e miniatura</h2><div class="corpo"><div class="grade2"><div><span class="rotulo">Vídeo de destino</span><div class="pilulas"><button type="button" class="pilula" data-diz="aqui abre a escolha do vídeo">Escolher vídeo</button></div><p class="faz nota">Se definido, o próximo upload usa este vídeo.</p></div><div><span class="rotulo">Miniatura personalizada</span><div class="pilulas"><button type="button" class="pilula" data-diz="aqui abre a escolha da miniatura">Escolher miniatura</button></div><p class="faz nota">Imagem opcional para o vídeo escolhido.</p></div></div></div></div></section>
+<section class="passo"><span class="n">03</span><div><h2>Chaves</h2><div class="corpo"><div><span class="rotulo">Chave de API do Gemini · gera títulos e descrições</span><input class="campo mono" type="password" value="exemplo-de-chave"></div><div><span class="rotulo">Google Cloud client_secret.json · acesso à API de Dados do YouTube via OAuth2</span><textarea class="campo mono" rows="2" placeholder="cole aqui o texto do JSON"></textarea></div></div></div></section>
+</div>
+<div class="acoes"><button type="button" class="acao" data-diz="aqui o upload do YouTube começa"><span>Iniciar upload do YouTube agora</span><span class="seta">→</span></button><button type="button" class="acao segunda" data-diz="aqui as chaves do YouTube são salvas"><span>Salvar configuração do YouTube</span><span class="seta">→</span></button></div>
+</div>
+<div class="aba-corpo" data-quando="aba:sobre" hidden>
+<div class="rolo">
+<section class="passo"><span class="n">01</span><div><h2><i class="glifo"></i> <span data-nome></span></h2><div class="corpo"><dl class="dados"><div><dt>Versão</dt><dd>v1.0.11 (Android Mobile Edition)</dd></div><div><dt>Status do host</dt><dd>Ativo</dd></div><div><dt>Interface</dt><dd>SYRA_V2</dd></div></dl></div></div></section>
+</div>
+
+</div>
+</section>
+</main>
+<footer class="rodape"><span>Central de controle</span><span class="aviso empurra"></span></footer>
 </div>
 <script src="comum.js"></script>
 </body>

@@ -47,12 +47,12 @@ function montar(){
       <div class="tela-corpo">
         <div class="par">
           <figure><span class="selo-ad selo-antes">Antes · hoje</span><img data-antes="${ANTES[t.id]}" alt="${t.nome} — hoje"></figure>
-          <figure><span class="selo-ad selo-depois">Depois · proposta</span><img data-depois="${t.id}" alt="${t.nome} — proposta"></figure>
+          <figure><span class="selo-ad selo-depois">Depois · refeita</span><img data-depois="${t.id}" alt="${t.nome} — proposta"></figure>
         </div>
         <div class="oque">
           <h4>O que esta tela faz</h4>
           <ul>${t.faz.map(f=>`<li>${f}</li>`).join('')}
-            ${t.abas?`<li class="abas-lista"><b>Abas:</b> ${t.abas}</li>`:''}
+            ${t.abas?`<li class="abas-lista"><b>Dentro:</b> ${t.abas}</li>`:''}
           </ul>
         </div>
       </div>
@@ -63,10 +63,12 @@ function trocarTamanho(v){
   tam=v;
   document.querySelectorAll('[data-depois]').forEach(i=>{i.src=`depois/${i.dataset.depois}-${v}.png`;});
   document.querySelectorAll('[data-antes]').forEach(i=>{i.src=`antes/${i.dataset.antes}-${v}.png`;});
+  document.querySelectorAll('[data-painel]').forEach(i=>{i.src=`depois/painel-${v}.png`;});
 }
 function atualizarLinks(){
   const q=nome?('?nome='+encodeURIComponent(nome)):'';
-  document.querySelectorAll('.abrir').forEach(a=>{a.href=`tela-${a.dataset.id}.html${q}`;});
+  document.querySelectorAll('.abrir[data-id]').forEach(a=>{a.href=`tela-${a.dataset.id}.html${q}`;});
+  document.querySelectorAll('[data-painel-link]').forEach(a=>{a.href=`painel.html${q}`;});
 }
 document.querySelectorAll('input[name=tam]').forEach(r=>r.addEventListener('change',()=>trocarTamanho(r.value)));
 document.getElementById('nome').addEventListener('input',e=>{nome=e.target.value.trim();atualizarLinks();});
