@@ -6,7 +6,7 @@ Isto é protótipo: não é código do app, não entra na `main` e não é para 
 
 ## O que saiu daqui
 
-Em 09/12 o dono escolheu a **direção A · Dois palcos**. Na mesma rodada: o Status do Sistema sai do painel, o painel ganha um botão de Ajustes e a abertura dura até 2 segundos. No mesmo dia ele decidiu tirar do app Sinais de Negociação, Estúdio de Fotos, Baixador e Gravação de Tela ([issue 514](https://github.com/vinicius928e8r84/Nova-AI/issues/514)); as três direções foram refeitas sem elas. O commit `8caf442` guarda as direções como foram mostradas na primeira rodada, ainda com as onze ferramentas.
+Em 09/12 o dono escolheu a **direção A · Dois palcos**. Na mesma rodada: o Status do Sistema sai do painel, o painel ganha um botão de Ajustes e a abertura dura até 2 segundos. No mesmo dia ele decidiu tirar do app Sinais de Negociação, Estúdio de Fotos, Baixador e Gravação de Tela ([issue 514](https://github.com/vinicius928e8r84/Nova-AI/issues/514)); as três direções foram refeitas sem elas. A Fazenda de Navegadores fica no rodapé do painel. O commit `8caf442` guarda as direções como foram mostradas na primeira rodada, ainda com as onze ferramentas.
 
 ## Como abrir
 
