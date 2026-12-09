@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { ROTAS, SEGURAR_EM_MS, criarToque, percorrer } = require('./toques');
 
 const RAIZ = process.env.NOVA_LOTE_RAIZ || process.cwd();
 const SERVICOS = path.join(RAIZ, 'app', 'electron', 'services');
@@ -16,7 +17,8 @@ const APLICATIVOS = [
   { nome: 'WhatsApp', id: 'net.whatsapp.WhatsApp' },
 ];
 const CAMERA = 'com.apple.camera';
-const JANELA_DO_APLICATIVO_EM_MS = 20000;
+const ABERTURA_DO_APLICATIVO_EM_MS = 5000;
+const PATH_DO_APARELHO = 'PATH=/var/jb/usr/bin:/usr/bin:/bin';
 const JANELA_DA_CAMERA_EM_MS = 30000;
 const QUADRO = fs.readFileSync(path.join(RAIZ, 'test', 'cam-live', 'fixtures', 'tiny.jpg'));
 
@@ -54,7 +56,7 @@ function montarOServico() {
   const celular = new PhysicalMobileService(null, { getPath: () => process.env.NOVA_USER_DATA });
   const camLive = new CamLiveIphone({ getMobileService: () => celular, ffmpegPath: path.join(HOMEBREW, 'ffmpeg') });
   celular.camLiveIphone = camLive;
-  return { celular, camLive, camera: celular.iosCamera() };
+  return { celular, camLive, camera: celular.iosCamera(), tocar: criarToque(RAIZ, CASA) };
 }
 
 async function lerEstado(camera) {
@@ -85,15 +87,45 @@ async function abrirEEsperar({ celular, camera }, idDoAparelho, aplicativo, jane
   return { antes, depois };
 }
 
+async function fecharOAplicativo(camera, processo) {
+  await camera.ssh(`${PATH_DO_APARELHO} killall -9 ${processo} 2>/dev/null; true`);
+}
+
+async function acordarATela(tocar) {
+  for (let vez = 0; vez < 2; vez++) {
+    await tocar(['abrir', 'com.apple.springboard']);
+    await esperar(1000);
+  }
+}
+
+async function gravarNoAplicativo(servico, idDoAparelho, aplicativo) {
+  const { celular, camera, tocar } = servico;
+  const rota = ROTAS[aplicativo.id];
+  await fecharOAplicativo(camera, rota.processo);
+  await celular.iosControlApp(idDoAparelho, 'com.apple.Preferences', 'open');
+  await esperar(1500);
+  const antes = await lerEstado(camera);
+  await celular.iosControlApp(idDoAparelho, aplicativo.id, 'open');
+  await esperar(ABERTURA_DO_APLICATIVO_EM_MS);
+  try {
+    await percorrer(rota, tocar, esperar);
+    return { antes, depois: await lerEstado(camera) };
+  } finally {
+    await fecharOAplicativo(camera, rota.processo);
+    await celular.iosControlApp(idDoAparelho, 'com.apple.Preferences', 'open');
+  }
+}
+
 async function medirOAplicativo(servico, idDoAparelho, aplicativo) {
-  const { antes, depois } = await abrirEEsperar(servico, idDoAparelho, aplicativo.id, JANELA_DO_APLICATIVO_EM_MS);
+  const { antes, depois } = await gravarNoAplicativo(servico, idDoAparelho, aplicativo);
   const medida = {
     trocados: diferenca(antes, depois, 'audioPcmReplaced'),
     microfone: diferenca(antes, depois, 'audioPcmUnreplaced'),
     falhas: diferenca(antes, depois, 'audioPcmFetchFailures'),
     silencios: diferenca(antes, depois, 'audioPcmSilenced'),
   };
-  informar(aplicativo.nome, `${medida.trocados} troca(s), ${medida.microfone} com microfone, ${medida.falhas} falha(s) de busca, ${medida.silencios} silêncio(s) em ${JANELA_DO_APLICATIVO_EM_MS / 1000} s`);
+  const grafo = `${diferenca(antes, depois, 'graphStarts')} grafo(s) iniciado(s), ${diferenca(antes, depois, 'remoteQueueRenders')} amostra(s) na fila remota`;
+  informar(aplicativo.nome, `câmera do app aberta e ${SEGURAR_EM_MS / 1000} s gravando: ${medida.trocados} troca(s), ${medida.microfone} com microfone, ${medida.falhas} falha(s) de busca, ${medida.silencios} silêncio(s); ${grafo}`);
   return medida;
 }
 
@@ -119,6 +151,7 @@ async function provarNoMac() {
     const pararAFonte = alimentarAFonte(servico.camLive);
     try {
       await esperar(3000);
+      await acordarATela(servico.tocar);
       const ligada = await servico.camera.setCameraInjection(true);
       conferir('setCameraInjection(true) pelo CAM LIVE', ligada.success === true, ligada.message || ligada.error);
       const medidas = [];
