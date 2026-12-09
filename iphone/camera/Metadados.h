@@ -83,7 +83,7 @@ static NSDictionary *metadadosDeExposicao(NSString *aparelho, NSString *porta, d
     return @{
         @"ExposureTime": @(exposicao.tempo), @"ISOSpeedRating": @(exposicao.iso), @"BrightnessValue": @(exposicao.brilho),
         @"Fnumber": @(lente.numeroF), @"FocalLength": @(lente.distanciaFocal),
-        @"FocalLenIn35mmFilm": @(lente.equivalenteEm35mm), @"LensModel": lente.modelo, @"ExposureBiasValue": @0
+        @"FocalLengthIn35mmFilm": @(lente.equivalenteEm35mm), @"LensModel": lente.modelo, @"ExposureBiasValue": @0
     };
 }
 
