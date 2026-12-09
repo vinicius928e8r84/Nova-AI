@@ -1,4 +1,5 @@
 #import "Ponte.h"
+#import "Metadados.h"
 
 unsigned long g_emittedVideo;
 unsigned long g_emittedStill;
@@ -6,6 +7,7 @@ unsigned long g_fetchFailures;
 unsigned long g_emittedRecord;
 unsigned long g_photoSyntheticCompletions;
 void (*g_originalPhysicalEmitSequence)(id, SEL, long long);
+NSString *g_identificadorDoAparelho;
 
 typedef struct {
     CGImageRef imagem;
@@ -286,10 +288,34 @@ static CMSampleBufferRef amostraDeVideo(OBSBridgeContext *ctx, OrigemDoQuadro or
     return copySample(origem, saida);
 }
 
+static NSString *aparelhoDaPonte(void) {
+    static NSString *real;
+    static dispatch_once_t uma;
+    dispatch_once(&uma, ^{ real = identificadorDoAparelhoReal(); });
+    return g_identificadorDoAparelho ?: real;
+}
+
+static NSString *portaDaFilaRemota(void) {
+    [g_lock lock];
+    NSString *porta = g_remoteQueuePortType;
+    [g_lock unlock];
+    return porta;
+}
+
+static void anexarExposicaoDaFoto(CMSampleBufferRef still, OrigemDoQuadro origem, PedidoDoQuadro pedido) {
+    NSString *porta = portaDaLenteEmUso(pedido.configuracoesDaFoto, portaDaFilaRemota());
+    NSDictionary *exposicao = metadadosDeExposicao(aparelhoDaPonte(), porta, luminanciaMediaDaImagem(origem.imagem));
+    if (!exposicao.count) return;
+    NSMutableDictionary *metadados = [(__bridge NSDictionary *)CMGetAttachment(still, CFSTR("MetadataDictionary"), NULL) mutableCopy];
+    [metadados addEntriesFromDictionary:exposicao];
+    CMSetAttachment(still, CFSTR("MetadataDictionary"), (__bridge CFTypeRef)metadados, kCMAttachmentMode_ShouldPropagate);
+}
+
 static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro origem, PedidoDoQuadro pedido) {
     SaidaDoQuadro saida = {4032, 3024, @"OBSBridgeStill", ctx.masterSource,
         kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270};
     CMSampleBufferRef still = copySample(origem, saida);
+    if (still) anexarExposicaoDaFoto(still, origem, pedido);
     if (still && pedido.configuracoesDaFoto)
         CMSetAttachment(still, CFSTR("BWStillImageCaptureSettings"),
             (__bridge CFTypeRef)pedido.configuracoesDaFoto, kCMAttachmentMode_ShouldPropagate);
