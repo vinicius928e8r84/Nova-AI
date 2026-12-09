@@ -8,38 +8,108 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="palco.css">
+<link rel="stylesheet" href="estudio.css">
 </head>
-<body class="camera solta">
+<body class="camera solta estudio">
 <div class="palco-aberto">
 <header class="topo">
 <div class="topo-esquerda"><button type="button" class="pilula" data-volta>← Painel</button><div class="marca"><i class="glifo"></i><b data-nome></b></div></div>
-<div class="topo-direita"><span class="estado">Desconectado</span></div>
+<div class="topo-direita"><span class="estado" id="estado-topo">Desconectado</span></div>
 </header>
 <main class="cena">
 <section class="lombada">
 <div class="arte arte-lente"><i></i><i></i><i></i><i></i></div>
 <p class="olho">02 · Câmera do iPhone</p>
 <h1>CAM<br>LIVE</h1>
-<p class="faz">Cenas montadas no PC e transmitidas para o iPhone.</p>
-<div class="extra abaixo"><div><span class="rotulo">Formato da tela</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="false">Computador</button><button type="button" class="pilula" aria-pressed="true">Celular</button></div></div><div><span class="rotulo">Proporção</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">16:9 (celular comum)</button></div></div><div><span class="rotulo">Qualidade</span><div class="pilulas"><button type="button" class="pilula" aria-pressed="true">HD 720p</button><button type="button" class="pilula" aria-pressed="false">Full HD 1080p</button></div></div><div><span class="rotulo">Orientação · <span class="cor">720×1280</span></span><div class="pilulas"><button type="button" class="pilula" aria-pressed="false">Deitado</button><button type="button" class="pilula" aria-pressed="true">Em pé</button></div></div></div>
+<p class="faz">Monte a cena em camadas, misture o áudio e transmita para o iPhone.</p>
+<div class="doca-camadas">
+<div class="doca-titulo"><span class="rotulo">Cena</span><b>Cena 1</b><span class="rotulo empurra" id="conta"></span></div>
+<ul class="camadas" id="camadas"></ul>
+<div class="ferramentas"><button type="button" class="pilula" data-acao="adicionar" title="Adicionar foto, vídeo, áudio, captura..." aria-label="Adicionar foto, vídeo, áudio, captura...">+</button><button type="button" class="pilula" data-acao="remover" title="Remover" aria-label="Remover" data-precisa-de-selecao>−</button><button type="button" class="pilula" data-acao="subir" title="Subir" aria-label="Subir" data-precisa-de-selecao>↑</button><button type="button" class="pilula" data-acao="descer" title="Descer" aria-label="Descer" data-precisa-de-selecao>↓</button><button type="button" class="pilula" data-acao="renomear" title="Renomear" aria-label="Renomear" data-precisa-de-selecao>Renomear</button><button type="button" class="pilula empurra" data-acao="propriedades" data-precisa-de-selecao>Propriedades</button></div>
+</div>
 </section>
 <section class="ficha">
-<div class="aba-corpo">
-<div class="palco-do-visor"><div class="visor em-pe"><div class="barras"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
-<div class="tres">
-<div><span class="rotulo cor">Cenas</span><div class="linha cena-item"><b>Padrão de teste</b><span class="dado empurra">padrão de teste</span></div>
-<div class="pilulas miudas"><button type="button" class="pilula" data-diz="aqui entra uma fonte nova na cena">+</button><button type="button" class="pilula" data-diz="aqui a fonte sai da cena">−</button><button type="button" class="pilula" data-diz="a fonte sobe uma camada">↑</button><button type="button" class="pilula" data-diz="a fonte desce uma camada">↓</button><button type="button" class="pilula" data-diz="aqui abrem as propriedades da fonte">Propriedades</button></div></div>
-<div><span class="rotulo cor">Áudio</span><p class="faz">Adicione um vídeo ou áudio em Cenas. O CAM LIVE nunca usa o microfone nem o áudio do computador.</p>
-<div class="linha medidor"><span class="dado">Saída</span><i></i><span class="dado">−∞ dB</span></div></div>
-<div><span class="rotulo cor">Controles</span><dl class="dados"><div><dt>Destino</dt><dd>iPhone por USB</dd></div><div><dt>Rede</dt><dd>Automática</dd></div><div><dt>Áudio</dt><dd>Cenas → iPhone</dd></div></dl>
-<div class="pilulas"><button type="button" class="pilula" data-diz="aqui abrem as configurações da transmissão">Configurações</button></div></div>
+<div class="formato" id="formato">
+<span class="seg"><button type="button" data-acao="formato" data-formato="tela:pc" aria-pressed="false">Computador</button><button type="button" data-acao="formato" data-formato="tela:celular" aria-pressed="false">Celular</button></span>
+<select class="escolha" id="proporcao" title="Proporção" aria-label="Proporção"></select>
+<span class="seg"><button type="button" data-acao="formato" data-formato="qualidade:720" aria-pressed="false">HD 720p</button><button type="button" data-acao="formato" data-formato="qualidade:1080" aria-pressed="false">Full HD 1080p</button></span>
+<span class="seg"><button type="button" data-acao="formato" data-formato="orientacao:deitado" aria-pressed="false">Deitado</button><button type="button" data-acao="formato" data-formato="orientacao:pe" aria-pressed="false">Em pé</button></span>
+<span class="dado" data-medidas title="Resolução da transmissão"></span>
 </div>
-<div class="acoes"><button type="button" class="acao" data-diz="aqui começa a transmissão para o iPhone"><span>Transmitir para o iPhone</span><span class="seta">→</span></button></div>
+<div class="bancada">
+<div class="previa" id="previa"><div class="moldura" id="moldura"><div class="quadro" id="quadro"></div><div class="guia" id="guia"></div></div></div>
+<aside class="docas">
+<div class="doca">
+<div class="doca-cabeca"><span class="rotulo">Mixer de áudio</span></div>
+<div id="mixer"></div>
+<div class="saida" id="saida"><span class="rotulo">Saída</span><span class="nivel"><i></i></span><span class="dado" id="saida-db"></span></div>
+<p class="faz nota">Só entra o som de vídeos e áudios da cena. O CAM LIVE nunca usa o microfone nem o áudio do computador.</p>
 </div>
+<div class="doca">
+<div class="doca-cabeca"><span class="rotulo">Controles</span><button type="button" class="pilula" data-acao="configuracoes">Configurações</button></div>
+<dl class="dados"><div><dt>Destino</dt><dd data-st="destino"></dd></div><div><dt>Rede</dt><dd data-st="rede"></dd></div><div><dt>Áudio</dt><dd>Cenas → iPhone</dd></div><div><dt>Saída</dt><dd data-st="saida"></dd></div></dl>
+</div>
+</aside>
+</div>
+<div class="acoes"><button type="button" class="acao" id="transmitir" data-acao="transmitir"><span>Transmitir para o iPhone</span><span class="seta">→</span></button></div>
 </section>
 </main>
-<footer class="rodape"><span class="estado">Pronto</span><span>0 fps</span><span>0 kb/s</span><span>Quadros perdidos: 0</span><span>Congestão: 0%</span><span>Atrasados: 14</span><span>Bitrate: 2500 kbps</span><span class="aviso empurra"></span></footer>
+<footer class="rodape"><span class="estado" data-st="status">Pronto</span><span data-st="fps">0 fps</span><span data-st="kbps">0 kb/s</span><span>Quadros perdidos: 0</span><span>Congestão: 0%</span><span>Atrasados: 0</span><span>Bitrate: 2500 kbps</span><span class="aviso empurra"></span></footer>
+<div class="folha-fundo" id="folha-configuracoes" hidden>
+<section class="folha" role="dialog" aria-label="Configurações">
+<div class="folha-topo"><h2>Configurações</h2><button type="button" class="pilula" data-acao="fechar">Fechar ✕</button></div>
+<div class="rolo">
+<div class="secao"><p class="olho">Destino</p>
+<div class="par"><span>Enviar para</span><div><div class="pilulas"><button type="button" class="pilula" data-troca="destino:iphone" aria-pressed="true">iPhone por USB <small>automático</small></button><button type="button" class="pilula" data-troca="destino:rtmp" aria-pressed="false">Servidor RTMP <small>avançado</small></button></div></div></div>
+<p class="faz" data-quando="destino:iphone">Conecte seu iPhone em Controle do Celular. O <span data-nome></span> prepara a conexão pelo cabo; não precisa preencher endereço, porta ou chave. O áudio vem apenas dos arquivos adicionados às cenas. Use até 30 fps.</p>
+</div>
+<div class="secao" data-quando="destino:rtmp" hidden><p class="olho">Transmissão RTMP</p>
+<div class="par"><span>Predefinição</span><div><select class="escolha"><option>MediaMTX local</option><option selected>Servidor RTMP do app</option><option>Personalizado</option></select></div></div>
+<div class="par"><span>Servidor</span><div><input class="campo mono" value="rtmp://localhost:11935/live" aria-label="Servidor (rtmp://host:porta/app)"></div></div>
+<div class="par"><span>Chave da stream</span><div><input class="campo mono" type="password" value="cam" aria-label="Chave da stream"></div></div>
+<div class="par"><span>Bitrate dinâmico</span><div><label class="marca-caixa"><input type="checkbox" id="c-dinamico"> reduz o bitrate em vez de descartar frames</label></div></div>
+</div>
+<div class="secao" data-quando="destino:rtmp" hidden><p class="olho">Saída</p>
+<div class="par"><span>Bitrate (kbps)</span><div><input class="campo mono" id="c-bitrate" type="number" min="200" max="20000" step="100" value="2500"></div></div>
+<div class="par"><span>Keyframe a cada (s)</span><div><input class="campo mono" id="c-keyframe" type="number" min="1" max="10" step="1" value="2"></div></div>
+</div>
+<div class="secao"><p class="olho">Vídeo</p>
+<div class="par"><span>Resolução</span><div><span class="dado" data-medidas></span> <span class="faz">definida pelo formato, na barra acima da prévia</span></div></div>
+<div class="par"><span>FPS</span><div><select class="escolha" id="c-fps"><option>24</option><option>25</option><option selected>30</option><option>48</option><option>50</option><option>60</option></select></div></div>
+</div>
+<div class="secao"><p class="olho">Avançado · RTMP</p>
+<div class="par"><span>Limiar de descarte (ms)</span><div><input class="campo mono" id="c-descarte" type="number" min="100" max="5000" step="100" value="700"></div></div>
+<div class="par"><span>Limiar de P-frames (ms)</span><div><input class="campo mono" id="c-pframes" type="number" min="100" max="5000" step="100" value="900"></div></div>
+<div class="par"><span>Reconexão</span><div><div class="linha"><span>a cada</span><input class="campo mono" id="c-espera" type="number" min="1" max="60" step="1" value="2"><span>s, até</span><input class="campo mono" id="c-tentativas" type="number" min="0" max="100" step="1" value="25"><span>vezes</span></div></div></div>
+</div>
+</div>
+<div class="acoes"><button type="button" class="acao segunda" data-acao="fechar"><span>Cancelar</span></button><button type="button" class="acao" data-acao="aplicar-configuracoes"><span>Aplicar</span><span class="seta">→</span></button></div>
+</section>
+</div>
+<div class="folha-fundo" id="folha-propriedades" hidden>
+<section class="folha" role="dialog" aria-label="Propriedades">
+<div class="folha-topo"><h2>Propriedades</h2><button type="button" class="pilula" data-acao="fechar">Fechar ✕</button></div>
+<div class="rolo">
+<div class="secao">
+<div class="par"><span>Nome</span><div><input class="campo" id="p-nome" maxlength="80" aria-label="Nome"></div></div>
+<div class="par"><span>Tipo</span><div><b id="p-tipo"></b></div></div>
+<div class="par" id="p-arquivo"><span>Arquivo</span><div><div class="linha"><span class="dado">abertura.mp4</span><button type="button" class="pilula" data-diz="no app, aqui abre a escolha do arquivo">Escolher…</button></div></div></div>
+<div class="par" id="p-repetir"><span>Reprodução</span><div><label class="marca-caixa"><input type="checkbox" id="p-repetir-caixa" checked> Repetir</label></div></div>
+<div class="par" data-so-com-quadro><span>Posição</span><div><label class="marca-caixa"><input type="checkbox" id="p-travada"> Bloqueado (não move nem redimensiona na prévia)</label></div></div>
+</div>
+<div class="secao" data-so-com-quadro><p class="olho">Transformação · área de edição <span data-medidas></span></p>
+<div class="par"><span>X / Y</span><div><div class="linha"><input class="campo mono" id="p-x" type="number" min="-99999" max="99999" step="1" value="0"><input class="campo mono" id="p-y" type="number" min="-99999" max="99999" step="1" value="0"></div></div></div>
+<div class="par"><span>Largura / Altura</span><div><div class="linha"><input class="campo mono" id="p-l" type="number" min="1" max="99999" step="1" value="0"><input class="campo mono" id="p-a" type="number" min="1" max="99999" step="1" value="0"></div></div></div>
+<div class="par"><span>Rotação (graus)</span><div><div class="linha"><input class="campo mono" id="p-giro" type="number" min="-360" max="360" step="1" value="0"><button type="button" class="pilula" data-diz="a camada gira 90 graus">Girar 90°</button><button type="button" class="pilula" data-diz="a rotação volta a zero">Zerar</button></div></div></div>
+<div class="par"><span>Enquadrar</span><div><div class="linha"><button type="button" class="pilula" data-diz="a camada cabe inteira na tela">Ajustar</button><button type="button" class="pilula" data-diz="a camada cobre a tela toda">Preencher tela</button><button type="button" class="pilula" data-diz="a camada estica até as bordas">Esticar</button></div></div></div>
+</div>
+</div>
+<div class="acoes"><button type="button" class="acao segunda" data-acao="fechar"><span>Fechar</span></button><button type="button" class="acao" data-acao="aplicar-propriedades"><span>Aplicar</span><span class="seta">→</span></button></div>
+</section>
+</div>
+<div class="menu" id="menu" hidden><button type="button" data-acao="nova" data-tipo="foto"><span>Foto…</span><small>arquivo</small></button><button type="button" data-acao="nova" data-tipo="video"><span>Vídeo…</span><small>arquivo</small></button><button type="button" data-acao="nova" data-tipo="audio"><span>Áudio…</span><small>arquivo</small></button><button type="button" data-acao="nova" data-tipo="tela"><span>Captura de Tela</span><small>ao vivo</small></button><button type="button" data-acao="nova" data-tipo="camera"><span>Câmera</span><small>só vídeo</small></button><button type="button" data-acao="nova" data-tipo="cor"><span>Cor</span><small></small></button><button type="button" data-acao="nova" data-tipo="teste"><span>Padrão de teste</span><small></small></button></div>
 </div>
 <script src="comum.js"></script>
+<script src="estudio.js"></script>
 </body>
 </html>

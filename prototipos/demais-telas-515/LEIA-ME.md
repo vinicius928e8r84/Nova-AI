@@ -23,6 +23,17 @@ Nenhuma função de tela mudou — só a aparência. O nome do produto é o marc
   painel (o que hoje é janela solta); `class="cheia"` ocupa a tela toda (Criar vídeo, Fazenda),
   igual à coluna `janela` da tabela `FERRAMENTAS` da #507.
 
+## CAM LIVE como bancada de estúdio (retoque pedido pelo dono)
+Na segunda volta o dono aceitou as outras sete telas e pediu que o CAM LIVE mostrasse as cenas,
+as camadas e os áudios, com cara de estúdio de gravação profissional. `tela-cam-live.html` usa
+`estudio.css` + `estudio.js` por cima de `palco.css` + `comum.js` e funciona de verdade no clique:
+lista de camadas da cena (olho, cadeado, subir, descer, renomear, remover, `+` com os sete tipos
+de fonte), prévia no formato escolhido com seleção e arraste, mixer de áudio (volume, mudo, fone,
+medidor), controles com o estado da transmissão, e as folhas Configurações e Propriedades
+(`#configuracoes` e `#propriedades` no endereço abrem cada uma direto). Tudo o que aparece já
+existe no CAM LIVE de hoje; nada foi inventado. O app tem uma cena só (“Cena 1”): várias cenas
+com troca entre elas seria função nova e ficou de fora.
+
 ## Página do dono
 `pagina-do-dono.html` — antes/depois por tela, a lista do que cada tela faz, troca de tamanho
 (1920×1080 / 1280×800) e de nome, link para abrir o painel e cada protótipo clicável, o que mudou desde a primeira volta, e as perguntas.
@@ -36,7 +47,7 @@ Cor segue o palco: **laranja** = vídeo por IA, **índigo** = câmera do iPhone,
 | `criar-video` | Criar vídeo com IA (abas Criador de IA · Foto➔Vídeo · Recortador Seguro · Mesclador) | Vídeo |
 | `studio` | Studio (gerador de vídeo por IA em janela própria) | Vídeo |
 | `camera-virtual` | Câmera Virtual (abas Identidade Simulada · Avançado) | Câmera |
-| `cam-live` | CAM LIVE (Cenas · Áudio · Controles) | Câmera |
+| `cam-live` | CAM LIVE (Cena e camadas · Prévia · Mixer de áudio · Controles · Configurações · Propriedades) | Câmera |
 | `ponte-de-camera` | Ponte de Câmera (Celular➔PC · PC➔Celular) | Câmera |
 | `controle-do-celular` | Controle do Celular (Dispositivos · Controles · Aplicativos · Navegador · Identidade Simulada · Sequestro de Câmera) | Câmera |
 | `fazenda` | Fazenda de Navegadores (Controle da Fazenda · Painel de Perfis · Registros ao Vivo) | Utilitária |
