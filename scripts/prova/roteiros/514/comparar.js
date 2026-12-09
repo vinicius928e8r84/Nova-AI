@@ -147,15 +147,12 @@ function conferirCliques(lado, diario) {
 }
 
 async function provarBotoes(pasta) {
-  const main = await verNoApp({ lado: 'main', raiz: raizDaMain, pasta });
   const head = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
-  const paradosDaMain = conferirCliques('main', main);
-  const paradosDoHead = conferirCliques('head', head);
-  assert.deepStrictEqual(paradosDoHead, [], `head: botões que não fazem nada: ${JSON.stringify(paradosDoHead)}`);
+  const parados = conferirCliques('head', head);
+  assert.deepStrictEqual(parados, [], `head: botões que não fazem nada: ${JSON.stringify(parados)}`);
   const estreitos = head.cliques.filter((clique) => clique.naJanelaEstreita).map((clique) => clique.nome);
-  console.log(`main: ${main.cliques.length} botões clicados, nenhum deu erro de código; os que não mudaram a tela: ${JSON.stringify(paradosDaMain)}`);
   console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
-  return `no app inteiro (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial do head mudam a tela ao clicar e nenhum deixa erro de código no console`;
+  return `no app inteiro do head (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial mudam a tela ao clicar e nenhum deixa erro de código no console`;
 }
 
 const PARTES = {
