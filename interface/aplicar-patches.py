@@ -126,7 +126,7 @@ ETAPAS = (
         '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
     ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
     Etapa('sem-assistente', (), (
-        'ate-log",e),onOpenDownlo',
+        '_key",m),!0}if(e==="lice',
         '"g"));const PF=window.el',
         'ber});const L2=({isOpen:',
         'ull",children:["general","api","license","youtube","about"].map(WI=>b.j',
@@ -139,6 +139,14 @@ ETAPAS = (
         se_ainda_nao_aplicada(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py', 'deg); } }"})]})};function S'),
         no_lugar(SEM_FUNCOES / 'assistente.py'),
     )),
+    Etapa('sem-baixador-fotos-gravador-e-sinais', ('sem-assistente', 'sem-canal-de-instalacao'), (
+        '()=>({success:!0})},farm:{loadPr',
+        '!0),G}var jn',
+        'l]})},_$=["f',
+        'ar"]})]})]})]}),b.jsxs("',
+        '"tools");const{i',
+        'J(!1);return}if(Al){Kl(!1);r',
+    ), no_lugar(SEM_FUNCOES / 'baixador_fotos_gravador_e_sinais.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
