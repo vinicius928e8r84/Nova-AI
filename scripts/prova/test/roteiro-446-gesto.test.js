@@ -78,3 +78,49 @@ test('a gravação do roteiro 446 só passa perto de 30 qps, e a câmera lenta d
   for (const qps of [27, 29.97, 30, 33]) assert.strictEqual(perto30Qps(qps), true, `${qps} qps`);
   for (const qps of [15, 26.9, 33.1, 60, 120, 240]) assert.strictEqual(perto30Qps(qps), false, `${qps} qps`);
 });
+
+function pngDe16Bits(pasta, largura, linhas) {
+  const zlib = require('zlib');
+  const bloco = (tipo, dados) => {
+    const tamanho = Buffer.alloc(4);
+    tamanho.writeUInt32BE(dados.length);
+    return Buffer.concat([tamanho, Buffer.from(tipo, 'ascii'), dados, Buffer.alloc(4)]);
+  };
+  const cabecalho = Buffer.alloc(13);
+  cabecalho.writeUInt32BE(largura, 0);
+  cabecalho.writeUInt32BE(linhas.length, 4);
+  cabecalho[8] = 16;
+  cabecalho[9] = 2;
+  const passo = largura * 6;
+  const filtradas = linhas.map((cores) => {
+    const cru = Buffer.alloc(passo);
+    cores.forEach((cor, x) => cor.forEach((valor, canal) => cru.writeUInt16BE(valor * 257, x * 6 + canal * 2)));
+    const linha = Buffer.alloc(passo + 1, 1);
+    for (let i = 0; i < passo; i++) linha[i + 1] = (cru[i] - (i >= 6 ? cru[i - 6] : 0)) & 255;
+    return linha;
+  });
+  const arquivo = path.join(pasta, 'tela-16-bits.png');
+  fs.writeFileSync(arquivo, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    bloco('IHDR', cabecalho),
+    bloco('IDAT', zlib.deflateSync(Buffer.concat(filtradas))),
+    bloco('IEND', Buffer.alloc(0))
+  ]));
+  return arquivo;
+}
+
+test('o roteiro 446 lê a captura do iPhone, que é PNG RGB de 16 bits por canal', () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-png-446-'));
+  try {
+    const linhas = [
+      [[10, 200, 30], [255, 59, 48], [0, 0, 0]],
+      [[255, 255, 255], [40, 40, 40], [255, 59, 48]]
+    ];
+    const { lerPng } = require('../roteiros/329/imagem');
+    const png = lerPng(pngDe16Bits(pasta, 3, linhas));
+    assert.deepStrictEqual({ largura: png.largura, altura: png.altura, canais: png.canais }, { largura: 3, altura: 2, canais: 3 });
+    assert.deepStrictEqual([...png.dados], linhas.flat(2));
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+});
