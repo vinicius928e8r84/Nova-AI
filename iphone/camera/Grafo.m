@@ -385,14 +385,26 @@ static void registrarExcecaoDaLigacao(NSException *exception) {
     [g_lock unlock];
 }
 
+static NSString *chaveDaFonte(NSString *role) {
+    return @{@"video": @"videoSource", @"segundaImagem": @"secondImageSource", @"still": @"stillSource"}[role] ?: @"metadataSource";
+}
+
+static void tirarFonteRecusada(id graph, OBSBridgeContext *ctx, NSString *chave) {
+    if (grafoComListas(graph)) tirarDoGrafo(graph, [ctx valueForKey:chave]);
+    [ctx setValue:nil forKey:chave];
+}
+
 static BOOL tentarSubstituto(const ConnectCall *call, OBSBridgeContext *ctx, id physical, NSString *role) {
+    NSString *chave = chaveDaFonte(role);
+    BOOL fonteNova = [ctx valueForKey:chave] == nil;
     @try {
         guardarCameraDoContexto(ctx, physical, call->output);
-        return connectThroughReplacement(call, ctx, role);
+        if (connectThroughReplacement(call, ctx, role)) return YES;
     } @catch (NSException *exception) {
         registrarExcecaoDaLigacao(exception);
-        return NO;
     }
+    if (fonteNova) tirarFonteRecusada(call->graph, ctx, chave);
+    return NO;
 }
 
 static NSString *papelNoContexto(id physical, id output, OBSBridgeContext *ctx) {
