@@ -288,9 +288,9 @@ static void descricaoDeCaptura(void) {
     AudioComponentDescription remota;
     memset(&remota, 0, sizeof(remota));
     remota.componentType = kAudioUnitType_Output;
-    remota.componentSubType = kAudioUnitSubType_RemoteIO;
+    remota.componentSubType = 'rioc';
     conferir(@"unidade: a RemoteIO é de captura", descricaoEhDeCaptura(&remota), YES);
-    remota.componentSubType = kAudioUnitSubType_VoiceProcessingIO;
+    remota.componentSubType = 'vpio';
     conferir(@"unidade: a VoiceProcessingIO é de captura", descricaoEhDeCaptura(&remota), YES);
     remota.componentSubType = 'auxa';
     conferir(@"unidade: unidade de efeito não é de captura", descricaoEhDeCaptura(&remota), NO);
