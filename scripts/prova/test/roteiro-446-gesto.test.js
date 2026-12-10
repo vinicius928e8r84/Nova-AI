@@ -51,8 +51,8 @@ test('o arraste do roteiro 446 vai da esquerda para a direita, da FOTO para o VÃ
 });
 
 test('depois de gravar, o roteiro 446 arrasta de volta, da direita para a esquerda, e a CÃ¢mera volta para a FOTO', () => {
-  const { ARRASTE_DA_FOTO_PARA_O_VIDEO: [xInicial, yInicial, xFinal, yFinal], ARRASTE_DO_VIDEO_PARA_A_FOTO } = require('../roteiros/446-aparelho.js');
-  assert.deepStrictEqual(ARRASTE_DO_VIDEO_PARA_A_FOTO, [xFinal, yFinal, xInicial, yInicial]);
+  const { ARRASTE_DO_VIDEO_PARA_A_FOTO } = require('../roteiros/446-aparelho.js');
+  assert.deepStrictEqual(ARRASTE_DO_VIDEO_PARA_A_FOTO, [750, 1000, 450, 1000]);
 });
 
 test('o arraste do roteiro 446 anda metade dos 600 px que levaram a FOTO dois modos adiante', () => {
