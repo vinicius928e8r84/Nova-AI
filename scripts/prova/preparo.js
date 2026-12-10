@@ -6,6 +6,7 @@ const { git, usarOsArquivos } = require('./arquivos-da-maquina');
 const AMBIENTE_DO_NPM = { YOUTUBE_DL_SKIP_PYTHON_CHECK: '1', PUPPETEER_SKIP_DOWNLOAD: '1' };
 const NODE_MINIMO_NO_MAC = 24;
 const CAMINHO_DO_ELETRON = 'node_modules/electron';
+const ANALISADOR_DAS_REGRAS = 'scripts/regras/analisador';
 
 async function repararEletronNoMac(maquina, pasta) {
   const script = `ditto -x -k "$(ls -t "$HOME"/Library/Caches/electron/*/electron-v*-darwin-arm64.zip | head -1)" dist && printf 'Electron.app/Contents/MacOS/Electron' > path.txt`;
@@ -32,6 +33,11 @@ async function instalarDependencias(maquina, app) {
   await tirarAQuarentena(maquina, maquina.caminho.join(app, CAMINHO_DO_ELETRON));
 }
 
+async function instalarOAnalisador(maquina, pasta) {
+  if (!await usarOsArquivos(maquina).existe(maquina.caminho.join(pasta, ANALISADOR_DAS_REGRAS, 'package-lock.json'))) return;
+  await executarOuFalhar(maquina, ['npm', 'ci', '--no-audit', '--no-fund', '--ignore-scripts', '--prefix', ANALISADOR_DAS_REGRAS], { cwd: pasta, tempo: 600000 });
+}
+
 async function versaoDoNode(maquina) {
   const versao = (await executarOuFalhar(maquina, ['node', '-p', 'process.versions.node'])).saida.trim();
   if (maquina.nome === 'mac' && Number(versao.split('.')[0]) < NODE_MINIMO_NO_MAC) throw new Error(`o node da máquina é o ${versao}; o lote pede o ${NODE_MINIMO_NO_MAC} ou mais, o mesmo do CI`);
@@ -44,6 +50,7 @@ async function montarAMain(maquina, { url, raiz }) {
   const commit = (await git(maquina, pasta, ['rev-parse', 'HEAD'])).saida.trim();
   const app = maquina.caminho.join(pasta, 'app');
   await instalarDependencias(maquina, app);
+  await instalarOAnalisador(maquina, pasta);
   return { pasta, app, commit };
 }
 
@@ -65,6 +72,7 @@ async function prepararOCheckout(maquina, main, pasta, commit) {
   const app = maquina.caminho.join(pasta, 'app');
   if (await mesmaTravaDePacotes(maquina, main, commit)) await usarOsArquivos(maquina).ligar(maquina.caminho.join(main.app, 'node_modules'), maquina.caminho.join(app, 'node_modules'));
   else await instalarDependencias(maquina, app);
+  await instalarOAnalisador(maquina, pasta);
   return { pasta, app, commit };
 }
 
