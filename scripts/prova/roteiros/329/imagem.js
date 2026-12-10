@@ -32,15 +32,15 @@ function blocos(arquivo) {
   return lidos;
 }
 
-function desfiltrar(cru, { largura, altura, canais }) {
-  const passo = largura * canais;
+function desfiltrar(cru, { largura, altura, canais }, bytesPorPixel = canais) {
+  const passo = largura * bytesPorPixel;
   const saida = Buffer.alloc(passo * altura);
   for (let y = 0; y < altura; y++) {
     const filtro = FILTROS[cru[y * (passo + 1)]];
     for (let x = 0; x < passo; x++) {
-      const esquerda = x >= canais ? saida[y * passo + x - canais] : 0;
+      const esquerda = x >= bytesPorPixel ? saida[y * passo + x - bytesPorPixel] : 0;
       const acima = y > 0 ? saida[(y - 1) * passo + x] : 0;
-      const diagonal = x >= canais && y > 0 ? saida[(y - 1) * passo + x - canais] : 0;
+      const diagonal = x >= bytesPorPixel && y > 0 ? saida[(y - 1) * passo + x - bytesPorPixel] : 0;
       saida[y * passo + x] = (cru[y * (passo + 1) + 1 + x] + filtro(esquerda, acima, diagonal)) & 255;
     }
   }
@@ -52,7 +52,10 @@ function lerPng(arquivo) {
   const cabecalho = lidos.find((bloco) => bloco.tipo === 'IHDR').dados;
   const forma = { largura: cabecalho.readUInt32BE(0), altura: cabecalho.readUInt32BE(4), canais: CANAIS_POR_TIPO[cabecalho[9]] };
   const cru = zlib.inflateSync(Buffer.concat(lidos.filter((bloco) => bloco.tipo === 'IDAT').map((bloco) => bloco.dados)));
-  return { ...forma, dados: desfiltrar(cru, forma) };
+  const bytesPorAmostra = cabecalho[8] / 8;
+  const dados = desfiltrar(cru, forma, forma.canais * bytesPorAmostra);
+  if (bytesPorAmostra === 1) return { ...forma, dados };
+  return { ...forma, dados: Buffer.from(dados.filter((_byte, indice) => indice % bytesPorAmostra === 0)) };
 }
 
 function pixelsDiferentes(arquivoA, arquivoB) {
