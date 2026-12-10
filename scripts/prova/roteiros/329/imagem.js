@@ -47,15 +47,17 @@ function desfiltrar(cru, { largura, altura, canais }, bytesPorPixel = canais) {
   return saida;
 }
 
+function bytesAltos(dados, bytesPorAmostra) {
+  return Buffer.from(dados.filter((_byte, indice) => indice % bytesPorAmostra === 0));
+}
+
 function lerPng(arquivo) {
   const lidos = blocos(arquivo);
   const cabecalho = lidos.find((bloco) => bloco.tipo === 'IHDR').dados;
   const forma = { largura: cabecalho.readUInt32BE(0), altura: cabecalho.readUInt32BE(4), canais: CANAIS_POR_TIPO[cabecalho[9]] };
   const cru = zlib.inflateSync(Buffer.concat(lidos.filter((bloco) => bloco.tipo === 'IDAT').map((bloco) => bloco.dados)));
   const bytesPorAmostra = cabecalho[8] / 8;
-  const dados = desfiltrar(cru, forma, forma.canais * bytesPorAmostra);
-  if (bytesPorAmostra === 1) return { ...forma, dados };
-  return { ...forma, dados: Buffer.from(dados.filter((_byte, indice) => indice % bytesPorAmostra === 0)) };
+  return { ...forma, dados: bytesAltos(desfiltrar(cru, forma, forma.canais * bytesPorAmostra), bytesPorAmostra) };
 }
 
 function pixelsDiferentes(arquivoA, arquivoB) {
