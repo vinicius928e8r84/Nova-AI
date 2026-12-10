@@ -21,6 +21,7 @@ const MAXIMO_DE_QPS = 33;
 const SEGUNDOS_GRAVADOS = 10;
 const FASES_DA_FONTE = [{ nome: '30 qps', periodo: 33 }, { nome: '15 qps', periodo: 66 }];
 const ARRASTE_DA_FOTO_PARA_O_VIDEO = [450, 1000, 750, 1000];
+const ARRASTE_DO_VIDEO_PARA_A_FOTO = [750, 1000, 450, 1000];
 const OBTURADOR = { x: 621, y: 2039 };
 const VERMELHO_MINIMO_DO_OBTURADOR = 100;
 
@@ -141,6 +142,14 @@ async function gravar(pasta) {
   gesto('abrir', 'com.apple.camera');
   await esperar(4000);
   gesto('swipe', ...ARRASTE_DA_FOTO_PARA_O_VIDEO);
+  try {
+    return await gravarNoVideo(pasta, antes);
+  } finally {
+    gesto('swipe', ...ARRASTE_DO_VIDEO_PARA_A_FOTO);
+  }
+}
+
+async function gravarNoVideo(pasta, antes) {
   await esperar(1500);
   const cor = obturadorNaTela(pasta);
   if (!cor.deVideo) return { motivo: `depois do arraste o obturador está rgb(${cor.r}, ${cor.g}, ${cor.b}), não o vermelho do VÍDEO` };
@@ -205,4 +214,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { gesto, ARRASTE_DA_FOTO_PARA_O_VIDEO, corDoObturador, perto30Qps };
+module.exports = { gesto, ARRASTE_DA_FOTO_PARA_O_VIDEO, ARRASTE_DO_VIDEO_PARA_A_FOTO, corDoObturador, perto30Qps };
