@@ -168,7 +168,7 @@
 .encenario .aviso { color: var(--cor); }
 .encenario .aviso.aviso-erro { color: #ff8f7a; }
 .encenario .acao:disabled { opacity: .5; cursor: default; }
-.encenario .tela-dos-ajustes .abas button > span:first-child { text-transform: uppercase; }
+.encenario.tela-dos-ajustes .abas button > span:first-child { text-transform: uppercase; }
 .encenario.tela-da-fazenda > .topo { grid-row: 1; }
 .encenario.tela-da-fazenda > .cena { grid-row: 2; }
 .encenario.tela-da-fazenda > .rodape { grid-row: 3; }
