@@ -17,6 +17,7 @@ SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
 SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
 AJUSTES_NA_JANELA_LARGA = RAIZ / 'ajustes-na-janela-larga'
+ENCENARIO = RAIZ / 'encenario'
 
 
 class Falha(Exception):
@@ -152,6 +153,14 @@ ETAPAS = (
         'className:"hidden md:flex py-3 px-4 items-center',
         'children:[b.jsx(ea,{size:15}),"Ajustes"]})',
     ), no_lugar(AJUSTES_NA_JANELA_LARGA / 'aplicar.py')),
+    Etapa('abertura-do-encenario', (), (
+        'const d=setTimeout(()=>{I&&I()},1600);',
+        'window.electronAPI.invoke("get-app-version"))',
+        '{id:"abertura",className:"encenario",children:[',
+        '{className:"glifo",src:"marca.svg",alt:""}',
+        'children:"câmera do iPhone"',
+        'children:l&&`versão ${l}`',
+    ), no_lugar(ENCENARIO / 'abertura.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
