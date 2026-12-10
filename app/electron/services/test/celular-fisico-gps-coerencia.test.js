@@ -231,16 +231,101 @@ test('fuso: a imagem de desenvolvedor que já saiu também devolve o fuso, mante
   assert.deepStrictEqual(resposta, { success: true, note: 'GPS simulado removido junto com a imagem de desenvolvedor.', timezone: FUSO_REAL });
 });
 
-test('fuso: sem o ajudante de fuso no aparelho o GPS é desligado e o Nova avisa que o fuso não voltou', async (t) => {
+const CIDADE_DO_FUSO_REAL = '-- -23.53 -46.62';
+const LEITURAS_NO_PRAZO = 30;
+
+function semOAjudante(servico, { leiturasAteVoltar = Infinity, falhas = {} } = {}) {
+  const eventos = [];
+  let leiturasNaCidade = 0;
+  let naCidade = false;
+  servico.iosApplyLocale = async () => ({ success: false, error: 'helper-not-installed' });
+  servico.iosRevertLocale = async () => ({ success: false, error: 'helper-not-installed' });
+  palco.reiniciar((chamada) => {
+    const pedido = chamada.argumentos.slice(2).join(' ');
+    eventos.push(pedido);
+    naCidade = pedido === CIDADE_DO_FUSO_REAL;
+    return falhas[pedido] && falhas[pedido].shift();
+  });
+  servico.iosDeviceTimeZone = async () => {
+    if (naCidade) leiturasNaCidade++;
+    const fuso = leiturasNaCidade >= leiturasAteVoltar ? FUSO_REAL : FUSO_DO_PONTO;
+    eventos.push(`leitura ${fuso}`);
+    return fuso;
+  };
+  return eventos;
+}
+
+const pararNoRelogio = (t, servico) => comRelogioFalso(t, servico.iosStopLocation(ID_DO_IPHONE));
+
+test('fuso: sem o ajudante, o Parar leva o GPS à cidade do fuso guardado, espera o fuso voltar e só então desliga o GPS', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
-  servico.iosApplyLocale = async () => ({ success: false, error: 'helper-not-installed' });
-  const resposta = await servico.iosStopLocation(ID_DO_IPHONE);
+  const eventos = semOAjudante(servico, { leiturasAteVoltar: 3 });
+  assert.deepStrictEqual(await pararNoRelogio(t, servico), { success: true, timezone: FUSO_REAL });
+  assert.deepStrictEqual(eventos, [
+    'reset', CIDADE_DO_FUSO_REAL, `leitura ${FUSO_DO_PONTO}`, `leitura ${FUSO_DO_PONTO}`, `leitura ${FUSO_REAL}`, 'reset',
+  ]);
+  eventos.length = 0;
+  assert.deepStrictEqual(await pararNoRelogio(t, servico), { success: true });
+  assert.deepStrictEqual(eventos, ['reset']);
+});
+
+test('fuso: sem o ajudante, se o fuso não volta em 5 min o GPS sai da cidade, o fuso fica guardado e o aviso manda conferir nos Ajustes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico);
+  const resposta = await pararNoRelogio(t, servico);
   assert.strictEqual(resposta.success, true);
   assert.strictEqual(resposta.timezone, undefined);
-  assert.match(resposta.avisoFuso, /fuso do aparelho não voltou/);
-  assert.match(resposta.avisoFuso, new RegExp(FUSO_REAL));
+  assert.strictEqual(resposta.avisoFuso, 'O GPS simulado foi desligado, mas o fuso do aparelho não voltou para America/Sao_Paulo (helper-not-installed, e o GPS na cidade do fuso não o trouxe de volta em 5 min). Confira o fuso em Ajustes > Geral > Data e Hora.');
+  assert.deepStrictEqual(eventos, ['reset', CIDADE_DO_FUSO_REAL, ...Array(LEITURAS_NO_PRAZO).fill(`leitura ${FUSO_DO_PONTO}`), 'reset']);
+  eventos.length = 0;
+  await pararNoRelogio(t, servico);
+  assert.deepStrictEqual(eventos.slice(0, 2), ['reset', CIDADE_DO_FUSO_REAL]);
+});
+
+test('fuso: sem o ajudante, se o iPhone recusa a cidade do fuso o Parar não espera nem dá outro reset, e avisa com o erro', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico, { falhas: { [CIDADE_DO_FUSO_REAL]: [{ erro: 'x', stderr: 'Device is locked' }] } });
+  const resposta = await pararNoRelogio(t, servico);
+  assert.strictEqual(resposta.avisoFuso, 'O GPS simulado foi desligado, mas o fuso do aparelho não voltou para America/Sao_Paulo (helper-not-installed, e o GPS na cidade do fuso falhou: Device is locked). Confira o fuso em Ajustes > Geral > Data e Hora.');
+  assert.deepStrictEqual(eventos, ['reset', CIDADE_DO_FUSO_REAL]);
+});
+
+test('fuso: sem o ajudante, se o reset depois da cidade falha o fuso conta como devolvido e o aviso pede outro Parar', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico, { leiturasAteVoltar: 1, falhas: { reset: [undefined, { erro: 'x', stderr: 'Device is locked' }] } });
+  assert.deepStrictEqual(await pararNoRelogio(t, servico), {
+    success: true, timezone: FUSO_REAL, avisoFuso: 'O GPS simulado ficou na cidade de America/Sao_Paulo (Device is locked). Toque em Parar de novo.',
+  });
+  eventos.length = 0;
+  assert.deepStrictEqual(await pararNoRelogio(t, servico), { success: true });
+  assert.deepStrictEqual(eventos, ['reset']);
+});
+
+test('fuso: sem o ajudante e com um fuso guardado que não tem cidade na tabela, o Parar só desliga o GPS e avisa', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone({ fusos: ['Etc/GMT+3', FUSO_DO_PONTO] });
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico);
+  const resposta = await pararNoRelogio(t, servico);
+  assert.strictEqual(resposta.avisoFuso, 'O GPS simulado foi desligado, mas o fuso do aparelho não voltou para Etc/GMT+3 (helper-not-installed, e o fuso não tem cidade na tabela). Confira o fuso em Ajustes > Geral > Data e Hora.');
+  assert.deepStrictEqual(eventos, ['reset']);
+});
+
+test('fuso: a tabela das cidades dá a cidade principal de cada fuso, também dos que o zone1970.tab juntou a outro', () => {
+  const cidades = require('../cidades-dos-fusos.json');
+  assert.deepStrictEqual(cidades['America/Sao_Paulo'], [-23.53, -46.62]);
+  assert.deepStrictEqual(cidades['Asia/Tokyo'], [35.65, 139.74]);
+  assert.deepStrictEqual(cidades['Europe/Oslo'], [59.92, 10.75]);
+  assert.deepStrictEqual(cidades['America/Noronha'], [-3.85, -32.42]);
+  assert.strictEqual(cidades['Etc/GMT+3'], undefined);
 });
 
 test('fuso: desligar sem nunca ter simulado neste computador não pede fuso e deixa o ajudante devolver o retrato dele', async () => {
