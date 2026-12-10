@@ -22,6 +22,7 @@ const ESPERA_DA_FOTO_MS = 4000;
 const ESPERA_DA_PAGINA_MS = 15000;
 const SSH = ['-p', '2222', '-i', CHAVE, '-o', 'IdentitiesOnly=yes', '-o', `UserKnownHostsFile=${HOSTS}`, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
 
+const carimbo = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
 const falhas = [];
 
@@ -138,7 +139,7 @@ function conferirOsToques(medida, ritmo, numero) {
 function toquesNoSafari(pasta) {
   const saida = iniciarAPagina(pasta);
   return {
-    pronta: esperar(2000),
+    preparar: () => esperar(2000),
     depois: async (numero, ritmo) => {
       const eventos = await resultadoDaPagina(saida, numero);
       if (!eventos) naoDeu('Safari', `a página não mandou o resultado da sequência ${numero} em ${ESPERA_DA_PAGINA_MS} ms (túnel na porta ${PORTA_DA_PAGINA} ou Safari fora da página)`);
@@ -160,25 +161,43 @@ function capturar(arquivo) {
   return resultado.status === 0 && fs.existsSync(arquivo) ? arquivo : `sem captura (${String(resultado.stderr || resultado.error).trim()})`;
 }
 
+const pidDoApp = app => respostaDoAparelho(`ps -ax -o pid=,command= | grep '/${app.processo}$'`).split(/\s+/)[0];
+const ESPERA_DO_RECONHECIMENTO_MS = 6000;
+
+function gestoSolto(...argumentos) {
+  const resultado = spawnSync('bash', [IPHONE_SH, ...argumentos.map(String)], { env: ambienteDoGesto(''), encoding: 'utf8', timeout: 60000 });
+  return resultado.status === 0 ? null : `o iphone.sh ${argumentos[0]} saiu com ${resultado.status}: ${String(resultado.stderr || resultado.error).trim()}`;
+}
+
+async function reconhecerOCaminho(app, pasta) {
+  respostaDoAparelho(`killall ${app.processo}`);
+  const naoAbriu = gestoSolto('abrir', app.bundle);
+  if (naoAbriu) naoDeu(app.nome, naoAbriu);
+  for (let i = 1; i < app.alvo().length; i += 2) {
+    await esperar(ESPERA_DO_RECONHECIMENTO_MS);
+    gestoSolto('tap', ...app.alvo().slice(i, i + 2));
+  }
+  await esperar(ESPERA_DO_RECONHECIMENTO_MS);
+  const captura = capturar(path.join(pasta, 'antes-do-foco.png'));
+  const pid = pidDoApp(app);
+  const viu = appsQueAPonteViu().includes(app.bundle);
+  console.log(`reconhecimento do ${app.nome}: pid ${pid || 'nenhum'}, ${viu ? 'na' : 'fora da'} lista observedAppIDs da ponte, captura antes do foco: ${captura}`);
+  if (!pid || !viu) naoDeu(app.nome, `a tela antes do foco não é a câmera do app: confira na captura ${captura} se o caminho ${app.alvo().slice(1).join(' ')} (coordenadas estimadas, quadro 1242x2208) acertou o botão`);
+}
+
 function cameraDoApp(app) {
-  return pasta => {
-    let viuAntes;
-    return {
-      antes: () => {
-        respostaDoAparelho(`killall ${app.processo}`);
-        viuAntes = appsQueAPonteViu().includes(app.bundle);
-      },
-      depois: async numero => {
-        const captura = capturar(path.join(pasta, `depois-do-disparo-${numero}.png`));
-        const pid = respostaDoAparelho(`ps -ax -o pid=,command= | grep '/${app.processo}$'`).split(/\s+/)[0];
-        conferir(`sequência ${numero}: ${app.nome} aberto pela sequência`, Boolean(pid), `pid ${pid || 'nenhum'}; captura depois do disparo: ${captura}`);
-        const viu = appsQueAPonteViu().includes(app.bundle);
-        conferir(`sequência ${numero}: a câmera do ${app.nome} abriu (observedAppIDs da ponte)`, viu, `${viu ? 'na lista' : 'fora da lista'}${viuAntes ? ', já estava antes da sequência' : ''}`);
-        if (!viu || !pid) console.log(`NÃO DEU | ritmo de mão em ${app.nome}, sequência ${numero} | a sequência não chegou à câmera do app: confira na captura ${captura} se o caminho ${app.alvo().slice(1).join(' ')} ou o disparo ${app.disparo.join(' ')} (coordenadas estimadas, quadro 1242x2208) acertou o botão`);
-        return {};
-      },
-    };
-  };
+  return pasta => ({
+    preparar: () => reconhecerOCaminho(app, pasta),
+    antes: () => respostaDoAparelho(`killall ${app.processo}`),
+    depois: async numero => {
+      const captura = capturar(path.join(pasta, `depois-do-disparo-${numero}.png`));
+      const pid = pidDoApp(app);
+      conferir(`sequência ${numero}: ${app.nome} aberto pela sequência`, Boolean(pid), `pid ${pid || 'nenhum'}; captura depois do disparo: ${captura}`);
+      const viu = appsQueAPonteViu().includes(app.bundle);
+      conferir(`sequência ${numero}: a ponte da câmera lista o ${app.bundle}`, viu, viu ? 'na lista observedAppIDs' : 'fora da lista observedAppIDs');
+      return {};
+    },
+  });
 }
 
 function deTerceiro(nome, bundle, caminho, disparo) {
@@ -194,13 +213,14 @@ const APPS = {
   whatsapp: deTerceiro('WhatsApp', 'net.whatsapp.WhatsApp', [870, 2140, 1000, 170], [621, 1930]),
 };
 
-async function rodarOApp(app) {
-  const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), `ritmo-${app.nome}-`));
+async function rodarOApp(chave, app) {
+  const pasta = path.join(CASA, 'Nova-AI-reservas', `${carimbo()}-529-${chave}`);
+  fs.mkdirSync(pasta, { recursive: true });
   const arquivoDoRitmo = path.join(pasta, 'ritmo.json');
   const chegada = app.chegada(pasta);
   const botoes = Math.max(0, app.alvo(0).length - 1) / 2;
   const corridas = [];
-  await chegada.pronta;
+  if (chegada.preparar) await chegada.preparar();
   for (let numero = 1; numero <= SEQUENCIAS; numero++) {
     if (chegada.antes) chegada.antes();
     const corrida = rodarASequencia(app.nome, [...app.foco, ...app.disparo, ...app.alvo(numero)], arquivoDoRitmo);
@@ -216,7 +236,7 @@ async function principal() {
   if (!app) naoDeu(process.argv[2], `app desconhecido; use ${Object.keys(APPS).join(', ')}`);
   const falta = faltaDaFerramenta();
   if (falta) naoDeu(app.nome, falta);
-  await rodarOApp(app);
+  await rodarOApp(process.argv[2], app);
   process.exit(falhas.length ? 1 : 0);
 }
 
