@@ -44,6 +44,10 @@ Plataformas: mac, windows
 - `pymobiledevice3` no Mac (GPS do iPhone, por exemplo o roteiro da #458): como o `HOME` do item é temporário, o app não acha o `~/.local/bin`. O lote procura o programa uma vez, em `NOVA_PYMOBILEDEVICE3` do ambiente do ssh, `~/.nova-prova/bin`, `~/.local/bin`, `/opt/homebrew/bin` e `/usr/local/bin`, e passa o caminho achado em `NOVA_PYMOBILEDEVICE3`. Para instalar: `python3 -m venv ~/.nova-prova && ~/.nova-prova/bin/pip install pymobiledevice3`. Se ele faltar e um item falhar citando o `pymobiledevice3`, a nota traz `NÃO DEU` com esse conserto.
 - Sem o arquivo, roda só o comum e a cobertura sai `parcial`. Se o arquivo existir, o bloco deve conter pelo menos um item. PR de fora do repositório (fork) não tem o roteiro executado.
 
+## Na VPS
+
+A VPS é dividida pelos agentes, e a prova não pode tirar a CPU de quem trabalha. Rode cada comando de prova com `nice -n 10 <comando>`, um de cada vez. A janela do CAM LIVE (`app/test/cam-live-janela.test.js`) já roda a bancada e o navegador com nice 10 no Linux, e usa o `chrome-headless-shell` do Playwright quando ele está no cache (`npx playwright install chromium-headless-shell`): com ele a prova passa igual e gasta menos memória e CPU que o Chromium cheio. `CHROME_BIN` continua valendo antes de tudo.
+
 ## As variáveis do PC
 
 Na rodada `windows`, antes de montar a main, o lote procura no PC os recursos que os roteiros do Windows precisam e põe o caminho de cada um no ambiente dos itens (na main e no head):
