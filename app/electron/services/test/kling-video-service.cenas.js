@@ -65,6 +65,15 @@ function embutido(bytes) {
   return { inlineData: { data: Buffer.alloc(bytes, 7).toString('base64') } };
 }
 
+function trazerDaPastaAntiga(palco) {
+  const antiga = palco.caminho('app', 'youtube_auto', 'exports');
+  palco.pasta(antiga);
+  palco.arquivo(`${antiga}/kling_video_1.mp4`, 'ANTIGO-1');
+  palco.anotar(`_getExportDir ${palco.servico()._getExportDir()}`);
+  palco.anotarArquivosEm('/casa/userData/exports');
+  palco.anotarArquivosEm(antiga);
+}
+
 const cenasDoMotorLocal = {
   'local: foto no disco, ffmpeg em resourcesPath e padrões': async palco => {
     comFfmpegEmRecursos(palco);
@@ -106,19 +115,71 @@ const cenasDoMotorLocal = {
 };
 
 const cenasDaPastaEDaFoto = {
-  'pasta: a do app travada usa youtube_auto do cwd': async palco => {
-    palco.disco.pastasTravadas.add(palco.caminho('app', 'youtube_auto', 'exports'));
-    palco.pasta('/trabalho/youtube_auto/exports');
+  'pasta: a dos dados do usuário travada dá erro': async palco => {
+    palco.disco.pastasTravadas.add('/casa/userData/exports');
     await pedirComFoto(palco, {});
   },
-  'pasta: cai para Downloads': async palco => {
-    palco.disco.pastasTravadas.add(palco.caminho('app', 'youtube_auto', 'exports'));
-    await pedirComFoto(palco, {});
+  'pasta: os vídeos da pasta antiga do app vão para a dos dados do usuário, sem sobrescrever': async palco => {
+    const antiga = palco.caminho('app', 'youtube_auto', 'exports');
+    palco.pasta(antiga);
+    palco.pasta(`${antiga}/subpasta`);
+    palco.arquivo(`${antiga}/kling_video_1.mp4`, 'ANTIGO-1');
+    palco.arquivo(`${antiga}/kling_video_2.mp4`, 'ANTIGO-2');
+    palco.arquivo('/casa/userData/exports/kling_video_2.mp4', 'NOVO-2');
+    const servico = palco.servico();
+    palco.anotar(`_getExportDir ${servico._getExportDir()}`);
+    palco.anotarArquivosEm('/casa/userData/exports');
+    palco.anotarArquivosEm(antiga);
+    palco.anotar(`_getExportDir de novo ${servico._getExportDir()}`);
   },
-  'pasta: Downloads também travada': async palco => {
-    palco.disco.pastasTravadas.add(palco.caminho('app', 'youtube_auto', 'exports'));
-    palco.disco.pastasTravadas.add('/casa/downloads/Nova_AI_Videos');
+  'pasta: da pasta antiga travada (EPERM) o vídeo é copiado, o original fica onde está e o vídeo novo sai normalmente': async palco => {
+    const antiga = palco.caminho('app', 'youtube_auto', 'exports');
+    palco.pasta(antiga);
+    palco.disco.pastasTravadas.add(antiga);
+    palco.arquivo(`${antiga}/kling_video_1.mp4`, 'ANTIGO-1');
     await pedirComFoto(palco, {});
+    palco.anotarArquivosEm(antiga);
+    palco.anotarArquivo('/casa/userData/exports/kling_video_1.mp4');
+  },
+  'pasta: entre discos (EXDEV) o vídeo é copiado e só depois apagado da pasta antiga': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: da pasta antiga só de leitura (EROFS) o vídeo é copiado e o original fica onde está': async palco => {
+    palco.disco.pastasSoDeLeitura.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: a cópia que sai com outro tamanho é descartada e o original fica onde está': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.disco.copiaIncompleta = true;
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: da pasta antiga sem permissão (EACCES) o vídeo é copiado, o original fica onde está e a abertura seguinte não copia de novo': async palco => {
+    palco.disco.pastasSemPermissao.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    trazerDaPastaAntiga(palco);
+    palco.anotar(`_getExportDir de novo ${palco.instancia._getExportDir()}`);
+  },
+  'pasta: a cópia interrompida (.copiando que sobrou) é refeita por cima na abertura seguinte': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4.copiando', 'ANT');
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: o vídeo de mesmo nome e mesmo tamanho na pasta nova não é tocado': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4', 'NOVO----');
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: com outro tamanho na pasta nova, os dois ficam: o da antiga é copiado para um nome livre ao lado e não é copiado de novo': async palco => {
+    palco.disco.pastasSoDeLeitura.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4', 'ANT');
+    palco.arquivo('/casa/userData/exports/kling_video_1 (2).mp4', 'AN');
+    trazerDaPastaAntiga(palco);
+    palco.anotar(`_getExportDir de novo ${palco.instancia._getExportDir()}`);
+    palco.anotarArquivosEm('/casa/userData/exports');
+  },
+  'pasta: outro erro ao mover (EBUSY) não copia e o original fica onde está': async palco => {
+    palco.disco.falhaAoMover = 'EBUSY';
+    trazerDaPastaAntiga(palco);
   },
   'foto: base64 sem prefixo e imagePath inexistente': async palco => {
     await palco.converter({ imagePath: '/sumiu.png', imageBase64: 'REVG', onProgress: palco.progresso() });
