@@ -704,6 +704,8 @@ static void originalQueRecusa(void) {
     conferir(@"grafo: original que recusa marca falha", g_faulted, YES);
     conferir(@"grafo: original que recusa deixa a ligação sem marca", contextoDe(fisico).videoConnected, NO);
     conferir(@"grafo: original que recusa não conta redirecionamento", g_redirected == 0, YES);
+    conferir(@"grafo: original que recusa tira a fonte do vídeo do grafo", grafo.nos.count == 0 && grafo.fontes.count == 0, YES);
+    conferir(@"grafo: original que recusa esquece a fonte do vídeo", contextoDe(fisico).videoSource == nil, YES);
 }
 
 static void grafoQueNaoAceitaNos(void) {
@@ -756,6 +758,8 @@ static void excecaoDoSubstitutoLigaOCaminhoReal(void) {
     conferir(@"grafo: exceção só no substituto liga a saída real", ligarNoGrafo(grafo, fisico.videoCaptureOutput, entrada), YES);
     conferir(@"grafo: exceção só no substituto chama a saída real depois", chamadaDoOriginal(1, grafo, fisico.videoCaptureOutput, entrada), YES);
     conferir(@"grafo: exceção só no substituto devolve o físico", fisicoDevolvido(fisico), YES);
+    conferir(@"grafo: exceção só no substituto tira a fonte do vídeo do grafo", grafo.nos.count == 0 && grafo.fontes.count == 0, YES);
+    conferir(@"grafo: exceção só no substituto esquece a fonte do vídeo", contextoDe(fisico).videoSource == nil, YES);
     lancaSoNaPrimeira = NO;
 }
 
@@ -907,6 +911,7 @@ static void fonteMestre(void) {
 }
 
 #include "gravacao_direta.h"
+#include "fontes_recusadas.h"
 
 static void contratoDaConcessaoDoGrafo(void) {
     concessaoSemOriginal();
@@ -950,6 +955,7 @@ static void contratoDasFalhasDoGrafo(void) {
     fonteQueNaoNasce();
     excecaoDoOriginal();
     excecaoDoSubstitutoLigaOCaminhoReal();
+    contratoDasFontesRecusadas();
     excecaoDoOriginalForaDoFisico();
     excecaoDoOriginalEmAplicativoDeFora();
     limiteDeContextos();
