@@ -100,6 +100,7 @@ static BOOL registraConexoes;
 static NSUInteger recusaNaChamada;
 static NSUInteger lancaNaChamada;
 static const char *const abiDoFunil = "@24@0:8i16I20";
+static const char *const abiDoDetach = "B16@0:8";
 static NSString *const seletorDaLigacao = @"connectOutput:toInput:pipelineStage:";
 
 static NSArray *chamadaNaPosicao(NSUInteger posicao) {
@@ -194,6 +195,7 @@ static void instalarNosFalsos(const char *abiDoNoDoFunil) {
     instalarNoDeMetadados();
     instalarFunil(abiDoNoDoFunil);
     classeNomeada("BWVideoCompressorNode");
+    definirMetodo("BWNodeConnection", "detach", abiDoDetach, ^BOOL(id esse) { return YES; });
 }
 
 static id formatoDeVideoDoGrafo(int largura, int altura) {

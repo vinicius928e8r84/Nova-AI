@@ -28,16 +28,20 @@ typedef struct {
 @implementation OBSBridgeContext
 @end
 
+static NSValue *keyForObject(id object) {
+    return [NSValue valueWithPointer:(__bridge const void *)object];
+}
+
 void marcarFalhaDoGrafo(id graph) {
     [g_lock lock];
     if (!g_grafosComFalha) g_grafosComFalha = [NSMutableSet new];
-    [g_grafosComFalha addObject:[NSValue valueWithPointer:(__bridge const void *)graph]];
+    [g_grafosComFalha addObject:keyForObject(graph)];
     g_faulted = YES;
     [g_lock unlock];
 }
 
 void soltarFalhaDoGrafo(id graph) {
-    NSValue *key = [NSValue valueWithPointer:(__bridge const void *)graph];
+    NSValue *key = keyForObject(graph);
     [g_lock lock];
     if ([g_grafosComFalha containsObject:key]) {
         [g_grafosComFalha removeObject:key];
@@ -47,7 +51,7 @@ void soltarFalhaDoGrafo(id graph) {
 }
 
 static OBSBridgeContext *contextForGraphAndPhysical(id graph, id physical) {
-    NSValue *key = [NSValue valueWithPointer:(__bridge const void *)physical];
+    NSValue *key = keyForObject(physical);
     OBSBridgeContext *ctx = g_contexts[key];
     if (!ctx) {
         if (g_contexts.count >= 4) {
@@ -110,12 +114,10 @@ static id createVideoSource(id graph, NSString *port, NSUInteger width, NSUInteg
 }
 
 static id createMetadataSource(id graph) {
-    NSArray *identifiers = @[@"mdta/com.apple.quicktime.detected-face",
-        @"mdta/com.apple.quicktime.detected-human-body", @"mdta/com.apple.quicktime.detected-cat-body",
-        @"mdta/com.apple.quicktime.detected-dog-body", @"mdta/com.apple.quicktime.detected-salient-object"];
     NSMutableArray *specs = [NSMutableArray array];
-    for (NSString *identifier in identifiers)
-        [specs addObject:@{(id)kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier:identifier,
+    for (NSString *objeto in @[@"face", @"human-body", @"cat-body", @"dog-body", @"salient-object"])
+        [specs addObject:@{(id)kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier:
+                               [@"mdta/com.apple.quicktime.detected-" stringByAppendingString:objeto],
                            (id)kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType:(id)kCMMetadataBaseDataType_RawData}];
     CMMetadataFormatDescriptionRef format = NULL;
     if (CMMetadataFormatDescriptionCreateWithMetadataSpecifications(NULL, kCMMetadataFormatType_Boxed,
@@ -147,10 +149,6 @@ static BOOL forwardConnectBetween(const ConnectCall *call, id output, id input) 
 
 static BOOL forwardConnect(const ConnectCall *call) {
     return forwardConnectBetween(call, call->output, call->input);
-}
-
-static NSValue *keyForObject(id object) {
-    return [NSValue valueWithPointer:(__bridge const void *)object];
 }
 
 static ConnectLease readConnectLease(id graph, id appID) {
@@ -240,15 +238,16 @@ static NSArray *recordFunnelInputs(id funnel) {
 
 static BOOL connectRecordingFunnel(const ConnectCall *call) {
     OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
-    if (!recordContext || recordContext.recordSource || !grafoComListas(call->graph)) return forwardConnect(call);
+    if (!recordContext || recordContext.recordSource) return forwardConnect(call);
+    if (!grafoComListas(call->graph) || !hasABI(objc_getClass("BWNodeConnection"), "detach", "B16@0:8")) return forwardConnect(call);
     TamanhoDeSaida gravacao = tamanhoDaGravacao(recordContext.portaDaCamera);
     id recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
         videoAttributes(gravacao.largura, gravacao.altura, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
     id funnel = recordSource ? createRecordFunnel(call->graph) : nil;
     NSArray *inputs = recordFunnelInputs(funnel);
-    if (!inputs) return forwardConnect(call);
     recordContext.recordSource = recordSource;
     recordContext.recordFunnel = funnel;
+    if (!inputs) { desfazerGravacaoDireta(call, recordContext, NULL, 0); return forwardConnect(call); }
     recordContext.recordInputs = @[inputs[0], inputs[1], call->input];
     if (!connectRecordingChain(call, recordContext, outputForPort(recordSource, @"OBSBridgeRecord"), inputs))
         return forwardConnect(call);
