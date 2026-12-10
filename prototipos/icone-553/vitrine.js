@@ -70,5 +70,8 @@ document.addEventListener('keydown', (evento) => { if (TECLAS[evento.key]) andar
 window.addEventListener('resize', ajustarQuadros);
 document.documentElement.classList.toggle('embutido', parametros.has('embutido'));
 new ResizeObserver(avisarAltura).observe(document.body);
+window.addEventListener('load', avisarAltura);
+document.fonts.ready.then(avisarAltura);
 ajustarQuadros();
 mostrar(opcaoDaUrl());
+avisarAltura();
