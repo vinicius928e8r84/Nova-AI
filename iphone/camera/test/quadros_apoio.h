@@ -1,6 +1,7 @@
 static NSMutableArray<NSString *> *eventos;
 static NSMutableArray<NSNumber *> *sequencias;
 static NSMutableArray *saidasDaSequencia;
+static NSMutableSet<NSString *> *filasDaSequencia;
 static NSString *seletorDaSequencia;
 static NSDate *instanteDaFoto;
 
@@ -20,8 +21,9 @@ static NSArray<NSString *> *eventosRegistrados(void) {
 static void registrarSequencia(id saida, SEL seletor, long long numero) {
     registrarEvento(@"sequencia");
     @synchronized([NSProcessInfo processInfo]) {
-        if (!sequencias) { sequencias = [NSMutableArray new]; saidasDaSequencia = [NSMutableArray new]; }
+        if (!sequencias) { sequencias = [NSMutableArray new]; saidasDaSequencia = [NSMutableArray new]; filasDaSequencia = [NSMutableSet new]; }
         [sequencias addObject:@(numero)];
+        [filasDaSequencia addObject:@(dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL))];
         [saidasDaSequencia addObject:saida];
         seletorDaSequencia = NSStringFromSelector(seletor);
     }

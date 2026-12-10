@@ -148,6 +148,7 @@ static void cenarioFotoPedidaComFotoLenta(void) {
         pedidas += CMGetAttachment((__bridge CMSampleBufferRef)foto, CFSTR("BWStillImageCaptureSettings"), NULL) == (__bridge CFTypeRef)configuracoes;
     verificar(@"foto pedida com foto lenta: sai uma foto só com as configurações pedidas", pedidas == 1);
     verificar(@"foto pedida com foto lenta: uma conclusão sintética, e o pedido é limpo", entrega.chamadas.count == 1 && ctx.pendingPhotoSettings == nil);
+    verificar(@"foto pedida com foto lenta: toda sequência sai da fila dos quadros, nunca da fila da foto", [filasDaSequencia isEqual:[NSSet setWithObject:@"com.aquiles.obsgraphbridge.frames"]]);
 }
 
 static void cenarioPrevia(void) {
