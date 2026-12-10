@@ -56,15 +56,9 @@ function carregarComDialogo(respostas, extras = {}) {
 
 function carregarSemJanela() {
   const dialog = dialogoFalso([escolheu('x')]);
-  const handlers = new Map();
-  const ipcMain = { handle: (canal, tratador) => handlers.set(canal, tratador), on: () => {} };
-  function JanelaQueNaoAbre() { throw new Error('janela não abre neste teste'); }
-  try {
-    carregarMain({ electron: { dialog, ipcMain, BrowserWindow: JanelaQueNaoAbre }, modulos: { 'mime-types': MIME_REAL } });
-  } catch (erro) {
-    assert.strictEqual(erro.message, 'janela não abre neste teste');
-  }
-  return { dialog, chamar: (canal, ...argumentos) => handlers.get(canal)({ sender: {} }, ...argumentos) };
+  const main = carregarMain({ electron: { dialog }, modulos: { 'mime-types': MIME_REAL } });
+  require('../electron/main.estado').estado.janela = null;
+  return { dialog, chamar: (canal, ...argumentos) => main.invocar(canal, ...argumentos) };
 }
 
 const FILTRO_DE_MIDIA = [{ name: 'Media Files', extensions: ['mp4', 'mkv', 'avi', 'jpg', 'jpeg', 'png'] }];

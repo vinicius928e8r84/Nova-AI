@@ -118,22 +118,6 @@ class YtDlpManager {
         }
     }
 
-    sendSwarmLog(text) {
-        if (!this.janelaAberta()) return;
-        try {
-            const ts = new Date().toLocaleTimeString([], { hour12: false });
-            const line = `[${ts}] DOWNLOADER → ${text}`;
-            this.mainWindow.webContents.send('swarm:log', { agent: 'downloader', text: line });
-        } catch (error) {}
-    }
-
-    sendSwarmStatus(status, progress) {
-        if (!this.janelaAberta()) return;
-        try {
-            this.mainWindow.webContents.send('swarm:status', { agentId: 'downloader', status, progress });
-        } catch (error) {}
-    }
-
     encerrarProcessoAtivo() {
         if (!this.activeProcess) return false;
         try { encerrarArvoreDoProcesso(this.activeProcess); } catch (e) {}
@@ -158,10 +142,7 @@ class YtDlpManager {
         console.info('[YTDLP-Smart] A download is already running.');
         this.awaitingConfirmation = true;
         this.pendingDownloadArgs = pedido;
-        const tituloAtual = this.activeDetails?.title || 'Unknown';
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: "Download busy. Waiting for confirmation." });
-        this.sendSwarmLog('Waiting for user confirmation...');
-        this.sendSwarmStatus('waiting');
     }
 
     async handleConfirmation(userResponse) {
@@ -173,7 +154,7 @@ class YtDlpManager {
             return true;
         }
         if (RESPOSTAS_QUE_MANTEM.has(resposta)) {
-            this.manterDownloadAtual(pedido);
+            this.manterDownloadAtual();
             return true;
         }
         return false;
@@ -190,7 +171,7 @@ class YtDlpManager {
         await this.executePipeline(pedido.searchQuery, pedido.format, pedido.type);
     }
 
-    manterDownloadAtual(pedido) {
+    manterDownloadAtual() {
         this.encerrarConfirmacao();
         this.sendToFrontend('ytdl-progress', { status: 'DOWNLOADING', title: this.activeDetails?.title });
     }
@@ -261,14 +242,11 @@ class YtDlpManager {
 
     anunciarBusca(pedido) {
         this.activeDetails = { query: pedido.searchQuery, format: pedido.format, type: pedido.type, title: 'Searching...' };
-        this.sendSwarmStatus('busy', 0);
-        this.sendSwarmLog(`🔍 Initializing search sequence...`);
         this.sendToFrontend('ytdl-progress', {
             status: 'SEARCHING',
             query: pedido.searchQuery,
             message: 'Procurando no YouTube...'
         });
-        this.sendSwarmLog(`🌐 Querying YouTube databanks: "${pedido.searchQuery}"`);
     }
 
     async buscarAlvo(pedido) {
@@ -283,18 +261,13 @@ class YtDlpManager {
     avisarBuscaSemResultado(pedido, erro) {
         console.error('[YTDLP-Smart] Search failed:', erro.message);
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: `No results found for: ${pedido.searchQuery}` });
-        this.sendSwarmLog(`❌ Search failed: No results`);
-        this.sendSwarmStatus('idle', 0);
         this.activeDetails = null;
     }
 
     anunciarAlvo(download) {
-        const { pedido, alvo } = download;
+        const { alvo } = download;
         this.activeDetails.url = alvo.url;
         this.activeDetails.title = alvo.title;
-        this.sendSwarmLog(`✅ Found Target: ${alvo.title.substring(0, 45)}...`);
-        if (download.passaDoLimite) {
-        }
     }
 
     baixarPedido(download) {
@@ -314,54 +287,29 @@ class YtDlpManager {
     }
 
     lerSaidaDoPedido(download, texto) {
-        if (jaFoiBaixado(texto)) {
-            this.avisarArquivoPulado(download, texto);
-            return;
-        }
+        if (jaFoiBaixado(texto)) return;
         const porcentagem = texto.match(LEITURA_DO_PEDIDO.porcentagem);
         if (porcentagem) this.mostrarProgressoDoPedido(download, texto, parseFloat(porcentagem[1]));
         if (terminouUmArquivo(texto)) {
-            this.sendSwarmLog(`✅ File Extracted.`);
             download.concluirArquivo();
         }
-    }
-
-    avisarArquivoPulado(download, texto) {
-        const arquivo = texto.match(LEITURA_DO_PEDIDO.arquivoPulado);
-        const titulo = arquivo ? path.basename(arquivo[1]) : download.alvo.title;
     }
 
     mostrarProgressoDoPedido(download, texto, porcentagem) {
         const velocidade = grupoOuVazio(texto, LEITURA_DO_PEDIDO.velocidade);
         this.sendToFrontend('ytdl-progress', download.progressoNaTela(porcentagem, velocidade, grupoOuVazio(texto, LEITURA_DO_PEDIDO.eta)));
-        this.sendSwarmStatus('busy', porcentagem);
-        if (download.avancouUmPasso(porcentagem)) {
-            this.sendSwarmLog(`⬇ Downloading... ${porcentagem}% (${velocidade})`);
-        }
-        const marco = download.marcoAlcancado(porcentagem);
-        if (marco) {
-        }
     }
 
     concluirPedido(download, code) {
         console.info(`[YTDLP-Smart] child process exited with code ${code}`);
         this.sendToFrontend('ytdl-progress', download.conclusaoNaTela());
-        this.sendSwarmLog(`✅ Download Sequence Complete.`);
-        this.sendSwarmStatus('done');
-        setTimeout(() => this.avisarOciosoSeLivre(), 2000);
         this.activeProcess = null;
         this.activeDetails = null;
-    }
-
-    avisarOciosoSeLivre() {
-        if (!this.activeProcess) this.sendSwarmStatus('idle');
     }
 
     falharPedido(download, err) {
         console.error('[YTDLP-Smart] Child Process Spawn Error:', err);
         this.sendToFrontend('ytdl-progress', { status: 'ERROR', error: err.message });
-        this.sendSwarmLog(`❌ Download Error: ${err.message}`);
-        this.sendSwarmStatus('idle');
         this.activeProcess = null;
         this.activeDetails = null;
     }

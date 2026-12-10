@@ -122,11 +122,31 @@ ETAPAS = (
     Etapa('sem-voz-perfil-e-nova-human', (), (
         'Electron:!1,stealthPrelo',
         '()=>{var Eb;const GI=()=',
-        '),WI(!1))}),MG=BI.onActi',
+        '1,I==null||I(!1)},[I]),XG=F.',
         ',xG,Hl,FG]);;const Dl=Sz',
         ',J(ul.error);return}ul.s',
         'ff]"})]})]})]}),r&&b.jsx',
     ), no_lugar(SEM_FUNCOES / 'voz_perfil_e_nova_human.py')),
+    Etapa('sem-agente-do-pc', (), (
+        'ate-log",e),onActivateMi',
+        's:{}}}],Zz=[{name:"control_n',
+        'd(),_I&&_I()}},[]);const',
+        '"&&dI(WI)}),ol.invoke("get-n',
+        'isualHistory:fG,rightPanelMo',
+        ']},Hl))})]})}),j==="tool',
+    ), no_lugar(SEM_FUNCOES / 'agente_do_pc.py')),
+    Etapa('sem-estoque-e-perfil-de-loja', (), (
+        'deg); } }"})]})};function S',
+        '}},required:["prompt"]}},{name:"reset_nova"',
+        'taskComplete:!0}}default:re',
+        'ad/print tools.\n- **Screen Recording',
+        'NEGOCIAÇÃO"]})]}),b.jsx(',
+        ' 1 Min"})]})]}),b.jsx("but',
+        'SignalOpen:cl,isBrowserM',
+        'ardSettings:Fc})]}):b.jsxs',
+        'B]=Ol.useState(!1),[z,P]=Ol.u',
+        '){cl(!1);return}if(A){B(!1',
+    ), no_lugar(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

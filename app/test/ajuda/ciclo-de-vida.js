@@ -89,8 +89,6 @@ function servicosFalsos(estado) {
     http: { createServer: (tratador) => servidorFalso(estado, tratador) },
     './services/ytdlp-manager': classe('ytdlp'),
     './services/global-spoof-service': classe('camera-virtual'),
-    './services/agent-swarm-controller': classe('enxame'),
-    './services/antigravity-controller': classe('antigravity'),
     './services/nova-studio-controller': classe('estudio'),
     './services/physicalMobileService': classe('celular-fisico'),
     './services/live-cam-bridge': classe('ponte-da-camera', ['stopServer']),

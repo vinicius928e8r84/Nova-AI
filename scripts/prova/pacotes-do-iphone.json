@@ -35,6 +35,10 @@
   "camera": {
     "pasta": "iphone/camera/",
     "pacote": "com.aquiles.obsgraph-bridge",
+    "recarregar": {
+      "argv": ["/var/jb/bin/launchctl", "kickstart", "-k", "system/com.apple.mediaserverd"],
+      "processo": "mediaserverd"
+    },
     "comandos": []
   }
 }

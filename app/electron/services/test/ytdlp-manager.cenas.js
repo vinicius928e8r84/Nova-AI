@@ -258,17 +258,11 @@ const cenas = {
   async 'janela fechada, ausente ou com erro'(palco) {
     palco.janela.destruida = true;
     palco.manager.sendToFrontend('canal', { a: 1 });
-    palco.manager.sendSwarmLog('log');
-    palco.manager.sendSwarmStatus('busy', 1);
     palco.janela.destruida = false;
     palco.janela.falhaNoEnvio = true;
     palco.manager.sendToFrontend('canal', { a: 2 });
-    palco.manager.sendSwarmLog('log');
-    palco.manager.sendSwarmStatus('busy', 2);
     palco.manager.mainWindow = null;
     palco.manager.sendToFrontend('canal', { a: 3 });
-    palco.manager.sendSwarmLog('log');
-    palco.manager.sendSwarmStatus('busy', 3);
   },
 };
 

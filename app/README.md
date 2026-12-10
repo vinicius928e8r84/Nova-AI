@@ -15,8 +15,6 @@ Código-fonte do app **Nova AI** (Electron 34, versão 1.1.15), comum a Mac e Wi
 |---|---|---|
 | Node.js | **22 LTS** | Testado com 22.23. Com Node 26 o `postinstall` do Electron termina sem erro mas não extrai o binário (`node_modules/electron/path.txt` não existe) |
 | Python | 3.11 ou mais novo, como `python3` | Exigido pelo `preinstall` do `youtube-dl-exec`. Sem ele: `YOUTUBE_DL_SKIP_PYTHON_CHECK=1 npm install` |
-| macOS | Xcode Command Line Tools (`xcode-select --install`) | Para compilar módulos nativos se não houver binário pronto |
-| Windows | Visual Studio Build Tools (carga "Desktop development with C++") | Só se `better-sqlite3` precisar compilar |
 
 ## Rodar
 
@@ -25,7 +23,7 @@ npm install
 npm start
 ```
 
-- O `postinstall` recompila os módulos nativos (`better-sqlite3`, ...) para o Electron
+- O `postinstall` roda o `install-app-deps` do electron-builder
   e instala o `ssh2` de `electron/services/iphone-setup/` (usado pela conexão do iPhone).
 - npm 11 ou mais novo bloqueia scripts de instalação de dependências. Os que o app precisa estão
   liberados em `allowScripts` no `package.json`; o `puppeteer` fica de fora de propósito (baixaria
@@ -93,7 +91,7 @@ Windows); no modo `npm start` é `app/resources/` (e `app/browsers/` para navega
 | `adb`, `scrcpy`, `scrcpy-server` | `resources/bin/`, `resources/platform-tools/`, `resources/scrcpy/` | **fora** | Mac: o app baixa sozinho (ADB do Google com SHA-1 do manifesto oficial; scrcpy v5.0.1 com SHA-256 fixo) para `~/Library/Application Support/nova_dsktp/physical_mobile/`; ou `brew install android-platform-tools scrcpy`. Windows: platform-tools do Google + scrcpy (github.com/Genymobile/scrcpy/releases) |
 | Chromium embutido | `browsers/chromium-<rev>/` (Mac em dev: `app/browsers/`; empacotado: `Resources/browsers/`) | **script**: `npm run browsers` | Baixa o Chromium do Playwright (~370 MB) para `app/browsers/`. Sem isso o app usa Chrome/Firefox instalados ou o cache do Playwright |
 | Navegadores da Fazenda (`vivaldi`, `brave`, `firefox`, `chrome`) | `browsers/<nome>/` ou instalação do sistema | **fora** (1 GB cada) | Instale o navegador normalmente; o app também procura nos locais padrão do sistema |
-| Python e pacotes | Mac: `resources/python-runtime-portable/run-python`, `resources/python-env/bin/python3`, senão `python3` do sistema. Windows: `resources\python\python.exe` (opcional, ver `docs/windows.md`), senão `python` do PATH | **script**: `pip install -r requirements.txt` | Python 3.11+. O pacote Mac antigo embutia o Python 3.15 do Homebrew (~150 MB); não é necessário para desenvolver |
+| Python e pacotes | Mac: `resources/python-runtime-portable/run-python`, `resources/python-env/bin/python3`, senão `python3` do sistema. Windows: `resources\python\python.exe` (opcional, ver `docs/windows.md`), senão `python` do PATH | Pacote: **script** do release (`scripts/release/python-embutido-mac.js` no Mac, `scripts/release/python-embutido-windows.js` no Windows). Desenvolvimento: `pip install -r requirements.txt` | Python 3.11+. O pacote do Mac precisa do Python embutido: sem ele a prévia de voz (`edge_tts`) depende de um `python3` do sistema com os módulos, que o Mac do usuário não tem. O release do Mac embute o Python 3.12 arm64 do python-build-standalone em `python-runtime-portable/`. Para desenvolver basta o `python3` do sistema |
 | Ferramentas do iPhone (`iproxy`, `idevice_id`, `ideviceinfo`, `ideviceinstaller`; no Windows também o `idevicesetlocation`, do GPS) | `<Resources>/ios-tools/bin/` (o código não procura no Homebrew nem no `PATH`) | **fora** | Mac: copie `Contents/Resources/ios-tools/` do app instalado para `app/resources/ios-tools/` antes de `npm run dist:mac`. Windows: no shell MSYS2 UCRT64 rode `distribuicao/empacotar-ferramentas-windows.sh` (gera `app\resources\ios-tools\bin\*.exe` + DLLs) antes de `npm run dist:win`; o driver USB não vai junto: instale o Apple Devices ou o iTunes no PC. Com `npm start` o `<Resources>` é o do Electron, então o iPhone por USB não acha as ferramentas (use o app instalado para isso). Receita do Mac: `distribuicao/empacotar-ferramentas.py` |
 | `nova-cam-spoofer.apk` | `resources/nova-cam-spoofer.apk` | **fora** (binário sem fonte neste repo) | Copie do app instalado ou do pacote `.dmg`/`.exe` |
 | `.deb` do iPhone (`camera.deb`, novamodel, novalanguage) | `electron/services/iphone-setup/` | **fora** (`*.deb` no `.gitignore`) | Gere com Theos a partir de `iphone/` ou copie do app instalado |

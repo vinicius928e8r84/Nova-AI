@@ -45,6 +45,13 @@
       "arquivos": ["iphone/proxy/tool/test/*", "iphone/idioma/test/*.sh", "iphone/modelo/test/*.sh", "iphone/modelo/test/*.m", "iphone/camera/test/*.sh", "iphone/camera/test/*.m", "iphone/camera/test/*.h", "iphone/camera/test/falso/*"]
     },
     {
+      "nome": "automacao-de-prova",
+      "job": "testes",
+      "com": "python3",
+      "executar": ["iphone/automacao-de-prova/test/test_*.py"],
+      "arquivos": ["iphone/automacao-de-prova/test/test_*.py"]
+    },
+    {
       "nome": "ferramentas",
       "job": "testes",
       "arquivos": ["scripts/painel/test/*.test.js", "scripts/prova/test/*.test.js", "scripts/atualizacao/test/*.test.js", "scripts/release/test/*.test.js", "scripts/medicao/test/*.test.js", ".claude/skills/**/*.test.js"]

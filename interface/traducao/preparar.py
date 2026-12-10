@@ -11,7 +11,7 @@ ROTULOS = {
     'Phone Control': 'Controle do Celular', 'Browser Farm': 'Fazenda de Navegadores',
     'Nova Browser Farm': 'Fazenda de Navegadores Nova', 'AI Upload': 'Envio com IA',
     'PHOTO STUDIO': 'ESTÚDIO DE FOTOS', 'VISUAL HUB': 'CENTRAL VISUAL',
-    'NOVA INVENTORY': 'ESTOQUE NOVA', 'NOVA DOWNLOADER': 'BAIXADOR NOVA',
+    'NOVA DOWNLOADER': 'BAIXADOR NOVA',
     'Nova Recorder': 'Gravador Nova', 'TRADE SIGNALS': 'SINAIS DE NEGOCIAÇÃO',
     'Desktop': 'Computador', 'GO': 'Ir', 'Gemini API Key': 'Chave de API do Gemini',
     'Square (1:1)': 'Quadrado (1:1)', 'Standard Sans': 'Fonte sem serifa',

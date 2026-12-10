@@ -1,0 +1,119 @@
+{
+  "espelho": "https://mirror.msys2.org/mingw/ucrt64",
+  "ferramentas": [
+    "iproxy",
+    "idevice_id",
+    "ideviceinfo",
+    "ideviceinstaller"
+  ],
+  "pacotes": [
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libimobiledevice-1.3.0-18-any.pkg.tar.zst",
+      "sha256": "de1577568ac57d7406102915e864572f646f1ac7b74c7870cabf572c72b75977"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libusbmuxd-2.1.1-1-any.pkg.tar.zst",
+      "sha256": "27c86acc00eda349947fa0fde05cfca805ab1aee6da4cc4e4a6486aedf054f1c"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-ideviceinstaller-1.1.1-2-any.pkg.tar.zst",
+      "sha256": "9316914c76a8cdfb33ac8d1e8bf63dfbe5db9a1badbe035459abc6365e4bb509"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libplist-2.7.0-4-any.pkg.tar.zst",
+      "sha256": "665607c34dbf923ebb820d78b376db59de4d2d3874a45d70f24f51eb1d64f127"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-openssl-4.1.0-1-any.pkg.tar.zst",
+      "sha256": "e4b35719e68c9d27ec0c36b6f38a16970dd875554401ef35e14c6d35ad2a9429"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libimobiledevice-glue-1.3.2-1-any.pkg.tar.zst",
+      "sha256": "d089c718ab846c5bd1f41fb2788a976fdbda13c9f09128a670eca578da0bc34f"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libzip-1.12.1-1-any.pkg.tar.zst",
+      "sha256": "77fd59f31beb00bd7871a387bd0610c863d3c6cf9505344b4a6cd90e7521063e"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-cc-libs-16.2.0-7-any.pkg.tar.zst",
+      "sha256": "bf7dea230d49527d4634cb959a9e500b0f15f44e8ccfc690b99cba2299f17797"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+      "sha256": "f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-gnutls-3.8.14-1-any.pkg.tar.zst",
+      "sha256": "830c3dad6434b2a68a13178474761df8e417f53c43e0101fe110057246240460"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-nettle-4.0-1-any.pkg.tar.zst",
+      "sha256": "47b49f1723ef2c75ff3042b6e463910c47cdffa3342e175b6409fb9d630e64ed"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-xz-5.8.4-1-any.pkg.tar.zst",
+      "sha256": "a9d771f816d8c0c5bde152ffb27a687ede91079b8e77e5b8297efa3b5a835934"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-zlib-1.4-2-any.pkg.tar.zst",
+      "sha256": "172541cf5e2391a402f092104988699b0163129d22be1d6b4b201bfb84af6fcf"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+      "sha256": "d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libgcc-16.2.0-7-any.pkg.tar.zst",
+      "sha256": "bc0ae31c582e0847964b4c8c4b55bb2404a9b7ddce7ebf0b176b6693b76e0c62"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libstdc++-16.2.0-7-any.pkg.tar.zst",
+      "sha256": "4dd4b216b0e92ffa160127dd50620372609e98cb219ff1c5dcb9b3fbfe153253"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-brotli-1.2.1-1-any.pkg.tar.zst",
+      "sha256": "e3257d4303fc0aca4c64f702d4c8cd766a321351c5e61927631c30bfdf2e7536"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst",
+      "sha256": "ba693dda4ac375af76ce481ff3a6e7481286546cc7dc6d56c7021dae34084157"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-gmp-6.3.0-2-any.pkg.tar.zst",
+      "sha256": "e82a75968a556484a50084578238a84eb60fb93e34986fd6695c537975bd39ea"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libidn2-2.3.8-5-any.pkg.tar.zst",
+      "sha256": "64d0be239a20c841919f5f3d085c77cb9c631e4ecbfcfb14ba7ca668b5026ebc"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libtasn1-4.21.0-2-any.pkg.tar.zst",
+      "sha256": "3aebc3458de49f6c8bc22aabcc9f8eddec643d8d01bd56f683aa1074b0998f6f"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libunistring-1.5-1-any.pkg.tar.zst",
+      "sha256": "4e95c884bba699a77973645ea39a106708c68011e40d793088a72e58ebbc25f5"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r757.g7dceb7d77-1-any.pkg.tar.zst",
+      "sha256": "98b2130ef54b1ea4bddabd28e8764ae46f2f60b34997152c21ef88711bc191f4"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-p11-kit-0.26.6-1-any.pkg.tar.zst",
+      "sha256": "837ec9421987bc663bcac1bdc6bb4d3250e1449bc5cc406cdb769d2a89d6df6f"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst",
+      "sha256": "dd8af2f770b3241d8c299343c12cd4d7e3b94c47195608158d28788a01575323"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+      "sha256": "8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf"
+    },
+    {
+      "arquivo": "mingw-w64-ucrt-x86_64-libffi-3.8.2-1-any.pkg.tar.zst",
+      "sha256": "98ed8f3a3b94bae0cd011bb8fbc640dc0549e5d3f42091c153850b218f4e1e96"
+    }
+  ]
+}

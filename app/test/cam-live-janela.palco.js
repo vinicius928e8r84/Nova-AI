@@ -9,6 +9,8 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..', '..');
 const HARNESS_USB = path.join(RAIZ, 'test', 'cam-live', 'harness-usb.js');
 const ESPERA_MAXIMA_MS = 15000;
+const ESPERA_DO_NAVEGADOR_MS = 60000;
+const TAMANHO_DO_ERRO_DO_NAVEGADOR = 2000;
 const ESPERA_PARA_ENCERRAR_MS = 5000;
 const SEMENTE_DO_SORTEIO = 20261129;
 const ARGUMENTOS_DO_NAVEGADOR = [
@@ -24,8 +26,8 @@ const SORTEIO_FIXO = `(() => {
 
 const pausa = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
-async function aguardar(condicao, motivo) {
-  const limite = Date.now() + ESPERA_MAXIMA_MS;
+async function aguardar(condicao, motivo, esperaMs = ESPERA_MAXIMA_MS) {
+  const limite = Date.now() + esperaMs;
   for (;;) {
     const valor = await condicao();
     if (valor) return valor;
@@ -117,12 +119,29 @@ function conectarCdp(urlDoSocket) {
   });
 }
 
-async function abrirNavegador(binario) {
+async function lancarNavegador(binario) {
   const porta = await portaLivre();
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'camlive-janela-'));
-  const processo = childProcess.spawn(binario, [...ARGUMENTOS_DO_NAVEGADOR, `--remote-debugging-port=${porta}`, `--user-data-dir=${perfil}`, 'about:blank'], { stdio: 'ignore' });
+  const processo = childProcess.spawn(binario, [...ARGUMENTOS_DO_NAVEGADOR, `--remote-debugging-port=${porta}`, `--user-data-dir=${perfil}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const lancado = { porta, perfil, processo, saidaDeErro: '', saiu: new Promise((resolver) => processo.once('exit', resolver)) };
+  processo.stderr.on('data', (pedaco) => { lancado.saidaDeErro += pedaco; });
+  return lancado;
+}
+
+async function derrubarNavegador(lancado, erro) {
+  lancado.processo.kill('SIGKILL');
+  await lancado.saiu;
+  fs.rmSync(lancado.perfil, { recursive: true, force: true });
+  const detalhe = lancado.saidaDeErro.trim().slice(-TAMANHO_DO_ERRO_DO_NAVEGADOR);
+  throw new Error(detalhe ? `${erro.message}\n${detalhe}` : erro.message);
+}
+
+async function abrirNavegador(binario, esperaMs = ESPERA_DO_NAVEGADOR_MS) {
+  const lancado = await lancarNavegador(binario);
+  const { porta, perfil, processo, saiu } = lancado;
   const paginas = () => fetch(`http://127.0.0.1:${porta}/json/list`).then((r) => r.json()).catch(() => []);
-  const pagina = await aguardar(async () => (await paginas()).find((alvo) => alvo.type === 'page'), 'o navegador não abriu uma página');
+  const pagina = await aguardar(async () => (await paginas()).find((alvo) => alvo.type === 'page'), 'o navegador não abriu uma página', esperaMs)
+    .catch((erro) => derrubarNavegador(lancado, erro));
   const cdp = await conectarCdp(pagina.webSocketDebuggerUrl);
   await cdp.enviar('Page.enable');
   await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -130,7 +149,6 @@ async function abrirNavegador(binario) {
   return {
     cdp,
     fechar: async () => {
-      const saiu = new Promise((resolver) => processo.once('exit', resolver));
       cdp.enviar('Browser.close').catch(() => {});
       const desistir = setTimeout(() => processo.kill('SIGKILL'), ESPERA_PARA_ENCERRAR_MS);
       await saiu;

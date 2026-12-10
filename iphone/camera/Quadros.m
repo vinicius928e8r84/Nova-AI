@@ -21,6 +21,7 @@ typedef struct {
     BOOL mestre;
     OSType formato;
     int rotacao;
+    NSString *camera;
 } SaidaDoQuadro;
 
 typedef struct {
@@ -41,6 +42,8 @@ typedef struct {
     NSUInteger largura;
     NSUInteger altura;
     BOOL temFonteDeFoto;
+    TamanhoDeSaida foto;
+    NSString *camera;
 } EstadoDasFontes;
 
 typedef struct {
@@ -49,6 +52,42 @@ typedef struct {
     id compressor;
     id entradaDoCompressor;
 } AmostrasDoQuadro;
+
+static NSString *const kPortaFrontal = @"PortTypeFront";
+static NSString *const kPortaTraseira = @"PortTypeBack";
+
+BOOL portaEhFrontal(NSString *porta) {
+    return [porta isEqualToString:kPortaFrontal];
+}
+
+NSString *portaDaCameraOuTraseira(NSString *porta) {
+    return portaEhFrontal(porta) ? kPortaFrontal : kPortaTraseira;
+}
+
+static BOOL medidaDaSaidaPlausivel(NSUInteger medida, NSUInteger menor, NSUInteger maior) {
+    return medida >= menor && medida <= maior;
+}
+
+static BOOL saidaPlausivel(NSUInteger largura, NSUInteger altura) {
+    return medidaDaSaidaPlausivel(largura, 320, 4096) && medidaDaSaidaPlausivel(altura, 240, 4096);
+}
+
+static TamanhoDeSaida tamanhoPar(NSUInteger largura, NSUInteger altura) {
+    return (TamanhoDeSaida){largura & ~(NSUInteger)1, altura & ~(NSUInteger)1};
+}
+
+TamanhoDeSaida tamanhoDaPrevia(NSString *porta, NSUInteger largura, NSUInteger altura) {
+    if (saidaPlausivel(largura, altura)) return tamanhoPar(largura, altura);
+    return portaEhFrontal(porta) ? tamanhoPar(1440, 1080) : tamanhoPar(1584, 1188);
+}
+
+TamanhoDeSaida tamanhoDaFoto(NSString *porta) {
+    return portaEhFrontal(porta) ? tamanhoPar(3088, 2320) : tamanhoPar(4032, 3024);
+}
+
+TamanhoDeSaida tamanhoDaGravacao(NSString *porta) {
+    return tamanhoPar(1920, 1080);
+}
 
 static BOOL VCPFormatSupported(OSType fmt) {
     return fmt == kCVPixelFormatType_32BGRA || fmt == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange ||
@@ -146,7 +185,7 @@ static void anexarMetadadosDaAmostra(CMSampleBufferRef sample, SaidaDoQuadro sai
                     (__bridge CFTypeRef)[@{@"PortType":saida.porta,
                         @"SynchronizedStreamsIsMaster":@(saida.mestre)} mutableCopy],
                     kCMAttachmentMode_ShouldPropagate);
-    CMSetAttachment(sample, CFSTR("LastPortType"), CFSTR("PortTypeBack"),
+    CMSetAttachment(sample, CFSTR("LastPortType"), (__bridge CFTypeRef)portaDaCameraOuTraseira(saida.camera),
                     kCMAttachmentMode_ShouldPropagate);
 }
 
@@ -202,9 +241,11 @@ static PedidoDoQuadro lerPedido(OBSBridgeContext *ctx) {
 
 static EstadoDasFontes lerFontes(OBSBridgeContext *ctx) {
     [g_lock lock];
-    EstadoDasFontes fontes = {ctx.videoWidth, ctx.videoHeight, ctx.stillSource != nil};
+    NSString *camera = portaDaCameraOuTraseira(ctx.portaDaCamera);
+    TamanhoDeSaida previa = tamanhoDaPrevia(camera, ctx.videoWidth, ctx.videoHeight);
+    TamanhoDeSaida foto = tamanhoDaFoto(camera);
+    EstadoDasFontes fontes = {previa.largura, previa.altura, ctx.stillSource != nil, foto, camera};
     [g_lock unlock];
-    if (!fontes.largura) { fontes.largura = 1584; fontes.altura = 1188; }
     return fontes;
 }
 
@@ -225,13 +266,13 @@ static BOOL compressorPronto(id compressor, id entrada) {
 
 static CMSampleBufferRef amostraDeVideo(OBSBridgeContext *ctx, OrigemDoQuadro origem, EstadoDasFontes fontes) {
     SaidaDoQuadro saida = {fontes.largura, fontes.altura, @"OBSBridgeVideo", ctx.masterSource,
-        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270};
+        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270, fontes.camera};
     return copySample(origem, saida);
 }
 
-static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro origem, PedidoDoQuadro pedido) {
-    SaidaDoQuadro saida = {4032, 3024, @"OBSBridgeStill", ctx.masterSource,
-        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270};
+static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro origem, PedidoDoQuadro pedido, EstadoDasFontes fontes) {
+    SaidaDoQuadro saida = {fontes.foto.largura, fontes.foto.altura, @"OBSBridgeStill", ctx.masterSource,
+        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270, fontes.camera};
     CMSampleBufferRef still = copySample(origem, saida);
     if (still && pedido.configuracoesDaFoto)
         CMSetAttachment(still, CFSTR("BWStillImageCaptureSettings"),
@@ -239,10 +280,11 @@ static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro ori
     return still;
 }
 
-static CMSampleBufferRef amostraDeGravacao(OBSBridgeContext *ctx, OrigemDoQuadro origem, AmostrasDoQuadro amostras) {
+static CMSampleBufferRef amostraDeGravacao(OBSBridgeContext *ctx, OrigemDoQuadro origem, AmostrasDoQuadro amostras, EstadoDasFontes fontes) {
     if (!ctx.recordSource && !compressorPronto(amostras.compressor, amostras.entradaDoCompressor)) return NULL;
-    SaidaDoQuadro saida = {1920, 1080, ctx.recordSource ? @"OBSBridgeRecord" : @"Back", YES,
-        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, 270};
+    TamanhoDeSaida tamanho = tamanhoDaGravacao(fontes.camera);
+    SaidaDoQuadro saida = {tamanho.largura, tamanho.altura, ctx.recordSource ? @"OBSBridgeRecord" : @"Back", YES,
+        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, 270, fontes.camera};
     return copySample(origem, saida);
 }
 
@@ -258,7 +300,7 @@ static AmostrasDoQuadro fabricarAmostras(OBSBridgeContext *ctx, CGImageRef image
     amostras.video = amostraDeVideo(ctx, origem, fontes);
     amostras.compressor = ctx.recordCompressor;
     amostras.entradaDoCompressor = ctx.recordInput;
-    amostras.gravacao = amostraDeGravacao(ctx, origem, amostras);
+    amostras.gravacao = amostraDeGravacao(ctx, origem, amostras, fontes);
     return amostras;
 }
 
@@ -268,6 +310,7 @@ static void entregarAmostra(id fonte, CMSampleBufferRef amostra) {
 
 static void emitirVideo(OBSBridgeContext *ctx, CMSampleBufferRef video) {
     entregarAmostra(ctx.videoSource, video);
+    if (ctx.secondImageSource) entregarAmostra(ctx.secondImageSource, video);
     __atomic_add_fetch(&g_emittedVideo, 1, __ATOMIC_RELAXED);
 }
 
@@ -332,14 +375,14 @@ static BOOL reservarFotografo(OBSBridgeContext *ctx, id configuracoesDaFoto) {
     return reservado;
 }
 
-static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido) {
+static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido, EstadoDasFontes fontes) {
     if (!reservarFotografo(ctx, pedido.configuracoesDaFoto)) return;
     if (pedido.configuracoesDaFoto) emitStillSequence(ctx);
     OrigemDoQuadro origem = origemDoQuadro(ctx, image);
     CGImageRetain(image);
     dispatch_async(ctx.fotografo, ^{
         @autoreleasepool {
-            CMSampleBufferRef foto = amostraDeFoto(ctx, origem, pedido);
+            CMSampleBufferRef foto = amostraDeFoto(ctx, origem, pedido, fontes);
             CGImageRelease(origem.imagem);
             if (foto && concessaoAtiva(ctx)) emitirFoto(ctx, foto, pedido);
             if (foto) CFRelease(foto);
@@ -363,7 +406,7 @@ static void produce(OBSBridgeContext *ctx) {
         AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, fontes);
         if (concessaoAtiva(ctx)) emitirAmostras(ctx, amostras);
         liberarAmostras(amostras);
-        if (fotoDevida(pedido, fontes, tickDaSequencia)) pedirFoto(ctx, image, pedido);
+        if (fotoDevida(pedido, fontes, tickDaSequencia)) pedirFoto(ctx, image, pedido, fontes);
         CGImageRelease(image);
     }
 }

@@ -45,9 +45,8 @@ test('PATH: Mac igual ao de antes, Windows prefixa resources\\bin com ponto e vi
 const fs = require('fs');
 const fonte = arquivo => fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8');
 
-test('os dois processos Python rodam com windowsHide', () => {
+test('o processo Python do YouTube roda com windowsHide', () => {
   assert.match(fonte('electron/main.youtube.js'), /exec\(comando, \{ cwd: PASTA_DO_YOUTUBE, windowsHide: true \}\)/);
-  assert.match(fonte('electron/services/agent-swarm-controller.js'), /pythonArgs, \{ cwd: path\.join\(__dirname, '\.\.', '\.\.'\), windowsHide: true \}/);
 });
 
 test('README descreve o Python do Windows como embutido ou PATH', () => {

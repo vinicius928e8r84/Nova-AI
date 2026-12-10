@@ -1,5 +1,4 @@
 const { BrowserWindow, ipcMain, clipboard, Notification, nativeImage } = require('electron');
-const { exec } = require('child_process');
 const os = require('os');
 
 let contexto = null;
@@ -37,14 +36,6 @@ async function controlarJanela(evento, { action }) {
     if (acao) acao(janela);
     return { success: true };
   } catch (e) { return { error: e.message }; }
-}
-
-async function executarComando(evento, { command }) {
-  return new Promise((resolve) => {
-    exec(command, { maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
-      resolve({ success: !error, stdout, stderr, error: error?.message });
-    });
-  });
 }
 
 async function lerAreaDeTransferencia() {
@@ -209,7 +200,6 @@ function registrarSistema(contextoDoMain) {
   ultimasLeiturasDaCpu = os.cpus();
 
   ipcMain.handle('set-clipboard', definirAreaDeTransferencia);
-  ipcMain.handle('system-exec-command', executarComando);
   ipcMain.handle('clipboard-read', lerAreaDeTransferencia);
   ipcMain.handle('clipboard-write', gravarAreaDeTransferencia);
   ipcMain.handle('window-minimize', minimizarJanela);

@@ -78,8 +78,21 @@ static NoFalso *novoNo(id grafo) {
     return no;
 }
 
+static NSMutableArray<OBSBridgeContext *> *contextosCriados;
+
+static void aquietarProdutores(void) {
+    for (OBSBridgeContext *contexto in contextosCriados) {
+        if (contexto.timer) dispatch_source_cancel(contexto.timer);
+        if (contexto.worker) dispatch_sync(contexto.worker, ^{});
+        if (contexto.buscador) dispatch_sync(contexto.buscador, ^{});
+        if (contexto.fotografo) dispatch_sync(contexto.fotografo, ^{});
+    }
+    contextosCriados = [NSMutableArray new];
+}
+
 static OBSBridgeContext *novoContexto(id grafo, id no) {
     OBSBridgeContext *contexto = [OBSBridgeContext new];
+    [contextosCriados addObject:contexto];
     contexto.graph = grafo;
     contexto.videoConnected = YES;
     g_contexts[chaveDe(no)] = contexto;
@@ -95,7 +108,8 @@ static BOOL redirecionado(id grafo) {
 }
 
 static void preparar(void) {
-    if (!g_lock) g_lock = [NSRecursiveLock new];
+    aquietarProdutores();
+    g_lock = [NSRecursiveLock new];
     g_contexts = [NSMutableDictionary new];
     g_redirectedGraphs = [NSMutableSet new];
     g_enabled = YES;
@@ -109,6 +123,7 @@ static void preparar(void) {
     g_graphCommits = g_graphCommitFailures = g_connectionsResumed = 0;
     g_graphStopsSkipped = g_minimumBufferBudgets = g_graphsReleased = 0;
     g_grafosEsquecidos = nil;
+    g_fisicosDevolvidos = nil;
     g_originalPhysicalStart = NULL;
     g_originalPhysicalStop = NULL;
     g_originalPhysicalPools = NULL;

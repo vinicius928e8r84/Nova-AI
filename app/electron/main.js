@@ -5,9 +5,6 @@ process.env.PATH = pythonRuntime.pathComBin(process.platform, process.env.PATH |
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const screenshot = require('screenshot-desktop');
-const { registrarSistema } = require('./main.sistema');
-const { registrarTeclado } = require('./main.teclado');
 const { estado } = require('./main.estado');
 const { prepararTesteDeFumaca } = require('./main.fumaca');
 
@@ -27,30 +24,17 @@ app.whenReady().then(() => {
   powerSaveBlocker.start('prevent-app-suspension');
 });
 
-const BrowserFarmService = require('./services/browserFarmService');
-estado.farm = new BrowserFarmService(null);
-estado.farm.loadProfiles();
-
-const RtmpServerService = require('./services/rtmp-server');
-
-const { configurarAtualizador, registrarAtualizador, ligarAtualizador } = require('./main.atualizador');
-const { registrarConfiguracao } = require('./main.config');
-const { registrarDados } = require('./main.dados');
-const { registrarArquivos } = require('./main.arquivos');
-const { registrarMidia } = require('./main.midia');
-const { registrarVoz } = require('./main.voz');
-const { registrarYoutube } = require('./main.youtube');
-const { registrarAgentes } = require('./main.agentes');
-const { registrarCelular } = require('./main.celular');
-const { registrarCofre } = require('./main.cofre');
-const { registrarGrafoDoCofre } = require('./main.cofre-grafo');
 const { configurarPermissoes, configurarCabecalhosDeResposta } = require('./main.servidor');
-const { criarJanela } = require('./main.janela');
+const { abrirAJanela, carregarAJanela, criarJanela } = require('./main.janela');
 const { ligarEncerramento } = require('./main.encerramento');
 
-configurarAtualizador(() => estado.janela);
-
 const janelaAtual = () => estado.janela;
+
+function prepararAFazenda() {
+  const BrowserFarmService = require('./services/browserFarmService');
+  estado.farm = new BrowserFarmService(null);
+  estado.farm.loadProfiles();
+}
 
 function registrarNavegador() {
   try {
@@ -67,25 +51,26 @@ function registrarNavegador() {
 }
 
 function registrarCanais() {
-  registrarCelular({ janela: janelaAtual });
-  registrarCofre();
-  registrarGrafoDoCofre();
+  require('./main.celular').registrarCelular({ janela: janelaAtual });
+  require('./main.cofre').registrarCofre();
+  require('./main.cofre-grafo').registrarGrafoDoCofre();
 
-  registrarYoutube();
+  require('./main.youtube').registrarYoutube();
 
-  registrarSistema({ janela: janelaAtual, desligando: () => estado.desligando() });
-  registrarTeclado();
-  registrarConfiguracao();
-  registrarAtualizador();
-  registrarDados();
-  registrarArquivos({ janela: janelaAtual });
+  require('./main.sistema').registrarSistema({ janela: janelaAtual, desligando: () => estado.desligando() });
+  require('./main.config').registrarConfiguracao();
+  const atualizador = require('./main.atualizador');
+  atualizador.configurarAtualizador(janelaAtual);
+  atualizador.registrarAtualizador();
+  require('./main.dados').registrarDados();
+  require('./main.arquivos').registrarArquivos({ janela: janelaAtual });
 
-  registrarMidia({ janela: janelaAtual, cameraVirtual: () => estado.cameraVirtual });
-  registrarVoz();
+  require('./main.midia').registrarMidia({ janela: janelaAtual, cameraVirtual: () => estado.cameraVirtual });
+  require('./main.voz').registrarVoz();
 
   registrarNavegador();
 
-  registrarAgentes({ janela: janelaAtual, enxame: () => estado.enxame });
+  require('./main.agentes').registrarAgentes({ janela: janelaAtual });
 
   estado.farm.registerIPC();
 }
@@ -113,7 +98,7 @@ function trazerAPrimeiraInstanciaParaAFrente() {
 
 function subirOServidorRtmp() {
   try {
-    if (process.env.NOVA_SMOKE_TEST !== '1') RtmpServerService.startRtmpServer();
+    if (process.env.NOVA_SMOKE_TEST !== '1') require('./services/rtmp-server').startRtmpServer();
   } catch (err) {
     console.error('[RTMP] Failed to start node-media-server:', err);
   }
@@ -124,15 +109,6 @@ function subirAPonteDoIos() {
     require('./services/ios-bridge').start();
   } catch (err) {
     console.error('[iOSBridge] Failed to start:', err.message);
-  }
-}
-
-function iniciarOInventario() {
-  try {
-    const { inventoryManager } = require('./services/inventory-manager');
-    inventoryManager.init();
-  } catch (err) {
-    console.error('[Inventory] Failed to initialize inventoryManager:', err);
   }
 }
 
@@ -150,16 +126,17 @@ function aoFicarPronto() {
   const { session } = require('electron');
   configurarPermissoes(session);
   configurarCabecalhosDeResposta(session);
+  abrirAJanela();
+  prepararAFazenda();
   registrarCanais();
 
-  const janelaCriada = criarJanela();
+  const janelaCriada = carregarAJanela();
 
   subirOServidorRtmp();
   subirAPonteDoIos();
-  iniciarOInventario();
 
   registrarCanalDeIdioma();
-  ligarAtualizador(janelaCriada);
+  require('./main.atualizador').ligarAtualizador(janelaCriada);
   app.on('activate', aoAtivar);
 }
 
