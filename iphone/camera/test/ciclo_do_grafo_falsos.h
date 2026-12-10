@@ -109,6 +109,7 @@ static void preparar(void) {
     g_graphCommits = g_graphCommitFailures = g_connectionsResumed = 0;
     g_graphStopsSkipped = g_minimumBufferBudgets = g_graphsReleased = 0;
     g_grafosEsquecidos = nil;
+    g_fisicosDevolvidos = nil;
     g_originalPhysicalStart = NULL;
     g_originalPhysicalStop = NULL;
     g_originalPhysicalPools = NULL;

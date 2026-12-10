@@ -326,6 +326,7 @@ static void entregarAmostra(id fonte, CMSampleBufferRef amostra) {
 
 static void emitirVideo(OBSBridgeContext *ctx, CMSampleBufferRef video) {
     entregarAmostra(ctx.videoSource, video);
+    if (ctx.secondImageSource) entregarAmostra(ctx.secondImageSource, video);
     __atomic_add_fetch(&g_emittedVideo, 1, __ATOMIC_RELAXED);
 }
 
