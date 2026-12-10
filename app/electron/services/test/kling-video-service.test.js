@@ -19,8 +19,10 @@ for (const [nome, cena] of Object.entries(cenas)) {
   });
 }
 
-test('o motor local chega à tela como Encenario Motion Engine, no progresso e no resultado', () => {
-  const naTela = Object.values(esperado).flat().filter((linha) => /^(?:progresso|resultado) /.test(linha));
-  assert.ok(naTela.some((linha) => linha.includes('Encenario Motion Engine')));
-  assert.deepStrictEqual(naTela.filter((linha) => linha.includes('Nova Motion Engine')), []);
+test('o que chega à tela de Criar vídeo com IA (progresso, resultado e erro) diz Encenario e nunca o nome Nova', () => {
+  const naTela = Object.values(esperado).flat().filter((linha) => /^(?:progresso|resultado|falha) /.test(linha));
+  for (const trecho of ['Encenario Motion Engine', 'Preparando a IA do Encenario (Veo)', 'Veo do Encenario', 'Configure no Encenario Studio', 'A IA do Encenario não devolveu vídeo']) {
+    assert.ok(naTela.some((linha) => linha.includes(trecho)), trecho);
+  }
+  assert.deepStrictEqual(naTela.filter((linha) => /\bNova\b/.test(linha)), []);
 });
