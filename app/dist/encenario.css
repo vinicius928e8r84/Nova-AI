@@ -172,3 +172,5 @@
 .encenario.tela-da-fazenda > .topo { grid-row: 1; }
 .encenario.tela-da-fazenda > .cena { grid-row: 2; }
 .encenario.tela-da-fazenda > .rodape { grid-row: 3; }
+.encenario.palco-aberto h1, .encenario.palco-aberto h2 { font-family: var(--letra) !important; color: inherit; border: 0; }
+.encenario.palco-aberto .abas { margin-top: auto; padding-top: 2vh; }
