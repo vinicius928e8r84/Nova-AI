@@ -103,7 +103,7 @@ const TELA_ABERTA = `(() => {
   return { aberta: true, painel, cheia: caixa.left === 0 && caixa.top === 0 && caixa.width === innerWidth && caixa.height === innerHeight, fundo: estilo.backgroundColor, cor: estilo.getPropertyValue('--cor').trim(), abaMarcada: (tela.querySelector('.abas [aria-pressed="true"]') || {}).innerText || '', instancias: document.querySelectorAll('.criar-video').length };
 })()`;
 
-const SO_DE_ACAO = /^botão (só ícone|procurar arquivos|escolher áudio|criar vídeo completo|converter|baixar e criar|mesclar e exportar)/i;
+const SO_DE_ACAO = /^botão (só ícone|preview|procurar arquivos|escolher áudio|criar vídeo completo|converter|baixar e criar|mesclar e exportar)/i;
 
 const RESPONDER = `(async () => {
   const conteudo = [...document.querySelectorAll(${JSON.stringify(CONTEUDO)})].pop();

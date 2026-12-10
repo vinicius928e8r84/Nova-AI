@@ -35,7 +35,7 @@ function diario(mudar = () => {}) {
 test('a tela certa passa nos dois tamanhos e o resumo diz cada aba', () => {
   assert.deepStrictEqual(problemasDoDiario(diario()), []);
   const resumo = resumoDoDiario(diario());
-  assert.match(resumo[0], /^1920×1080: tela cheia na brasa; Criador de IA \(16 controles, 7 responderam ao clique\); Foto ➔ Vídeo/);
+  assert.match(resumo[0], /^1920×1080: tela cheia na brasa; Criador de IA \(16 controles, 6 responderam ao clique\); Foto ➔ Vídeo/);
   assert.match(resumo[1], /^1280×800: .*"← Painel" e Esc voltam ao painel$/);
 });
 
