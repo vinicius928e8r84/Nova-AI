@@ -69,7 +69,7 @@ RODAPE = (
     'b.jsxs("footer",{className:"rodape",children:['
     'b.jsxs("button",{type:"button",className:"pilula","aria-pressed":e==="library",'
     'onClick:()=>{G(),a(e==="library"?"ai_creator":"library")},children:["Arquivos exportados ",b.jsx("small",{children:nI.length})]}),'
-    'W&&b.jsx("span",{className:`aviso empurra${W.includes("Error")||W.includes("failed")||W.includes("❌")?" erro":""}`,children:W})]})'
+    'W&&b.jsx("span",{title:W,className:`aviso empurra${W.includes("Error")||W.includes("failed")||W.includes("❌")?" erro":""}`,children:W})]})'
 )
 
 DADOS = (

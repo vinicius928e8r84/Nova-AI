@@ -106,3 +106,8 @@ test('no bundle do repositório o Criar vídeo vestido não chama window.camLive
   assert.ok(!bundle.slice(inicio, fim).includes('camLive'));
   assert.equal(bundle.split('b.jsx(L2,{isOpen:A,onClose:()=>B(!1)})').length - 1, 2);
 });
+
+test('no bundle do repositório o aviso de estado do rodapé leva a mensagem inteira no title', () => {
+  const bundle = fs.readFileSync(BUNDLE, 'utf8');
+  assert.equal(bundle.split('W&&b.jsx("span",{title:W,className:`aviso empurra').length - 1, 1);
+});
