@@ -45,17 +45,15 @@ function ajustarQuadros() {
 }
 
 function ver(opcao) {
-  vitrine.src = `index.html?variant=${opcao}&embutido=1`;
+  vitrine.src = `icone.html?variant=${opcao}&embutido=1`;
   document.querySelector('[data-vendo]').textContent = rotulo(opcao);
   document.querySelectorAll('[data-ver]').forEach((botao) => botao.setAttribute('aria-pressed', String(botao.dataset.ver === opcao)));
 }
 
-function ajustarAlturaDaVitrine() {
-  try {
-    vitrine.style.height = `${vitrine.contentDocument.documentElement.scrollHeight}px`;
-  } catch (erro) {
-    vitrine.style.height = '';
-  }
+function aoReceberAltura(evento) {
+  if (evento.source !== vitrine.contentWindow) return;
+  const altura = Number(evento.data && evento.data.alturaDaVitrine);
+  if (altura > 0) vitrine.style.height = `${altura}px`;
 }
 
 function dizer(fase, texto) {
@@ -101,7 +99,7 @@ document.querySelector('[data-colunas]').append(...ORDEM.map(montarColuna));
 document.querySelectorAll('[data-ver]').forEach((botao) => botao.addEventListener('click', () => ver(botao.dataset.ver)));
 formulario.addEventListener('change', aoMarcar);
 formulario.addEventListener('submit', aoEnviar);
-vitrine.addEventListener('load', ajustarAlturaDaVitrine);
-window.addEventListener('resize', () => { ajustarQuadros(); ajustarAlturaDaVitrine(); });
+window.addEventListener('message', aoReceberAltura);
+window.addEventListener('resize', ajustarQuadros);
 ajustarQuadros();
 ver(RECOMENDADA);

@@ -4,17 +4,17 @@
 
 ## Como abrir
 
-Dois cliques em `index.html`, ou, da raiz do repositório:
+Dois cliques em `icone.html`, ou, da raiz do repositório:
 
 ```
 python3 -m http.server 4553 --directory prototipos/icone-553
 ```
 
-e abrir `http://localhost:4553/`. A página não baixa nada de fora: as fontes estão em `fontes/`.
+e abrir `http://localhost:4553/icone.html`. A página não baixa nada de fora: as fontes estão em `fontes/`.
 
 | Página | O que mostra |
 | --- | --- |
-| `index.html?variant=a` (ou `b`, `c`) | Uma opção por vez, em tamanho real, em cada lugar onde o ícone aparece. A barra flutuante embaixo e as setas do teclado trocam de opção, e a opção fica na URL. |
+| `icone.html?variant=a` (ou `b`, `c`) | Uma opção por vez, em tamanho real, em cada lugar onde o ícone aparece. A barra flutuante embaixo e as setas do teclado trocam de opção, e a opção fica na URL. |
 | `pagina-do-dono.html` | As três lado a lado e o formulário da escolha. É a página servida pelo Lavish; fora dele, o botão de enviar avisa que não envia. |
 | `palco.html?variant=a&cena=painel` | A abertura e o painel da direção A (cópia enxuta do protótipo da issue 507), com a marca da opção no lugar do sinal. `cena` aceita `abertura`, `painel` e, sem nada, a abertura animada seguida do painel. |
 
@@ -39,6 +39,8 @@ Todas foram desenhadas do zero para este protótipo, como vetor, com formas simp
 ## Fontes
 
 `fontes/bricolage-grotesque.woff2` e `fontes/jetbrains-mono.woff2` são recortes (latim básico e acentos) das fontes Bricolage Grotesque e JetBrains Mono, as duas sob a SIL Open Font License 1.1. Os textos da licença estão ao lado delas.
+
+O Lavish mostra a página numa moldura sem origem, e nela o navegador recusa arquivo de fonte vizinho. Por isso a cópia servida ao dono fica fora do repositório e é igual a esta pasta com uma diferença só: no `base.css`, as duas fontes vão embutidas como `data:`. No repositório elas ficam em arquivos separados por causa do teto de 20000 bytes por arquivo de texto.
 
 ## A escolha do dono
 

@@ -57,6 +57,11 @@ function ajustarQuadros() {
   todos('.quadro').forEach((quadro) => quadro.style.setProperty('--escala', quadro.clientWidth / LARGURA_DO_PALCO));
 }
 
+function avisarAltura() {
+  if (window.parent === window) return;
+  window.parent.postMessage({ alturaDaVitrine: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+}
+
 const TECLAS = { ArrowLeft: -1, ArrowRight: 1 };
 
 todos('[data-ir]').forEach((botao) => botao.addEventListener('click', () => ir(botao.dataset.ir)));
@@ -64,5 +69,6 @@ todos('[data-passo]').forEach((botao) => botao.addEventListener('click', () => a
 document.addEventListener('keydown', (evento) => { if (TECLAS[evento.key]) andar(TECLAS[evento.key]); });
 window.addEventListener('resize', ajustarQuadros);
 document.documentElement.classList.toggle('embutido', parametros.has('embutido'));
+new ResizeObserver(avisarAltura).observe(document.body);
 ajustarQuadros();
 mostrar(opcaoDaUrl());
