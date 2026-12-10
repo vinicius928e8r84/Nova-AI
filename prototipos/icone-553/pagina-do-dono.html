@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encenario · escolha do ícone</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vitrine.css">
+<link rel="stylesheet" href="dono.css">
+</head>
+<body>
+
+<header class="cabeca">
+  <p class="selo">Encenario · ícone · issue 553</p>
+  <h1 class="pergunta">Qual destes três vira o ícone do Encenario?</h1>
+  <p class="ideia">Marque uma coluna e aperte <b>Enviar a escolha</b>, no fim da comparação. Cada linha mostra as três no mesmo lugar e no tamanho real: tamanhos, Mac, Windows, topo do painel e abertura.</p>
+</header>
+
+<section>
+  <h2>Decidido</h2>
+  <ul class="decidido">
+    <li>O visual é o da direção A, "Dois palcos", que você escolheu em 09/12, e o nome que aparece é Encenario.</li>
+    <li>As cores são a brasa e o anil sobre fundo escuro, e a letra é a Bricolage Grotesque.</li>
+    <li>O ícone escolhido entra depois nos arquivos de ícone do app, com os mesmos nomes de arquivo. Nada do app muda agora.</li>
+  </ul>
+</section>
+
+<form data-lavish-question="icone-553" id="escolha">
+  <h2>Esta rodada · o ícone</h2>
+  <div class="colunas" data-colunas></div>
+
+  <div class="resposta">
+    <label class="nenhuma"><input type="radio" name="icone" value="nenhuma"><span><b>Nenhuma das três.</b> Quero outra rodada de desenhos.</span></label>
+    <label class="recado">Quer mudar alguma coisa na escolhida, ou dizer o que faltou? (opcional)
+      <textarea name="recado" rows="2" placeholder="Por exemplo: a B, com o vão mais largo."></textarea>
+    </label>
+    <div class="envio">
+      <button type="submit" class="enviar">Enviar a escolha</button>
+      <p class="estado" data-estado aria-live="polite">Nada marcado ainda.</p>
+    </div>
+  </div>
+</form>
+
+<section>
+  <h2><span>Em tamanho real, em cada lugar · <span data-vendo></span></span>
+    <span class="abas"><button type="button" data-ver="a">A</button><button type="button" data-ver="b">B</button><button type="button" data-ver="c">C</button></span></h2>
+  <iframe class="vitrine" data-vitrine title="A opção em tamanho real, em cada lugar"></iframe>
+</section>
+
+<section>
+  <h2>Depois</h2>
+  <ul class="decidido">
+    <li>A sua escolha fica registrada na issue 553, com o link do arquivo de desenho da opção escolhida.</li>
+    <li>A troca dos ícones dentro do app é outra tarefa da mesma spec, e só começa depois desta escolha.</li>
+    <li>Se nenhuma servir, o próximo passo é uma nova rodada de desenhos com o que você disser no recado.</li>
+  </ul>
+</section>
+
+<template id="molde">
+  <article class="opcao">
+    <label class="marcar">
+      <input type="radio" name="icone" required>
+      <img data-icone width="112" height="112" alt="">
+      <span class="quem"><small data-letra></small><b data-nome></b><em data-estrela hidden>★ recomendação do agente</em></span>
+    </label>
+    <p class="texto" data-ideia></p>
+    <dl class="pesos"><dt>De onde veio</dt><dd data-origem></dd><dt>Ponto forte</dt><dd data-forte></dd><dt>Ponto fraco</dt><dd data-fraco></dd></dl>
+    <div class="fundo escuro">
+      <figure><img data-icone width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+      <figure><img data-icone width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      <figure><canvas class="lupa" data-lupa="16"></canvas><figcaption>16 px, 6×</figcaption></figure>
+    </div>
+    <div class="fundo claro">
+      <figure><img data-icone width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+      <figure><img data-icone width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      <figure><canvas class="lupa" data-lupa="16"></canvas><figcaption>16 px, 6×</figcaption></figure>
+    </div>
+    <figure class="mesa mac clara">
+      <div class="menus"><b>Encenario</b><span class="bandeja"><i></i><img data-icone width="18" height="18" alt=""><time>16:42</time></span></div>
+      <div class="dock"><i></i><i></i><span class="aberto"><img data-icone width="52" height="52" alt=""></span><i></i></div>
+      <figcaption>Mac claro · bandeja e Dock</figcaption>
+    </figure>
+    <figure class="mesa mac escura">
+      <div class="menus"><b>Encenario</b><span class="bandeja"><i></i><img data-icone width="18" height="18" alt=""><time>16:42</time></span></div>
+      <div class="dock"><i></i><i></i><span class="aberto"><img data-icone width="52" height="52" alt=""></span><i></i></div>
+      <figcaption>Mac escuro · bandeja e Dock</figcaption>
+    </figure>
+    <figure class="mesa win clara">
+      <div class="tarefas"><span class="centro"><i></i><span class="aberto"><img data-icone width="24" height="24" alt=""></span><i></i></span><span class="bandeja"><img data-icone width="16" height="16" alt=""><i></i><time>16:42</time></span></div>
+      <figcaption>Windows claro · barra e bandeja</figcaption>
+    </figure>
+    <figure class="mesa win escura">
+      <div class="tarefas"><span class="centro"><i></i><span class="aberto"><img data-icone width="24" height="24" alt=""></span><i></i></span><span class="bandeja"><img data-icone width="16" height="16" alt=""><i></i><time>16:42</time></span></div>
+      <figcaption>Windows escuro · barra e bandeja</figcaption>
+    </figure>
+    <div class="faixa"><iframe data-cena="painel" title="Topo do painel" tabindex="-1"></iframe></div>
+    <p class="legenda">Topo do painel, tamanho real</p>
+    <div class="quadro"><iframe data-cena="abertura" title="Abertura" tabindex="-1"></iframe></div>
+    <p class="legenda">Abertura, reduzida</p>
+  </article>
+</template>
+
+<script src="opcoes.js"></script>
+<script src="dono.js"></script>
+</body>
+</html>
