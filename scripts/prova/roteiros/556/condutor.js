@@ -46,7 +46,7 @@ const TEXTO_VISIVEL = `(() => {
   return { texto: linhas.join('\\n'), largura: innerWidth, altura: innerHeight };
 })()`;
 
-const clicar = ({ seletor, botao, mesmoEscondido }) => `(() => {
+const clicar = ({ botao }) => `(() => {
   const noTopo = (elemento) => {
     const caixa = elemento.getBoundingClientRect();
     if (!caixa.width || !caixa.height) return false;
@@ -54,11 +54,10 @@ const clicar = ({ seletor, botao, mesmoEscondido }) => `(() => {
     return Boolean(topo) && elemento.contains(topo);
   };
   const comOTexto = (candidato) => (candidato.innerText || '').replace(/\\s+/g, ' ').trim().toLocaleUpperCase('pt-BR').startsWith(${JSON.stringify(botao || '')}.toLocaleUpperCase('pt-BR'));
-  const candidatos = ${seletor ? `[...document.querySelectorAll(${JSON.stringify(seletor)})]` : `[...document.querySelectorAll('button')].filter(comOTexto)`};
-  const alvo = candidatos.find(noTopo) || (${Boolean(mesmoEscondido)} && candidatos[0]);
+  const alvo = [...document.querySelectorAll('button')].filter(comOTexto).find(noTopo);
   if (!alvo) return false;
   alvo.click();
-  return noTopo(alvo) ? 'visível' : 'escondido';
+  return 'visível';
 })()`;
 
 const rolarAte = (texto) => `(() => {
