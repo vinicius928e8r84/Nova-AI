@@ -19,7 +19,7 @@ const COMANDOS_DOS_APPS = new Map([
 function argumentosDoScrcpy(deviceId) {
   return [
     '-s', deviceId,
-    '--window-title', `Nova Phone Control - [${deviceId}]`,
+    '--window-title', `Encenario Phone Control - [${deviceId}]`,
     '--stay-awake',
     '--no-audio',
     '--video-codec=h264',
