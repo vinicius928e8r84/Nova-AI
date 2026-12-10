@@ -15,6 +15,7 @@ const INTERVALO_DO_VIGIA = 1500;
 const INTERVALO_DA_PAGINA = 2000;
 const PORTA_DA_PAGINA = 8765;
 const MODELO = /^iPhone\d+,\d+$/;
+const NENHUM_PROCESSO_FECHADO = 1;
 
 const esperar = ms => new Promise(resolve => setTimeout(resolve, ms));
 const aspas = texto => `'${String(texto).replace(/'/g, "'\\''")}'`;
@@ -73,6 +74,10 @@ function criarAparelho({ executar, casa, pasta, pastaDoIphoneAuto, pastaDasFerra
     comoRoot: async comando => exigir(await executar('ssh', ['-p', PORTA_DO_IPHONE, ...opcoes, ALVO, `PATH=${CAMINHO_NO_IPHONE} /var/jb/usr/bin/sudo -S -p '' ${comando}`], { entrada: senhaDoSudo() }), `sudo ${comando}`),
     para: async (local, remoto) => exigir(await copiar(local, `${ALVO}:${remoto}`), `scp ${path.basename(local)}`),
     de: async (remoto, local) => exigir(await copiar(`${ALVO}:${remoto}`, local), `scp ${path.basename(remoto)}`),
+    async fechar(processo) {
+      const resposta = await ssh(`killall ${aspas(processo)}`);
+      if (resposta.codigo !== NENHUM_PROCESSO_FECHADO) await exigir(resposta, `killall ${processo}`);
+    },
     abrir: async bundle => exigir(await ferramenta('abrir', bundle), `iphone.sh abrir ${bundle}`),
     tocar: async (x, y) => exigir(await ferramenta('tap', String(x), String(y)), `iphone.sh tap ${x} ${y}`),
     capturar: async arquivo => exigir(await ferramenta('shot', arquivo), 'iphone.sh shot'),

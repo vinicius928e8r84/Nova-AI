@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('path');
-const { APPS, BUNDLES } = require('./cenarios');
+const { APPS, BUNDLES, PROCESSOS_FECHADOS_ANTES_DE_ABRIR } = require('./cenarios');
 const { toqueDe, toquesSemCoordenada } = require('./toques');
 
 const ESPERA_DO_APP = 6000;
@@ -20,6 +20,7 @@ const passoDaGrade = captura => (captura[0] > LARGURA_DO_APARELHO_GRANDE ? PASSO
 
 async function abrirOApp(aparelho, app) {
   if (app === 'safari') return aparelho.abrirPagina(CONSULTA_DA_PAGINA);
+  if (PROCESSOS_FECHADOS_ANTES_DE_ABRIR[app]) await aparelho.fechar(PROCESSOS_FECHADOS_ANTES_DE_ABRIR[app]);
   return aparelho.abrir(BUNDLES[app]);
 }
 

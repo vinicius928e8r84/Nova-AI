@@ -31,6 +31,7 @@ function montar({ modo = 'regressao', apps = ['camera'], toques = SEM_COORDENADA
     pararDeAmostrar: async () => null,
     capturar: async arquivo => eventos.push(`capturar ${arquivo}`),
     tocar: async (x, y) => eventos.push(`tocar ${x} ${y}`),
+    fechar: async processo => eventos.push(`fechar ${processo}`),
     abrirPagina: async consulta => eventos.push(`pagina ${consulta}`),
   };
   const preparo = {
@@ -156,6 +157,7 @@ test('com a história do Instagram calibrada, o calibrar captura também a galer
   const { deps, eventos } = montar({ modo: 'calibrar', apps: ['instagram'], toques });
   const saida = await rodarProva(deps);
   assert.ok(eventos.indexOf('tocar 241 442') < eventos.indexOf(`capturar ${RESERVA}/instagram-historia.png`));
+  assert.deepEqual(eventos.filter(evento => /^(fechar|abrir com\.burbn)/.test(evento)), ['fechar Instagram', 'abrir com.burbn.instagram', 'fechar Instagram', 'abrir com.burbn.instagram'], 'o calibrar também fecha o app antes de abrir, para capturar a tela que a regressão vê');
   assert.ok(saida.linhas.includes(`calibrar | instagram | ${RESERVA}/instagram-grade.png | todos os toques já têm coordenada`));
   assert.ok(saida.linhas.includes(`calibrar | instagram | ${RESERVA}/instagram-historia-grade.png | toques a preencher: instagram.cameraDaHistoria`));
 });
@@ -189,6 +191,7 @@ test('na regressão, o app com toque sem coordenada é calibrado na mesma rodada
   const texto = saida.linhas.join('\n');
   assert.ok(eventos.includes(`capturar ${RESERVA}/camera.png`));
   assert.ok(eventos.includes(`grade ${RESERVA}/tiktok.png ${RESERVA}/tiktok-grade.png 100`));
+  assert.ok(!eventos.includes('fechar TikTok'), 'o TikTok aberto a frio apareceu sem a conta: o calibrar não o fecha');
   assert.ok(eventos.includes(`capturar ${RESERVA}/safari.png`), 'o Safari precisa do Permitir calibrado');
   assert.ok(!eventos.some(evento => evento.startsWith('pagina modo=ciclos&vezes=6')), 'sem o Permitir, a página da regressão não é aberta');
   assert.match(texto, new RegExp(`NÃO DEU \\| safari \\| falta calibrar o toque safari\\.permitirCamera .*; captura com grade para calibrar: ${RESERVA}/safari-grade\\.png`));

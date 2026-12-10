@@ -9,9 +9,15 @@ const BUNDLES = {
   whatsapp: 'net.whatsapp.WhatsApp',
 };
 
+const PROCESSOS_FECHADOS_ANTES_DE_ABRIR = {
+  instagram: 'Instagram',
+  whatsapp: 'WhatsApp',
+};
+
 const APPS = ['camera', 'safari', 'instagram', 'tiktok', 'whatsapp'];
 
 const abrir = app => ({ abrir: BUNDLES[app] });
+const fecharEAbrir = app => [{ fechar: PROCESSOS_FECHADOS_ANTES_DE_ABRIR[app] }, esperar(1000), abrir(app)];
 const voltarAoInicio = () => ({ abrir: BUNDLES.inicio });
 const esperar = ms => ({ esperar: ms });
 const tocar = (toque, extras = {}) => ({ toque, ...extras });
@@ -26,9 +32,9 @@ const passosDaPaginaDoSafari = ({ vezes, aberta, fechada }) => [
   voltarAoInicio(),
 ];
 
-const abrirAPelaCameraDoApp = (app, toque) => [abrir(app), esperar(5000), tocar(toque), esperar(8000), voltarAoInicio(), esperar(2000)];
+const abrirAPelaCameraDoApp = (app, toque) => [...(PROCESSOS_FECHADOS_ANTES_DE_ABRIR[app] ? fecharEAbrir(app) : [abrir(app)]), esperar(5000), tocar(toque), esperar(8000), voltarAoInicio(), esperar(2000)];
 
-const ABRIR_A_CAMERA_DO_INSTAGRAM = [abrir('instagram'), esperar(5000), tocar('instagram.abrirCamera'), esperar(3000), tocar('instagram.cameraDaHistoria'), esperar(8000), voltarAoInicio(), esperar(2000)];
+const ABRIR_A_CAMERA_DO_INSTAGRAM = [...fecharEAbrir('instagram'), esperar(5000), tocar('instagram.abrirCamera'), esperar(3000), tocar('instagram.cameraDaHistoria'), esperar(8000), voltarAoInicio(), esperar(2000)];
 
 const CENARIOS = [
   { id: 'camera-abrir-e-fechar', app: 'camera', passos: ABRIR_E_FECHAR_A_CAMERA },
@@ -69,4 +75,4 @@ const toquesObrigatorios = cenario => cenario.passos.filter(passo => passo.toque
 
 const cenariosDos = apps => CENARIOS.filter(cenario => !apps.length || apps.includes(cenario.app));
 
-module.exports = { APPS, BUNDLES, CENARIOS, cenariosDos, toquesObrigatorios };
+module.exports = { APPS, BUNDLES, CENARIOS, PROCESSOS_FECHADOS_ANTES_DE_ABRIR, cenariosDos, toquesObrigatorios };

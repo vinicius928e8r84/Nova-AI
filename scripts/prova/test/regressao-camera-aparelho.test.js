@@ -33,7 +33,7 @@ test('o modelo vem do aparelho por ssh e só aceita nome de iPhone', async () =>
   await assert.rejects(estranho.aparelho.modelo(), /modelo do aparelho não reconhecido: Mac14,2/);
 });
 
-const ONDE_FICA_NO_IPHONE = { sysctl: '/var/jb/usr/sbin', cat: '/var/jb/usr/bin', ls: '/var/jb/usr/bin', mkdir: '/var/jb/usr/bin', 'dpkg-deb': '/var/jb/usr/bin', uiopen: '/var/jb/usr/bin' };
+const ONDE_FICA_NO_IPHONE = { sysctl: '/var/jb/usr/sbin', cat: '/var/jb/usr/bin', ls: '/var/jb/usr/bin', mkdir: '/var/jb/usr/bin', 'dpkg-deb': '/var/jb/usr/bin', uiopen: '/var/jb/usr/bin', killall: '/var/jb/usr/bin' };
 
 const caminhoEPrograma = linha => {
   const achado = /^PATH=(\S+) (\S+)/.exec(linha);
@@ -41,12 +41,13 @@ const caminhoEPrograma = linha => {
 };
 
 test('todo comando mandado ao iPhone sem sudo acha o programa no PATH do jailbreak rootless (sysctl em /var/jb/usr/sbin)', async () => {
-  const respostas = { sysctl: 'iPhone10,2\n', cat: '{}', ls: 'IMG_0001.HEIC\n', mkdir: '', 'dpkg-deb': '0.1-42\n', uiopen: '' };
+  const respostas = { sysctl: 'iPhone10,2\n', cat: '{}', ls: 'IMG_0001.HEIC\n', mkdir: '', 'dpkg-deb': '0.1-42\n', uiopen: '', killall: '' };
   const { aparelho, chamadas } = montar((programa, args) => PRONTO(respostas[caminhoEPrograma(args.at(-1)).programa] ?? ''));
   await aparelho.modelo();
   await aparelho.listarMidia();
   await aparelho.trazerMidiaNova([], /\.heic$/i).catch(() => null);
   await aparelho.abrirPagina('modo=ciclos');
+  await aparelho.fechar('WhatsApp');
   const amostras = [];
   aparelho.comecarAAmostrar(amostras);
   await aparelho.pararDeAmostrar();
@@ -65,6 +66,17 @@ test('o toque chama o iphone.sh com a captura do modelo lido e as coordenadas co
   assert.deepEqual([toque.programa, ...toque.args], ['bash', '/auto/iphone.sh', 'tap', '375', '1100']);
   assert.equal(toque.opcoes.env.IPHONE_SHOT_LARGURA, '750');
   assert.equal(toque.opcoes.env.IPHONE_SHOT_ALTURA, '1334');
+});
+
+test('fechar um app manda killall com o nome do processo; sem processo aberto (saída 1) segue, outro erro vira exceção', async () => {
+  const { aparelho, chamadas } = montar(() => PRONTO(''));
+  await aparelho.fechar('WhatsApp');
+  assert.equal(chamadas[0].programa, 'ssh');
+  assert.match(chamadas[0].args.at(-1), /^PATH=\S*\/var\/jb\/usr\/bin\S* killall 'WhatsApp'$/);
+  const fechado = montar(() => ({ codigo: 1, saida: '', erro: 'No matching processes were found' }));
+  await fechado.aparelho.fechar('TikTok');
+  const semSsh = montar(() => ({ codigo: 255, saida: '', erro: 'ssh: connect to host 127.0.0.1 port 2222: Connection refused' }));
+  await assert.rejects(semSsh.aparelho.fechar('Instagram'), /killall Instagram saiu com 255: ssh: connect to host/);
 });
 
 test('comando que sai com erro vira exceção com o final da mensagem', async () => {

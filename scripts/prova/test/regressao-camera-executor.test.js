@@ -31,6 +31,7 @@ function criarAmbiente({ amostras = AMOSTRAS_SADIAS, exif = '', ffprobe = '', pa
   let destino = null;
   return {
     chamadas,
+    fechar: async processo => registrar('fechar', processo),
     abrir: async bundle => registrar('abrir', bundle),
     tocar: async (x, y) => registrar('tocar', x, y),
     esperar: async () => null,
@@ -154,6 +155,23 @@ test('a injeção que cai (contadores parados) falha em qualquer app', async () 
     const resultados = await rodar(id, criarAmbiente({ amostras: parada }));
     assert.deepEqual(estados(resultados).slice(0, 1), ['E0:falhou'], id);
     assert.equal(resultados[0].app, id.split('-')[0]);
+  }
+});
+
+test('Instagram e WhatsApp são fechados antes de abrir, para não reabrirem na tela onde pararam (o WhatsApp preso numa conversa dava 0 quadros)', async () => {
+  const esperados = { 'instagram-abrir-a-camera': ['Instagram', 'com.burbn.instagram'], 'whatsapp-abrir-a-camera': ['WhatsApp', 'net.whatsapp.WhatsApp'] };
+  for (const [id, [processo, bundle]] of Object.entries(esperados)) {
+    const ambiente = criarAmbiente();
+    await rodar(id, ambiente, TOQUES_DO_REPOSITORIO);
+    assert.deepEqual(ambiente.chamadas.slice(0, 2), [['fechar', processo], ['abrir', bundle]], id);
+  }
+});
+
+test('a Câmera da Apple, o Safari e o TikTok não são fechados: a Câmera é aberta e fechada de propósito, o Safari abre pela página e o TikTok aberto a frio apareceu sem a conta', async () => {
+  for (const id of ['camera-abrir-e-fechar', 'camera-foto-traseira', 'safari-aberturas-rapidas', 'tiktok-abrir-a-camera']) {
+    const ambiente = criarAmbiente({ exif: gravado('exif-traseira-sem-injecao.txt') });
+    await rodar(id, ambiente, TOQUES_DO_REPOSITORIO);
+    assert.ok(!ambiente.chamadas.some(([nome]) => nome === 'fechar'), id);
   }
 });
 

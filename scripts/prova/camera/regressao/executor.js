@@ -21,6 +21,7 @@ const semPermissao = resultado => (resultado?.eventos || []).some(evento => even
 
 async function executarPasso(passo, execucao) {
   const { ambiente, modelo, toques } = execucao;
+  if (passo.fechar) return ambiente.fechar(passo.fechar);
   if (passo.abrir) return ambiente.abrir(passo.abrir);
   if (passo.esperar) return ambiente.esperar(passo.esperar);
   if (passo.toque) {
