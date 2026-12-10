@@ -76,8 +76,9 @@ static int16_t amostraDaFonte(BOOL *secou) {
 }
 
 static void gerarAmostras(int16_t *saida, NSUInteger quadros, double passo, BOOL *secou) {
+    BOOL primeiroQuadro = !unidadeAlimentada;
     for (NSUInteger i = 0; i < quadros; i++) {
-        if (i > 0) {
+        if (!primeiroQuadro) {
             faseDaUnidade += passo;
             while (faseDaUnidade >= 1.0) {
                 amostraAnteriorDaUnidade = olhoCarregado ? amostraSeguinteDaUnidade : amostraDaFonte(secou);
