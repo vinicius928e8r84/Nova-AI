@@ -63,9 +63,10 @@ test('sem o caminho do bundle o script mostra o uso e sai com 2', opcoes, () => 
   assert.match(resposta.stderr, /uso: aplicar\.py <bundle\.js>/);
 });
 
-test('o texto do bundle montado pelo comando tem um botão de Ajustes escondido só abaixo de md e outro só de md para cima, os dois abrindo por vl(!0)', () => {
+test('o texto do bundle montado pelo comando tem um botão de Ajustes escondido só abaixo de md e outro só de md para cima, os dois no topo do painel, que os abre por vl(!0)', () => {
   const bundle = fs.readFileSync(BUNDLE, 'utf8');
-  const botoes = [...bundle.matchAll(/b\.jsxs?\("button",\{onClick:\(\)=>\{oG\(\),vl\(!0\)\},className:"([^"]*)"/g)].map(([, classes]) => classes.split(' '));
+  const botoes = [...bundle.matchAll(/b\.jsxs?\("button",\{type:"button",onClick:I\.abrirAjustes,className:"([^"]*)"/g)].map(([, classes]) => classes.split(' '));
   assert.equal(botoes.length, 2);
-  assert.deepEqual(botoes.map(classes => classes.filter(classe => ['hidden', 'md:hidden', 'md:flex'].includes(classe))), [['md:hidden'], ['hidden', 'md:flex']]);
+  assert.deepEqual(botoes.map(classes => classes.filter(classe => ['hidden', 'md:hidden', 'md:flex'].includes(classe))), [['hidden', 'md:flex'], ['md:hidden']]);
+  assert.equal(bundle.split('abrirAjustes:()=>{oG(),vl(!0)}').length, 2);
 });
