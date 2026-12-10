@@ -250,7 +250,7 @@ function aparelhoLigado(comando, argumentos) {
   return { stdout: INFO_DO_APARELHO };
 }
 
-test('/api/info junta nome, modelo, versao, SIM e bateria do primeiro aparelho, e guarda o UDID para a proxima chamada', async (t) => {
+test('/api/info junta nome, modelo, versao, SIM e bateria do primeiro aparelho, le a bateria do mesmo UDID e guarda o UDID para a proxima chamada', async (t) => {
   const { ponte, porta } = await abrirPonte(t);
   ponte.start();
   palco.resposta = aparelhoLigado;
@@ -260,11 +260,50 @@ test('/api/info junta nome, modelo, versao, SIM e bateria do primeiro aparelho, 
   assert.deepStrictEqual(palco.execucoes.map((e) => [e.comando, e.argumentos, e.opcoes.timeout]), [
     ['FERRAMENTA-idevice_id', ['-l'], 8000],
     ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-UM'], 10000],
-    ['FERRAMENTA-ideviceinfo', ['-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000],
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-UM', '-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000],
     ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-UM'], 10000],
-    ['FERRAMENTA-ideviceinfo', ['-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000],
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-UM', '-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000],
   ]);
   assert.deepStrictEqual(palco.execucoes[0].opcoes, { timeout: 8000, maxBuffer: 4194304, windowsHide: true });
+});
+
+const respostaDoAparelho = (aparelho) => (comando, argumentos) => {
+  if (comando === 'FERRAMENTA-idevice_id') return { stdout: `${aparelho.udid}\n` };
+  if (argumentos[1] !== aparelho.udid) return { erro: 'No device found' };
+  if (argumentos.includes('com.apple.mobile.battery')) return { stdout: aparelho.bateria };
+  return { stdout: `DeviceName: iPhone ${aparelho.udid}\n` };
+};
+
+test('/api/info depois de trocar de iPhone: o UDID guardado nao responde, a ponte lista de novo e devolve o aparelho novo com a bateria dele', async (t) => {
+  const { ponte, porta } = await abrirPonte(t);
+  ponte.start();
+  const aparelho = { udid: 'UDID-A', bateria: '50\n' };
+  palco.resposta = respostaDoAparelho(aparelho);
+  assert.deepStrictEqual(comoJson(await pedir(porta, '/api/info')), { connected: true, DeviceName: 'iPhone UDID-A', battery: '50' });
+  Object.assign(aparelho, { udid: 'UDID-B', bateria: '20\n' });
+  palco.execucoes = [];
+  assert.deepStrictEqual(comoJson(await pedir(porta, '/api/info')), { connected: true, DeviceName: 'iPhone UDID-B', battery: '20' });
+  assert.deepStrictEqual(palco.execucoes.map((e) => [e.comando, e.argumentos]), [
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-A']],
+    ['FERRAMENTA-idevice_id', ['-l']],
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-B']],
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-B', '-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity']],
+  ]);
+});
+
+test('stop esquece o UDID: depois de stop e start, a primeira /api/info roda idevice_id -l de novo', async (t) => {
+  const { ponte, porta } = await abrirPonte(t);
+  ponte.start();
+  palco.resposta = aparelhoLigado;
+  await pedir(porta, '/api/info');
+  ponte.stop();
+  ponte.start();
+  palco.execucoes = [];
+  assert.strictEqual(comoJson(await pedir(porta, '/api/info')).connected, true);
+  assert.deepStrictEqual(palco.execucoes.slice(0, 2).map((e) => [e.comando, e.argumentos]), [
+    ['FERRAMENTA-idevice_id', ['-l']],
+    ['FERRAMENTA-ideviceinfo', ['-u', 'UDID-UM']],
+  ]);
 });
 
 test('/api/info sem aparelho diz connected false, e sem bateria deixa o campo de fora', async (t) => {
