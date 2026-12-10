@@ -2,13 +2,20 @@ const fs = require('fs');
 const path = require('path');
 
 const PASTA_ANTIGA_DENTRO_DO_APP = path.join(__dirname, '..', '..', 'youtube_auto', 'exports');
-const ERROS_DO_RENAME_QUE_PEDEM_COPIA = new Set(['EXDEV', 'EPERM', 'EROFS']);
+const ERROS_DO_RENAME_QUE_PEDEM_COPIA = new Set(['EXDEV', 'EPERM', 'EROFS', 'EACCES']);
+const SUFIXO_DA_COPIA_EM_ANDAMENTO = '.copiando';
+
+function descartarSeOTamanhoNaoBate(copia, origem) {
+    if (fs.statSync(copia).size === fs.statSync(origem).size) return;
+    fs.rmSync(copia, { force: true });
+    throw new Error(`a cópia ${copia} saiu com outro tamanho e foi descartada`);
+}
 
 function copiarConferindoOTamanho(origem, destino) {
-    fs.copyFileSync(origem, destino, fs.constants.COPYFILE_EXCL);
-    if (fs.statSync(destino).size === fs.statSync(origem).size) return;
-    fs.rmSync(destino, { force: true });
-    throw new Error(`a cópia ${destino} saiu com outro tamanho e foi descartada`);
+    const copiaEmAndamento = `${destino}${SUFIXO_DA_COPIA_EM_ANDAMENTO}`;
+    fs.copyFileSync(origem, copiaEmAndamento);
+    descartarSeOTamanhoNaoBate(copiaEmAndamento, origem);
+    fs.renameSync(copiaEmAndamento, destino);
 }
 
 function apagarOOriginalSePuder(origem) {
@@ -29,10 +36,24 @@ function moverOuCopiar(origem, destino) {
     }
 }
 
+function* nomesNaPastaNova(destino) {
+    yield destino;
+    const extensao = path.extname(destino);
+    const semExtensao = destino.slice(0, destino.length - extensao.length);
+    for (let numero = 2; ; numero++) yield `${semExtensao} (${numero})${extensao}`;
+}
+
+function nomeLivreOuNadaSeOVideoJaEsta(origem, destino) {
+    for (const nome of nomesNaPastaNova(destino)) {
+        if (!fs.existsSync(nome)) return nome;
+        if (fs.statSync(nome).size === fs.statSync(origem).size) return null;
+    }
+}
+
 function moverSemSobrescrever(origem, destino) {
-    if (fs.existsSync(destino)) return;
     try {
-        moverOuCopiar(origem, destino);
+        const nomeLivre = nomeLivreOuNadaSeOVideoJaEsta(origem, destino);
+        if (nomeLivre) moverOuCopiar(origem, nomeLivre);
     } catch (erro) {
         console.error('[KlingService] Não foi possível trazer o vídeo da pasta antiga:', origem, erro.message);
     }

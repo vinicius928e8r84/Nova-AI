@@ -154,6 +154,29 @@ const cenasDaPastaEDaFoto = {
     palco.disco.copiaIncompleta = true;
     trazerDaPastaAntiga(palco);
   },
+  'pasta: da pasta antiga sem permissão (EACCES) o vídeo é copiado, o original fica onde está e a abertura seguinte não copia de novo': async palco => {
+    palco.disco.pastasSemPermissao.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    trazerDaPastaAntiga(palco);
+    palco.anotar(`_getExportDir de novo ${palco.instancia._getExportDir()}`);
+  },
+  'pasta: a cópia interrompida (.copiando que sobrou) é refeita por cima na abertura seguinte': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4.copiando', 'ANT');
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: o vídeo de mesmo nome e mesmo tamanho na pasta nova não é tocado': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4', 'NOVO----');
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: com outro tamanho na pasta nova, os dois ficam: o da antiga é copiado para um nome livre ao lado e não é copiado de novo': async palco => {
+    palco.disco.pastasSoDeLeitura.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    palco.arquivo('/casa/userData/exports/kling_video_1.mp4', 'ANT');
+    palco.arquivo('/casa/userData/exports/kling_video_1 (2).mp4', 'AN');
+    trazerDaPastaAntiga(palco);
+    palco.anotar(`_getExportDir de novo ${palco.instancia._getExportDir()}`);
+    palco.anotarArquivosEm('/casa/userData/exports');
+  },
   'pasta: outro erro ao mover (EBUSY) não copia e o original fica onde está': async palco => {
     palco.disco.falhaAoMover = 'EBUSY';
     trazerDaPastaAntiga(palco);

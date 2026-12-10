@@ -308,13 +308,13 @@ test('get-exported-files traz os videos da pasta antiga dentro do app para a dos
   assert.strictEqual(fs.readFileSync(path.join(pastaDosVideos(main), 'kling_video_2.mp4'), 'utf8'), 'xxxxxx');
 });
 
-test('get-exported-files nao sobrescreve o video que ja esta na pasta nova com o de mesmo nome da antiga', async () => {
+test('get-exported-files nao sobrescreve o video que ja esta na pasta nova com o de mesmo nome da antiga e traz o da antiga para um nome livre ao lado', async () => {
   const { main, youtube } = cenario();
   arquivoComData(youtube('exports'), 'kling_video_1.mp4', 9, '2026-01-01T00:00:00.000Z');
   arquivoComData(pastaDosVideos(main), 'kling_video_1.mp4', 3, '2026-01-01T00:00:00.000Z');
   const lista = await main.invocar('get-exported-files');
-  assert.deepStrictEqual(lista.map((video) => [video.name, video.size]), [['kling_video_1.mp4', 3]]);
-  assert.strictEqual(fs.statSync(youtube('exports', 'kling_video_1.mp4')).size, 9);
+  assert.deepStrictEqual(lista.map((video) => [video.name, video.size]).sort(), [['kling_video_1 (2).mp4', 9], ['kling_video_1.mp4', 3]]);
+  assert.deepStrictEqual(fs.readdirSync(youtube('exports')), []);
 });
 
 test('get-exported-files lista so os arquivos, com nome, caminho, tamanho e criacao, do mais novo para o mais velho', async () => {

@@ -77,6 +77,7 @@ class DiscoFalso {
     this.pastas = new Set();
     this.pastasTravadas = new Set();
     this.pastasSoDeLeitura = new Set();
+    this.pastasSemPermissao = new Set();
     this.falhaAoMover = null;
     this.copiaIncompleta = false;
     this.apagarFalha = false;
@@ -145,12 +146,14 @@ class DiscoFalso {
     const pasta = path.posix.dirname(caminho);
     if (this.pastasTravadas.has(pasta)) throw erroDoDisco('EPERM', caminho);
     if (this.pastasSoDeLeitura.has(pasta)) throw erroDoDisco('EROFS', caminho);
+    if (this.pastasSemPermissao.has(pasta)) throw erroDoDisco('EACCES', caminho);
   }
 
   renameSync(origem, destino) {
     this.palco.anotar(`move ${origem} ${destino}`);
     this.recusarNaPastaQueNaoMuda(origem);
-    if (this.falhaAoMover) throw erroDoDisco(this.falhaAoMover, origem);
+    const entrePastas = path.posix.dirname(origem) !== path.posix.dirname(destino);
+    if (this.falhaAoMover && entrePastas) throw erroDoDisco(this.falhaAoMover, origem);
     this.arquivos.set(destino, this.lerExistente(origem));
     this.arquivos.delete(origem);
   }
