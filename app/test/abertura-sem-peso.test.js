@@ -8,7 +8,6 @@ const CARREGADOS_SO_NO_USO = [
   { arquivo: 'services/rtmp-server.js', pacotes: ['node-media-server'] },
   { arquivo: 'services/farm-lancador.js', pacotes: ['playwright'] },
   { arquivo: 'services/browser-ciclo-de-vida.js', pacotes: ['playwright'] },
-  { arquivo: 'services/ytdlp-pedido.js', pacotes: ['yt-search'] },
   { arquivo: 'services/nova-studio-controller.js', pacotes: ['@google/genai'] },
 ];
 
@@ -28,21 +27,6 @@ test('escolherNavegador pede o playwright na escolha e entrega o lançador do Fi
   });
   assert.deepStrictEqual(pedidos.noUso, ['playwright', 'playwright']);
   assert.deepStrictEqual(escolhas.map(({ nome, executavel, lancador }) => [nome, executavel, lancador.nome]), [['firefox', 'firefox-do-teste', 'firefox'], ['chrome', 'chrome-do-teste', 'chromium']]);
-});
-
-test('buscarNoYoutube pede o yt-search na busca e devolve o primeiro vídeo e a primeira playlist', async () => {
-  const consultas = [];
-  const ytSearch = async consulta => {
-    consultas.push(consulta);
-    return { videos: [{ url: 'https://video', title: 'Vídeo' }], playlists: [{ url: 'https://lista', title: 'Lista', videoCount: 7 }] };
-  };
-  let resultados = [];
-  const pedidos = await carregarEUsar('services/ytdlp-pedido.js', { 'yt-search': ytSearch }, async ({ buscarNoYoutube }) => {
-    resultados = [await buscarNoYoutube({ type: 'video', searchQuery: 'gatos' }), await buscarNoYoutube({ type: 'playlist', searchQuery: 'gatos' })];
-  });
-  assert.deepStrictEqual(pedidos.noUso, ['yt-search', 'yt-search']);
-  assert.deepStrictEqual(resultados, [{ url: 'https://video', title: 'Vídeo', totalCount: 1 }, { url: 'https://lista', title: 'Lista', totalCount: 7 }]);
-  assert.deepStrictEqual(consultas, ['gatos', 'gatos full playlist']);
 });
 
 test('startRtmpServer pede o node-media-server ao subir o servidor, uma vez, na porta de sempre', async () => {

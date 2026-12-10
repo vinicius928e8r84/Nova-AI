@@ -76,9 +76,7 @@
           },
           
           onUpdateLog: function(cb) { return rawBridge.on('update-log', cb); },
-          onOpenDownloader: function(cb) { return rawBridge.on('open-downloader', cb); },
           onOpenStudio: function(cb) { return rawBridge.on('open-studio', cb); },
-          onYtFloatingDownload: function(cb) { return rawBridge.on('nova-yt-floating-download', cb); },
           
           
           virtualCam: {
@@ -91,11 +89,6 @@
             onStatus: function(cb) { return rawBridge.on('virtual-cam:status', cb); },
             streamChunk: function() {},
             spoofRegistry: async function() { return { success: true }; }
-          },
-          
-          screenRecorder: {
-            getSources: async function() { return []; },
-            saveRecording: async function() { return { success: true }; }
           },
           
           farm: {

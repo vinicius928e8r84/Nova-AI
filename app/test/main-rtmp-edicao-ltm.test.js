@@ -17,9 +17,9 @@ function rtmpFalso() {
   return rtmp;
 }
 
-test('main.js registra 103 canais handle e 5 on, e os de rtmp e license', () => {
+test('main.js registra 96 canais handle e 5 on, e os de rtmp e license', () => {
   const main = carregarMain();
-  assert.strictEqual(main.canais.handle.size, 103);
+  assert.strictEqual(main.canais.handle.size, 96);
   assert.strictEqual(main.canais.on.size, 5);
   for (const canal of ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'license:get-status', 'license:verify', 'license:save']) {
     assert.ok(main.canais.handle.has(canal), canal);

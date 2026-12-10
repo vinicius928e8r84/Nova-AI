@@ -42,14 +42,15 @@ test('get-stealth-preload-path responde o caminho do arquivo ao lado do main.js'
   assert.ok(fs.existsSync(main.emitir('get-stealth-preload-path').returnValue));
 });
 
-test('a midia e a voz registram os 9 canais de midia e o de voz, cada um do tipo de hoje', () => {
+test('a midia e a voz registram os 8 canais de midia e o de voz, cada um do tipo de hoje', () => {
   const main = carregarMain();
-  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'screen-recorder:save', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'preview-voice'];
+  const handle = ['rtmp:start-broadcast', 'rtmp:stop-broadcast', 'screen-recorder:get-sources', 'virtual-cam:control', 'virtual-cam:update-regional', 'virtual-cam:update-transform', 'preview-voice'];
   const on = ['get-stealth-preload-path', 'rtmp:video-chunk'];
   for (const canal of handle) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of on) assert.ok(main.canais.on.has(canal), `on ${canal}`);
   for (const canal of handle) assert.ok(!main.canais.on.has(canal), `${canal} nao e on`);
   for (const canal of on) assert.ok(!main.canais.handle.has(canal), `${canal} nao e handle`);
+  assert.ok(!main.canais.handle.has('screen-recorder:save') && !main.canais.on.has('screen-recorder:save'), 'a gravacao de tela nao salva mais');
 });
 
 function fonteFalsa(id, nome, miniatura) {
@@ -67,97 +68,6 @@ test('screen-recorder:get-sources lista janelas e telas com icones, devolve id, 
   assert.deepStrictEqual(pedidos, [{ types: ['window', 'screen'], fetchWindowIcons: true }]);
   desktopCapturer.getSources = async () => { throw new Error('sem permissao'); };
   assert.deepStrictEqual(await main.invocar('screen-recorder:get-sources'), []);
-});
-
-function cenarioDoGravador({ ffmpeg = '/ferramentas/ffmpeg', escolha, falhaDoFfmpeg = null, falhaDoDialogo = null } = {}) {
-  const diario = { dialogos: [], ffmpeg: [], pastas: [] };
-  const dialog = {
-    showSaveDialog: async (janela, opcoes) => {
-      diario.dialogos.push({ janela, opcoes });
-      if (falhaDoDialogo) throw falhaDoDialogo;
-      return { filePath: typeof escolha === 'function' ? escolha(diario) : escolha };
-    },
-  };
-  const shell = { showItemInFolder: (arquivo) => diario.pastas.push(arquivo) };
-  const child_process = {
-    spawn: () => { throw new Error('spawn fora do teste'); },
-    exec: () => { throw new Error('exec fora do teste'); },
-    execFile: (arquivo, argumentos, opcoes, aoTerminar) => {
-      diario.ffmpeg.push({ arquivo, argumentos, opcoes, temporarioExistia: fs.existsSync(argumentos[2]) });
-      if (falhaDoFfmpeg) aoTerminar(falhaDoFfmpeg, '', 'saida de erro');
-      else {
-        fs.writeFileSync(argumentos.at(-1), 'remuxado');
-        aoTerminar(null, '', '');
-      }
-    },
-  };
-  const modulos = { child_process, './services/tool-paths': { iconFile: () => 'nova.png', ffmpeg: () => ffmpeg } };
-  const main = carregarMain({ electron: { dialog, shell }, modulos });
-  return { main, diario };
-}
-
-const GRAVACAO = { buffer: [1, 2, 3, 4], extension: 'mp4' };
-const temporarioDe = (main) => path.join(main.pasta('temp'), `nova_temp_rec_${AGORA}.webm`);
-
-test('screen-recorder:save remuxa o webm para mp4 com faststart, apaga o temporario e mostra o arquivo na pasta', async () => {
-  const { main, diario } = cenarioDoGravador({ escolha: (d) => path.join(path.dirname(temporarioDe(main)), 'saida.MP4') });
-  const resposta = await comRelogio(() => main.invocar('screen-recorder:save', GRAVACAO));
-  const destino = path.join(main.pasta('temp'), 'saida.MP4');
-  assert.deepStrictEqual(resposta, { success: true, filePath: destino });
-  assert.strictEqual(diario.dialogos[0].janela, main.janelaPrincipal);
-  assert.deepStrictEqual(diario.dialogos[0].opcoes, {
-    title: 'Salvar Gravação de Tela',
-    defaultPath: path.join(main.pasta('videos'), `Nova_Record_${AGORA}.mp4`),
-    filters: [{ name: 'Video File', extensions: ['mp4'] }, { name: 'All Files', extensions: ['*'] }],
-  });
-  assert.deepStrictEqual(diario.ffmpeg.map(({ arquivo, argumentos, opcoes, temporarioExistia }) => ({ arquivo, argumentos, opcoes, temporarioExistia })), [
-    { arquivo: '/ferramentas/ffmpeg', argumentos: ['-y', '-i', temporarioDe(main), '-c', 'copy', '-movflags', '+faststart', destino], opcoes: { windowsHide: true }, temporarioExistia: true },
-  ]);
-  assert.strictEqual(fs.readFileSync(destino, 'utf8'), 'remuxado');
-  assert.strictEqual(fs.existsSync(temporarioDe(main)), false);
-  assert.deepStrictEqual(diario.pastas, [destino]);
-});
-
-test('screen-recorder:save usa a extensao pedida (mp4 por padrao), o ffmpeg do PATH sem a ferramenta e nao poe faststart fora do mp4', async () => {
-  const { main, diario } = cenarioDoGravador({ ffmpeg: null, escolha: () => path.join(main.pasta('temp'), 'saida.webm') });
-  const resposta = await comRelogio(() => main.invocar('screen-recorder:save', { buffer: [9] }));
-  assert.strictEqual(resposta.success, true);
-  assert.strictEqual(diario.dialogos[0].opcoes.defaultPath, path.join(main.pasta('videos'), `Nova_Record_${AGORA}.mp4`));
-  assert.strictEqual(diario.ffmpeg[0].arquivo, 'ffmpeg');
-  assert.deepStrictEqual(diario.ffmpeg[0].argumentos, ['-y', '-i', temporarioDe(main), '-c', 'copy', path.join(main.pasta('temp'), 'saida.webm')]);
-  const outra = cenarioDoGravador({ escolha: () => path.join(outra.main.pasta('temp'), 'saida.mkv') });
-  await comRelogio(() => outra.main.invocar('screen-recorder:save', { buffer: [9], extension: 'mkv' }));
-  assert.deepStrictEqual(outra.diario.dialogos[0].opcoes.filters[0], { name: 'Video File', extensions: ['mkv'] });
-  assert.strictEqual(outra.diario.dialogos[0].opcoes.defaultPath, path.join(outra.main.pasta('videos'), `Nova_Record_${AGORA}.mkv`));
-});
-
-test('screen-recorder:save cancelado apaga o temporario e responde cancelled, sem rodar o ffmpeg', async () => {
-  const { main, diario } = cenarioDoGravador({ escolha: undefined });
-  assert.deepStrictEqual(await comRelogio(() => main.invocar('screen-recorder:save', GRAVACAO)), { success: false, cancelled: true });
-  assert.strictEqual(fs.existsSync(temporarioDe(main)), false);
-  assert.deepStrictEqual([diario.ffmpeg, diario.pastas], [[], []]);
-});
-
-test('screen-recorder:save com erro do ffmpeg grava o buffer direto no destino, avisa fallback e deixa o temporario onde esta', async () => {
-  const { main, diario } = cenarioDoGravador({ falhaDoFfmpeg: new Error('ffmpeg quebrou'), escolha: () => path.join(main.pasta('temp'), 'direto.mp4') });
-  const destino = path.join(main.pasta('temp'), 'direto.mp4');
-  assert.deepStrictEqual(await semRuido(() => comRelogio(() => main.invocar('screen-recorder:save', GRAVACAO))), { success: true, filePath: destino, fallback: true });
-  assert.deepStrictEqual([...fs.readFileSync(destino)], [1, 2, 3, 4]);
-  assert.deepStrictEqual(diario.pastas, [destino]);
-  assert.strictEqual(fs.existsSync(temporarioDe(main)), true);
-});
-
-test('screen-recorder:save que falha no ffmpeg e no fallback apaga o temporario e devolve o erro do ffmpeg', async () => {
-  const { main, diario } = cenarioDoGravador({ falhaDoFfmpeg: new Error('ffmpeg quebrou'), escolha: () => path.join(main.pasta('temp'), 'pasta-que-nao-existe', 'x.mp4') });
-  assert.deepStrictEqual(await semRuido(() => comRelogio(() => main.invocar('screen-recorder:save', GRAVACAO))), { success: false, error: 'ffmpeg quebrou' });
-  assert.strictEqual(fs.existsSync(temporarioDe(main)), false);
-  assert.deepStrictEqual(diario.pastas, []);
-});
-
-test('screen-recorder:save com erro antes de escolher o destino apaga o temporario e devolve a mensagem', async () => {
-  const { main } = cenarioDoGravador({ falhaDoDialogo: new Error('dialogo caiu') });
-  assert.deepStrictEqual(await semRuido(() => comRelogio(() => main.invocar('screen-recorder:save', GRAVACAO))), { success: false, error: 'dialogo caiu' });
-  assert.strictEqual(fs.existsSync(temporarioDe(main)), false);
 });
 
 class ServicoFalso {

@@ -87,7 +87,6 @@ function servicosFalsos(estado) {
   const evento = (nome) => () => registrarEvento(estado, nome);
   return {
     http: { createServer: (tratador) => servidorFalso(estado, tratador) },
-    './services/ytdlp-manager': classe('ytdlp'),
     './services/global-spoof-service': classe('camera-virtual'),
     './services/nova-studio-controller': classe('estudio'),
     './services/physicalMobileService': classe('celular-fisico'),

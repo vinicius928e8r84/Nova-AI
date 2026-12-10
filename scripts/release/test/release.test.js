@@ -192,7 +192,7 @@ test('os insumos do Windows saem da instalação, sem os navegadores, e a falta 
   fs.mkdirSync(path.join(recursos, 'browsers'), { recursive: true });
   assert.throws(() => montarInsumosDoWindows({ instalacao, destino: path.join(pasta, 'saida') }), /não tem: bin, platform-tools/);
   ['bin', 'platform-tools', 'scrcpy'].forEach((pastaDeFerramentas) => fs.mkdirSync(path.join(recursos, pastaDeFerramentas), { recursive: true }));
-  ['cloudflared.exe', 'nova-cam-spoofer.apk', 'bin/ffmpeg.exe', 'bin/yt-dlp.exe', 'bin/adb.exe'].forEach((item) => fs.writeFileSync(path.join(recursos, ...item.split('/')), item));
+  ['cloudflared.exe', 'nova-cam-spoofer.apk', 'bin/ffmpeg.exe', 'bin/adb.exe'].forEach((item) => fs.writeFileSync(path.join(recursos, ...item.split('/')), item));
   assert.deepStrictEqual(montarInsumosDoWindows({ instalacao, destino: path.join(pasta, 'saida') }), ITENS_DA_INSTALACAO);
   assert.strictEqual(fs.existsSync(path.join(pasta, 'saida', 'browsers')), false);
   assert.strictEqual(fs.readFileSync(path.join(pasta, 'saida', 'bin', 'adb.exe'), 'utf8'), 'bin/adb.exe');

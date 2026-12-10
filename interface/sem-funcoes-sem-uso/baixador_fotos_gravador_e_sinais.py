@@ -1,0 +1,65 @@
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cortes import principal
+
+CORTES = (
+    ('g",e),onOpen', 'Studio:e=>G(', 43, ''),
+    ('-studio",e),', 'virtualCam:{', 57, ''),
+    ('()=>({success:!0})},', 'farm:{loadPr', 81, ''),
+    ('XE);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const vE', 502, ''),
+    ('vE);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const JE', 382, ''),
+    ('JE);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const LE', 307, ''),
+    ('kE);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const OE', 306, ''),
+    ('OE);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const TE', 736, ''),
+    ('l5);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const b5', 413, ''),
+    ('a5);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const m5', 390, ''),
+    ('p5);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const i5', 440, ''),
+    ('v5);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const J5', 512, ''),
+    ('x5);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const k5', 364, ''),
+    ('eJ);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const tJ', 328, ''),
+    ('kJ);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const jJ', 593, ''),
+    ('jJ);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const SJ', 278, ''),
+    ('SJ);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const qJ', 296, ''),
+    ('PJ);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const GC', 670, ''),
+    ('tC);/**\n * @license lucide-react v0.562.', '0 - ISC\n *\n * This source code is licensed under the ISC license.\n * See the LICENSE file in the root directory of this source tree.\n */const mC', 367, ''),
+    ('s]=F.useState(!1),[', 'estudioDeFot', 166, ''),
+    ('!1),[estudio', 'Visivel,defi', 7, ''),
+    (',definirEstudio', 'Visivel]=F.u', 7, ''),
+    ('onst aoAbrir', 'Estudio=api.', 121, ''),
+    ('()=>{aoAbrir', 'Estudio&&aoA', 35, ''),
+    ('esAbertos,is', 'StudioVisibl', 82, ''),
+    ('ioVisivel,is', 'VirtualCamVi', 186, ''),
+    ('dInto=!0),G}', 'var jn={},Ru', 12744, ''),
+    ('",children:Y})}', ';function S$', 65011, ''),
+    ('G.label]})},', '_$=["farm","', 4452, ''),
+    ('urar"]})]})]})', ']}),b.jsxs("', 64, ''),
+    ('e",nl)},[]);', 'F.useEffect(', 425, ''),
+    ('ate("tools")', ';const{isIni', 24, ''),
+    ('alOpen:vl,is', 'StudioVisibl', 49, ''),
+    ('isible:Kl,is', 'VirtualCamVi', 108, ''),
+    ('J(!1);return}if(', 'Al){Kl(!1);r', 21, ''),
+    ('Kl(!1);return}if(', 'w){Q(!1);ret', 21, ''),
+    ('C(!1);return}if(', 'A){B(!1);ret', 42, ''),
+    ('nl)}},[nI,y,', 'Al,fI,w,E,Ul', 3, ''),
+    ('}},[nI,y,Al,', 'w,E,Ul,II,A,', 3, ''),
+    ('nI,y,Al,w,E,', 'A,al,N,j]);r', 6, ''),
+    ('2 flex-shrink-0",children:[b.jsxs("butto', 'n",{onClick:()=>{oG(),Q(', 558, ''),
+    ('L"]}),b.jsxs("button",{onClick:()=>iI("N', 'ova Studio",', 400, ''),
+    ('A STUDIO"]})', ']})]}),b.jsx', 884, ''),
+    ('o"})]})]}),b.jsxs("button",{onClick:()=>', 'iI("Nova Stu', 1112, ''),
+    ('o por IA"})]})]}),b.jsx', '("button",{onClick:()=>{', 1139, ''),
+    ('l}),b.jsx(L2,{isOpen:A,onClose:()=>B(!1)', '}),b.jsx(Vy,', 44, ''),
+    ('Kl(!1)}),b.jsx(', '$$,{isVisibl', 88, ''),
+    (')}),b.jsx(L2,{isOpen:A,onClose:()=>B(!1)', '}),b.jsx(ID,', 41, ''),
+    (')]})]})}function ', 'tII(){const[', 1944, ''),
+    ('ction tII(){', 'return;const', 119, ''),
+    ('tII(){return', ' c=G.onYtFlo', 6, ''),
+    ('II(){return ', 'b.jsxs(bII,{', 222, ''),
+    ('.jsx(ZII,{})', ']})}fg.creat', 41, ''),
+)
+
+
+if __name__ == '__main__':
+    sys.exit(principal(sys.argv[1:], CORTES))

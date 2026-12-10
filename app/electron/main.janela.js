@@ -15,7 +15,6 @@ const ESPERA_PARA_RECARREGAR_A_PAGINA = 2000;
 const TAMANHO_DO_ICONE_DA_BANDEJA = { width: 18, height: 18 };
 
 const CONTROLADORES = [
-  { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', classe: () => require('./services/ytdlp-manager'), extras: () => [] },
   { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', classe: () => require('./services/global-spoof-service'), extras: () => [estado.farm] },
   { chave: 'estudio', nomeNoApp: 'novaStudioController', classe: () => require('./services/nova-studio-controller'), extras: () => [] },
 ];

@@ -16,20 +16,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
         return () => ipcRenderer.removeListener(channel, subscription);
     },
     send: (channel, data) => ipcRenderer.send(channel, data),
-    onOpenDownloader: (callback) => {
-        const sub = (_event, val) => callback(val);
-        ipcRenderer.on('open-downloader', sub);
-        return () => ipcRenderer.removeListener('open-downloader', sub);
-    },
     onOpenStudio: (callback) => {
         const sub = (_event, val) => callback(val);
         ipcRenderer.on('open-studio', sub);
         return () => ipcRenderer.removeListener('open-studio', sub);
-    },
-    onYtFloatingDownload: (callback) => {
-        const sub = (_event, data) => callback(data);
-        ipcRenderer.on('nova-yt-floating-download', sub);
-        return () => ipcRenderer.removeListener('nova-yt-floating-download', sub);
     },
     
     virtualCam: {
@@ -39,11 +29,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.on('virtual-cam:status', sub);
             return () => ipcRenderer.removeListener('virtual-cam:status', sub);
         },
-    },
-
-    screenRecorder: {
-        getSources: () => ipcRenderer.invoke('screen-recorder:get-sources'),
-        saveRecording: (buffer, extension) => ipcRenderer.invoke('screen-recorder:save', { buffer, extension })
     },
 
     farm: {

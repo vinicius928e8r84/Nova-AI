@@ -1,10 +1,7 @@
-const fs = require('fs');
 const path = require('path');
-const { app, ipcMain, dialog, shell, desktopCapturer } = require('electron');
+const { app, ipcMain, shell, desktopCapturer } = require('electron');
 const RtmpServerService = require('./services/rtmp-server');
-const toolPaths = require('./services/tool-paths');
 
-const EXTENSAO_PADRAO_DA_GRAVACAO = 'mp4';
 const PREFIXO_DE_CAMERA_SEM_DRIVER = 'NO_DRIVER:';
 const GUIA_DO_DRIVER_DA_CAMERA = 'https://github.com/CatxFish/obs-virtual-cam/releases/tag/2.0.4';
 const SERVICO_NAO_INICIADO = 'Service not initialized';
@@ -45,83 +42,6 @@ async function listarFontesDoGravador() {
   } catch (e) {
     console.error('[Main] get-sources failed:', e);
     return [];
-  }
-}
-
-function opcoesDoDialogoDaGravacao(extensao) {
-  return {
-    title: 'Salvar Gravação de Tela',
-    defaultPath: path.join(app.getPath('videos'), `Nova_Record_${Date.now()}.${extensao}`),
-    filters: [
-      { name: 'Video File', extensions: [extensao] },
-      { name: 'All Files', extensions: ['*'] },
-    ],
-  };
-}
-
-function argumentosDoRemux(temporario, destino) {
-  const base = ['-y', '-i', temporario, '-c', 'copy'];
-  return destino.toLowerCase().endsWith('.mp4') ? [...base, '-movflags', '+faststart', destino] : [...base, destino];
-}
-
-function remuxarGravacao(ffmpeg, argumentos) {
-  const { execFile } = require('child_process');
-  console.info('[Main] FFmpeg path for remuxing:', ffmpeg);
-  return new Promise((resolve, reject) => {
-    execFile(ffmpeg, argumentos, { windowsHide: true }, (error, stdout, stderr) => {
-      if (error) {
-        console.error('[Main] FFmpeg remuxing error:', error, stderr);
-        reject(error);
-      } else {
-        console.info('[Main] FFmpeg remuxing complete.');
-        resolve();
-      }
-    });
-  });
-}
-
-const apagarSeExistir = (arquivo) => {
-  if (fs.existsSync(arquivo)) fs.unlinkSync(arquivo);
-};
-
-function tentarApagar(arquivo) {
-  try {
-    apagarSeExistir(arquivo);
-  } catch (_) {}
-}
-
-function gravarDiretoNoDestino(buffer, destino) {
-  try {
-    fs.writeFileSync(destino, Buffer.from(buffer));
-    shell.showItemInFolder(destino);
-    return { success: true, filePath: destino, fallback: true };
-  } catch (fallbackError) {
-    console.error('[Main] Fallback write failed:', fallbackError);
-    return null;
-  }
-}
-
-async function salvarGravacaoDeTela(evento, { buffer, extension }) {
-  const temporario = path.join(app.getPath('temp'), `nova_temp_rec_${Date.now()}.webm`);
-  let destino = null;
-  try {
-    fs.writeFileSync(temporario, Buffer.from(buffer));
-    const { filePath } = await dialog.showSaveDialog(contexto.janela(), opcoesDoDialogoDaGravacao(extension || EXTENSAO_PADRAO_DA_GRAVACAO));
-    if (!filePath) {
-      apagarSeExistir(temporario);
-      return { success: false, cancelled: true };
-    }
-    destino = filePath;
-    await remuxarGravacao(toolPaths.ffmpeg() || 'ffmpeg', argumentosDoRemux(temporario, filePath));
-    apagarSeExistir(temporario);
-    shell.showItemInFolder(filePath);
-    return { success: true, filePath };
-  } catch (e) {
-    console.error('[Main] save-recording failed, falling back to direct write:', e);
-    const gravadoDireto = destino ? gravarDiretoNoDestino(buffer, destino) : null;
-    if (gravadoDireto) return gravadoDireto;
-    tentarApagar(temporario);
-    return { success: false, error: e.message };
   }
 }
 
@@ -196,7 +116,6 @@ function registrarMidia(contextoDoMain) {
   ipcMain.handle('rtmp:stop-broadcast', pararTransmissaoRtmp);
   ipcMain.on('rtmp:video-chunk', receberPedacoDeVideoRtmp);
   ipcMain.handle('screen-recorder:get-sources', listarFontesDoGravador);
-  ipcMain.handle('screen-recorder:save', salvarGravacaoDeTela);
   ipcMain.handle('virtual-cam:control', controlarCameraVirtual);
   ipcMain.handle('virtual-cam:update-regional', atualizarRegionalDaCamera);
   ipcMain.handle('virtual-cam:update-transform', atualizarTransformacaoDaCamera);
