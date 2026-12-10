@@ -13,7 +13,7 @@ const { executarRelease } = require('../orquestrar');
 const { lerOpcoes, criarRegistro, tomarATrava } = require('../diario');
 const { criarPassos } = require('../passos');
 const { NOME_DA_TAREFA, comandoDaTarefa, scriptDeRegistro } = require('../registrar-tarefa');
-const { montarInsumosDoWindows, ITENS_DA_INSTALACAO } = require('../montar-insumos-windows');
+const { montarInsumosDoWindows, instalacaoPadrao, ITENS_DA_INSTALACAO } = require('../montar-insumos-windows');
 
 function comPasta(corpo) {
   return async () => {
@@ -277,3 +277,12 @@ test('o build do Mac baixa, confere e assina o Encenario-AppleSilicon-<versão>.
   assert.match(script, /"\$saida\/mac-arm64\/Encenario\.app\/Contents\//);
   assert.match(script, /shasum -a 256 "Encenario-AppleSilicon-\$versao\.zip"/);
 }));
+
+test('os insumos do Windows saem da instalação em Programs\\Nova AI, de quem atualizou, ou em Programs\\Encenario, da instalação limpa', () => {
+  const programas = path.join('C:', 'Programs');
+  const antiga = path.join(programas, 'Nova AI');
+  const nova = path.join(programas, 'Encenario');
+  assert.strictEqual(instalacaoPadrao({ programas, existe: (pasta) => pasta === antiga }), antiga);
+  assert.strictEqual(instalacaoPadrao({ programas, existe: (pasta) => pasta === nova }), nova);
+  assert.strictEqual(instalacaoPadrao({ programas, existe: () => false }), antiga);
+});
