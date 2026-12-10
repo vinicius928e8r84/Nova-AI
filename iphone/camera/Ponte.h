@@ -163,6 +163,8 @@ NSData *httpGetOverUnix(NSString *socketPath, NSString *requestPath, NSTimeInter
 BOOL appAllowed(id appID);
 void readControl(void);
 void saveStatus(void);
+void pedirBusca(OBSBridgeContext *ctx);
+CGImageRef copiarUltimoQuadro(OBSBridgeContext *ctx);
 void startProducer(OBSBridgeContext *ctx);
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage);
 id physicalClockOverride(id node, SEL selector);
