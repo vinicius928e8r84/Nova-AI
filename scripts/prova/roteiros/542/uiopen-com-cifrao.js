@@ -118,7 +118,7 @@ async function pedidoQueChegou(pedidos, caminho) {
 
 async function conferirOQueOSafariPediu(nome, pedidos, caminho) {
   const recebido = await pedidoQueChegou(pedidos, caminho);
-  if (!recebido) return naoDeu(nome, `o Safari não pediu ${caminho} em ${ESPERA_DO_SAFARI_MS / 1000} s (tela apagada, bloqueada ou o túnel caiu)`);
+  if (!recebido) return naoDeu(nome, `o Safari não pediu ${caminho} em ${ESPERA_DO_SAFARI_MS / 1000} s (tela apagada, travada ou o túnel caiu)`);
   const esperado = caminho + CONSULTA;
   conferir(nome, decodeURIComponent(recebido) === esperado, `esperado ${esperado}; o Safari pediu ${recebido}`);
 }
