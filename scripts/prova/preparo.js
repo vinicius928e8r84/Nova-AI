@@ -58,10 +58,14 @@ async function montarOHead(maquina, main, pr) {
   await git(maquina, main.pasta, ['worktree', 'add', '-q', '--detach', pasta, pr.head]);
   const achado = (await git(maquina, pasta, ['rev-parse', 'HEAD'])).saida.trim();
   if (achado !== pr.head) throw new Error(`o checkout deu ${achado}, não o head ${pr.head}`);
-  const app = maquina.caminho.join(pasta, 'app');
-  if (await mesmaTravaDePacotes(maquina, main, pr.head)) await usarOsArquivos(maquina).ligar(maquina.caminho.join(main.app, 'node_modules'), maquina.caminho.join(app, 'node_modules'));
-  else await instalarDependencias(maquina, app);
-  return { pasta, app, commit: achado };
+  return prepararOCheckout(maquina, main, pasta, achado);
 }
 
-module.exports = { instalarDependencias, montarAMain, montarOHead, versaoDoNode };
+async function prepararOCheckout(maquina, main, pasta, commit) {
+  const app = maquina.caminho.join(pasta, 'app');
+  if (await mesmaTravaDePacotes(maquina, main, commit)) await usarOsArquivos(maquina).ligar(maquina.caminho.join(main.app, 'node_modules'), maquina.caminho.join(app, 'node_modules'));
+  else await instalarDependencias(maquina, app);
+  return { pasta, app, commit };
+}
+
+module.exports = { instalarDependencias, montarAMain, montarOHead, prepararOCheckout, versaoDoNode };

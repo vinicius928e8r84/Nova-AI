@@ -1,6 +1,6 @@
 # A prova em lote
 
-`node scripts/prova/lote.js <mac|windows> [--pr N]... [--publicar] [--sem-iphone] [--refazer] [--repo dono/repo] [--senha-iphone arquivo]`
+`node scripts/prova/lote.js <mac|windows> [--pr N]... [--prs a,b,c] [--publicar] [--sem-iphone] [--refazer] [--repo dono/repo] [--senha-iphone arquivo]`
 
 Prova de uma vez todas as PRs abertas, fora de rascunho e para a `main`, cujo head não tem prova válida. A regra de "prova válida" é a do check "Registro da PR" (`faltaDaProva`, de `scripts/regras/registro-da-pr.js`), e quem grava a prova na PR é o `scripts/regras/registrar-na-pr.js prova`, no head exato: se o head mudou durante a rodada, o registro recusa e só aquela PR fica sem prova. Sem `--publicar` a rodada é um ensaio: roda tudo e não grava nada na PR.
 
@@ -56,6 +56,18 @@ Na rodada `windows`, antes de montar a main, o lote procura no PC os recursos qu
 | `NOVA_PROVA_APK` | `nova-cam-spoofer.apk` dentro dessa pasta |
 
 Uma variável que já está no ambiente do lote vale no lugar do caminho de sempre. Recurso que não existe fica fora do ambiente. Se um item sai com código diferente de 0 e a saída cita a variável que falta, ou termina em `TypeError ... Received undefined` (valor ausente usado como caminho), a nota ganha um `NÃO DEU` por recurso que falta, com o conserto; o item continua `falhou`, como todo item com `NÃO DEU`. Item que passa, ou que falha por outro motivo, não leva esse aviso. Se o lote tentou montar as ferramentas USB pelo MSYS2 e a montagem falhou, o `NÃO DEU` traz o erro dela; quando o próprio item já deu `NÃO DEU` citando `NOVA_PROVA_FERRAMENTAS_USB`, mesmo saindo com 0, a nota ganha outra parte, `NOVA_PROVA_FERRAMENTAS_USB: a montagem pelo MSYS2 falhou`, com esse erro. No Mac o lote não preenche nenhuma delas.
+
+## Lote de PRs: `--prs a,b,c`
+
+Com `--prs` as PRs listadas são provadas juntas, numa rodada só, e não uma por vez:
+
+- O lote sai da `main` num worktree `lote` e mescla (`--no-ff`) o head exato de cada PR, na ordem dada. Antes de mesclar, o `pull/<n>/head` buscado tem de ser o head lido da PR; se mudou, a PR fica fora.
+- O roteiro de cada PR é `roteiros/<PR>.md` do head dela; sem ele, vale `roteiros/<issue>.md` da issue que a PR fecha (`Closes`/`Fixes`/`Resolves #N` ou o link da issue no corpo). Sem nenhum dos dois, a PR não entra: a linha dela diz `próximo lote: sem roteiro` e o `Menu sem:` dela não conta.
+- PR que conflita com o que já entrou no lote (o merge é abortado), PR em rascunho e PR de fora do repositório ficam fora com o motivo na tabela (`próximo lote: ...`). PR cujo head já tem prova válida é pulada, como no lote normal.
+- O commit do lote abre o app uma vez; o item da tela aceita a união das entradas `Menu sem:` dos roteiros que entraram. Os pacotes do iPhone tocados por qualquer PR do lote são montados desse commit e instalados uma vez; depois rodam os itens de cada roteiro, na ordem do lote, e o iPhone volta ao que era.
+- Cada PR recebe a prova no próprio head pelo `registrar-na-pr.js prova`: os itens comuns, o iPhone (só se ela toca um pacote) e os itens do roteiro dela. Item dela que falha deixa só ela `parcial` (BLOQUEADA). A nota diz o commit do lote e quais heads foram mesclados.
+- A tabela termina com a linha `Lote <commit>: main ... com #a <head>, ... Fora deste lote: ...`. A evidência da rodada comum fica em `~/Nova-AI-reservas/<data>-lote/lote/` e a de cada PR na pasta dela.
+- No `windows` os pacotes do iPhone vêm do WSL, que clona pelo número da PR e não enxerga o commit do lote: lá o item do iPhone de um lote de PRs sai `falhou`. O lote de PRs que toca o iPhone roda no `mac`.
 
 ## O que fica registrado
 
