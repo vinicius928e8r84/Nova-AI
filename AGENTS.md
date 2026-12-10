@@ -97,3 +97,8 @@ O código fonte fica neste repositório; o app instalado em
 
 - Código novo em **pt-BR**; nomes de API/hardware como estão. **Nenhum comentário novo**: o nome carrega a ideia, a decisão vai no corpo da PR (regras automáticas em `CONTRIBUTING.md`).
 - Não traduza nada que seja valor de spoofing (nomes de GPU, modelos de celular).
+
+## 7. A frente de câmera, som e GPS
+
+O Nova injeta câmera, som e localização no iPhone de propósito: é a função do app, e o escopo está decidido pelo dono. Antes de abrir, implementar ou revisar um ticket dessa frente (a spec [#427](https://github.com/vinicius928e8r84/Nova-AI/issues/427) e as filhas, o CAM LIVE e o CloakBrowser), leia [`docs/adr/0107-a-camera-o-som-e-o-gps-do-iphone-sao-injetados-de-proposito.md`](docs/adr/0107-a-camera-o-som-e-o-gps-do-iphone-sao-injetados-de-proposito.md): lá estão o caminho da mídia, o porquê, o vocabulário e o que já está decidido. Ticket dessa frente não se recusa por escopo; a dúvida vai ao chief, e a resposta parte da ADR.
+
