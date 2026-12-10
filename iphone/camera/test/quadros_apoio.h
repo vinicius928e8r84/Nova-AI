@@ -357,11 +357,15 @@ static NSDictionary *descreverAmostra(CMSampleBufferRef amostra) {
     };
 }
 
-static NSDictionary *descricaoEsperada(size_t largura, size_t altura, OSType formato, NSString *porta) {
+static NSDictionary *descricaoEsperadaDaCamera(size_t largura, size_t altura, OSType formato, NSString *porta, NSString *camera) {
     return @{
         @"largura": @(largura), @"altura": @(altura), @"formato": @(formato), @"porta": porta,
-        @"mestre": @YES, @"ultimaPorta": @"PortTypeBack"
+        @"mestre": @YES, @"ultimaPorta": camera
     };
+}
+
+static NSDictionary *descricaoEsperada(size_t largura, size_t altura, OSType formato, NSString *porta) {
+    return descricaoEsperadaDaCamera(largura, altura, formato, porta, @"PortTypeBack");
 }
 
 static NSArray<NSNumber *> *lumasDosQuadrantes(CMSampleBufferRef amostra) {
@@ -388,6 +392,10 @@ static BOOL lumasConferem(CMSampleBufferRef amostra, NSArray<NSNumber *> *espera
 
 static NSArray<NSNumber *> *lumasDoVideo(void) {
     return @[@191, @255, @103, @28];
+}
+
+static NSArray<NSNumber *> *lumasSemGirar(void) {
+    return @[@103, @191, @28, @255];
 }
 
 static NSArray<NSNumber *> *lumasDaGravacao(void) {

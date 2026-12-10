@@ -47,6 +47,10 @@ id ivarNumber(id object, const char *name) {
     return [NSNull null];
 }
 
+BOOL ehSaidaDePrevia(id physical, id output) {
+    return output && getObject(physical, "previewOutput") == output;
+}
+
 NSString *roleForOutput(id physical, id output) {
     if (getObject(physical, "videoCaptureOutput") == output) return @"video";
     if (getObject(physical, "stillImageOutput") == output) return @"still";

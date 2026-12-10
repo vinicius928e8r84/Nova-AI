@@ -317,6 +317,35 @@ test('kling:save-video copia o video para Downloads sem sobrescrever, mostra na 
   assert.deepStrictEqual(mostradas, ['gerado.mp4', 'gerado-2.mp4', 'gerado-3.mp4'].map((nome) => path.join(downloads, nome)));
 });
 
+const ORIGENS_NA_UNIDADE_DO_WINDOWS = ['C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'D:/v.mp4'];
+
+function fsComUnidadeDoWindows() {
+  const unidade = { origensPedidas: [], arquivoDeVerdade: null };
+  const naUnidade = (caminho) => ORIGENS_NA_UNIDADE_DO_WINDOWS.includes(caminho);
+  const existe = (alvo, traduzir, caminho) => {
+    if (!naUnidade(caminho)) return alvo.existsSync(traduzir(caminho));
+    unidade.origensPedidas.push(caminho);
+    return true;
+  };
+  const copiar = (alvo, traduzir, origem, destino) => alvo.copyFileSync(naUnidade(origem) ? unidade.arquivoDeVerdade : traduzir(origem), traduzir(destino));
+  unidade.fsAjustes = { existsSync: existe, copyFileSync: copiar };
+  return unidade;
+}
+
+test('kling:save-video tira a barra e o file: da frente da letra de unidade do Windows, inclusive o /C:/ que a interface manda', async () => {
+  const unidade = fsComUnidadeDoWindows();
+  const { main, raiz } = cenario({ fsAjustes: unidade.fsAjustes, eletron: { shell: { showItemInFolder: () => {} } } });
+  unidade.arquivoDeVerdade = path.join(raiz, 'v.mp4');
+  fs.writeFileSync(unidade.arquivoDeVerdade, 'video');
+  const entradas = ['/C:/Users/usuario/v.mp4', '/C:\\Users\\usuario\\v.mp4', 'file:///C:/Users/usuario/v.mp4', 'file://C:\\Users\\usuario\\v.mp4', 'D:/v.mp4'];
+  for (const sourcePath of entradas) {
+    const resposta = await main.invocar('kling:save-video', { sourcePath });
+    assert.strictEqual(resposta.success, true, sourcePath);
+    assert.strictEqual(fs.readFileSync(resposta.path, 'utf8'), 'video', sourcePath);
+  }
+  assert.deepStrictEqual(unidade.origensPedidas, ['C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'D:/v.mp4']);
+});
+
 test('kling:save-video avisa quando a origem nao existe, nao foi dada ou o shell falha', async () => {
   const { main, raiz } = cenario({ eletron: { shell: { showItemInFolder: () => { throw new Error('sem pasta'); } } } });
   const NAO_ACHADO = { success: false, error: 'Arquivo de origem não encontrado.' };

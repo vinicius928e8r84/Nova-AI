@@ -162,7 +162,7 @@ function destinoSemSobrescrever(pasta, origem) {
 
 async function salvarVideoDoKling(evento, pedido = {}) {
   try {
-    const origem = String(pedido.sourcePath || '').replace(/^file:\/*(?=[A-Za-z]:)/, '').replace(/^file:\/*/, '/');
+    const origem = String(pedido.sourcePath || '').replace(/^(?:file:)?\/*(?=[A-Za-z]:)/, '').replace(/^file:\/*/, '/');
     if (!origem || !fs.existsSync(origem)) return falha(ERRO_SEM_ORIGEM_DO_KLING);
     const destino = destinoSemSobrescrever(app.getPath('downloads'), origem);
     fs.copyFileSync(origem, destino);

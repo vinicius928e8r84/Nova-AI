@@ -243,6 +243,38 @@ test('o laço manda o quadro de saída ao codificador com o tempo em microssegun
   assert.deepStrictEqual([enviados.length, atualizacoes], [1, [1000, 1040, 1080]]);
 });
 
+function montarUsb({ pedida, video, stream = { target: 'iphone' }, streaming = true }) {
+  const enviados = [];
+  const montagem = montarDesenho({ video, stream, itens: [item({ name: 'fundo', kind: 'color', color: '#112233', frame: { x: 0, y: 0, w: 100, h: 50 } })], R: { streaming } });
+  montagem.contexto.itemNoTamanho = (itemDoEstudo, largura, altura) => ({ ...itemDoEstudo, frame: { x: 0, y: 0, w: largura, h: altura } });
+  montagem.contexto.proporcaoPedida = pedida;
+  montagem.estado.enc = { push: (canvas) => enviados.push(canvas) };
+  montagem.desenho.ensureLoop();
+  rodarUmQuadro(montagem, 1000);
+  return { ...montagem, enviados };
+}
+
+test('pelo USB com a proporção pedida diferente, o codificador recebe outro quadro, na proporção e na mesma área, e a prévia segue no formato do estudo', () => {
+  const { enviados, saida } = montarUsb({ pedida: { w: 1080, h: 1920 }, video: { w: 1400, h: 700, fps: 30 } });
+  assert.strictEqual(enviados.length, 1);
+  assert.notStrictEqual(enviados[0], saida);
+  assert.deepStrictEqual([enviados[0].width, enviados[0].height], [742, 1320]);
+  assert.deepStrictEqual([saida.width, saida.height], [1400, 700]);
+  assert.deepStrictEqual(chamadasDe(enviados[0].registro, 'fillRect'), [['fillRect', 0, 0, 742, 1320], ['fillRect', 0, 0, 742, 1320]]);
+});
+
+test('a proporção pedida igual à do estudo, ausente, ou fora do USB, deixa o quadro de saída como está', () => {
+  for (const caso of [
+    { pedida: { w: 700, h: 350 }, video: { w: 1400, h: 700, fps: 30 } },
+    { pedida: null, video: { w: 1400, h: 700, fps: 30 } },
+    { pedida: { w: 1080, h: 1920 }, video: { w: 1400, h: 700, fps: 30 }, stream: { target: 'rtmp' } },
+    { pedida: { w: 1080, h: 1920 }, video: { w: 1400, h: 700, fps: 30 }, streaming: false },
+  ]) {
+    const { enviados, saida } = montarUsb(caso);
+    assert.deepStrictEqual(enviados.length ? enviados[0] === saida : true, true, JSON.stringify(caso));
+  }
+});
+
 function criarPrevia({ largura = 1920, altura = 1080, caixa = { clientWidth: 480, clientHeight: 400 } } = {}) {
   const canvas = criarCanvas();
   Object.assign(canvas, { width: largura, height: altura, parentElement: caixa });

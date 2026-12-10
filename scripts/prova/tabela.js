@@ -16,6 +16,7 @@ function alinhar(linhas) {
 
 function imprimirATabela(resultado, opcoes, saida) {
   imprimirAsLinhas(resultado, opcoes, saida);
+  if (resultado.composicao) saida(resultado.composicao);
   for (const aviso of resultado.avisos || []) saida(aviso);
 }
 

@@ -252,6 +252,41 @@ function montarJpeg({ resposta = { ok: true }, bytes = 4, blobNulo = false } = {
   return { codificador, enviados, falhas, canvas, pedidos, blob };
 }
 
+test('o JPEG repassa a proporção que o iPhone pediu na resposta e devolve null quando não pediu', async () => {
+  const pedidas = [];
+  let resposta = { ok: true, proporcao: { w: 1080, h: 1920 } };
+  const bridge = { invoke: async () => resposta };
+  const base = montar({ bridge });
+  const codificador = new base.JpegEncoder(() => {}, (proporcao) => pedidas.push(proporcao));
+  const pedidos = [];
+  const canvas = { toBlob: (aoTerminar) => pedidos.push(aoTerminar) };
+  const blob = { size: 4, arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer };
+  codificador.push(canvas);
+  await pedidos[0](blob);
+  await esperar();
+  resposta = { ok: true };
+  codificador.push(canvas);
+  await pedidos[1](blob);
+  await esperar();
+  assert.deepStrictEqual(pedidas, [{ w: 1080, h: 1920 }, null]);
+});
+
+test('o JPEG sem ouvinte da proporção continua enviando, e uma falha do envio não repassa proporção', async () => {
+  const { codificador, canvas, pedidos, blob } = montarJpeg({ resposta: { ok: true, proporcao: { w: 720, h: 1280 } } });
+  codificador.push(canvas);
+  await pedidos[0].aoTerminar(blob);
+  await esperar();
+  assert.strictEqual(codificador.frames, 1);
+  const pedidas = [];
+  const base = montar({ bridge: { invoke: async () => ({ ok: false, error: 'x' }) } });
+  const falho = new base.JpegEncoder(() => {}, (proporcao) => pedidas.push(proporcao));
+  const fila = [];
+  falho.push({ toBlob: (aoTerminar) => fila.push(aoTerminar) });
+  await fila[0](blob);
+  await esperar();
+  assert.deepStrictEqual(pedidas, []);
+});
+
 test('o JPEG pede o quadro ao canvas a 85 % e envia ao iPhone pelo USB', async () => {
   const { codificador, enviados, canvas, pedidos, blob } = montarJpeg();
   codificador.push(canvas);

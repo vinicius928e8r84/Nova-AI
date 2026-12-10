@@ -22,6 +22,7 @@ typedef struct {
     BOOL mestre;
     OSType formato;
     int rotacao;
+    NSString *camera;
 } SaidaDoQuadro;
 
 typedef struct {
@@ -42,6 +43,9 @@ typedef struct {
     NSUInteger largura;
     NSUInteger altura;
     BOOL temFonteDeFoto;
+    TamanhoDeSaida foto;
+    NSString *camera;
+    int rotacaoDaPrevia;
 } EstadoDasFontes;
 
 typedef struct {
@@ -145,6 +149,10 @@ static CGImageRef imageFromJPEG(NSData *data) {
     return image;
 }
 
+static NSString *enderecoComConsulta(NSString *endereco, NSString *consulta) {
+    return consulta.length ? [endereco stringByAppendingFormat:@"?%@", consulta] : endereco;
+}
+
 static CGImageRef quadroPelaRede(NSString *address, NSURLSession *session) {
     dispatch_semaphore_t signal = dispatch_semaphore_create(0);
     __block NSData *data = nil;
@@ -162,13 +170,13 @@ static CGImageRef quadroPelaRede(NSString *address, NSURLSession *session) {
     return imageFromJPEG(data);
 }
 
-static CGImageRef copyFrame(NSString *address, NSString *socketPath, NSURLSession *session) {
+static CGImageRef copyFrame(NSString *address, NSString *socketPath, NSURLSession *session, NSString *consulta) {
     if (socketPath.length) {
         NSURL *url = [NSURL URLWithString:address];
-        NSData *data = httpGetOverUnix(socketPath, url.path, 2, 2*1024*1024);
+        NSData *data = httpGetOverUnix(socketPath, enderecoComConsulta(url.path, consulta), 2, 2*1024*1024);
         return imageFromJPEG(data);
     }
-    return quadroPelaRede(address, session);
+    return quadroPelaRede(enderecoComConsulta(address, consulta), session);
 }
 
 static NSDictionary *atributosDeCor(CGColorSpaceRef space) {
@@ -203,7 +211,7 @@ static void anexarMetadadosDaAmostra(CMSampleBufferRef sample, SaidaDoQuadro sai
                     (__bridge CFTypeRef)[@{@"PortType":saida.porta,
                         @"SynchronizedStreamsIsMaster":@(saida.mestre)} mutableCopy],
                     kCMAttachmentMode_ShouldPropagate);
-    CMSetAttachment(sample, CFSTR("LastPortType"), CFSTR("PortTypeBack"),
+    CMSetAttachment(sample, CFSTR("LastPortType"), (__bridge CFTypeRef)portaDaCameraOuTraseira(saida.camera),
                     kCMAttachmentMode_ShouldPropagate);
 }
 
@@ -259,9 +267,12 @@ static PedidoDoQuadro lerPedido(OBSBridgeContext *ctx) {
 
 static EstadoDasFontes lerFontes(OBSBridgeContext *ctx) {
     [g_lock lock];
-    EstadoDasFontes fontes = {ctx.videoWidth, ctx.videoHeight, ctx.stillSource != nil};
+    NSString *camera = portaDaCameraOuTraseira(ctx.portaDaCamera);
+    TamanhoDeSaida previa = tamanhoDaPrevia(camera, (TamanhoDeSaida){ctx.videoWidth, ctx.videoHeight});
+    TamanhoDeSaida foto = tamanhoDaFoto(camera, formatoEhDeVideo(previa));
+    EstadoDasFontes fontes = {previa.largura, previa.altura, ctx.stillSource != nil, foto, camera,
+        rotacaoDaSaida(previa)};
     [g_lock unlock];
-    if (!fontes.largura) { fontes.largura = 1584; fontes.altura = 1188; }
     return fontes;
 }
 
@@ -282,13 +293,13 @@ static BOOL compressorPronto(id compressor, id entrada) {
 
 static CMSampleBufferRef amostraDeVideo(OBSBridgeContext *ctx, OrigemDoQuadro origem, EstadoDasFontes fontes) {
     SaidaDoQuadro saida = {fontes.largura, fontes.altura, @"OBSBridgeVideo", ctx.masterSource,
-        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270};
+        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, fontes.rotacaoDaPrevia, fontes.camera};
     return copySample(origem, saida);
 }
 
-static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro origem, PedidoDoQuadro pedido) {
-    SaidaDoQuadro saida = {4032, 3024, @"OBSBridgeStill", ctx.masterSource,
-        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270};
+static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro origem, PedidoDoQuadro pedido, EstadoDasFontes fontes) {
+    SaidaDoQuadro saida = {fontes.foto.largura, fontes.foto.altura, @"OBSBridgeStill", ctx.masterSource,
+        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270, fontes.camera};
     CMSampleBufferRef still = copySample(origem, saida);
     if (still && pedido.configuracoesDaFoto)
         CMSetAttachment(still, CFSTR("BWStillImageCaptureSettings"),
@@ -296,10 +307,11 @@ static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro ori
     return still;
 }
 
-static CMSampleBufferRef amostraDeGravacao(OBSBridgeContext *ctx, OrigemDoQuadro origem, AmostrasDoQuadro amostras) {
+static CMSampleBufferRef amostraDeGravacao(OBSBridgeContext *ctx, OrigemDoQuadro origem, AmostrasDoQuadro amostras, EstadoDasFontes fontes) {
     if (!ctx.recordSource && !compressorPronto(amostras.compressor, amostras.entradaDoCompressor)) return NULL;
-    SaidaDoQuadro saida = {1920, 1080, ctx.recordSource ? @"OBSBridgeRecord" : @"Back", YES,
-        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, 270};
+    TamanhoDeSaida tamanho = tamanhoDaGravacao(fontes.camera);
+    SaidaDoQuadro saida = {tamanho.largura, tamanho.altura, ctx.recordSource ? @"OBSBridgeRecord" : @"Back", YES,
+        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, 270, fontes.camera};
     return copySample(origem, saida);
 }
 
@@ -313,10 +325,10 @@ static AmostrasDoQuadro fabricarAmostras(OBSBridgeContext *ctx, CGImageRef image
     OrigemDoQuadro origem = origemDoQuadro(ctx, image);
     AmostrasDoQuadro amostras = {NULL, NULL, NULL, nil, nil};
     amostras.video = amostraDeVideo(ctx, origem, fontes);
-    amostras.foto = fotoDevida(pedido, fontes) ? amostraDeFoto(ctx, origem, pedido) : NULL;
+    amostras.foto = fotoDevida(pedido, fontes) ? amostraDeFoto(ctx, origem, pedido, fontes) : NULL;
     amostras.compressor = ctx.recordCompressor;
     amostras.entradaDoCompressor = ctx.recordInput;
-    amostras.gravacao = amostraDeGravacao(ctx, origem, amostras);
+    amostras.gravacao = amostraDeGravacao(ctx, origem, amostras, fontes);
     return amostras;
 }
 
@@ -326,6 +338,7 @@ static void entregarAmostra(id fonte, CMSampleBufferRef amostra) {
 
 static void emitirVideo(OBSBridgeContext *ctx, CMSampleBufferRef video) {
     entregarAmostra(ctx.videoSource, video);
+    if (ctx.secondImageSource) entregarAmostra(ctx.secondImageSource, video);
     __atomic_add_fetch(&g_emittedVideo, 1, __ATOMIC_RELAXED);
 }
 
@@ -385,6 +398,15 @@ static BOOL concessaoAtiva(OBSBridgeContext *ctx) {
     return ativa;
 }
 
+static NSString *consultaDoQuadro(OBSBridgeContext *ctx, EstadoDasFontes fontes) {
+    [g_lock lock];
+    BOOL gravando = ctx.recordSource != nil || compressorPronto(ctx.recordCompressor, ctx.recordInput);
+    [g_lock unlock];
+    TamanhoDeSaida gravacao = tamanhoDaGravacao(fontes.camera);
+    TamanhoDeSaida alvo = gravando ? gravacao : (TamanhoDeSaida){fontes.largura, fontes.altura};
+    return consultaDaProporcao(proporcaoDoQuadroPedido(alvo));
+}
+
 static void produce(OBSBridgeContext *ctx) {
     @autoreleasepool {
         BOOL tickDaSequencia = tickDaSequenciaDeFoto();
@@ -392,7 +414,7 @@ static void produce(OBSBridgeContext *ctx) {
         if (!pedido.ativo || !ctx.masterSource) return;
         EstadoDasFontes fontes = lerFontes(ctx);
         if (sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia)) emitStillSequence(ctx);
-        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession);
+        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession, consultaDoQuadro(ctx, fontes));
         if (!image) { __atomic_add_fetch(&g_fetchFailures, 1, __ATOMIC_RELAXED); return; }
         AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, pedido, fontes);
         CGImageRelease(image);
