@@ -14,6 +14,8 @@ const ESPERA_PARA_DESLIGAR_O_PRIMEIRO_PLANO = 2000;
 const ESPERA_PARA_RECARREGAR_A_PAGINA = 2000;
 const TAMANHO_DO_ICONE_DA_BANDEJA = { width: 18, height: 18 };
 
+let reabrirAPaginaDaAbertura = () => {};
+
 const CONTROLADORES = [
   { chave: 'ytdlp', nomeNoApp: 'ytdlpManager', classe: () => require('./services/ytdlp-manager'), extras: () => [] },
   { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', classe: () => require('./services/global-spoof-service'), extras: () => [estado.farm] },
@@ -129,8 +131,7 @@ function sairDoPrimeiroPlano() {
 
 function recarregarAPagina() {
   if (!janelaViva()) return;
-  if (emDesenvolvimento()) estado.janela.loadURL(ENDERECO_DO_VITE);
-  else estado.janela.loadFile(path.join(__dirname, '../dist/index.html'));
+  reabrirAPaginaDaAbertura();
 }
 
 function aoPerderORenderizador(evento, detalhes) {
@@ -192,18 +193,23 @@ function garantirControladores() {
   estado.farm.mainWindow = estado.janela;
 }
 
+function abrirNaJanela(abrir) {
+  reabrirAPaginaDaAbertura = abrir;
+  abrir();
+}
+
 function aoFalharOServidorDeProducao(err) {
   console.error('Failed to start production server:', err);
-  estado.janela.loadFile(path.join(__dirname, '../dist/index.html'));
+  abrirNaJanela(() => estado.janela.loadFile(path.join(__dirname, '../dist/index.html')));
 }
 
 function abrirAPaginaDoServidor(porta) {
-  estado.janela.loadURL(`http://localhost:${porta}/index.html`);
+  abrirNaJanela(() => estado.janela.loadURL(`http://localhost:${porta}/index.html`));
 }
 
 function carregarAPagina() {
   if (emDesenvolvimento()) {
-    estado.janela.loadURL(ENDERECO_DO_VITE);
+    abrirNaJanela(() => estado.janela.loadURL(ENDERECO_DO_VITE));
     return;
   }
   iniciarServidorDeProducao()
