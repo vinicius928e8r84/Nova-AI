@@ -7,6 +7,8 @@
 #define MARCA_DO_ANEL (ANEL_DA_UNIDADE - 1)
 #define MAIOR_BLOCO_DA_UNIDADE 8192
 #define MAIOR_DE_UNIDADES 8
+#define ENTRADA_DO_REMOTO 'rioc'
+#define ENTRADA_COM_PROCESSAMENTO 'vpio'
 
 static const double taxaDaFonteDePcm = 48000;
 
@@ -100,8 +102,8 @@ static UnidadeConhecida *unidadeConhecida(AudioUnit unidade) {
 
 BOOL descricaoEhDeCaptura(const AudioComponentDescription *descricao) {
     if (!descricao || descricao->componentType != kAudioUnitType_Output) return NO;
-    return descricao->componentSubType == kAudioUnitSubType_RemoteIO ||
-        descricao->componentSubType == kAudioUnitSubType_VoiceProcessingIO;
+    return descricao->componentSubType == ENTRADA_DO_REMOTO ||
+        descricao->componentSubType == ENTRADA_COM_PROCESSAMENTO;
 }
 
 void registrarUnidadeDeCaptura(AudioUnit unidade) {
