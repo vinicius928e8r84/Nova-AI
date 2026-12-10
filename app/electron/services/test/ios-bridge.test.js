@@ -306,7 +306,7 @@ test('/api/open so aceita esquema://, manda o uiopen pelo ssh do USB e devolve o
   assert.deepStrictEqual(comoJson(await pedir(porta, '/api/open')), { ok: false, error: 'URL invalida (use esquema://...)' });
   assert.deepStrictEqual(palco.execucoes, []);
   assert.deepStrictEqual(comoJson(await pedir(porta, `/api/open?url=${encodeURIComponent('https://exemplo.test/a?b="c"')}`)), { ok: true, error: null });
-  assert.deepStrictEqual([palco.execucoes[0].comando, palco.execucoes[0].argumentos, palco.execucoes[0].opcoes.timeout], ['OPENSSH-ssh', [...PREFIXO_DO_SSH, 'uiopen "https://exemplo.test/a?b=\\"c\\""'], 12000]);
+  assert.deepStrictEqual([palco.execucoes[0].comando, palco.execucoes[0].argumentos, palco.execucoes[0].opcoes.timeout], ['OPENSSH-ssh', [...PREFIXO_DO_SSH, 'uiopen \'https://exemplo.test/a?b="c"\''], 12000]);
   palco.resposta = () => ({ erro: 'falhou', stderr: 'permissao negada' });
   assert.deepStrictEqual(comoJson(await pedir(porta, '/api/open?url=app%3A%2F%2Fx')), { ok: false, error: 'permissao negada' });
   palco.resposta = () => ({ erro: 'falhou' });
@@ -321,7 +321,25 @@ test('/api/launch so aceita bundle id com letras, numeros, ponto e hifen, e abre
   }
   assert.deepStrictEqual(palco.execucoes, []);
   assert.deepStrictEqual(comoJson(await pedir(porta, '/api/launch?id=com.apple.mobilesafari')), { ok: true, error: null });
-  assert.deepStrictEqual(palco.execucoes[0].argumentos, [...PREFIXO_DO_SSH, 'uiopen --bundleid "com.apple.mobilesafari"']);
+  assert.deepStrictEqual(palco.execucoes[0].argumentos, [...PREFIXO_DO_SSH, "uiopen --bundleid 'com.apple.mobilesafari'"]);
+});
+
+test('/api/open manda a URL entre aspas simples, sem o shell do aparelho expandir $(...), crase, $HOME nem quebrar no apostrofo', async (t) => {
+  const { ponte, porta } = await abrirPonte(t);
+  ponte.start();
+  const enderecos = [
+    'https://x.test/$(touch${IFS}/tmp/pwn)',
+    'https://x.test/?a=`id`&h=$HOME&preco=$5',
+    "https://x.test/d'agua?q='",
+  ];
+  for (const endereco of enderecos) {
+    assert.deepStrictEqual(comoJson(await pedir(porta, `/api/open?url=${encodeURIComponent(endereco)}`)), { ok: true, error: null }, endereco);
+  }
+  assert.deepStrictEqual(palco.execucoes.map((execucao) => execucao.argumentos.at(-1)), [
+    "uiopen 'https://x.test/$(touch${IFS}/tmp/pwn)'",
+    "uiopen 'https://x.test/?a=`id`&h=$HOME&preco=$5'",
+    "uiopen 'https://x.test/d'\\''agua?q='\\'''",
+  ]);
 });
 
 test('sem o OpenSSH do Windows, /api/open e /api/launch devolvem o aviso da ferramenta e nao rodam nada', async (t) => {
