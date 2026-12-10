@@ -1,6 +1,6 @@
 # A câmera, o som e o GPS do iPhone são injetados de propósito
 
-O Nova injeta mídia no iPhone: com o pacote instalado no aparelho, o que um app de dentro do celular recebe como câmera, microfone e localização pode vir do Mac. Esta decisão existe porque essa é a função do produto, ela foi escolhida pelo dono, e sem ela escrita cada agente que abre um ticket dessa frente refaz o julgamento do zero — e às vezes para no meio do caminho, achando que está construindo uma ferramenta de engano, quando está construindo a função principal do app.
+O Nova injeta mídia no iPhone: com o pacote instalado no aparelho — e, no caso da localização, pelo cabo —, o que um app de dentro do celular recebe como câmera, microfone e posição pode vir do Mac. Esta decisão existe porque essa é a função do produto, ela foi escolhida pelo dono, e sem ela escrita cada agente que abre um ticket dessa frente refaz o julgamento do zero — e às vezes para no meio do caminho, achando que está construindo uma ferramenta de engano, quando está construindo a função principal do app.
 
 ## O caminho da mídia
 
