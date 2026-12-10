@@ -1,6 +1,6 @@
 # Padrões de código: a lista curta do revisor
 
-Este arquivo diz só o que o revisor julga. O que a máquina confere (comentário novo, tamanho, saúde do código, segredo, autoria, depuração esquecida) está no [`CONTRIBUTING.md`](CONTRIBUTING.md), junto com a regra de comentário e o teto que só desce. O trabalho em branch própria está no [`AGENTS.md`](AGENTS.md). Os nomes do projeto (teto, portão dos testes, pacote do iPhone, patch da interface) estão em `CONTEXT.md`.
+Este arquivo diz só o que o revisor julga. O que a máquina confere (comentário novo, tamanho, saúde do código, segredo, autoria, depuração esquecida) está no [`CONTRIBUTING.md`](CONTRIBUTING.md), junto com a regra de comentário e o teto que só desce. O trabalho em branch própria está no [`AGENTS.md`](AGENTS.md). Os nomes do projeto (teto, portão dos testes, pacote do iPhone, patch da interface, injeção, mídia injetada) estão em `CONTEXT.md`.
 
 Nenhum item deste arquivo é regra da máquina. Quem confere é o revisor, e cada item diz o que ele procura.
 
