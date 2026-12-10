@@ -69,6 +69,19 @@ test('a moldura nova fica no palco anil, com ← Painel, a marca, o título, a P
   }
 });
 
+function molduraAoAbrir(texto, largura, altura) {
+  const inicio = texto.indexOf('[dl,Jl]=F.useState(') + '[dl,Jl]=F.useState('.length;
+  const tamanhoInicial = texto.slice(inicio, texto.indexOf('),[pPlat,pSetPlat]', inicio));
+  return new Function('window', `return (${tamanhoInicial})()`)({ innerWidth: largura, innerHeight: altura });
+}
+
+test('a moldura gerada abre centrada em até 1440×920, sem ficar menor que o mínimo da janela (800×540) nem sair pelo canto de cima', opcoes, () => {
+  assert.deepEqual(molduraAoAbrir(novo, 1920, 1080), { width: 1440, height: 920, x: 240, y: 80 });
+  assert.deepEqual(molduraAoAbrir(novo, 1280, 800), { width: 1120, height: 720, x: 80, y: 40 });
+  assert.deepEqual(molduraAoAbrir(novo, 960, 620), { width: 800, height: 540, x: 80, y: 40 });
+  assert.deepEqual(molduraAoAbrir(novo, 700, 400), { width: 800, height: 540, x: 0, y: 0 });
+});
+
 const ESC_DO_APP = 'const xG=Bb=>{Bb.key==="Escape"&&nl()}';
 const CONTROLE_NO_APP = 'E&&b.jsx(III,{onClose:()=>C(!1)})';
 const JANELAS_DO_ESC = { nI: 'TI', y: 'J', Al: 'Kl', w: 'Q', E: 'C', A: 'B', al: 'vl', N: 'm' };

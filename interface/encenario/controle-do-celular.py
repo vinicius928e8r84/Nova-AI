@@ -68,8 +68,8 @@ def troca_da_plataforma(botao):
 TROCAS = (
     (
         '[dl,Jl]=F.useState({width:900,height:620,x:120,y:60})',
-        '[dl,Jl]=F.useState(()=>{const pW=Math.min(1440,window.innerWidth-160),pH=Math.min(920,window.innerHeight-80);'
-        'return{width:pW,height:pH,x:Math.round((window.innerWidth-pW)/2),y:Math.round((window.innerHeight-pH)/2)}})',
+        '[dl,Jl]=F.useState(()=>{const pW=Math.max(800,Math.min(1440,window.innerWidth-160)),pH=Math.max(540,Math.min(920,window.innerHeight-80));'
+        'return{width:pW,height:pH,x:Math.max(0,Math.round((window.innerWidth-pW)/2)),y:Math.max(0,Math.round((window.innerHeight-pH)/2))}})',
     ),
     (
         'ec=b.jsxs("div",{className:"flex flex-col w-full h-full bg-[#060C13]/99 backdrop-blur-2xl border border-j-cyan/20 md:rounded-2xl '
