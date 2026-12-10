@@ -36,7 +36,7 @@ def palco(cena, olho, titulo, linhas):
         f'b.jsxs("section",{{className:"palco {classe}",children:['
         f'b.jsxs("div",{{className:"arte {arte}",children:[{quatro}]}}),'
         f'b.jsx("p",{{className:"olho",children:"{olho}"}}),'
-        f'b.jsxs("h1",{{children:["{primeira}",b.jsx("br",{{}}),"{segunda}"]}}),'
+        f'b.jsxs("p",{{className:"titulo",children:["{primeira}",b.jsx("br",{{}}),"{segunda}"]}}),'
         f'b.jsx("ul",{{className:"entradas",children:[{linhas}].map(d)}})]}})'
     )
 

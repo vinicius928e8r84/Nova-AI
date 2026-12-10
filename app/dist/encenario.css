@@ -77,7 +77,7 @@
 #painel .palco:hover { flex-grow: 1.28; }
 #painel .palco-video { background: radial-gradient(120% 90% at 100% 0%, rgba(255, 106, 61, .2), transparent 60%); }
 #painel .palco-camera { background: radial-gradient(120% 90% at 100% 0%, rgba(142, 162, 255, .2), transparent 60%); }
-#painel .palco h1 { margin: 2.2vh 0 0; font-size: clamp(54px, 6.6vw, 132px); font-weight: 700; line-height: .9; letter-spacing: -.045em; }
+#painel .titulo { margin: 2.2vh 0 0; font-size: clamp(54px, 6.6vw, 132px); font-weight: 700; line-height: .9; letter-spacing: -.045em; }
 #painel .arte { top: 5vh; right: 3vw; width: clamp(150px, 15vw, 300px); opacity: .9; transition: transform .6s ease; }
 #painel .palco:hover .arte { transform: scale(1.06) rotate(-2deg); }
 
@@ -102,7 +102,7 @@
   #painel .palcos { flex-direction: column; overflow-y: auto; }
   #painel .palco { flex: none; overflow: visible; padding: 24px 18px; }
   #painel .palco + .palco { border-left: 0; border-top: 1px solid var(--tinta); }
-  #painel .palco h1 { font-size: 44px; }
+  #painel .titulo { font-size: 44px; }
   #painel .arte { width: 96px; top: 20px; right: 18px; }
   #painel .entradas { margin-top: 24px; }
 }
