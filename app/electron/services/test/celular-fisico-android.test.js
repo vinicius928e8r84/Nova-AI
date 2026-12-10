@@ -350,3 +350,47 @@ test('connectWifi e pairWirelessDevice: com erro e saída vazia usam a mensagem 
   assert.deepStrictEqual(await servico.connectWifi('192.0.2.4'), { success: true, message: 'pareado' });
   await assert.rejects(servico.connectWifi(undefined), TypeError);
 });
+
+test('controlApp no Android: reboot e shutdown mandam o comando ao aparelho e nunca caem no force-stop', async () => {
+  const servico = servicoComAdb();
+  const esperados = [['reboot', 'ADB -s SERIAL123 reboot'], ['shutdown', 'ADB -s SERIAL123 shell reboot -p']];
+  for (const [acao, comando] of esperados) {
+    respostas.comandos = [];
+    respostas.responder = () => ({});
+    assert.deepStrictEqual(await servico.controlApp('SERIAL123', '', acao), { success: true }, acao);
+    assert.deepStrictEqual(respostas.comandos, [comando]);
+    respostas.comandos = [];
+    respostas.responder = () => ({ erro: 'device offline', stderr: 'error: device offline' });
+    assert.deepStrictEqual(await servico.controlApp('SERIAL123', '', acao), { success: false }, acao);
+    assert.deepStrictEqual(respostas.comandos, [comando]);
+  }
+});
+
+test('controlApp no Android: ação desconhecida devolve o erro sem rodar nenhum comando', async () => {
+  const servico = servicoComAdb();
+  respostas.responder = () => ({});
+  for (const acao of ['open', '', undefined, 'constructor']) {
+    respostas.comandos = [];
+    assert.deepStrictEqual(await servico.controlApp('SERIAL123', 'com.exemplo', acao), { success: false, error: `Ação desconhecida: ${acao}` });
+    assert.deepStrictEqual(respostas.comandos, []);
+  }
+});
+
+test('controlApp no Android: stop e clear sem root caem no am force-stop do pacote; start com erro não cai', async () => {
+  const servico = servicoComAdb();
+  const semRoot = (comando) => (comando.includes(' su -c ') ? { erro: 'su: not found' } : {});
+  const esperados = [
+    ['stop', ['ADB -s R5 shell su -c "am force-stop com.exemplo"', 'ADB -s R5 shell am force-stop com.exemplo']],
+    ['clear', ['ADB -s R5 shell su -c "pm clear com.exemplo"', 'ADB -s R5 shell am force-stop com.exemplo']],
+  ];
+  for (const [acao, comandos] of esperados) {
+    respostas.comandos = [];
+    respostas.responder = semRoot;
+    assert.deepStrictEqual(await servico.controlApp('R5', 'com.exemplo', acao), { success: true }, acao);
+    assert.deepStrictEqual(respostas.comandos, comandos);
+  }
+  respostas.comandos = [];
+  respostas.responder = () => ({ erro: 'monkey falhou' });
+  assert.deepStrictEqual(await servico.controlApp('R5', 'com.exemplo', 'start'), { success: false });
+  assert.deepStrictEqual(respostas.comandos, ['ADB -s R5 shell monkey -p com.exemplo -c android.intent.category.LAUNCHER 1']);
+});
