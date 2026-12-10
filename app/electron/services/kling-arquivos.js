@@ -4,15 +4,6 @@ const path = require('path');
 const TAMANHO_MINIMO_DO_VIDEO = 1000;
 const TIPO_POR_EXTENSAO = new Map([['.png', 'image/png'], ['.webp', 'image/webp']]);
 
-function criarPasta(pasta) {
-    try {
-        fs.mkdirSync(pasta, { recursive: true });
-        return true;
-    } catch (e) {
-        return false;
-    }
-}
-
 function tamanhoDoArquivo(caminho) {
     return fs.existsSync(caminho) ? fs.statSync(caminho).size : 0;
 }
@@ -38,4 +29,4 @@ function apagarImagemTemporaria(imagem) {
     try { fs.unlinkSync(imagem.caminho); } catch (e) {}
 }
 
-module.exports = { criarPasta, tamanhoDoArquivo, exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria };
+module.exports = { tamanhoDoArquivo, exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria };
