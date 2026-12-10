@@ -1,6 +1,7 @@
 static NSMutableArray<NSString *> *eventos;
 static NSMutableArray<NSNumber *> *sequencias;
 static NSMutableArray *saidasDaSequencia;
+static NSMutableSet<NSString *> *filasDaSequencia;
 static NSString *seletorDaSequencia;
 static NSDate *instanteDaFoto;
 
@@ -17,11 +18,19 @@ static NSArray<NSString *> *eventosRegistrados(void) {
     }
 }
 
+static BOOL primeirasOcorrenciasSao(NSArray<NSString *> *esperadas) {
+    NSMutableArray<NSString *> *ordem = [NSMutableArray new];
+    for (NSString *evento in eventosRegistrados())
+        if (![ordem containsObject:evento]) [ordem addObject:evento];
+    return ordem.count >= esperadas.count && [[ordem subarrayWithRange:NSMakeRange(0, esperadas.count)] isEqual:esperadas];
+}
+
 static void registrarSequencia(id saida, SEL seletor, long long numero) {
     registrarEvento(@"sequencia");
     @synchronized([NSProcessInfo processInfo]) {
-        if (!sequencias) { sequencias = [NSMutableArray new]; saidasDaSequencia = [NSMutableArray new]; }
+        if (!sequencias) { sequencias = [NSMutableArray new]; saidasDaSequencia = [NSMutableArray new]; filasDaSequencia = [NSMutableSet new]; }
         [sequencias addObject:@(numero)];
+        [filasDaSequencia addObject:@(dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL))];
         [saidasDaSequencia addObject:saida];
         seletorDaSequencia = NSStringFromSelector(seletor);
     }
@@ -44,8 +53,11 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
 @property (nonatomic, strong) NSMutableArray *recebidas;
 @property (nonatomic, strong) id saida;
 @property (nonatomic, copy) NSString *portaPedida;
+@property (atomic) useconds_t atrasoDaEntrega;
+@property (nonatomic, strong) NSMutableArray<NSNumber *> *idades;
 + (instancetype)fonteChamada:(NSString *)nome;
 - (NSArray *)amostras;
+- (NSArray<NSNumber *> *)idadesNaChegada;
 - (void)processBuffer:(CMSampleBufferRef)amostra;
 - (id)outputForPortType:(id)porta;
 @end
@@ -55,6 +67,7 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
     FonteFalsa *fonte = [self new];
     fonte.nome = nome;
     fonte.recebidas = [NSMutableArray new];
+    fonte.idades = [NSMutableArray new];
     fonte.saida = [NSObject new];
     return fonte;
 }
@@ -65,11 +78,20 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
     }
 }
 
+- (NSArray<NSNumber *> *)idadesNaChegada {
+    @synchronized(self) {
+        return [self.idades copy];
+    }
+}
+
 - (void)processBuffer:(CMSampleBufferRef)amostra {
     registrarEvento(self.nome);
+    CMTime idade = CMTimeSubtract(CMClockGetTime(CMClockGetHostTimeClock()), CMSampleBufferGetPresentationTimeStamp(amostra));
     @synchronized(self) {
         [self.recebidas addObject:(__bridge id)amostra];
+        [self.idades addObject:@(CMTimeGetSeconds(idade))];
     }
+    if (self.atrasoDaEntrega) usleep(self.atrasoDaEntrega);
     if ([self.nome isEqual:@"foto"] && !instanteDaFoto) instanteDaFoto = [NSDate date];
 }
 
@@ -275,6 +297,7 @@ static void enviarTudo(int conexao, NSData *dados) {
 @property (atomic, copy) NSString *ultimoPedido;
 @property (atomic, copy) NSData *corpo;
 @property (atomic) int codigo;
+@property (atomic) useconds_t atrasoDaResposta;
 @property (nonatomic) int porta;
 @property (nonatomic) int escuta;
 + (instancetype)noSocketUnix:(NSString *)caminho corpo:(NSData *)corpo;
@@ -330,6 +353,7 @@ static void enviarTudo(int conexao, NSData *dados) {
     NSString *pedido = @(texto);
     self.ultimoPedido = [pedido componentsSeparatedByString:@"\r\n"].firstObject;
     self.pedidos += 1;
+    if (self.atrasoDaResposta) usleep(self.atrasoDaResposta);
     NSData *corpo = self.corpo;
     NSString *cabecalho = [NSString stringWithFormat:@"HTTP/1.0 %d X\r\nContent-Length: %lu\r\nContent-Type: image/jpeg\r\n\r\n", self.codigo, (unsigned long)corpo.length];
     enviarTudo(conexao, [cabecalho dataUsingEncoding:NSUTF8StringEncoding]);
@@ -344,6 +368,8 @@ static void pararProdutor(OBSBridgeContext *ctx) {
     [g_lock unlock];
     if (ctx.timer) dispatch_source_cancel(ctx.timer);
     if (ctx.worker) dispatch_sync(ctx.worker, ^{});
+    if (ctx.buscador) dispatch_sync(ctx.buscador, ^{});
+    if (ctx.fotografo) dispatch_sync(ctx.fotografo, ^{});
 }
 
 static NSDictionary *descreverAmostra(CMSampleBufferRef amostra) {
@@ -437,7 +463,9 @@ static BOOL configuracaoDoProdutorConfere(OBSBridgeContext *ctx) {
     CFStringRef espaco = CGColorSpaceCopyName((__bridge CGColorSpaceRef)ctx.colorSpace);
     BOOL displayP3 = espaco && CFEqual(espaco, kCGColorSpaceDisplayP3);
     if (espaco) CFRelease(espaco);
-    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
+    BOOL filaDaBusca = [@(dispatch_queue_get_label(ctx.buscador)) isEqual:@"com.aquiles.obsgraphbridge.busca"];
+    BOOL filaDaFoto = [@(dispatch_queue_get_label(ctx.fotografo)) isEqual:@"com.aquiles.obsgraphbridge.foto"];
+    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && filaDaBusca && filaDaFoto && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
 }
 
 static int executarEmProcesso(NSString *executavel, NSString *cenario) {

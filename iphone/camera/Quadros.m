@@ -2,7 +2,6 @@
 
 unsigned long g_emittedVideo;
 unsigned long g_emittedStill;
-unsigned long g_fetchFailures;
 unsigned long g_emittedRecord;
 unsigned long g_photoSyntheticCompletions;
 void (*g_originalPhysicalEmitSequence)(id, SEL, long long);
@@ -49,7 +48,6 @@ typedef struct {
 
 typedef struct {
     CMSampleBufferRef video;
-    CMSampleBufferRef foto;
     CMSampleBufferRef gravacao;
     id compressor;
     id entradaDoCompressor;
@@ -155,61 +153,6 @@ static void VCPDrawFrame(CGImageRef frame, CIContext *context, DestinoDoQuadro d
     [context render:image toCVPixelBuffer:destino.pixels bounds:CGRectMake(0, 0, destino.largura, destino.altura) colorSpace:destino.espaco];
 }
 
-static BOOL tamanhoDeJPEGAceito(NSData *data) {
-    return data.length >= 4 && data.length <= 2*1024*1024;
-}
-
-static BOOL comecaComoJPEG(NSData *data) {
-    const uint8_t *bytes = data.bytes;
-    return bytes[0] == 0xff && bytes[1] == 0xd8;
-}
-
-static BOOL dimensoesDaImagemAceitas(CGImageRef image) {
-    return CGImageGetWidth(image) <= 4096 && CGImageGetHeight(image) <= 4096;
-}
-
-static CGImageRef primeiraImagemDoJPEG(NSData *data) {
-    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
-    CGImageRef image = source ? CGImageSourceCreateImageAtIndex(source, 0, NULL) : NULL;
-    if (source) CFRelease(source);
-    return image;
-}
-
-static CGImageRef imageFromJPEG(NSData *data) {
-    if (!tamanhoDeJPEGAceito(data) || !comecaComoJPEG(data)) return NULL;
-    CGImageRef image = primeiraImagemDoJPEG(data);
-    if (image && !dimensoesDaImagemAceitas(image)) {
-        CGImageRelease(image); return NULL;
-    }
-    return image;
-}
-
-static CGImageRef quadroPelaRede(NSString *address, NSURLSession *session) {
-    dispatch_semaphore_t signal = dispatch_semaphore_create(0);
-    __block NSData *data = nil;
-    __block NSHTTPURLResponse *response = nil;
-    NSURLSessionDataTask *task = [session dataTaskWithURL:[NSURL URLWithString:address]
-        completionHandler:^(NSData *bytes, NSURLResponse *reply, NSError *error) {
-            if (!error) { data = bytes; response = (NSHTTPURLResponse *)reply; }
-            dispatch_semaphore_signal(signal);
-        }];
-    [task resume];
-    if (dispatch_semaphore_wait(signal, dispatch_time(DISPATCH_TIME_NOW, 3*NSEC_PER_SEC)) != 0) {
-        [task cancel]; return NULL;
-    }
-    if (response.statusCode != 200) return NULL;
-    return imageFromJPEG(data);
-}
-
-static CGImageRef copyFrame(NSString *address, NSString *socketPath, NSURLSession *session) {
-    if (socketPath.length) {
-        NSURL *url = [NSURL URLWithString:address];
-        NSData *data = httpGetOverUnix(socketPath, url.path, 2, 2*1024*1024);
-        return imageFromJPEG(data);
-    }
-    return quadroPelaRede(address, session);
-}
-
 static NSDictionary *atributosDeCor(CGColorSpaceRef space) {
     return @{
         (id)kCVImageBufferColorPrimariesKey:(id)kCVImageBufferColorPrimaries_P3_D65,
@@ -311,9 +254,9 @@ static BOOL sequenciaDeFotoDevida(PedidoDoQuadro pedido, EstadoDasFontes fontes,
     return fontes.temFonteDeFoto;
 }
 
-static BOOL fotoDevida(PedidoDoQuadro pedido, EstadoDasFontes fontes) {
-    if (!fontes.temFonteDeFoto) return NO;
-    return !pedido.soPrevia || pedido.configuracoesDaFoto != nil;
+static BOOL fotoDevida(PedidoDoQuadro pedido, EstadoDasFontes fontes, BOOL tickDaSequencia) {
+    if (pedido.configuracoesDaFoto) return fontes.temFonteDeFoto;
+    return sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia);
 }
 
 static BOOL compressorPronto(id compressor, id entrada) {
@@ -351,11 +294,10 @@ static OrigemDoQuadro origemDoQuadro(OBSBridgeContext *ctx, CGImageRef image) {
     return (OrigemDoQuadro){image, ctx.renderContext, space, pts, ctx.frameRate};
 }
 
-static AmostrasDoQuadro fabricarAmostras(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido, EstadoDasFontes fontes) {
+static AmostrasDoQuadro fabricarAmostras(OBSBridgeContext *ctx, CGImageRef image, EstadoDasFontes fontes) {
     OrigemDoQuadro origem = origemDoQuadro(ctx, image);
-    AmostrasDoQuadro amostras = {NULL, NULL, NULL, nil, nil};
+    AmostrasDoQuadro amostras = {NULL, NULL, nil, nil};
     amostras.video = amostraDeVideo(ctx, origem, fontes);
-    amostras.foto = fotoDevida(pedido, fontes) ? amostraDeFoto(ctx, origem, pedido, fontes) : NULL;
     amostras.compressor = ctx.recordCompressor;
     amostras.entradaDoCompressor = ctx.recordInput;
     amostras.gravacao = amostraDeGravacao(ctx, origem, amostras, fontes);
@@ -394,7 +336,6 @@ static void encerrarPedidoDaFoto(OBSBridgeContext *ctx, PedidoDoQuadro pedido) {
 }
 
 static void emitirFoto(OBSBridgeContext *ctx, CMSampleBufferRef still, PedidoDoQuadro pedido) {
-    if (pedido.configuracoesDaFoto) emitStillSequence(ctx);
     entregarAmostra(ctx.stillSource, still);
     __atomic_add_fetch(&g_emittedStill, 1, __ATOMIC_RELAXED);
     if (pedido.configuracoesDaFoto) encerrarPedidoDaFoto(ctx, pedido);
@@ -409,15 +350,13 @@ static void emitirGravacao(OBSBridgeContext *ctx, AmostrasDoQuadro amostras) {
     __atomic_add_fetch(&g_emittedRecord, 1, __ATOMIC_RELAXED);
 }
 
-static void emitirAmostras(OBSBridgeContext *ctx, AmostrasDoQuadro amostras, PedidoDoQuadro pedido) {
+static void emitirAmostras(OBSBridgeContext *ctx, AmostrasDoQuadro amostras) {
     if (amostras.video) emitirVideo(ctx, amostras.video);
-    if (amostras.foto) emitirFoto(ctx, amostras.foto, pedido);
     if (amostras.gravacao) emitirGravacao(ctx, amostras);
 }
 
 static void liberarAmostras(AmostrasDoQuadro amostras) {
     if (amostras.video) CFRelease(amostras.video);
-    if (amostras.foto) CFRelease(amostras.foto);
     if (amostras.gravacao) CFRelease(amostras.gravacao);
 }
 
@@ -428,19 +367,47 @@ static BOOL concessaoAtiva(OBSBridgeContext *ctx) {
     return ativa;
 }
 
+static BOOL reservarFotografo(OBSBridgeContext *ctx, id configuracoesDaFoto) {
+    [g_lock lock];
+    BOOL reservado = !ctx.fotoEmCurso && (!configuracoesDaFoto || ctx.pendingPhotoSettings == configuracoesDaFoto);
+    if (reservado) ctx.fotoEmCurso = YES;
+    [g_lock unlock];
+    return reservado;
+}
+
+static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido, EstadoDasFontes fontes) {
+    if (!reservarFotografo(ctx, pedido.configuracoesDaFoto)) return;
+    if (pedido.configuracoesDaFoto) emitStillSequence(ctx);
+    OrigemDoQuadro origem = origemDoQuadro(ctx, image);
+    CGImageRetain(image);
+    dispatch_async(ctx.fotografo, ^{
+        @autoreleasepool {
+            CMSampleBufferRef foto = amostraDeFoto(ctx, origem, pedido, fontes);
+            CGImageRelease(origem.imagem);
+            if (foto && concessaoAtiva(ctx)) emitirFoto(ctx, foto, pedido);
+            if (foto) CFRelease(foto);
+            [g_lock lock];
+            ctx.fotoEmCurso = NO;
+            [g_lock unlock];
+        }
+    });
+}
+
 static void produce(OBSBridgeContext *ctx) {
     @autoreleasepool {
-        BOOL tickDaSequencia = tickDaSequenciaDeFoto();
         PedidoDoQuadro pedido = lerPedido(ctx);
         if (!pedido.ativo || !ctx.masterSource) return;
+        pedirBusca(ctx);
+        CGImageRef image = copiarUltimoQuadro(ctx);
+        if (!image) return;
+        BOOL tickDaSequencia = tickDaSequenciaDeFoto();
         EstadoDasFontes fontes = lerFontes(ctx);
         if (sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia)) emitStillSequence(ctx);
-        CGImageRef image = copyFrame(ctx.url, ctx.socket, ctx.networkSession);
-        if (!image) { __atomic_add_fetch(&g_fetchFailures, 1, __ATOMIC_RELAXED); return; }
-        AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, pedido, fontes);
-        CGImageRelease(image);
-        if (concessaoAtiva(ctx)) emitirAmostras(ctx, amostras, pedido);
+        AmostrasDoQuadro amostras = fabricarAmostras(ctx, image, fontes);
+        if (concessaoAtiva(ctx)) emitirAmostras(ctx, amostras);
         liberarAmostras(amostras);
+        if (fotoDevida(pedido, fontes, tickDaSequencia)) pedirFoto(ctx, image, pedido, fontes);
+        CGImageRelease(image);
     }
 }
 
@@ -489,6 +456,11 @@ void startProducer(OBSBridgeContext *ctx) {
     ctx.frameRate = g_frameRate;
     prepararRede(ctx);
     ctx.worker = dispatch_queue_create("com.aquiles.obsgraphbridge.frames", DISPATCH_QUEUE_SERIAL);
+    ctx.buscador = dispatch_queue_create("com.aquiles.obsgraphbridge.busca", DISPATCH_QUEUE_SERIAL);
+    ctx.fotografo = dispatch_queue_create("com.aquiles.obsgraphbridge.foto", DISPATCH_QUEUE_SERIAL);
+    ctx.buscaEmCurso = NO;
+    ctx.fotoEmCurso = NO;
+    ctx.ultimoQuadro = nil;
     prepararRenderizacao(ctx);
     iniciarRelogio(ctx);
     [g_lock unlock];

@@ -32,6 +32,11 @@
 @property (nonatomic, strong) CIContext *renderContext;
 @property (nonatomic, strong) id colorSpace;
 @property (nonatomic, strong) dispatch_queue_t worker;
+@property (nonatomic, strong) dispatch_queue_t buscador;
+@property (nonatomic, strong) id ultimoQuadro;
+@property BOOL buscaEmCurso;
+@property (nonatomic, strong) dispatch_queue_t fotografo;
+@property BOOL fotoEmCurso;
 @property (nonatomic, strong) dispatch_source_t timer;
 @property BOOL videoConnected;
 @property BOOL secondImageConnected;
@@ -173,6 +178,8 @@ NSData *httpGetOverUnix(NSString *socketPath, NSString *requestPath, NSTimeInter
 BOOL appAllowed(id appID);
 void readControl(void);
 void saveStatus(void);
+void pedirBusca(OBSBridgeContext *ctx);
+CGImageRef copiarUltimoQuadro(OBSBridgeContext *ctx);
 void startProducer(OBSBridgeContext *ctx);
 BOOL redirectedConnect(id graph, SEL selector, id output, id input, id stage);
 id physicalClockOverride(id node, SEL selector);

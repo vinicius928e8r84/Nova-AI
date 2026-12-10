@@ -84,6 +84,8 @@ static void aquietarProdutores(void) {
     for (OBSBridgeContext *contexto in contextosCriados) {
         if (contexto.timer) dispatch_source_cancel(contexto.timer);
         if (contexto.worker) dispatch_sync(contexto.worker, ^{});
+        if (contexto.buscador) dispatch_sync(contexto.buscador, ^{});
+        if (contexto.fotografo) dispatch_sync(contexto.fotografo, ^{});
     }
     contextosCriados = [NSMutableArray new];
 }
