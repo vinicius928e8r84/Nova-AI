@@ -4,7 +4,7 @@ function menuTemplate(platform) {
   const edit = {label: 'Editar', submenu: [{role: 'undo'}, {role: 'redo'}, {type: 'separator'}, {role: 'cut'}, {role: 'copy'}, {role: 'paste'}, {role: 'selectAll'}]};
   if (platform === 'darwin') {
     return [
-      {label: 'Nova AI', submenu: [{role: 'about'}, {type: 'separator'}, {role: 'hide'}, {role: 'hideOthers'}, {role: 'unhide'}, {type: 'separator'}, {role: 'quit'}]},
+      {label: 'Encenario', submenu: [{role: 'about', label: 'Sobre o Encenario'}, {type: 'separator'}, {role: 'hide', label: 'Ocultar o Encenario'}, {role: 'hideOthers'}, {role: 'unhide'}, {type: 'separator'}, {role: 'quit', label: 'Sair do Encenario'}]},
       edit,
       {label: 'Visualizar', submenu: [{role: 'reload'}, {role: 'togglefullscreen'}, {role: 'toggleDevTools'}]},
       {label: 'Janela', submenu: [{role: 'minimize'}, {role: 'zoom'}, {role: 'front'}]}
@@ -12,7 +12,7 @@ function menuTemplate(platform) {
   }
   if (platform === 'win32') {
     return [
-      {label: 'Nova AI', submenu: [{role: 'quit'}]},
+      {label: 'Encenario', submenu: [{role: 'quit'}]},
       edit,
       {label: 'Visualizar', submenu: [{role: 'reload'}, {role: 'togglefullscreen'}, {role: 'toggleDevTools'}]}
     ];

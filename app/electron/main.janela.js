@@ -56,10 +56,10 @@ function consoleDoIphoneNoMenu() {
 function itensDoMenuDaBandeja() {
   return [
     ...consoleDoIphoneNoMenu(),
-    { label: 'Nova AI — Mostrar Janela', click: mostrarJanela },
+    { label: 'Encenario — Mostrar janela', click: mostrarJanela },
     { label: 'Ocultar Janela', click: ocultarJanela },
     { type: 'separator' },
-    { label: 'Sair do Nova', click: sairDoNova },
+    { label: 'Sair do Encenario', click: sairDoNova },
   ];
 }
 
@@ -69,7 +69,7 @@ function criarBandeja() {
   try {
     estado.bandeja = new Tray(nativeImage.createFromPath(arquivoDoIcone).resize(TAMANHO_DO_ICONE_DA_BANDEJA));
     estado.bandeja.setContextMenu(Menu.buildFromTemplate(itensDoMenuDaBandeja()));
-    estado.bandeja.setToolTip('Nova AI');
+    estado.bandeja.setToolTip('Encenario');
     estado.bandeja.on('click', mostrarJanela);
     console.info('[Nova] System tray icon created.');
   } catch (err) {
@@ -79,7 +79,7 @@ function criarBandeja() {
 
 function opcoesDaJanela() {
   return {
-    title: 'Nova AI',
+    title: 'Encenario',
     width: 1400,
     height: 900,
     show: true,

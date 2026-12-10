@@ -33,7 +33,7 @@ desfazer_e_reabrir() {
 while kill -0 "$pid" 2>/dev/null; do
   segundos=$((segundos + 1))
   if [ "$segundos" -gt 120 ]; then
-    desistir "O Nova não fechou a tempo e a atualização não foi instalada. O app continua como estava."
+    desistir "O Encenario não fechou a tempo e a atualização não foi instalada. O app continua como estava."
   fi
   sleep 1
 done
