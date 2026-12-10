@@ -232,9 +232,16 @@ function recargas(janela) {
   return janela.chamadas.filter(([nome]) => nome === 'loadFile' || nome === 'loadURL');
 }
 
-test('se o renderizador cai, a janela recarrega depois de 2 s; saida limpa e janela destruida ficam como estao', async (t) => {
-  const { main } = carregarCompleto(t);
+async function abrirNoServidor(estado, janela) {
+  estado.servidores[0].escutas[0][2]();
+  await esperarFila();
+  janela.chamadas.length = 0;
+}
+
+test('se o renderizador cai, a janela recarrega depois de 2 s o servidor local da abertura; saida limpa e janela destruida ficam como estao', async (t) => {
+  const { main, estado } = carregarCompleto(t);
   const janela = main.janelaPrincipal;
+  await abrirNoServidor(estado, janela);
   const aoCair = ouvinteDoWebContents(main, 'render-process-gone');
   aoCair({}, { reason: 'clean-exit', exitCode: 0 });
   await passar(t, 2000);
@@ -243,11 +250,43 @@ test('se o renderizador cai, a janela recarrega depois de 2 s; saida limpa e jan
   await passar(t, 1999);
   assert.deepStrictEqual(recargas(janela), []);
   await passar(t, 1);
-  assert.deepStrictEqual(recargas(janela), [['loadFile', PAGINA_DO_APP]]);
+  assert.deepStrictEqual(recargas(janela), [['loadURL', 'http://localhost:45678/index.html']]);
   aoCair({}, { reason: 'oom', exitCode: 1 });
   janela.destruida = true;
   await passar(t, 2000);
+  assert.deepStrictEqual(recargas(janela), [['loadURL', 'http://localhost:45678/index.html']]);
+});
+
+test('com a abertura na porta seguinte, o renderizador que caiu recarrega na mesma porta seguinte', async (t) => {
+  const { main, estado } = carregarCompleto(t, { ambiente: { NOVA_TEST_PORT: '50000' } });
+  const janela = main.janelaPrincipal;
+  estado.servidores[0].ouvintes.error(Object.assign(new Error('porta ocupada'), { code: 'EADDRINUSE' }));
+  await abrirNoServidor(estado, janela);
+  ouvinteDoWebContents(main, 'render-process-gone')({}, { reason: 'crashed', exitCode: 139 });
+  await passar(t, 2000);
+  assert.deepStrictEqual(recargas(janela), [['loadURL', 'http://localhost:50001/index.html']]);
+});
+
+test('se a abertura caiu no dist/index.html porque o servidor falhou, o renderizador que caiu recarrega o mesmo arquivo', async (t) => {
+  const { main, estado } = carregarCompleto(t);
+  const janela = main.janelaPrincipal;
+  estado.servidores[0].ouvintes.error(Object.assign(new Error('sem permissao'), { code: 'EACCES' }));
+  await esperarFila();
+  janela.chamadas.length = 0;
+  ouvinteDoWebContents(main, 'render-process-gone')({}, { reason: 'crashed', exitCode: 139 });
+  await passar(t, 2000);
   assert.deepStrictEqual(recargas(janela), [['loadFile', PAGINA_DO_APP]]);
+});
+
+test('se o renderizador cai antes de a pagina abrir, a recuperacao espera a abertura e nao troca de origem', async (t) => {
+  const { main, estado } = carregarCompleto(t);
+  const janela = main.janelaPrincipal;
+  ouvinteDoWebContents(main, 'render-process-gone')({}, { reason: 'crashed', exitCode: 139 });
+  await passar(t, 2000);
+  assert.deepStrictEqual(recargas(janela), []);
+  estado.servidores[0].escutas[0][2]();
+  await esperarFila();
+  assert.deepStrictEqual(recargas(janela), [['loadURL', 'http://localhost:45678/index.html']]);
 });
 
 test('em desenvolvimento o renderizador que caiu recarrega o Vite', async (t) => {
