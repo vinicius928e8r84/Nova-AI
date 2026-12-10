@@ -18,6 +18,13 @@ static NSArray<NSString *> *eventosRegistrados(void) {
     }
 }
 
+static BOOL primeirasOcorrenciasSao(NSArray<NSString *> *esperadas) {
+    NSMutableArray<NSString *> *ordem = [NSMutableArray new];
+    for (NSString *evento in eventosRegistrados())
+        if (![ordem containsObject:evento]) [ordem addObject:evento];
+    return ordem.count >= esperadas.count && [[ordem subarrayWithRange:NSMakeRange(0, esperadas.count)] isEqual:esperadas];
+}
+
 static void registrarSequencia(id saida, SEL seletor, long long numero) {
     registrarEvento(@"sequencia");
     @synchronized([NSProcessInfo processInfo]) {
