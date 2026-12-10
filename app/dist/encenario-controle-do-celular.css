@@ -37,7 +37,8 @@
 #controle-do-celular .cc-dispositivos h4 { font-family: var(--mono) !important; color: var(--tinta); font-weight: 500; letter-spacing: .04em; text-transform: none; }
 #controle-do-celular .cc-dispositivos .border-t { border-color: var(--fio); }
 #controle-do-celular .cc-dispositivos .justify-between { flex-wrap: wrap; gap: 12px; }
-#controle-do-celular .cc-dispositivos button { white-space: nowrap; border-radius: 99px; font-family: var(--letra); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; box-shadow: none; }
+#controle-do-celular .cc-dispositivos .justify-between button { white-space: nowrap; }
+#controle-do-celular .cc-dispositivos button { border-radius: 99px; font-family: var(--letra); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; box-shadow: none; }
 #controle-do-celular .cc-dispositivos .border-t button { padding: .55em 1.1em; color: var(--tinta); background: none; border: 1px solid var(--fio); }
 #controle-do-celular .cc-dispositivos .border-t button:hover { color: var(--fundo); background: var(--tinta); border-color: var(--tinta); }
 #controle-do-celular .cc-dispositivos .border-t button[class*="/15 "] { color: #0b0b0d; background: var(--cor); border-color: var(--cor); }
