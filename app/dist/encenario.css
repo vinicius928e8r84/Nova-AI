@@ -74,6 +74,7 @@
 .studio-palco .studio-janela:hover { background: var(--tinta); border-color: var(--tinta); color: var(--fundo); }
 .studio-palco .studio-cena { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); min-height: 0; }
 .studio-palco .studio-lombada { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 4.2vh calc(2.6 * var(--u)) 3vh; overflow: hidden; background: radial-gradient(120% 90% at 100% 0%, var(--brilho), transparent 60%); }
+.studio-palco h1, .studio-palco h2 { font-family: var(--letra) !important; color: var(--tinta); }
 .studio-palco .studio-lombada h1 { margin: 2.2vh 0 0; font-size: clamp(36px, calc(4.2 * var(--u)), 84px); font-weight: 700; line-height: .9; letter-spacing: -.045em; }
 .studio-palco .faz { margin: 0; color: var(--apagado); font-size: clamp(12px, calc(.92 * var(--u)), 16px); line-height: 1.45; }
 .studio-palco .studio-lombada > .faz { margin-top: 2.4vh; max-width: 34ch; }
