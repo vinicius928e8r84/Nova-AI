@@ -161,7 +161,7 @@ const MARCA_DO_SEGREDO = '{{segredo}}';
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova AI — iPhone Console (USB)</title>
+<title>Encenario — iPhone Console (USB)</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
   body { background:#050a10; color:#c8d6e5; padding:18px; }

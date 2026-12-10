@@ -31,7 +31,7 @@ const lerVersao = (app) => fs.readFileSync(path.join(app, 'Contents', 'versao.tx
 
 test('localizarAppInstalado sobe do executável até o .app e recusa o que não é um .app', () => {
   assert.strictEqual(localizarAppInstalado('/Applications/Nova AI.app/Contents/MacOS/Nova AI'), '/Applications/Nova AI.app');
-  assert.throws(() => localizarAppInstalado('/opt/electron/dist/electron'), { code: 'NOVA_APP_NAO_ACHADO' });
+  assert.throws(() => localizarAppInstalado('/opt/electron/dist/electron'), { code: 'NOVA_APP_NAO_ACHADO', message: 'Não achei o Encenario instalado para trocar pela versão nova. A atualização foi cancelada.' });
 });
 
 test('extrairPacote extrai ao lado do app, acha o único .app e apaga pastas de trabalho antigas', comPastaTemporaria(async (pasta) => {
@@ -60,7 +60,7 @@ test('extrairPacote recusa pacote sem app ou com dois apps e não deixa a pasta 
     criarApp(argumentos[3], 'B.app', 'b');
   };
   for (const executar of [semApp, comDois]) {
-    await assert.rejects(extrairPacote({ zip: 'x.zip', appAtual, versao: '1.2.0', executar }), { code: 'NOVA_PACOTE_INVALIDO' });
+    await assert.rejects(extrairPacote({ zip: 'x.zip', appAtual, versao: '1.2.0', executar }), { code: 'NOVA_PACOTE_INVALIDO', message: 'O pacote da atualização não tem um app só e foi recusado. O Encenario continua como estava.' });
     assert.deepStrictEqual(fs.readdirSync(pasta), ['Nova AI.app']);
   }
   const quebrado = async () => { throw new Error('ditto falhou'); };
@@ -71,7 +71,7 @@ test('extrairPacote recusa pacote sem app ou com dois apps e não deixa a pasta 
 test('extrairPacote avisa em português quando a pasta do app não aceita escrita', async () => {
   await assert.rejects(
     extrairPacote({ zip: 'x.zip', appAtual: path.join(os.tmpdir(), 'nova-pasta-que-nao-existe', 'Nova AI.app'), versao: '1.2.0', executar: async () => {} }),
-    { code: 'NOVA_SEM_PERMISSAO', message: /Sem permissão para trocar o Nova/ },
+    { code: 'NOVA_SEM_PERMISSAO', message: /^Sem permissão para trocar o Encenario na pasta .+\. Baixe a versão nova e arraste para Aplicativos\.$/ },
   );
 });
 
@@ -165,6 +165,21 @@ test('se a versão nova não está no lugar, o script volta a abrir a antiga e d
   assert.strictEqual(fs.existsSync(cenario.trabalho), false);
   assert.strictEqual(fs.readFileSync(cenario.arquivoDeFalha, 'utf8').trim(), 'Não consegui colocar a versão nova no lugar. O app continua como estava.');
   assert.deepStrictEqual(fs.readFileSync(cenario.registro, 'utf8').trim().split('\n'), [`open ${cenario.appAtual} :: antiga`, `launchctl remove ${ROTULO} :: antiga`]);
+}));
+
+test('se o app não fecha em 120 s, o script desiste sem trocar e deixa a mensagem com o nome Encenario', comPastaTemporaria(async (pasta) => {
+  const cenario = prepararCenarioDoScript(pasta);
+  fs.writeFileSync(path.join(cenario.ferramentas, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const resultado = spawnSync('/bin/sh', [SCRIPT, String(process.pid), cenario.appAtual, cenario.appNovo, cenario.trabalho, cenario.arquivoDeFalha, ROTULO], {
+    env: { ...process.env, PATH: `${cenario.ferramentas}:${process.env.PATH}` },
+    encoding: 'utf8',
+    timeout: 20000,
+  });
+  assert.strictEqual(resultado.status, 1);
+  assert.strictEqual(lerVersao(cenario.appAtual), 'antiga');
+  assert.strictEqual(fs.existsSync(cenario.trabalho), false);
+  assert.strictEqual(fs.readFileSync(cenario.arquivoDeFalha, 'utf8').trim(), 'O Encenario não fechou a tempo e a atualização não foi instalada. O app continua como estava.');
+  assert.deepStrictEqual(fs.readFileSync(cenario.registro, 'utf8').trim().split('\n'), [`launchctl remove ${ROTULO} :: antiga`]);
 }));
 
 test('se a versão nova não abre, o script devolve a antiga ao lugar', comPastaTemporaria(async (pasta) => {
