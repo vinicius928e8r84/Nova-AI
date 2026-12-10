@@ -105,7 +105,7 @@ static void buscarRecurso(NSString *recurso, unsigned long long depois, NSString
     NSURL *frameURL = [NSURL URLWithString:frameURLText];
     NSString *caminho = [[[frameURL path] stringByReplacingOccurrencesOfString:@"/frame.jpg" withString:recurso]
                          stringByAppendingFormat:@"?after=%llu", depois];
-    if (socketPath.length) buscarAudioPeloSocket(socketPath, caminho, concluir);
+    if (socketPath.length && !g_unidadePelaRede) buscarAudioPeloSocket(socketPath, caminho, concluir);
     else buscarAudioPelaRede(frameURL, caminho, concluir);
 }
 
@@ -148,8 +148,12 @@ static BOOL quadroDePcmCabe(NSUInteger tamanho, NSUInteger restante) {
 static void guardarBlocoDePcm(unsigned long long sequencia, const uint8_t *bytes, NSUInteger tamanho) {
     if (sequencia <= g_sequenciaDePcm) return;
     if (!leaseValid() || !g_audioInjection) return;
-    [filaDePcm() appendBytes:bytes length:tamanho];
     g_sequenciaDePcm = sequencia;
+    if (g_destinoDoPcm) {
+        g_destinoDoPcm(bytes, tamanho);
+        return;
+    }
+    [filaDePcm() appendBytes:bytes length:tamanho];
 }
 
 static void guardarQuadrosDePcm(NSData *data) {

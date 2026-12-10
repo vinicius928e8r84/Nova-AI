@@ -128,6 +128,7 @@ static void applyInjectionOptions(NSDictionary *grant) {
         [g_audioPackets removeAllObjects];
         g_audioSequence = 0;
         limparFilaDePcm();
+        limparUnidade();
     }
     g_photoPrepareBypass = flagIsSet(grant, @"photoPrepareBypass");
     if (!g_photoPrepareBypass) clearPendingPhotos();

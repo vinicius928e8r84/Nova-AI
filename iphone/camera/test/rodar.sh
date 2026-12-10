@@ -4,7 +4,7 @@ D="$(cd "$(dirname "$0")" && pwd)"
 P="$D/.."
 T="$(mktemp -d "${TMPDIR:-/tmp}/ponte-testes.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
-QUADROS="-framework Foundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreImage -framework ImageIO -framework QuartzCore"
+QUADROS="-framework Foundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreImage -framework ImageIO -framework QuartzCore -framework AudioToolbox"
 if [ -f "$P/Tweak.x" ]; then
     sed 's/^%ctor {$/__attribute__((constructor)) static void iniciarPonte(void) {/' "$P/Tweak.x" > "$T/Ponte_inteira.m"
     cp "$P/Pipeline.h" "$T/Pipeline.h"
@@ -12,9 +12,9 @@ if [ -f "$P/Tweak.x" ]; then
     DEFINE=-DPONTE_INTEIRA
     OUTRAS=
 else
-    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Ganchos.m $P/Soquete.m"
+    FONTES="$P/Runtime.m $P/Controle.m $P/Estado.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Unidade.m $P/Ganchos.m $P/Soquete.m"
     DEFINE=
-    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Soquete.m"
+    OUTRAS="$P/Runtime.m $P/Quadros.m $P/Tamanhos.m $P/Grafo.m $P/CicloDoGrafo.m $P/Foto.m $P/Audio.m $P/Saidas.m $P/Unidade.m $P/Soquete.m"
 fi
 
 for otimizacao in -O0 -O2; do
@@ -37,3 +37,5 @@ clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/said
 "$T/saidas_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/quadros_test" "$D/quadros_test.m" $FONTES
 "$T/quadros_test"
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/unidade_test" "$D/unidade_test.m" "$P/Controle.m" "$P/Estado.m" $OUTRAS
+"$T/unidade_test"

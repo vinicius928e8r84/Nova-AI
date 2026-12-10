@@ -126,7 +126,12 @@ static void installHooks(void) {
 
 __attribute__((constructor)) static void iniciarPonte(void) {
     @autoreleasepool {
-        if (![[NSProcessInfo processInfo].processName isEqualToString:@"mediaserverd"]) return;
+        NSString *processo = [NSProcessInfo processInfo].processName;
+        if ([processo isEqualToString:@"com.apple.WebKit.GPU"]) {
+            iniciarUnidade();
+            return;
+        }
+        if (![processo isEqualToString:@"mediaserverd"]) return;
         g_lock = [NSRecursiveLock new];
         g_contexts = [NSMutableDictionary new];
         g_redirectedGraphs = [NSMutableSet new];
