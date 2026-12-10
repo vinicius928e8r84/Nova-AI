@@ -34,7 +34,7 @@ const ESTADO_DO_STUDIO = `(() => {
     const linhas = [];
     const caminhante = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     for (let no = caminhante.nextNode(); no; no = caminhante.nextNode()) {
-      if (no.textContent.trim() && no.parentElement && visivel(no.parentElement)) linhas.push(no.parentElement.textContent.replace(/\\s+/g, ' ').trim());
+      if (no.textContent.trim() && visivel(no.parentElement)) linhas.push(no.parentElement.textContent.replace(/\\s+/g, ' ').trim());
     }
     return [...new Set(linhas)];
   };
