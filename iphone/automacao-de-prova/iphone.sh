@@ -24,7 +24,7 @@ ir_ao_inicio() {
 }
 
 uso() {
-  printf '%s\n' 'Uso: iphone.sh shot <arquivo.png> | tap <x> <y> | swipe <x1> <y1> <x2> <y2> [ms] | abrir <bundle> | camera <x_foco> <y_foco> <x_disparo> <y_disparo> | log <segundos>' >&2
+  printf '%s\n' 'Uso: iphone.sh shot <arquivo.png> | tap <x> <y> | swipe <x1> <y1> <x2> <y2> [ms] | abrir <bundle> | camera <x_foco> <y_foco> <x_disparo> <y_disparo> [<bundle|url> [<x> <y>]...] | log <segundos>' >&2
   exit 2
 }
 
@@ -51,9 +51,9 @@ case "${1:-}" in
     fi
     ;;
   camera)
-    [[ $# == 5 ]] || uso
+    [[ $# -ge 5 ]] || uso
     ir_ao_inicio
-    "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto camera "$2" "$3" "$4" "$5"
+    "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto camera "${@:2}"
     ;;
   log)
     [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,2}$ ]] || uso

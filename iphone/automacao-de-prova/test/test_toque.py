@@ -27,8 +27,8 @@ class Registro:
     def dormir(self, segundos):
         self.linhas.append(('dormir', segundos))
 
-    def abrir(self):
-        self.linhas.append(('abrir',))
+    def abrir(self, alvo):
+        self.linhas.append(('abrir', alvo))
 
 
 def operador_de(registro, semente=1):
@@ -105,6 +105,7 @@ class SequenciaDaCamera(unittest.TestCase):
         linhas = fotografar(operador_de(Registro()))
         tipos = [linha[0] if linha[0] != 'ponteiro' else 'p%d' % linha[1] for linha in linhas]
         self.assertEqual(tipos, ['abrir', 'dormir', 'p1', 'dormir', 'p1', 'dormir', 'p0', 'dormir', 'p1', 'dormir', 'p1', 'dormir', 'p0'])
+        self.assertEqual(linhas[0], ('abrir', 'com.apple.camera'))
         self.assertEqual(linhas[2][2:], (621, 900))
         self.assertEqual(linhas[8][2:], (621, 1950))
 
@@ -130,16 +131,25 @@ class SequenciaDaCamera(unittest.TestCase):
         self.assertNotEqual(foco, disparo)
 
     def test_sem_os_quatro_valores_nada_e_aberto_nem_tocado(self):
-        registro = Registro()
-        with mock.patch.object(toque.time, 'sleep', registro.dormir):
-            with self.assertRaisesRegex(ValueError, 'foco'):
-                toque.executar(registro, QUADRO, ['camera', '1', '2', '3'], operador_de(registro))
-        self.assertEqual(registro.linhas, [])
+        self.assertEqual(recusado(['1', '2', '3'], 'foco'), [])
+
+    def test_app_que_nao_e_bundle_nem_endereco_web_e_recusado_antes_de_abrir(self):
+        for alvo in ('com.apple.camera; reboot', 'file:///etc/passwd', 'camera', '-x.y'):
+            self.assertEqual(recusado(['1', '2', '3', '4', alvo], 'app'), [], alvo)
+
+    def test_caminho_com_coordenada_sem_par_e_recusado_antes_de_abrir(self):
+        self.assertEqual(recusado(['1', '2', '3', '4', 'com.burbn.instagram', '10'], 'par'), [])
+
+    def test_botao_do_caminho_fora_da_captura_e_recusado_antes_de_abrir(self):
+        self.assertEqual(recusado(['1', '2', '3', '4', 'com.burbn.instagram', '10', '2208'], 'fora da captura'), [])
+
+    def test_foco_fora_da_captura_e_recusado_antes_de_abrir(self):
+        self.assertEqual(recusado(['1242', '2', '3', '4'], 'fora da captura'), [])
 
     def test_se_a_camera_nao_abre_ninguem_toca_na_tela(self):
         registro = Registro()
 
-        def falhar():
+        def falhar(_alvo):
             raise ValueError('O iPhone não abriu a Câmera.')
 
         with mock.patch.object(toque.time, 'sleep', registro.dormir):
@@ -148,18 +158,74 @@ class SequenciaDaCamera(unittest.TestCase):
         self.assertEqual(registro.linhas, [])
 
 
+def recusado(valores, motivo):
+    registro = Registro()
+    with mock.patch.object(toque.time, 'sleep', registro.dormir):
+        with unittest.TestCase().assertRaisesRegex(ValueError, motivo):
+            toque.executar(registro, QUADRO, ['camera', *valores], operador_de(registro))
+    return registro.linhas
+
+
+DO_TIKTOK = ('621', '900', '621', '1880', 'com.zhiliaoapp.musically', '621', '2130')
+DO_WHATSAPP = ('621', '900', '621', '1980', 'net.whatsapp.WhatsApp', '1090', '130', '300', '600')
+
+
+class CameraDeOutroApp(unittest.TestCase):
+    def test_abre_o_app_espera_toca_o_botao_da_camera_e_segue_com_foco_e_disparo(self):
+        linhas = fotografar(operador_de(Registro()), DO_TIKTOK)
+        tipos = [linha[0] if linha[0] != 'ponteiro' else 'p%d' % linha[1] for linha in linhas]
+        self.assertEqual(tipos, ['abrir'] + ['dormir', 'p1', 'dormir', 'p1', 'dormir', 'p0'] * 3)
+        self.assertEqual(linhas[0], ('abrir', 'com.zhiliaoapp.musically'))
+        self.assertEqual([linha[2:] for linha in linhas if linha[:2] == ('ponteiro', 1)][::2], [(621, 2130), (621, 900), (621, 1880)])
+
+    def test_cada_botao_do_caminho_espera_de_4_6_a_7_s_e_o_resto_segue_as_faixas_da_camera(self):
+        operador = operador_de(Registro(), 7)
+        for _ in range(200):
+            primeiro, segundo, ate_o_foco, espera = pausas_longas(fotografar(operador, DO_WHATSAPP))
+            self.assertTrue(4.6 <= primeiro <= 7.0 and 4.6 <= segundo <= 7.0, (primeiro, segundo))
+            self.assertNotEqual(primeiro, segundo)
+            self.assertTrue(2.0 <= ate_o_foco <= 4.5, ate_o_foco)
+            self.assertTrue(0.6 <= espera <= 1.9, espera)
+
+    def test_duas_sequencias_seguidas_no_mesmo_app_nao_tem_os_mesmos_intervalos(self):
+        operador = operador_de(Registro(), 11)
+        anterior = pausas_longas(fotografar(operador, DO_WHATSAPP))
+        for _ in range(200):
+            atual = pausas_longas(fotografar(operador, DO_WHATSAPP))
+            self.assertTrue(all(a != b for a, b in zip(anterior, atual)), (anterior, atual))
+            anterior = atual
+
+    def test_o_safari_abre_o_endereco_e_vai_direto_ao_foco(self):
+        endereco = 'http://localhost:8765/pagina-de-prova.html?modo=toques'
+        linhas = fotografar(operador_de(Registro()), ('621', '900', '621', '1950', endereco))
+        self.assertEqual(linhas[0], ('abrir', endereco))
+        self.assertEqual(len(pausas_longas(linhas)), 2)
+
+
 class AberturaDaCamera(unittest.TestCase):
     def test_abre_o_app_camera_pelo_uiopen_do_ssh_do_iphone(self):
         with mock.patch.object(toque.subprocess, 'run') as rodar:
             rodar.return_value = mock.Mock(returncode=0, stderr='')
-            toque.abrir_a_camera(['ssh', '-p', '2222', '--', 'localhost'])
+            toque.abrir_o_app(['ssh', '-p', '2222', '--', 'localhost'], 'com.apple.camera')
         self.assertEqual(rodar.call_args.args[0], ['ssh', '-n', '-p', '2222', '--', 'localhost', '/var/jb/usr/bin/uiopen --bundleid com.apple.camera'])
 
     def test_recusa_do_iphone_vira_erro_com_o_que_o_ssh_disse(self):
         with mock.patch.object(toque.subprocess, 'run') as rodar:
             rodar.return_value = mock.Mock(returncode=255, stderr='Connection refused\n')
-            with self.assertRaisesRegex(ValueError, 'não abriu a Câmera.\nConnection refused'):
-                toque.abrir_a_camera(['ssh', '--', 'localhost'])
+            with self.assertRaisesRegex(ValueError, 'não abriu com.apple.camera.\nConnection refused'):
+                toque.abrir_o_app(['ssh', '--', 'localhost'], 'com.apple.camera')
+
+    def test_abre_outro_app_pelo_bundle(self):
+        with mock.patch.object(toque.subprocess, 'run') as rodar:
+            rodar.return_value = mock.Mock(returncode=0, stderr='')
+            toque.abrir_o_app(['ssh', '--', 'localhost'], 'net.whatsapp.WhatsApp')
+        self.assertEqual(rodar.call_args.args[0][-1], '/var/jb/usr/bin/uiopen --bundleid net.whatsapp.WhatsApp')
+
+    def test_abre_o_endereco_no_safari_com_o_endereco_entre_aspas_para_o_shell_do_iphone(self):
+        with mock.patch.object(toque.subprocess, 'run') as rodar:
+            rodar.return_value = mock.Mock(returncode=0, stderr='')
+            toque.abrir_o_app(['ssh', '--', 'localhost'], 'http://localhost:8765/p.html?modo=toques&vezes=2')
+        self.assertEqual(rodar.call_args.args[0][-1], "/var/jb/usr/bin/uiopen 'http://localhost:8765/p.html?modo=toques&vezes=2'")
 
 
 class ServidorDeMentira:
