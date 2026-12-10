@@ -16,6 +16,7 @@ SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
 SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
+ENCENARIO = RAIZ / 'encenario'
 
 
 class Falha(Exception):
@@ -75,6 +76,14 @@ def sequestro_de_camera(bundle):
     finally:
         sys.path.remove(str(SEQUESTRO))
     bundle.write_text(texto, encoding='utf-8')
+
+
+def textos_novos_do_encenario():
+    sys.path.insert(0, str(ENCENARIO))
+    try:
+        return tuple(novo for _, novo in importlib.import_module('textos').TROCAS)
+    finally:
+        sys.path.remove(str(ENCENARIO))
 
 
 ETAPAS = (
@@ -147,6 +156,7 @@ ETAPAS = (
         '"tools");const{i',
         'J(!1);return}if(Al){Kl(!1);r',
     ), no_lugar(SEM_FUNCOES / 'baixador_fotos_gravador_e_sinais.py')),
+    Etapa('encenario-nos-textos', ('controle-do-celular', 'identidade-do-iphone'), textos_novos_do_encenario(), no_lugar(ENCENARIO / 'textos.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
