@@ -44,14 +44,12 @@ function fotografarAsTelas(pasta) {
 function conferirTela(tamanho, tela, esperada) {
   const rotulo = `${tamanho.largura}×${tamanho.altura} ${tela.nome}`;
   assert.deepStrictEqual([tela.largura, tela.altura], [tamanho.largura, tamanho.altura], `${rotulo}: a página abriu em ${tela.largura}×${tela.altura}`);
-  const esperados = esperada.passos.map((passo) => (passo.mesmoEscondido ? ['visível', 'escondido'] : ['visível']));
-  assert.ok(tela.cliques.every((clique, indice) => esperados[indice].includes(clique)), `${rotulo}: não achei o botão de algum passo (${JSON.stringify(tela.cliques)})`);
+  assert.ok(tela.cliques.length === esperada.passos.length && tela.cliques.every((clique) => clique === 'visível'), `${rotulo}: não achei o botão de algum passo (${JSON.stringify(tela.cliques)})`);
   const faltam = esperada.mostra.filter((trecho) => !mostra(tela.texto, trecho));
   assert.deepStrictEqual(faltam, [], `${rotulo}: a tela não mostrou ${faltam.join(', ')}`);
   const antigas = tela.texto.split('\n').filter((linha) => NOME_ANTIGO.test(linha));
   assert.deepStrictEqual(antigas, [], `${rotulo}: a tela ainda mostra o nome antigo`);
-  const escondidos = tela.cliques.includes('escondido') ? ' (o botão de Ajustes está escondido nesta largura e foi clicado pelo código)' : '';
-  console.log(`${rotulo}: mostra ${esperada.mostra.map((trecho) => `"${trecho}"`).join(', ')} e nenhum Nova AI nem Nova Studio${escondidos}; foto ${tela.foto.arquivo}`);
+  console.log(`${rotulo}: mostra ${esperada.mostra.map((trecho) => `"${trecho}"`).join(', ')} e nenhum Nova AI nem Nova Studio; foto ${tela.foto.arquivo}`);
 }
 
 function principal() {
