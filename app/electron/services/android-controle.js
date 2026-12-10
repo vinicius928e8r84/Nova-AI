@@ -15,6 +15,11 @@ const COMANDOS_DOS_APPS = new Map([
   ['stop', (pacote) => `shell su -c "am force-stop ${pacote}"`],
   ['clear', (pacote) => `shell su -c "pm clear ${pacote}"`],
 ]);
+const COMANDOS_DO_APARELHO = new Map([
+  ['reboot', 'reboot'],
+  ['shutdown', 'shell reboot -p'],
+]);
+const ACOES_COM_PLANO_SEM_ROOT = new Set(['stop', 'clear']);
 
 function argumentosDoScrcpy(deviceId) {
   return [
@@ -98,14 +103,20 @@ async function pararAppSemRoot(adb, deviceId, pacote) {
   return { success: !erro };
 }
 
+function restoDoComandoDoAndroid(pacote, acao) {
+  const montarShell = COMANDOS_DOS_APPS.get(acao);
+  return montarShell ? montarShell(pacote) : COMANDOS_DO_APARELHO.get(acao);
+}
+
 async function controlarAppDoAndroid(servico, deviceId, pacote, acao) {
   const adb = servico.adbPath;
   if (!fs.existsSync(adb)) return { success: false, error: ERRO_SEM_ADB };
-  const montarShell = COMANDOS_DOS_APPS.get(acao);
-  const comando = comandoDoAdb(adb, deviceId, montarShell ? montarShell(pacote) : '');
+  const resto = restoDoComandoDoAndroid(pacote, acao);
+  if (!resto) return { success: false, error: `Ação desconhecida: ${acao}` };
+  const comando = comandoDoAdb(adb, deviceId, resto);
   console.info(`[PhysicalMobile] Executing app control: ${comando}`);
   const { erro } = await executarComando(comando);
-  if (erro && acao !== 'start') return pararAppSemRoot(adb, deviceId, pacote);
+  if (erro && ACOES_COM_PLANO_SEM_ROOT.has(acao)) return pararAppSemRoot(adb, deviceId, pacote);
   return { success: !erro };
 }
 
