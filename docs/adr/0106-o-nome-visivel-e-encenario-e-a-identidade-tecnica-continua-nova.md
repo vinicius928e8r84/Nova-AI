@@ -1,0 +1,25 @@
+# O nome visível é Encenario e a identidade técnica continua Nova
+
+O app passa a se chamar **Encenario** em tudo o que o usuário vê: o título da janela, a bandeja, o menu, os avisos de permissão do macOS, as mensagens do atualizador, os textos da interface, o nome do `.app` e o do instalador do Windows (spec #552). A identidade técnica, que o usuário não vê, continua com o nome Nova. Ela não é um resto da marca antiga que alguém deva "corrigir": cada peça abaixo prende dados, permissões ou a atualização de quem já tem o app instalado, e trocá-la não dá nada ao usuário.
+
+## O que fica, e o que se perde ao trocar
+
+- **O `name` do `app/package.json`, `nova_dsktp`.** O Electron tira dele o nome do app e, com o nome, a pasta de dados (`~/Library/Application Support/nova_dsktp` no Mac e `%APPDATA%\nova_dsktp` no Windows) e o cache do atualizador (`nova_dsktp-updater`). Com outro nome, o app abre com uma pasta vazia: somem as chaves de API, os perfis da fazenda, os dados dos navegadores, as cenas do CAM LIVE, as chaves SSH do iPhone e todo o `localStorage`. O `iphone-ssh.js` ainda usa `nova_dsktp` como caminho de reserva.
+- **Nenhum `productName` no topo do `package.json`.** O Electron prefere esse campo ao `name`, então ele muda a pasta de dados do mesmo jeito. O nome novo entra só em `build.productName` e no `--config.productName` da linha de comando. O mesmo vale para o `extraMetadata`, que o electron-builder grava no `package.json` empacotado.
+- **O `appId` do Windows, `local.nova.ai` (`build.appId`).** O instalador NSIS tira dele o GUID que grava no registro. Com outro `appId`, o instalador novo não acha a instalação antiga: instala ao lado dela, e a desinstalação antiga fica órfã.
+- **O `appId` do Mac, `local.nova.ai.mac` (o `dist:mac`, o do app instalado).** É o bundle id, e o macOS guarda por ele as permissões de câmera, microfone e automação. Com outro, o usuário tem de concedê-las de novo. O zip do Mac que a release diária monta (`scripts/release/construir-mac.sh`) não passa esse `appId` e sai hoje com o `build.appId`; a diferença foi anotada na revisão da PR #460 e esta decisão não a resolve.
+- **O assunto da assinatura das atualizações do Mac, `nova-atualizacao-mac-v1`** (`atualizador-mac-assinatura.js`, ver a ADR 0102). Ele entra no texto assinado de cada pacote, e os apps instalados conferem com ele. Trocá-lo faz todo app instalado recusar toda atualização com "assinatura não confere", e cada usuário teria de instalar o app novo à mão.
+- **As chaves `nova_*` do `localStorage`** (`nova_saved_proxies`, `nova_identidade_*`, `nova_iphone_proxy_*`, `nova_kling_api_key` e as outras). Trocar uma chave é, para o usuário, apagar o que ele salvou nela: as proxies, a identidade do iPhone, a chave do Kling.
+- **Os eventos e ids internos** do bundle (`nova-open-kling-video`, `nova-root-pulse`...) e do atualizador do Mac (`.nova-atualizacao-<versão>`, `com.nova.atualizacao.troca`). O usuário não os vê. Trocar só arrisca quebrar uma âncora das etapas de `interface/aplicar-patches.py`.
+- **Os pacotes do celular:** `com.nova.camspoofer` e `com.nova.action.*` no Android; `com.aquiles.novaproxy`, `com.aquiles.novalanguage`, `com.aquiles.novamodel`, `com.aquiles.novactl` e o serviço `com.aquiles.novalocale` no iPhone. Estão instalados nos aparelhos: com outro nome, o app deixa de falar com o pacote que está lá, e cada aparelho tem de reinstalar.
+- **O repositório e o feed de atualização** (`vinicius928e8r84/Nova-AI`, no `build.publish`). Vão gravados no `app-update.yml` de cada app instalado; renomear depende do redirecionamento do GitHub, que some se alguém criar outro repositório com o nome antigo.
+- **As pastas de dados do usuário com o nome antigo:** `Nova Data` e `Nova_Vault` em Documentos e `Nova Downloads` em Downloads. Com outro nome, o app cria uma pasta vazia e o que o usuário já tinha fica para trás, sem ligação com o app.
+- **Os atalhos do iPhone `Nova WiFi On`, `Nova WiFi Off`, `Nova BT On` e `Nova BT Off`** (ADR 0061). O nome é o contrato com o atalho que o usuário criou à mão: com outro, os botões de Wi-Fi e Bluetooth param sem erro visível até ele renomear os quatro atalhos em cada aparelho.
+
+## A troca anterior perdeu dados
+
+O app já trocou de nome uma vez, de "Stonic AI" para "Nova AI", e naquela vez a pasta de dados mudou junto. O `main.caminhos.js` ainda procura `Stonic AI` e copia para a pasta nova só uma lista fixa de nomes de arquivo; de `Stonic Data` copia só os arquivos soltos. O que não estava na lista ficou para trás: os perfis dos navegadores, o `localStorage` e tudo o que foi criado depois daquela lista. Com a identidade técnica fixa, desta vez não há nada a migrar.
+
+## A guarda
+
+`app/test/identidade-tecnica.test.js`, no grupo `app` do portão dos testes, falha se o `name` deixar de ser `nova_dsktp`, se aparecer `productName` no topo do `package.json`, se o `appId` do Windows ou o do `dist:mac` mudar, ou se a assinatura das atualizações do Mac deixar de cobrir a declaração que começa por `nova-atualizacao-mac-v1`. As outras peças da lista não têm teste: quem tocar nelas lê esta decisão antes.
