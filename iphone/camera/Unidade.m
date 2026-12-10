@@ -1,5 +1,6 @@
 #import "Ponte.h"
 #import <AudioToolbox/AudioToolbox.h>
+#import <AudioUnit/AudioUnit.h>
 #import <stdatomic.h>
 
 #define ANEL_DA_UNIDADE 20480
