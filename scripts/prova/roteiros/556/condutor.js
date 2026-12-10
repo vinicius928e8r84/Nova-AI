@@ -64,6 +64,8 @@ const clicar = ({ seletor, botao, mesmoEscondido }) => `(() => {
 const rolarAte = (texto) => `(() => {
   const alvo = [...document.querySelectorAll('input[placeholder], textarea[placeholder]')].find((campo) => campo.placeholder.includes(${JSON.stringify(texto)}));
   if (!alvo) return false;
+  const mais = alvo.closest('details');
+  if (mais) mais.open = true;
   alvo.scrollIntoView({ block: 'center' });
   return 'visível';
 })()`;
