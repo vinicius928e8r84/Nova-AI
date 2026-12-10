@@ -5,7 +5,9 @@ import sys
 import tempfile
 import os
 
-DEFAULT = '/Applications/Nova AI Mac.app/Contents/Resources/app/dist/assets/index-Dun7lr2S.js'
+RECURSOS_INSTALADOS = ('/Applications/Nova AI Mac.app/Contents/Resources', '/Applications/Encenario.app/Contents/Resources')
+RECURSOS = next((pasta for pasta in RECURSOS_INSTALADOS if os.path.isdir(pasta)), RECURSOS_INSTALADOS[0])
+DEFAULT = RECURSOS + '/app/dist/assets/index-Dun7lr2S.js'
 MARKER = 'physical-mobile:ios-console-open'
 
 OLD_ANCHOR = 'catch(gI){console.error("[PhysicalMobilePanel] Stream start error:",gI)}},Wc='

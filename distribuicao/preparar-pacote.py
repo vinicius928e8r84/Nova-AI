@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import datetime,shutil,plistlib,json,tempfile
-source=Path('/Applications/Nova AI Mac.app')
+instalados=(Path('/Applications/Nova AI Mac.app'),Path('/Applications/Encenario.app'))
+def primeiro_que_existe(apps):
+    return next((app for app in apps if app.is_dir()),apps[0])
+source=primeiro_que_existe(instalados)
 stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
 stage=Path(tempfile.mkdtemp(prefix='nova-ai-release-'+stamp+'-'))
 app=stage/source.name
