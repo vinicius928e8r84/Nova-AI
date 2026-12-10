@@ -230,6 +230,7 @@ test('publicar cria o release como rascunho com os arquivos e só então o torna
   await passos.publicar({ versao: '1.1.16', commit: 'abc', notas: 'n', rascunho: false, plataformas: ['windows', 'mac'], artefatos });
   assert.deepStrictEqual(comandos[0].slice(0, 4), ['gh', 'release', 'create', 'v1.1.16']);
   assert.ok(comandos[0].includes('--draft'));
+  assert.strictEqual(comandos[0][comandos[0].indexOf('--title') + 1], 'Encenario 1.1.16');
   assert.deepStrictEqual(comandos[0].slice(-3), ['w1', 'w2', 'm1']);
   assert.deepStrictEqual(comandos[1].slice(0, 4), ['gh', 'release', 'edit', 'v1.1.16']);
   assert.ok(comandos[1].includes('--draft=false'));
@@ -237,6 +238,7 @@ test('publicar cria o release como rascunho com os arquivos e só então o torna
   await passos.publicar({ versao: '1.1.16', commit: 'abc', notas: 'n', rascunho: true, plataformas: ['mac'], artefatos });
   assert.strictEqual(comandos.length, 1);
   assert.strictEqual(comandos[0][3], 'v1.1.16-rascunho-mac');
+  assert.strictEqual(comandos[0][comandos[0].indexOf('--title') + 1], 'Encenario 1.1.16 (rascunho: mac)');
 }));
 
 test('a tarefa agendada atualiza o clone, roda o job só se ele existe e devolve o código de saída', () => {
@@ -252,3 +254,26 @@ test('a tarefa agendada atualiza o clone, roda o job só se ele existe e devolve
   assert.match(script, /-LogonType Interactive/);
   assert.match(script, /-UserId 'quem'/);
 });
+
+test('o build do Mac baixa, confere e assina o Encenario-AppleSilicon-<versão>.zip, e o script do Mac procura o Encenario.app', comPasta(async (pasta) => {
+  const crypto = require('crypto');
+  const { gerarParDeChaves } = require('../../../app/electron/services/atualizador-mac-assinatura');
+  const chave = path.join(pasta, 'chave.pem');
+  fs.writeFileSync(chave, gerarParDeChaves().privateKey);
+  const conteudo = { 'Encenario-AppleSilicon-1.2.3.zip': 'zip', 'latest-mac.yml': 'yml' };
+  const soma = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
+  const executar = async ({ args, saidaParaArquivo }) => {
+    if (saidaParaArquivo) {
+      const nome = Object.keys(conteudo).find((candidato) => args.join(' ').includes(candidato));
+      fs.writeFileSync(saidaParaArquivo, conteudo[nome]);
+      return { saida: '' };
+    }
+    return { saida: Object.entries(conteudo).map(([nome, texto]) => `SHA256 ${soma(texto)}  ${nome}`).join('\n') };
+  };
+  const passos = criarPassos({ repositorio: 'o/r', pastas: { cache: pasta, config: pasta }, arquivoDaChavePrivada: chave, registrar: () => null, executar });
+  const arquivos = await passos.construir('mac', { versao: '1.2.3', commit: 'c' });
+  assert.deepStrictEqual(arquivos.map((arquivo) => path.basename(arquivo)), ['Encenario-AppleSilicon-1.2.3.zip', 'Encenario-AppleSilicon-1.2.3.zip.sig', 'latest-mac.yml']);
+  const script = fs.readFileSync(path.join(__dirname, '..', 'construir-mac.sh'), 'utf8');
+  assert.match(script, /"\$saida\/mac-arm64\/Encenario\.app\/Contents\//);
+  assert.match(script, /shasum -a 256 "Encenario-AppleSilicon-\$versao\.zip"/);
+}));
