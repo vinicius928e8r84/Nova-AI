@@ -38,8 +38,8 @@ async function juntarAPr(maquina, lote, pr) {
   if (buscado !== pr.head) return { motivo: `o head mudou durante o lote (agora ${buscado.slice(0, 8)})` };
   const cabeca = { pasta: lote.pasta, commit: pr.head };
   const nome = await nomeDoRoteiro(maquina, cabeca, pr);
-  if (nome === null) return { motivo: `sem roteiro: o head não tem ${ondeProcurou(pr)}` };
-  const roteiro = await roteiroDoHead(maquina, cabeca, nome);
+  if (nome === null && !pr.jaProvada) return { motivo: `sem roteiro: o head não tem ${ondeProcurou(pr)}` };
+  const roteiro = nome === null ? null : await roteiroDoHead(maquina, cabeca, nome);
   const conflito = await mesclar(maquina, lote.pasta, pr);
   return conflito ? { motivo: conflito } : { roteiro };
 }
@@ -52,36 +52,19 @@ async function tentarJuntar(maquina, lote, pr) {
   }
 }
 
-async function estaNoLote(maquina, pasta, pr) {
-  const resposta = await maquina.executar(['git', '-C', pasta, 'merge-base', '--is-ancestor', pr.head, 'HEAD']);
-  return resposta.codigo === 0;
+function anotarAJuntada(lote, pr, juntada) {
+  if (juntada.motivo && pr.jaProvada) lote.basesFora.push({ pr, motivo: `já provada; não entrou como base: ${juntada.motivo}` });
+  else if (juntada.motivo) lote.fora.push({ pr, motivo: `${PROXIMO_LOTE}: ${juntada.motivo}` });
+  else lote.mescladas.push({ ...pr, roteiro: juntada.roteiro });
 }
 
-async function menuSemDaContida(maquina, lote, pr) {
-  if (!await estaNoLote(maquina, lote.pasta, pr)) return [];
-  const cabeca = { pasta: lote.pasta, commit: pr.head };
-  const nome = await nomeDoRoteiro(maquina, cabeca, pr);
-  const roteiro = nome === null ? null : await roteiroDoHead(maquina, cabeca, nome);
-  return roteiro ? roteiro.menuSem : [];
-}
-
-async function menuSemDasJaProvadas(maquina, lote, jaProvadas) {
-  const entradas = [];
-  for (const pr of jaProvadas) entradas.push(...await menuSemDaContida(maquina, lote, pr).catch(() => []));
-  return entradas;
-}
-
-async function montarOLote(maquina, main, prs, jaProvadas = []) {
+async function montarOLote(maquina, main, prs) {
   const pasta = maquina.caminho.join(maquina.caminho.dirname(main.pasta), 'lote');
   await git(maquina, main.pasta, ['worktree', 'add', '-q', '--detach', pasta, main.commit]);
-  const lote = { main, pasta, entraram: [], fora: [] };
-  for (const pr of prs) {
-    const juntada = await tentarJuntar(maquina, lote, pr);
-    if (juntada.motivo) lote.fora.push({ pr, motivo: `${PROXIMO_LOTE}: ${juntada.motivo}` });
-    else lote.entraram.push({ ...pr, roteiro: juntada.roteiro });
-  }
+  const lote = { main, pasta, mescladas: [], fora: [], basesFora: [] };
+  for (const pr of prs) anotarAJuntada(lote, pr, await tentarJuntar(maquina, lote, pr));
+  lote.entraram = lote.mescladas.filter(pr => !pr.jaProvada);
   const commit = (await git(maquina, pasta, ['rev-parse', 'HEAD'])).saida.trim();
-  lote.menuSemHerdado = await menuSemDasJaProvadas(maquina, lote, jaProvadas);
   lote.checkout = lote.entraram.length ? await prepararOCheckout(maquina, main, pasta, commit) : null;
   return lote;
 }

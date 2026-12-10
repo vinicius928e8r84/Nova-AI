@@ -11,11 +11,11 @@ const { rodarOsItensProprios } = require('./roteiro-proprio');
 
 const NUMERO_DO_LOTE = 'lote';
 
-const menuSemDoLote = lote => [...new Set([...lote.entraram.flatMap(pr => pr.roteiro.menuSem || []), ...(lote.menuSemHerdado || [])])];
+const menuSemDoLote = lote => [...new Set(lote.mescladas.flatMap(pr => (pr.roteiro && pr.roteiro.menuSem) || []))];
 
 const arquivosDoLote = entraram => entraram.flatMap(pr => pr.arquivos);
 
-const cabecasDoLote = entraram => entraram.map(pr => `#${pr.numero} ${pr.head.slice(0, 8)}`).join(', ') || 'nenhuma';
+const cabecasDoLote = mescladas => mescladas.map(pr => `#${pr.numero} ${pr.head.slice(0, 8)}${pr.jaProvada ? ' (já provada)' : ''}`).join(', ') || 'nenhuma';
 
 async function rodarOsRoteiros(mesa, lote, pasta) {
   const pastas = pastasDosItens(mesa, pasta, lote.checkout);
@@ -55,7 +55,7 @@ async function guardarAsTelas(evidencia, mesa, rodada) {
 
 async function registrarAsProvas(contexto, lote, rodada) {
   const { mesa, opcoes, dependencias } = contexto;
-  const doLote = { commit: lote.checkout.commit, mescladas: lote.entraram };
+  const doLote = { commit: lote.checkout.commit, mescladas: lote.mescladas };
   const linhas = [];
   for (const [indice, pr] of lote.entraram.entries()) {
     const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
@@ -67,8 +67,8 @@ async function registrarAsProvas(contexto, lote, rodada) {
 
 function composicaoDoLote(mesa, lote) {
   const commit = lote.checkout ? lote.checkout.commit.slice(0, 8) : 'nenhum';
-  const fora = lote.fora.map(({ pr, motivo }) => `#${pr.numero} (${motivo})`).join('; ') || 'nenhuma';
-  return `Lote ${commit}: main ${mesa.main.commit.slice(0, 8)} com ${cabecasDoLote(lote.entraram)}. Fora deste lote: ${fora}.`;
+  const fora = [...lote.basesFora, ...lote.fora].map(({ pr, motivo }) => `#${pr.numero} (${motivo})`).join('; ') || 'nenhuma';
+  return `Lote ${commit}: main ${mesa.main.commit.slice(0, 8)} com ${cabecasDoLote(lote.mescladas)}. Fora deste lote: ${fora}.`;
 }
 
 async function provarOQueEntrou(contexto, lote) {
@@ -87,17 +87,19 @@ function naOrdemDoLote(linhas, opcoes) {
   return [...linhas].sort((a, b) => opcoes.lote.indexOf(a.numero) - opcoes.lote.indexOf(b.numero));
 }
 
-async function montarEProvar(contexto, aProvar, jaProvadas) {
-  const lote = await montarOLote(contexto.mesa.maquina, contexto.mesa.main, aProvar, jaProvadas);
+const prsDoLote = ({ aProvar, comProva }, opcoes) => naOrdemDoLote([...aProvar, ...comProva.map(pr => ({ ...pr, jaProvada: true }))], opcoes);
+
+async function montarEProvar(contexto, separadas) {
+  const lote = await montarOLote(contexto.mesa.maquina, contexto.mesa.main, prsDoLote(separadas, contexto.opcoes));
   const provadas = await provarOQueEntrou(contexto, lote);
   return { lote, linhas: [...provadas, ...linhasDeFora(lote.fora, contexto.opcoes)] };
 }
 
-async function provarNaMesa(opcoes, dependencias, { aProvar, comProva }) {
-  const mesa = await abrirAMesa(opcoes, dependencias, aProvar);
+async function provarNaMesa(opcoes, dependencias, separadas) {
+  const mesa = await abrirAMesa(opcoes, dependencias, separadas.aProvar);
   let provado;
   try {
-    provado = await montarEProvar({ mesa, opcoes, dependencias }, aProvar, comProva);
+    provado = await montarEProvar({ mesa, opcoes, dependencias }, separadas);
   } catch (erro) {
     await fecharAMesa(mesa).catch(() => null);
     throw erro;
