@@ -4,6 +4,7 @@ const net = require('net');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 const { execFile, spawn } = require('child_process');
 const iphoneSsh = require('./iphone-ssh');
 const { entreAspasSimples } = require('./aspas-do-shell');
@@ -23,6 +24,11 @@ let iproxyChild = null;
 let portaDaTela = null;
 let abrindoOIproxy = false;
 let vncWsCount = 0;
+let segredo = novoSegredo();
+
+function novoSegredo() {
+  return crypto.randomBytes(32).toString('hex');
+}
 
 function run(cmd, args, timeoutMs) {
   return new Promise((resolve) => {
@@ -150,6 +156,8 @@ function attachVncBridge(wssInstance) {
   });
 }
 
+const MARCA_DO_SEGREDO = '{{segredo}}';
+
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -204,13 +212,15 @@ const PAGE = `<!DOCTYPE html>
   </div>
 <script type="module">
 import RFB from './novnc/core/rfb.js';
+const SEGREDO = "{{segredo}}";
+const comSegredo = (caminho) => caminho + (caminho.includes('?') ? '&' : '?') + 'segredo=' + SEGREDO;
 let savedPassword = localStorage.getItem('nova-vnc-pass') || '';
 let rfb = null;
 function connectVnc() {
   const status = document.getElementById('vncStatus');
   status.textContent = 'conectando ao VNC pela porta USB...';
   try { if (rfb) rfb.disconnect(); } catch (e) {}
-  rfb = new RFB(document.getElementById('vnc'), 'ws://' + location.host + '/vnc',
+  rfb = new RFB(document.getElementById('vnc'), 'ws://' + location.host + comSegredo('/vnc'),
                 { shared: true, credentials: { password: savedPassword } });
   rfb.scaleViewport = true;
   rfb.background = '#000000';
@@ -236,7 +246,7 @@ connectVnc();
 async function fetchJson(u, ms) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(u, { signal: c.signal }); return await r.json(); }
+  try { const r = await fetch(comSegredo(u), { signal: c.signal }); return await r.json(); }
   finally { clearTimeout(t); }
 }
 async function refreshInfo() {
@@ -253,7 +263,7 @@ async function refreshInfo() {
 }
 document.getElementById('btnOpen').onclick = async () => {
   const v = document.getElementById('url').value.trim(); if (!v) return;
-  const r = await (await fetch('/api/open?url=' + encodeURIComponent(v))).json();
+  const r = await (await fetch(comSegredo('/api/open?url=' + encodeURIComponent(v)))).json();
   document.getElementById('shot').textContent = r.ok ? 'comando enviado.' : ('erro: ' + r.error);
 };
 document.getElementById('btnShot').onclick = () => {
@@ -266,16 +276,18 @@ document.getElementById('btnShot').onclick = () => {
   document.getElementById('shot').textContent = 'imagem da tela salva (Downloads).';
 };
 document.getElementById('btnApps').onclick = async () => {
-  const r = await (await fetch('/api/apps')).json();
+  const r = await (await fetch(comSegredo('/api/apps'))).json();
   const box = document.getElementById('apps');
   box.innerHTML = r.ok ? r.apps.map(a => '<button data-b="' + a.bundleId + '">' + a.name + '</button>').join('') : ('erro: ' + r.error);
   box.querySelectorAll('button').forEach(b => b.onclick = async () => {
-    const r = await (await fetch('/api/launch?id=' + encodeURIComponent(b.dataset.b))).json();
+    const r = await (await fetch(comSegredo('/api/launch?id=' + encodeURIComponent(b.dataset.b)))).json();
     document.getElementById('shot').textContent = r.ok ? 'abrindo ' + b.textContent + '...' : ('erro: ' + r.error);
   });
 };
 refreshInfo(); setInterval(refreshInfo, 30000);
 </script></body></html>`;
+
+const paginaComSegredo = () => PAGE.replace(MARCA_DO_SEGREDO, segredo);
 
 const MIME = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.map': 'application/json' };
 
@@ -291,6 +303,25 @@ function responder(res, codigo, corpo, tipo) {
   res.end(corpo);
 }
 
+const enderecosDaPonte = () => ['127.0.0.1:' + PORT, 'localhost:' + PORT];
+const hostDaPonte = (req) => enderecosDaPonte().includes(req.headers.host);
+const origemDaPonte = (origem) => enderecosDaPonte().some((endereco) => origem === 'http://' + endereco);
+const urlDoPedido = (req) => new URL(req.url, 'http://127.0.0.1');
+
+function segredoConfere(u) {
+  const recebido = Buffer.from(u.searchParams.get('segredo') || '');
+  const esperado = Buffer.from(segredo);
+  return recebido.length === esperado.length && crypto.timingSafeEqual(recebido, esperado);
+}
+
+const pedidoDoConsole = (req) => hostDaPonte(req) && segredoConfere(urlDoPedido(req));
+const websocketDoConsole = ({ origin, req }) => origemDaPonte(origin) && pedidoDoConsole(req);
+
+function atenderApi(rota, u, res) {
+  if (!segredoConfere(u)) return responder(res, 403, JSON.stringify({ ok: false, error: 'pedido recusado' }));
+  return rota(u).then(d => responder(res, 200, JSON.stringify(d)));
+}
+
 const arquivoDoNovnc = (caminhoPedido) => path.join(NOVNC_DIR, path.normalize(caminhoPedido.replace('/novnc/', '')));
 const ehArquivoDoNovnc = (arquivo) => arquivo.startsWith(NOVNC_DIR) && fs.existsSync(arquivo) && fs.statSync(arquivo).isFile();
 
@@ -301,12 +332,13 @@ function servirNovnc(u, res) {
 }
 
 function atender(req, res) {
-  const u = new URL(req.url, 'http://127.0.0.1');
+  if (!hostDaPonte(req)) return responder(res, 403, 'forbidden', 'text/plain');
+  const u = urlDoPedido(req);
   try {
-    if (u.pathname === '/' || u.pathname === '/index.html') return responder(res, 200, PAGE, 'text/html; charset=utf-8');
+    if (u.pathname === '/' || u.pathname === '/index.html') return responder(res, 200, paginaComSegredo(), 'text/html; charset=utf-8');
     if (u.pathname.startsWith('/novnc/')) return servirNovnc(u, res);
     const rota = ROTAS_DA_API[u.pathname];
-    if (rota) return rota(u).then(d => responder(res, 200, JSON.stringify(d)));
+    if (rota) return atenderApi(rota, u, res);
     responder(res, 404, 'not found', 'text/plain');
   } catch (e) { responder(res, 500, JSON.stringify({ ok: false, error: e.message })); }
 }
@@ -319,8 +351,9 @@ function aoOuvir() {
 function start() {
   if (server) return { ok: true, port: PORT, already: true };
   if (!require('./ios-tools').available()) return { ok: false, error: 'Ferramentas do iPhone ausentes neste sistema.' };
+  segredo = novoSegredo();
   server = http.createServer(atender);
-  wss = new WebSocketServer({ server, path: '/vnc' });
+  wss = new WebSocketServer({ server, path: '/vnc', verifyClient: (info, decidir) => decidir(websocketDoConsole(info), 403) });
   attachVncBridge(wss);
   server.listen(PORT, '127.0.0.1', aoOuvir);
   server.on('error', (err) => console.error('[iOSBridge] erro:', err.message));
