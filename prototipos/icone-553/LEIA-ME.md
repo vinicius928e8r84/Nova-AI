@@ -44,4 +44,4 @@ O Lavish mostra a página numa moldura sem origem, e nela o navegador recusa arq
 
 ## A escolha do dono
 
-Ainda não registrada. Quando o dono escolher na página do Lavish, a escolha fica num comentário da issue 553, com o link do arquivo vetorial da opção escolhida.
+**O dono escolheu a opção B · E partido** em 10/12/2026, na página do Lavish, sem recado. O arquivo vetorial escolhido é `icone-b.svg`, e o sinal para ficar ao lado do nome é `marca-b.svg`. A escolha está registrada num comentário da issue 553.
