@@ -3,7 +3,8 @@ const path = require('path');
 const https = require('https');
 const http = require('http');
 const { execFile } = require('child_process');
-const { criarPasta, exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria } = require('./kling-arquivos');
+const { PASTA_ANTIGA_DENTRO_DO_APP, pastaDosVideosExportados } = require('./kling-exportacoes');
+const { exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria } = require('./kling-arquivos');
 const { esperarAProximaConsulta, textoDoPrompt, resumoDoErro, primeiroModeloQueAceita, lerPedido, duracaoOuCinco, concluir, resultadoDoVideo, rotuloDoMotorLocal } = require('./kling-pedido');
 const { localizarFfmpeg, duracaoEfetiva, roteiroDoFfmpeg } = require('./kling-ffmpeg');
 const { API_DA_KLING, TAREFAS_DA_KLING, CONSULTAS_DA_KLING, FILA_FAL, MODELOS_FAL, CONSULTAS_DA_FILA_FAL, FAL_FALHOU, RECUSA_DO_FAL, temChaveDaKling, corpoDaKling, idDaTarefaDaKling, urlDoVideoDaKling, cabecalhosDoFal, duracaoDoFal, urlDoVideoFal } = require('./kling-nuvem');
@@ -37,8 +38,9 @@ function gravarResposta(resposta, destPath) {
 }
 
 class KlingVideoService {
-    constructor(app) {
+    constructor(app, pastaAntigaDosVideos = PASTA_ANTIGA_DENTRO_DO_APP) {
         this.app = app;
+        this.pastaAntigaDosVideos = pastaAntigaDosVideos;
         this.ffmpegPath = this._resolveFfmpegPath();
     }
 
@@ -47,13 +49,7 @@ class KlingVideoService {
     }
 
     _getExportDir() {
-        const daBiblioteca = path.join(__dirname, '..', '..', 'youtube_auto', 'exports');
-        if (criarPasta(daBiblioteca)) return daBiblioteca;
-        const doDiretorioAtual = path.join(process.cwd(), 'youtube_auto', 'exports');
-        if (fs.existsSync(doDiretorioAtual)) return doDiretorioAtual;
-        const nosDownloads = path.join(this.app.getPath('downloads'), 'Nova_AI_Videos');
-        criarPasta(nosDownloads);
-        return nosDownloads;
+        return pastaDosVideosExportados(this.app, this.pastaAntigaDosVideos);
     }
 
     async convertPictureToVideo(entrada) {
