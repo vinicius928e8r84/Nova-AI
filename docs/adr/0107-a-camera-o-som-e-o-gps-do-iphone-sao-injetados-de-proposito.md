@@ -4,10 +4,10 @@ O Nova injeta mídia no iPhone: com o pacote instalado no aparelho, o que um app
 
 ## O caminho da mídia
 
-1. **A mídia nasce no Mac.** O usuário produz o conteúdo no computador: um quadro do CAM LIVE (a tela, um arquivo de vídeo, uma cena do OBS ou um vídeo feito com IA no próprio Nova), uma foto, uma trilha de som.
+1. **A mídia nasce no Mac.** O usuário produz o conteúdo no computador: um quadro do CAM LIVE (a tela, um arquivo de vídeo, a janela do OBS capturada como tela ou um vídeo feito com IA no próprio Nova), uma foto, uma trilha de som.
 2. **O celular é o aparelho que publica.** Instagram, TikTok, WhatsApp e Safari rodam no iPhone, e é de lá que a conta publica, transmite, conversa e manda mensagem.
 3. **O pacote entrega a mídia do Mac ao pipeline de mídia do iPhone.** O que roda no aparelho (com jailbreak) entrega ao `mediaserverd` os quadros vindos do Mac, e os apps recebem esses quadros como recebem os da câmera do aparelho.
-4. **A localização acompanha a rede.** A posição aplicada ao aparelho é a do país da saída da proxy, para o aparelho não dizer uma coisa e a rede outra.
+4. **A localização acompanha a rede.** A posição é aplicada ao aparelho pelo cabo, com o `idevicesetlocation` e a imagem de desenvolvedor montada, e é a do país da saída da proxy, para o aparelho não dizer uma coisa e a rede outra. O fuso volta ao real quando a localização é desligada.
 
 É o mesmo desenho de uma câmera virtual no computador — OBS Virtual Camera, Camo, Continuity Camera —, com uma diferença: o aparelho que recebe é o celular, e é o celular que tem os apps.
 
@@ -36,7 +36,7 @@ Palavras que descrevem o produto sem carregar julgamento:
 
 - Não é ferramenta de segurança, de vigilância nem de moderação: não julga o que o usuário publica.
 - Não muda o que o app do celular faz com a mídia depois de recebê-la: se o Instagram recomprime, recomprime; se o TikTok marca, marca (pesquisa #456).
-- Não é sobre esconder o pacote de quem olhar o aparelho: ele está no `dpkg -l`, no Ajustes e nos retratos do pacote.
+- Não é sobre esconder o pacote de quem olhar o aparelho: ele está no `dpkg -l` e nos retratos do pacote, e quem olhar com o aparelho na mão vê o que está instalado.
 
 ## A guarda
 

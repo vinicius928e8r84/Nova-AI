@@ -31,8 +31,8 @@ _Evitar_: aplicador, integração
 ### A mídia que o iPhone recebe
 
 **Injeção**:
-O caminho pelo qual o quadro, o som e a localização que um app do celular recebe vêm do Mac, pelo pacote instalado no aparelho, e não do hardware do aparelho. É a função do app e está decidida na [ADR 0107](docs/adr/0107-a-camera-o-som-e-o-gps-do-iphone-sao-injetados-de-proposito.md).
-_Evitar_: spoof, falsificação, simulação
+O caminho pelo qual o quadro e o som que um app do celular recebe vêm do Mac, pelo pacote instalado no aparelho, e não do hardware dele. A localização aplicada ao aparelho também vem do Mac, mas pelo cabo (`idevicesetlocation`, com a imagem de desenvolvedor), e não pelo pacote. É a função do app e está decidida na [ADR 0107](docs/adr/0107-a-camera-o-som-e-o-gps-do-iphone-sao-injetados-de-proposito.md).
+_Evitar_: spoof, falsificação e "mídia falsa" para o que chega ao app. "Localização simulada" e "identidade simulada" continuam sendo os nomes das funções.
 
 **Mídia injetada**:
 A foto, o vídeo e o som que um app do iPhone recebe com a injeção ligada. Ela é **coerente com o aparelho** quando traz o formato, os dados e o ritmo que a câmera daquele modelo entrega.
