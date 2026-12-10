@@ -16,6 +16,7 @@ SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
 SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
+ENCENARIO = RAIZ / 'encenario'
 
 
 class Falha(Exception):
@@ -147,6 +148,14 @@ ETAPAS = (
         '"tools");const{i',
         'J(!1);return}if(Al){Kl(!1);r',
     ), no_lugar(SEM_FUNCOES / 'baixador_fotos_gravador_e_sinais.py')),
+    Etapa('abertura-do-encenario', (), (
+        'const d=setTimeout(()=>{I&&I()},1800);',
+        'window.electronAPI.invoke("get-app-version"))',
+        '{id:"abertura",className:"encenario",children:[',
+        '{className:"glifo",src:"marca.svg",alt:""}',
+        'children:"câmera do iPhone"',
+        'children:l&&`versão ${l}`',
+    ), no_lugar(ENCENARIO / 'abertura.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
