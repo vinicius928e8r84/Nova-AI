@@ -21,7 +21,7 @@ const MAXIMO_DE_QPS = 33;
 const SEGUNDOS_GRAVADOS = 10;
 const FASES_DA_FONTE = [{ nome: '30 qps', periodo: 33 }, { nome: '15 qps', periodo: 66 }];
 const ARRASTE_DA_FOTO_PARA_O_VIDEO = [450, 1000, 750, 1000];
-const OBTURADOR = { x: 621, y: 1950 };
+const OBTURADOR = { x: 621, y: 2039 };
 const VERMELHO_MINIMO_DO_OBTURADOR = 100;
 
 const doApp = nome => require(path.join(SERVICOS, nome));
