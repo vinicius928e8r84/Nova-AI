@@ -346,8 +346,8 @@ test('controlApp: monkey para abrir, su para parar e limpar, e só parar e limpa
     'ADB -s R5 shell am force-stop com.app',
   ]);
   registrador.limpar();
-  assert.deepStrictEqual(await servico.controlApp('R5', 'com.app', 'outra'), { success: true });
-  assert.deepStrictEqual(registrador.comandos, ['ADB -s R5 ']);
+  assert.deepStrictEqual(await servico.controlApp('R5', 'com.app', 'outra'), { success: false, error: 'Ação desconhecida: outra' });
+  assert.deepStrictEqual(registrador.comandos, []);
 });
 
 test('adbRootExec e adbPush: su primeiro, shell direto no erro', async () => {

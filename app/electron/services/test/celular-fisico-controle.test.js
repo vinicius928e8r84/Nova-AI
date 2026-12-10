@@ -288,12 +288,12 @@ test('toggleSetting: sem adb vale antes de ajuste desconhecido, e o erro do plan
   assert.deepStrictEqual(registro.comandos, []);
 });
 
-test('controlApp: sem adb avisa antes de qualquer comando, e uma ação desconhecida que falha ainda tenta parar o app', async () => {
+test('controlApp: sem adb avisa antes de qualquer comando, e uma ação desconhecida é recusada sem tentar parar o app', async () => {
   assert.deepStrictEqual(await novoServico({ comAdb: false }).controlApp('R5', 'com.app', 'start'), { success: false, error: 'ADB missing.' });
   const servico = novoServico();
   registro.limpar((comando) => (comando.endsWith('R5 ') ? { erro: 'falhou' } : {}));
-  assert.deepStrictEqual(await servico.controlApp('R5', 'com.app', 'outra'), { success: true });
-  assert.deepStrictEqual(registro.comandos, ['ADB -s R5 ', 'ADB -s R5 shell am force-stop com.app']);
+  assert.deepStrictEqual(await servico.controlApp('R5', 'com.app', 'outra'), { success: false, error: 'Ação desconhecida: outra' });
+  assert.deepStrictEqual(registro.comandos, []);
   registro.limpar(() => ({ erro: 'falhou' }));
   assert.deepStrictEqual(await servico.controlApp('R5', 'com.app', 'stop'), { success: false });
   assert.deepStrictEqual(registro.comandos, ['ADB -s R5 shell su -c "am force-stop com.app"', 'ADB -s R5 shell am force-stop com.app']);
