@@ -19,21 +19,27 @@ const CONTROLES = `(() => {
   const conteudo = [...document.querySelectorAll(${JSON.stringify(CONTEUDO)})].pop();
   if (!conteudo) return null;
   for (const mais of conteudo.querySelectorAll('details')) mais.open = true;
-  const nome = (controle) => {
-    const tag = controle.tagName.toLowerCase();
-    if (tag === 'button') return 'botão ' + ((controle.textContent || '').replace(/\\s+/g, ' ').trim() || controle.title || 'só ícone');
-    if (tag === 'select') return 'lista ' + [...controle.options].map((opcao) => opcao.text.trim()).join(' | ');
-    if (tag === 'textarea') return 'texto ' + controle.placeholder;
-    return 'campo ' + controle.type + ' ' + (controle.placeholder || controle.accept || '');
+  const textoDoBotao = (botao) => (botao.textContent || '').replace(/\\s+/g, ' ').trim();
+  const nomePorTag = {
+    button: (botao) => 'botão ' + (textoDoBotao(botao) || botao.title || 'só ícone'),
+    select: (lista) => 'lista ' + [...lista.options].map((opcao) => opcao.text.trim()).join(' | '),
+    textarea: (texto) => 'texto ' + texto.placeholder,
   };
-  const quemEstaPorCima = (controle) => {
-    if (controle.type === 'file') return 'campo de arquivo escondido';
+  const nomeDoCampo = (campo) => 'campo ' + campo.type + ' ' + (campo.placeholder || campo.accept || '');
+  const nome = (controle) => (nomePorTag[controle.tagName.toLowerCase()] || nomeDoCampo)(controle);
+  const eleMesmoOuDentro = (controle, topo) => controle === topo || controle.contains(topo);
+  const quemEstaNoCentro = (controle) => {
     controle.scrollIntoView({ block: 'center', behavior: 'instant' });
     const caixa = controle.getBoundingClientRect();
     if (!caixa.width || !caixa.height) return 'sem tamanho';
-    const topo = document.elementFromPoint(caixa.left + caixa.width / 2, caixa.top + caixa.height / 2);
-    if (topo && (controle === topo || controle.contains(topo))) return '';
-    return topo ? topo.tagName.toLowerCase() + '.' + String(topo.className).slice(0, 60) : 'nada no ponto';
+    return document.elementFromPoint(caixa.left + caixa.width / 2, caixa.top + caixa.height / 2) || 'nada no ponto';
+  };
+  const quemEstaPorCima = (controle) => {
+    if (controle.type === 'file') return 'campo de arquivo escondido';
+    const topo = quemEstaNoCentro(controle);
+    if (typeof topo === 'string') return topo;
+    if (eleMesmoOuDentro(controle, topo)) return '';
+    return topo.tagName.toLowerCase() + '.' + String(topo.className).slice(0, 60);
   };
   return [...conteudo.querySelectorAll('button, input, select, textarea')].map((controle) => {
     const coberto = quemEstaPorCima(controle);
