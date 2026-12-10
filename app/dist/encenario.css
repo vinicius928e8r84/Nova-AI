@@ -63,7 +63,7 @@
 .encenario .mais[open] summary::before { content: '−'; }
 .encenario .mais summary:hover { color: var(--tinta); }
 
-.studio-moldura { background: var(--fundo); border: 1px solid var(--tinta); box-shadow: 0 40px 120px rgba(0, 0, 0, .75); overflow: hidden; }
+.studio-moldura { background: var(--fundo); border: 1px solid var(--tinta); box-shadow: 0 0 0 200vmax rgba(11, 11, 13, .72), 0 40px 120px rgba(0, 0, 0, .75); overflow: hidden; }
 .encenario.studio-palco { --u: .88vw; display: grid; grid-template-rows: clamp(52px, 6vh, 68px) minmax(0, 1fr) clamp(44px, 5.4vh, 60px); width: 100%; height: 100%; }
 .studio-palco .studio-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; padding: 0 calc(2.2 * var(--u)); border-bottom: 1px solid var(--fio); cursor: move; }
 .studio-palco .studio-lado { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }
