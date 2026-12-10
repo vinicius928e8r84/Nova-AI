@@ -161,6 +161,13 @@ ETAPAS = (
         'children:"câmera do iPhone"',
         'children:l&&`versão ${l}`',
     ), no_lugar(ENCENARIO / 'abertura.py')),
+    Etapa('painel-do-encenario', ('ajustes-na-janela-larga',), (
+        'const PainelDoEncenario=I=>{',
+        '{id:"painel",className:"encenario",children:[',
+        'b.jsx(PainelDoEncenario,{criarVideo:()=>{oG(),B(!0)}',
+        'children:"02 · Câmera do iPhone"',
+        'children:"Também no app"',
+    ), no_lugar(ENCENARIO / 'painel.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
