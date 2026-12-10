@@ -4,15 +4,12 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const Module = require('module');
 const { carregarMain, comPlataforma } = require('./ajuda/carregar-main');
 
 const CANAIS_HANDLE = [
-  'studio:execute-edit', 'studio:select-sd-path', 'studio:boot-engine', 'studio:get-engine-status', 'gemini-account:status', 'gemini-account:login',
-  'gemini-account:logout', 'gemini-account:set-model', 'gemini-account:send-message',
+  'studio:execute-edit', 'studio:select-sd-path', 'studio:boot-engine', 'studio:get-engine-status',
 ];
 const CANAIS_ON = ['studio:open'];
-const MOTOR_DO_GEMINI = './services/gemini-browser-engine';
 const ENDERECO_DO_ESTUDIO = 'http://127.0.0.1:7860/sdapi/v1/options';
 const SEM_CONTROLADOR = null;
 
@@ -41,27 +38,7 @@ function carregar(opcoes = {}) {
   return main;
 }
 
-function motorDoGemini(respostas = {}) {
-  const chamadas = [];
-  const registrar = (nome, padrao) => (...argumentos) => {
-    chamadas.push([nome, ...argumentos]);
-    const resposta = nome in respostas ? respostas[nome] : padrao;
-    if (resposta instanceof Error) throw resposta;
-    return resposta;
-  };
-  return {
-    chamadas,
-    AVAILABLE_MODELS: ['modelo-a', 'modelo-b'],
-    getAuthStatus: registrar('getAuthStatus', { isLoggedIn: true, email: 'conta@example.com' }),
-    getSelectedModel: registrar('getSelectedModel', 'modelo-a'),
-    setSelectedModel: registrar('setSelectedModel', undefined),
-    openGoogleLoginWindow: registrar('openGoogleLoginWindow', { success: true }),
-    logoutSession: registrar('logoutSession', { success: true }),
-    sendMessage: registrar('sendMessage', { success: true, text: 'oi' }),
-  };
-}
-
-test('os agentes registram os 9 canais handle e o canal on de hoje', () => {
+test('os agentes registram os 4 canais handle e o canal on de hoje', () => {
   const main = carregar();
   for (const canal of CANAIS_HANDLE) assert.ok(main.canais.handle.has(canal), `handle ${canal}`);
   for (const canal of CANAIS_ON) assert.ok(main.canais.on.has(canal), `on ${canal}`);
@@ -224,82 +201,7 @@ test('studio:open manda a janela viva abrir o estudio com o valor recebido', () 
   assert.deepStrictEqual(main.janelaPrincipal.enviados, [['open-studio', 'imagem'], ['open-studio', undefined]]);
 });
 
-test('gemini-account sem o motor responde o estado vazio, o erro, false e nao toca a janela', async () => {
-  const main = carregar({ ausentes: [MOTOR_DO_GEMINI] });
-  assert.deepStrictEqual(await main.invocar('gemini-account:status'), { isLoggedIn: false, email: null, models: [], selectedModel: null });
-  assert.deepStrictEqual(await main.invocar('gemini-account:login'), { success: false, error: 'Engine not available' });
-  assert.deepStrictEqual(await main.invocar('gemini-account:logout'), { success: false, error: 'Engine not available' });
-  assert.strictEqual(await main.invocar('gemini-account:set-model', 'modelo-b'), false);
-  assert.deepStrictEqual(await main.invocar('gemini-account:send-message', { texto: 'oi' }), { success: false, error: 'Engine not available' });
-  assert.deepStrictEqual(main.janelaPrincipal.enviados, []);
-});
-
-test('gemini-account:status junta o estado do login com os modelos e o modelo escolhido', async () => {
-  const motor = motorDoGemini();
-  const main = carregar({ modulos: { [MOTOR_DO_GEMINI]: motor } });
-  assert.deepStrictEqual(await main.invocar('gemini-account:status'), {
-    isLoggedIn: true, email: 'conta@example.com', models: ['modelo-a', 'modelo-b'], selectedModel: 'modelo-a',
-  });
-});
-
-test('gemini-account:login abre a janela do Google com a janela principal e avisa a interface do novo estado', async () => {
-  const motor = motorDoGemini({ openGoogleLoginWindow: { success: true, email: 'conta@example.com' } });
-  const main = carregar({ modulos: { [MOTOR_DO_GEMINI]: motor } });
-  assert.deepStrictEqual(await main.invocar('gemini-account:login'), { success: true, email: 'conta@example.com' });
-  assert.strictEqual(motor.chamadas[0][1], main.janelaPrincipal);
-  assert.deepStrictEqual(main.janelaPrincipal.enviados, [[
-    'gemini-account:status-changed',
-    { isLoggedIn: true, email: 'conta@example.com', models: ['modelo-a', 'modelo-b'], selectedModel: 'modelo-a' },
-  ]]);
-});
-
-test('gemini-account:login com a janela destruida nao avisa a interface, e com erro do motor devolve o erro', async () => {
-  const motor = motorDoGemini();
-  const main = carregar({ modulos: { [MOTOR_DO_GEMINI]: motor } });
-  main.janelaPrincipal.destruida = true;
-  assert.deepStrictEqual(await main.invocar('gemini-account:login'), { success: true });
-  assert.deepStrictEqual(main.janelaPrincipal.enviados, []);
-  const quebrado = carregar({ modulos: { [MOTOR_DO_GEMINI]: motorDoGemini({ openGoogleLoginWindow: new Error('janela fechada') }) } });
-  assert.deepStrictEqual(await quebrado.invocar('gemini-account:login'), { success: false, error: 'janela fechada' });
-  assert.deepStrictEqual(quebrado.janelaPrincipal.enviados, []);
-});
-
-test('gemini-account:logout sai da sessao e avisa a interface que ninguem esta logado, sem capturar erro do motor', async () => {
-  const motor = motorDoGemini({ logoutSession: { success: true, saiu: true } });
-  const main = carregar({ modulos: { [MOTOR_DO_GEMINI]: motor } });
-  assert.deepStrictEqual(await main.invocar('gemini-account:logout'), { success: true, saiu: true });
-  assert.deepStrictEqual(main.janelaPrincipal.enviados, [[
-    'gemini-account:status-changed',
-    { isLoggedIn: false, email: null, models: ['modelo-a', 'modelo-b'], selectedModel: 'modelo-a' },
-  ]]);
-  const quebrado = carregar({ modulos: { [MOTOR_DO_GEMINI]: motorDoGemini({ logoutSession: new Error('sem sessao') }) } });
-  await assert.rejects(() => quebrado.invocar('gemini-account:logout'), { message: 'sem sessao' });
-});
-
-test('gemini-account:set-model grava o modelo no motor e responde true; send-message devolve a resposta ou o erro', async () => {
-  const motor = motorDoGemini();
-  const main = carregar({ modulos: { [MOTOR_DO_GEMINI]: motor } });
-  assert.strictEqual(await main.invocar('gemini-account:set-model', 'modelo-b'), true);
-  assert.deepStrictEqual(await main.invocar('gemini-account:send-message', { texto: 'oi' }), { success: true, text: 'oi' });
-  assert.deepStrictEqual(motor.chamadas, [['setSelectedModel', 'modelo-b'], ['sendMessage', { texto: 'oi' }]]);
-  const quebrado = carregar({ modulos: { [MOTOR_DO_GEMINI]: motorDoGemini({ sendMessage: new Error('rede caiu') }) } });
-  assert.deepStrictEqual(await quebrado.invocar('gemini-account:send-message', {}), { success: false, error: 'rede caiu' });
-});
-
-function marcandoRequire(pedido, marca, funcao) {
-  const original = Module._load;
-  Module._load = function carregarMarcando(solicitado, ...resto) {
-    if (solicitado === pedido) marca('gemini');
-    return original.call(this, solicitado, ...resto);
-  };
-  try {
-    return funcao();
-  } finally {
-    Module._load = original;
-  }
-}
-
-test('os registros com efeito na hora andam na ordem de hoje: CAM LIVE, servico do Kling, primeira leitura da CPU, navegador, CDP, motor do Gemini e farm', () => {
+test('os registros com efeito na hora andam na ordem de hoje: CAM LIVE, servico do Kling, primeira leitura da CPU, navegador, CDP e farm', () => {
   const linhaDoTempo = [];
   const marca = (nome) => linhaDoTempo.push(nome);
   class KlingMarcado { constructor() { marca('kling'); } }
@@ -310,16 +212,8 @@ test('os registros com efeito na hora andam na ordem de hoje: CAM LIVE, servico 
     './services/browser-manager': { registerBrowserHandlers: () => marca('navegador') },
     './services/cdp-shim': { startCdpShim: () => { marca('cdp'); return Promise.resolve(); } },
     './services/browserFarmService': FarmMarcado,
-    [MOTOR_DO_GEMINI]: motorDoGemini(),
     os: { ...os, cpus: () => { marca('cpu'); return os.cpus(); } },
   };
-  marcandoRequire(MOTOR_DO_GEMINI, marca, () => carregarMain({ modulos }));
-  assert.deepStrictEqual(linhaDoTempo.filter((nome, i) => nome !== 'cpu' || linhaDoTempo.indexOf('cpu') === i), ['cam-live', 'kling', 'cpu', 'navegador', 'cdp', 'gemini', 'farm']);
-});
-
-test('o motor do Gemini carrega uma vez so no registro, e um motor que falha ao carregar deixa o app abrir', () => {
-  const carregados = [];
-  marcandoRequire(MOTOR_DO_GEMINI, (nome) => carregados.push(nome), () => carregarMain({ modulos: { [MOTOR_DO_GEMINI]: motorDoGemini() } }));
-  assert.deepStrictEqual(carregados, ['gemini']);
-  assert.doesNotThrow(() => carregarMain({ ausentes: [MOTOR_DO_GEMINI] }));
+  carregarMain({ modulos });
+  assert.deepStrictEqual(linhaDoTempo.filter((nome, i) => nome !== 'cpu' || linhaDoTempo.indexOf('cpu') === i), ['cam-live', 'kling', 'cpu', 'navegador', 'cdp', 'farm']);
 });

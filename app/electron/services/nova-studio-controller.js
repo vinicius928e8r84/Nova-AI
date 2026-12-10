@@ -1,9 +1,6 @@
 'use strict';
 
-const axios = require('axios');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const path = require('path');
-const fs = require('fs');
 const { clipboard } = require('electron');
 
 function criarClienteDoGoogle(token) {
@@ -11,74 +8,12 @@ function criarClienteDoGoogle(token) {
     return new GoogleGenAI({ apiKey: token });
 }
 
-let geminiBrowserEngine = null;
-try {
-    geminiBrowserEngine = require('./gemini-browser-engine');
-    console.log('[Studio] ✓ GeminiBrowserEngine loaded — Account Mode available.');
-} catch (e) {
-    console.warn('[Studio] GeminiBrowserEngine not available:', e.message);
-}
-
 const SYSTEM_INSTRUCTION = "You are Nova, an intelligent AI assistant and Creative Director of NOVA STUDIO. You must always act on previously extracted text if the user instructs you to. You remember all context in a conversation. You are brief, professional, and focus on high-fidelity results for both imaging and document tasks.";
 
-const PEDIDO_DE_TEXTO = /copy|text|read|extract|ocr/i;
-const PROMPT_DE_ANALISE = 'Analyze this image in detail and describe everything you see.';
-const AVISO_DE_MODELO_AUSENTE = 'CRITICAL ERROR: The model you requested is not available. System has been updated to use gemini-1.5-flash.';
 const AVISO_DE_REGENERACAO = 'Boss, I am re-generating the entire card based on the original data. Text rendering on complex official documents might have slight alignment/spelling variations.';
 
-function pedidoDeEdicao({ image, command, mode, history = [], accountMode = false, selectedModel = null }) {
-    return { image, command, mode, history, accountMode, selectedModel };
-}
-
-function usaContaGoogle(edicao) {
-    return Boolean(edicao.accountMode && geminiBrowserEngine);
-}
-
-function semLoginNaConta() {
-    return {
-        success: false,
-        error: 'NOT_LOGGED_IN',
-        role: 'nova',
-        message: '⚠️ Conta Google não conectada. Vá em Ajustes do Studio → "Conectar Conta Google".'
-    };
-}
-
-function textoDoTurno(turno) {
-    return Array.isArray(turno.parts) ? (turno.parts[0]?.text || '') : '';
-}
-
-function turnoParaOMotor(turno) {
-    return {
-        role: turno.role === 'user' ? 'user' : 'model',
-        text: textoDoTurno(turno)
-    };
-}
-
-function mensagemParaOMotor(edicao, modelo) {
-    return {
-        prompt:      edicao.command || (edicao.image ? PROMPT_DE_ANALISE : 'Hello'),
-        imageBase64: edicao.image || null,
-        model:       modelo,
-        history:     edicao.history.map(turnoParaOMotor),
-    };
-}
-
-function pedeTextoDaImagem({ image, command }) {
-    if (!image || !command) return false;
-    return PEDIDO_DE_TEXTO.test(command);
-}
-
-function respostaDaConta(edicao, resultado) {
-    if (pedeTextoDaImagem(edicao)) clipboard.writeText(resultado.text);
-    return {
-        success:       true,
-        intent:        edicao.image ? 'ocr_extraction' : 'chat',
-        message:       resultado.text,
-        extractedText: resultado.text,
-        answer:        resultado.text,
-        role:          'nova',
-        model:         resultado.model,
-    };
+function pedidoDeEdicao({ image, command, mode, history = [] }) {
+    return { image, command, mode, history };
 }
 
 function respostaDeOcr(texto) {
@@ -107,17 +42,7 @@ function respostaComImagem(edicao, roteiro, imagem) {
     };
 }
 
-function modeloNaoEncontrado(mensagem) {
-    return mensagem.includes('404') || mensagem.includes('not found');
-}
-
-function respostaDeModeloAusente(mensagem) {
-    console.info('[Studio] 404 detected. Model may be outdated.');
-    return { success: false, error: `404 MODEL NOT FOUND: ${mensagem}`, role: 'nova', message: AVISO_DE_MODELO_AUSENTE };
-}
-
 function respostaDeErro(error) {
-    if (modeloNaoEncontrado(error.message)) return respostaDeModeloAusente(error.message);
     return {
         success: false,
         error: error.message || 'Neural Matrix Destabilized',
@@ -156,23 +81,8 @@ class NovaStudioController {
 
     async executeEdit(pedido) {
         const edicao = pedidoDeEdicao(pedido);
-        console.info(`[Studio] Neural Routing: ${edicao.command} (${edicao.mode} | accountMode=${edicao.accountMode}) | History: ${edicao.history.length} turns`);
-        const respostaPelaConta = usaContaGoogle(edicao) ? await this.editarPelaConta(edicao) : null;
-        return respostaPelaConta || this.editarPelaChave(edicao);
-    }
-
-    async editarPelaConta(edicao) {
-        if (!geminiBrowserEngine.getAuthStatus().isLoggedIn) return semLoginNaConta();
-        const modelo = edicao.selectedModel || geminiBrowserEngine.getSelectedModel();
-        console.info(`[Studio] → Account Mode via Browser Engine (model: ${modelo})`);
-        try {
-            const resultado = await geminiBrowserEngine.sendMessage(mensagemParaOMotor(edicao, modelo));
-            if (resultado.success) return respostaDaConta(edicao, resultado);
-            console.warn('[Studio] Account engine error, falling back to API key:', resultado.error);
-        } catch (erro) {
-            console.warn('[Studio] Browser Engine exception, falling back:', erro.message);
-        }
-        return null;
+        console.info(`[Studio] Neural Routing: ${edicao.command} (${edicao.mode}) | History: ${edicao.history.length} turns`);
+        return this.editarPelaChave(edicao);
     }
 
     async editarPelaChave(edicao) {

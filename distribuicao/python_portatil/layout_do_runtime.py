@@ -6,7 +6,6 @@ from python_portatil.mach_o import e_mach_o
 VERSAO = '3.15'
 RECURSOS = Path('/Applications/Nova AI Mac.app/Contents/Resources')
 FRAMEWORK_DO_HOMEBREW = Path('/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions')
-PORTAUDIO = Path('/opt/homebrew/opt/portaudio/lib/libportaudio.2.dylib')
 
 
 class LayoutDoRuntime:

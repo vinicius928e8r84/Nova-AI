@@ -16,21 +16,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         return () => ipcRenderer.removeListener(channel, subscription);
     },
     send: (channel, data) => ipcRenderer.send(channel, data),
-    onActivateMic: (callback) => {
-        const sub = (_event, val) => callback(val);
-        ipcRenderer.on('activate-mic', sub);
-        return () => ipcRenderer.removeListener('activate-mic', sub);
-    },
-    onActivateCamera: (callback) => {
-        const sub = (_event, val) => callback(val);
-        ipcRenderer.on('activate-camera', sub);
-        return () => ipcRenderer.removeListener('activate-camera', sub);
-    },
-    onActivateMirror: (callback) => {
-        const sub = (_event, val) => callback(val);
-        ipcRenderer.on('activate-mirror', sub);
-        return () => ipcRenderer.removeListener('activate-mirror', sub);
-    },
     onOpenDownloader: (callback) => {
         const sub = (_event, val) => callback(val);
         ipcRenderer.on('open-downloader', sub);

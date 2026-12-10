@@ -51,6 +51,20 @@ def no_lugar(script, *opcoes):
     return executar
 
 
+def se_ainda_nao_aplicada(script, ancora_de_antes):
+    def executar(bundle):
+        if ancora_de_antes not in bundle.read_text(encoding='utf-8'):
+            no_lugar(script)(bundle)
+    return executar
+
+
+def em_sequencia(*passos):
+    def executar(bundle):
+        for passo in passos:
+            passo(bundle)
+    return executar
+
+
 def sequestro_de_camera(bundle):
     sys.path.insert(0, str(SEQUESTRO))
     try:
@@ -111,42 +125,20 @@ ETAPAS = (
         'longitude:pG.lon,countryCode:pG.countryCode})',
         '+(pA.aviso?` · ⚠ ${pA.aviso}`:"")),VI("success"))',
     ), no_lugar(AVISO_DO_GPS / 'aplicar.py')),
-    Etapa('sem-mensageria-e-acesso-remoto', (), (
-        'cz=[{name:"send_noti',
-        '}),EI});try{lI();let wI="";if',
-        'x(Km,{size:11}),WI==="licens',
-        '"Registros"})]})]}),G==="cha',
-        'serModalOpen:FI,isVirtualCam',
-        'ose:()=>B(!1)}),g&&b.jsx(gQ,',
-    ), no_lugar(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py')),
-    Etapa('sem-voz-perfil-e-nova-human', (), (
-        'Electron:!1,stealthPrelo',
-        '()=>{var Eb;const GI=()=',
-        '1,I==null||I(!1)},[I]),XG=F.',
-        ',xG,Hl,FG]);;const Dl=Sz',
-        ',J(ul.error);return}ul.s',
-        'ff]"})]})]})]}),r&&b.jsx',
-    ), no_lugar(SEM_FUNCOES / 'voz_perfil_e_nova_human.py')),
-    Etapa('sem-agente-do-pc', (), (
-        'ate-log",e),onActivateMi',
-        's:{}}}],Zz=[{name:"control_n',
-        'd(),_I&&_I()}},[]);const',
-        '"&&dI(WI)}),ol.invoke("get-n',
-        'isualHistory:fG,rightPanelMo',
-        ']},Hl))})]})}),j==="tool',
-    ), no_lugar(SEM_FUNCOES / 'agente_do_pc.py')),
-    Etapa('sem-estoque-e-perfil-de-loja', (), (
-        'deg); } }"})]})};function S',
-        '}},required:["prompt"]}},{name:"reset_nova"',
-        'taskComplete:!0}}default:re',
-        'ad/print tools.\n- **Screen Recording',
-        'NEGOCIAÇÃO"]})]}),b.jsx(',
-        ' 1 Min"})]})]}),b.jsx("but',
-        'SignalOpen:cl,isBrowserM',
-        'ardSettings:Fc})]}):b.jsxs',
-        'B]=Ol.useState(!1),[z,P]=Ol.u',
-        '){cl(!1);return}if(A){B(!1',
-    ), no_lugar(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py')),
+    Etapa('sem-assistente', (), (
+        'ate-log",e),onOpenDownlo',
+        '"g"));const PF=window.el',
+        'ber});const L2=({isOpen:',
+        'ull",children:["general","api","license","youtube","about"].map(WI=>b.j',
+        '_NT"})]})]})]}),e==="api',
+        'egistros"})]}),e==="licens',
+    ), em_sequencia(
+        se_ainda_nao_aplicada(SEM_FUNCOES / 'mensageria_e_acesso_remoto.py', 'cz=[{name:"send_noti'),
+        se_ainda_nao_aplicada(SEM_FUNCOES / 'voz_perfil_e_nova_human.py', '()=>{var Eb;const GI=()='),
+        se_ainda_nao_aplicada(SEM_FUNCOES / 'agente_do_pc.py', 'ate-log",e),onActivateMi'),
+        se_ainda_nao_aplicada(SEM_FUNCOES / 'estoque_e_perfil_de_loja.py', 'deg); } }"})]})};function S'),
+        no_lugar(SEM_FUNCOES / 'assistente.py'),
+    )),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 

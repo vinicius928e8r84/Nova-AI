@@ -30,6 +30,6 @@ mkdir -p resources
 cp -R "$insumos/." resources/
 node ../scripts/release/python-embutido-mac.js "$raiz/python" requirements.txt resources
 node node_modules/electron-builder/cli.js --mac zip --arm64 --publish never --config.extraMetadata.version="$versao" --config.directories.output="$saida"
-"$saida/mac-arm64/Nova AI.app/Contents/Resources/python-runtime-portable/run-python" -c 'import speech_recognition, sounddevice, edge_tts'
+"$saida/mac-arm64/Nova AI.app/Contents/Resources/python-runtime-portable/run-python" -c 'import edge_tts'
 cd "$saida"
 shasum -a 256 "Nova-AI-Mac-AppleSilicon-$versao.zip" latest-mac.yml | sed 's/^/SHA256 /'

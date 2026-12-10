@@ -5,8 +5,6 @@ const RtmpServerService = require('./services/rtmp-server');
 const toolPaths = require('./services/tool-paths');
 
 const EXTENSAO_PADRAO_DA_GRAVACAO = 'mp4';
-const LARGURA_MAXIMA_DA_CAPTURA = 1024;
-const MINIATURA_DAS_TELAS = { width: 320, height: 180 };
 const PREFIXO_DE_CAMERA_SEM_DRIVER = 'NO_DRIVER:';
 const GUIA_DO_DRIVER_DA_CAMERA = 'https://github.com/CatxFish/obs-virtual-cam/releases/tag/2.0.4';
 const SERVICO_NAO_INICIADO = 'Service not initialized';
@@ -190,47 +188,6 @@ async function atualizarTransformacaoDaCamera() {
   return { success: Boolean(camera()) };
 }
 
-function reduzirCapturaGrande(imagem) {
-  const tamanho = imagem.getSize();
-  if (tamanho.width <= LARGURA_MAXIMA_DA_CAPTURA) return imagem;
-  const escala = LARGURA_MAXIMA_DA_CAPTURA / tamanho.width;
-  return imagem.resize({ width: LARGURA_MAXIMA_DA_CAPTURA, height: Math.round(tamanho.height * escala), quality: 'better' });
-}
-
-async function tirarCapturaDaTela() {
-  try {
-    const { screen, desktopCapturer: capturador } = require('electron');
-    const { width, height } = screen.getPrimaryDisplay().size;
-    const fontes = await capturador.getSources({ types: ['screen'], thumbnailSize: { width, height } });
-    if (!fontes || fontes.length === 0) return { success: false, error: 'No screen sources found' };
-    const png = reduzirCapturaGrande(fontes[0].thumbnail).toPNG();
-    return { success: true, data: png.toString('base64'), mimeType: 'image/png' };
-  } catch (e) {
-    console.error('[Screenshot] Error:', e.message);
-    return { success: false, error: e.message };
-  }
-}
-
-const descreverTela = (fonte) => ({
-  id: fonte.id,
-  name: fonte.name,
-  thumbnail: fonte.thumbnail.toDataURL(),
-  width: fonte.thumbnail.getSize().width,
-  height: fonte.thumbnail.getSize().height,
-  display_id: fonte.display_id || '',
-});
-
-async function listarTelas() {
-  try {
-    const fontes = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: MINIATURA_DAS_TELAS });
-    console.info('[Electron] Screen sources available:', fontes.map((fonte) => `${fonte.id} | ${fonte.name}`));
-    return fontes.map(descreverTela);
-  } catch (e) {
-    console.error('[Electron] get-screen-sources error:', e.message);
-    return { error: e.message };
-  }
-}
-
 function registrarMidia(contextoDoMain) {
   contexto = contextoDoMain;
 
@@ -243,8 +200,6 @@ function registrarMidia(contextoDoMain) {
   ipcMain.handle('virtual-cam:control', controlarCameraVirtual);
   ipcMain.handle('virtual-cam:update-regional', atualizarRegionalDaCamera);
   ipcMain.handle('virtual-cam:update-transform', atualizarTransformacaoDaCamera);
-  ipcMain.handle('take-screenshot', tirarCapturaDaTela);
-  ipcMain.handle('get-screen-sources', listarTelas);
 }
 
 module.exports = { registrarMidia };

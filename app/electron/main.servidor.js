@@ -111,7 +111,6 @@ function configurarPermissoes(session) {
   session.defaultSession.setPermissionCheckHandler(responderChecagemDePermissao);
   const sessoes = [
     session.defaultSession,
-    session.fromPartition('persist:gemini_session'),
     session.fromPartition('persist:nova_global_brain'),
   ];
   sessoes.forEach((sessao) => {

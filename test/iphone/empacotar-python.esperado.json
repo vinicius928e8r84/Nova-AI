@@ -109,15 +109,8 @@
     "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 537,
-    "sha256": "f1c8ddf2444c1ebdaee126d9d86d42262dcb803c2b7192e64d8a2f7bcf46d45a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 265,
-    "sha256": "609c5b2888a0589ddf58889e781fd777630671b88579c184f5f7ef71849f3725"
+    "bytes": 528,
+    "sha256": "c46cd689bcce7859f68974a3af8bfb9c2b2459d6d07dd400dbacae0d6727e936"
    },
    {
     "caminho": "Python.framework/Versions/Current",
@@ -136,11 +129,11 @@
     "sha256": "9ca2ff177c22481404df6f044b3c98f253411cb6ef3c65cb9f1571b1ab1e0639"
    },
    {
-    "caminho": "lib/libportaudio.2.dylib",
+    "caminho": "lib/libpng16.16.dylib",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
+    "bytes": 309,
+    "sha256": "adee7adf4a962f8039aec6f7f4cea28ad9731bc0ec7b4f1a5768a1f279a82046"
    },
    {
     "caminho": "lib/libssl.3.dylib",
@@ -153,15 +146,15 @@
     "caminho": "manifest.json",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 1114,
-    "sha256": "aed80fcd77a4d7e31ce466f7e64227d6af626da4cce16b7bbb6efeb8c3b24c8e"
+    "bytes": 1105,
+    "sha256": "cbf6ee2a0e53e349f2664df4858aef133aa8dcdaf1f61baf895652d76ad5b88f"
    },
    {
     "caminho": "run-python",
     "tipo": "arquivo",
     "executavel": true,
-    "bytes": 417,
-    "sha256": "6d9906e500e8910efb2ef185028e27dcb8189c939b2c464529aaa921904cc111"
+    "bytes": 374,
+    "sha256": "80c8a025d24bb8f27ef12ffb43e9ced52b750c1b2c11ce871bb4b854c95e4563"
    }
   ],
   "manifesto": [
@@ -170,8 +163,8 @@
     "source": "<raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
    },
    {
-    "file": "lib/libportaudio.2.dylib",
-    "source": "<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib"
+    "file": "lib/libpng16.16.dylib",
+    "source": "<raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib"
    },
    {
     "file": "lib/libssl.3.dylib",
@@ -194,27 +187,26 @@
     "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python"
    }
   ],
-  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport NOVA_PYTHON_RUNTIME=\"$nova_runtime\"\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _system_find_library\ndef _find_library(name):\n    if name == 'portaudio':\n        return _os.path.join(_os.environ['NOVA_PYTHON_RUNTIME'], 'lib', 'libportaudio.2.dylib')\n    return _system_find_library(name)\n",
+  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
   "chamadas": [
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/bin/python3.15",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
+   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libpng16.16.dylib",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
+   "install_name_tool -change <raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib @loader_path/../../../../../../../lib/libpng16.16.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "install_name_tool -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../../../../lib/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "install_name_tool -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/../../../../../../../lib/libportaudio.2.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "install_name_tool -id @loader_path/libcrypto.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
+   "install_name_tool -id @loader_path/libpng16.16.dylib -change <raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib @loader_path/libpng16.16.dylib <raiz>/recursos/python-runtime-portable/lib/libpng16.16.dylib",
    "install_name_tool -id @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib"
   ]
  },
  "uma só biblioteca nativa, com as chamadas na ordem da fila": {
   "codigo": 0,
-  "stdout": "Python portátil criado: 4 arquivos Mach-O\n",
+  "stdout": "Python portátil criado: 3 arquivos Mach-O\n",
   "erro": "",
   "arvore": [
    {
@@ -292,13 +284,6 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 265,
-    "sha256": "609c5b2888a0589ddf58889e781fd777630671b88579c184f5f7ef71849f3725"
-   },
-   {
     "caminho": "Python.framework/Versions/Current",
     "tipo": "link",
     "alvo": "3.15"
@@ -315,13 +300,6 @@
     "sha256": "9ca2ff177c22481404df6f044b3c98f253411cb6ef3c65cb9f1571b1ab1e0639"
    },
    {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
-   },
-   {
     "caminho": "lib/libssl.3.dylib",
     "tipo": "arquivo",
     "executavel": false,
@@ -332,25 +310,21 @@
     "caminho": "manifest.json",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 514,
-    "sha256": "690f07e0acf70f812e4b3f451981be6f7dd102d0d2682efaef1377c758a20247"
+    "bytes": 394,
+    "sha256": "4fa296d33cf098dc33a301537fd487b0bbaadfbfdd6532ea7282408c51de5cb5"
    },
    {
     "caminho": "run-python",
     "tipo": "arquivo",
     "executavel": true,
-    "bytes": 417,
-    "sha256": "6d9906e500e8910efb2ef185028e27dcb8189c939b2c464529aaa921904cc111"
+    "bytes": 374,
+    "sha256": "80c8a025d24bb8f27ef12ffb43e9ced52b750c1b2c11ce871bb4b854c95e4563"
    }
   ],
   "manifesto": [
    {
     "file": "Python.framework/Versions/3.15/Python",
     "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python"
-   },
-   {
-    "file": "lib/libportaudio.2.dylib",
-    "source": "<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib"
    },
    {
     "file": "lib/libssl.3.dylib",
@@ -361,13 +335,10 @@
     "source": "<raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
    }
   ],
-  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport NOVA_PYTHON_RUNTIME=\"$nova_runtime\"\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _system_find_library\ndef _find_library(name):\n    if name == 'portaudio':\n        return _os.path.join(_os.environ['NOVA_PYTHON_RUNTIME'], 'lib', 'libportaudio.2.dylib')\n    return _system_find_library(name)\n",
+  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
   "chamadas": [
    "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
    "install_name_tool -id @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
    "install_name_tool -id @loader_path/libcrypto.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
@@ -394,7 +365,6 @@
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": null,
   "chamadas": []
  },
  "duas bibliotecas com o mesmo nome e conteúdo diferente": {
@@ -467,22 +437,8 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
     "caminho": "lib",
     "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 22,
-    "sha256": "3f4263f8d54465bcf8ab3d125a01b8877d59034621cfa2c96ac09ebf4c0e7a86"
    },
    {
     "caminho": "lib/libx.dylib",
@@ -494,12 +450,11 @@
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
   "chamadas": []
  },
  "duas bibliotecas com o mesmo nome e o mesmo conteúdo": {
   "codigo": 0,
-  "stdout": "Python portátil criado: 3 arquivos Mach-O\n",
+  "stdout": "Python portátil criado: 2 arquivos Mach-O\n",
   "erro": "",
   "arvore": [
    {
@@ -577,13 +532,6 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 265,
-    "sha256": "609c5b2888a0589ddf58889e781fd777630671b88579c184f5f7ef71849f3725"
-   },
-   {
     "caminho": "Python.framework/Versions/Current",
     "tipo": "link",
     "alvo": "3.15"
@@ -591,13 +539,6 @@
    {
     "caminho": "lib",
     "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
    },
    {
     "caminho": "lib/libx.dylib",
@@ -610,15 +551,15 @@
     "caminho": "manifest.json",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 384,
-    "sha256": "06d202da2a43eaeb4dec3121dd9ecc932046750f7dcec532aa927cbc56bcc3cc"
+    "bytes": 264,
+    "sha256": "152efbfb7d554c96b34ed89519100e3dfc9daba4a0464c521e5e69a5972cfa11"
    },
    {
     "caminho": "run-python",
     "tipo": "arquivo",
     "executavel": true,
-    "bytes": 417,
-    "sha256": "6d9906e500e8910efb2ef185028e27dcb8189c939b2c464529aaa921904cc111"
+    "bytes": 374,
+    "sha256": "80c8a025d24bb8f27ef12ffb43e9ced52b750c1b2c11ce871bb4b854c95e4563"
    }
   ],
   "manifesto": [
@@ -627,21 +568,14 @@
     "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python"
    },
    {
-    "file": "lib/libportaudio.2.dylib",
-    "source": "<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib"
-   },
-   {
     "file": "lib/libx.dylib",
     "source": "<raiz>/homebrew/opt/a/lib/libx.dylib"
    }
   ],
-  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport NOVA_PYTHON_RUNTIME=\"$nova_runtime\"\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _system_find_library\ndef _find_library(name):\n    if name == 'portaudio':\n        return _os.path.join(_os.environ['NOVA_PYTHON_RUNTIME'], 'lib', 'libportaudio.2.dylib')\n    return _system_find_library(name)\n",
+  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
   "chamadas": [
    "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/a/lib/libx.dylib @loader_path/../../../lib/libx.dylib -change <raiz>/homebrew/opt/b/lib/libx.dylib @loader_path/../../../lib/libx.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
    "install_name_tool -id @loader_path/libx.dylib <raiz>/recursos/python-runtime-portable/lib/libx.dylib",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libx.dylib"
   ]
@@ -716,27 +650,12 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
     "caminho": "lib",
     "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 22,
-    "sha256": "3f4263f8d54465bcf8ab3d125a01b8877d59034621cfa2c96ac09ebf4c0e7a86"
    }
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
   "chamadas": []
  },
  "extensão do app que lista a si mesma entre as dependências": {
@@ -849,15 +768,8 @@
     "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 421,
-    "sha256": "61bbd0a89a93d25d299d141059d2d847a93867c248926997a9046a4ba05374ba"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 265,
-    "sha256": "609c5b2888a0589ddf58889e781fd777630671b88579c184f5f7ef71849f3725"
+    "bytes": 412,
+    "sha256": "624cf5005772963e0e72dd3ce4f1b54a475fc5383cf808a4aad54379a8a2a8b6"
    },
    {
     "caminho": "Python.framework/Versions/Current",
@@ -876,11 +788,11 @@
     "sha256": "9ca2ff177c22481404df6f044b3c98f253411cb6ef3c65cb9f1571b1ab1e0639"
    },
    {
-    "caminho": "lib/libportaudio.2.dylib",
+    "caminho": "lib/libpng16.16.dylib",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
+    "bytes": 309,
+    "sha256": "adee7adf4a962f8039aec6f7f4cea28ad9731bc0ec7b4f1a5768a1f279a82046"
    },
    {
     "caminho": "lib/libssl.3.dylib",
@@ -893,15 +805,15 @@
     "caminho": "manifest.json",
     "tipo": "arquivo",
     "executavel": false,
-    "bytes": 1114,
-    "sha256": "aed80fcd77a4d7e31ce466f7e64227d6af626da4cce16b7bbb6efeb8c3b24c8e"
+    "bytes": 1105,
+    "sha256": "cbf6ee2a0e53e349f2664df4858aef133aa8dcdaf1f61baf895652d76ad5b88f"
    },
    {
     "caminho": "run-python",
     "tipo": "arquivo",
     "executavel": true,
-    "bytes": 417,
-    "sha256": "6d9906e500e8910efb2ef185028e27dcb8189c939b2c464529aaa921904cc111"
+    "bytes": 374,
+    "sha256": "80c8a025d24bb8f27ef12ffb43e9ced52b750c1b2c11ce871bb4b854c95e4563"
    }
   ],
   "manifesto": [
@@ -910,8 +822,8 @@
     "source": "<raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
    },
    {
-    "file": "lib/libportaudio.2.dylib",
-    "source": "<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib"
+    "file": "lib/libpng16.16.dylib",
+    "source": "<raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib"
    },
    {
     "file": "lib/libssl.3.dylib",
@@ -934,470 +846,22 @@
     "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python"
    }
   ],
-  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport NOVA_PYTHON_RUNTIME=\"$nova_runtime\"\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _system_find_library\ndef _find_library(name):\n    if name == 'portaudio':\n        return _os.path.join(_os.environ['NOVA_PYTHON_RUNTIME'], 'lib', 'libportaudio.2.dylib')\n    return _system_find_library(name)\n",
+  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
   "chamadas": [
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/bin/python3.15",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
+   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libpng16.16.dylib",
    "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
+   "install_name_tool -change <raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib @loader_path/../../../../../../../lib/libpng16.16.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "install_name_tool -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../../../../lib/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "install_name_tool -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/../../../../../../../lib/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
    "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
    "install_name_tool -id @loader_path/libcrypto.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
+   "install_name_tool -id @loader_path/libpng16.16.dylib -change <raiz>/homebrew/opt/libpng/lib/libpng16.16.dylib @loader_path/libpng16.16.dylib <raiz>/recursos/python-runtime-portable/lib/libpng16.16.dylib",
    "install_name_tool -id @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib"
   ]
- },
- "sem o sounddevice.py no app": {
-  "codigo": 1,
-  "stdout": "",
-  "erro": "FileNotFoundError: [Errno 2] No such file or directory: '<raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py'",
-  "arvore": [
-   {
-    "caminho": "Python.framework",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Python",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 343,
-    "sha256": "c66f68c1d3161749188125e45060f74d6d6d57dd0407c3a85075b4493f1026d4"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources/Info.plist",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 9,
-    "sha256": "b62f9714ac7f08b49bdf44178409779fd47c9884ce5212cd2ce83cbb5bb566ec"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin/python3",
-    "tipo": "link",
-    "alvo": "python3.15"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin/python3.15",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 136,
-    "sha256": "076657a987c9e5823621a92c5f1cd46d658285ee9e5241ae683d0ebabf75540a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/lib-dynload",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 498,
-    "sha256": "3f6fcc72224d9eaadbb26cb1c4309bf1bfc9c408373cafc04db7d1724a509f6a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/os.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 11,
-    "sha256": "c517577851c489e45abae2591256c40404a05c6d19cd4d5ae7fd22b0084cec6c"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi/cacert.pem",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 13,
-    "sha256": "61ab671f976f37c212052f0a071ed613592f3c7cda46e6daa6de001d7f27b9fc"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 537,
-    "sha256": "f1c8ddf2444c1ebdaee126d9d86d42262dcb803c2b7192e64d8a2f7bcf46d45a"
-   },
-   {
-    "caminho": "lib",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libcrypto.3.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 315,
-    "sha256": "9ca2ff177c22481404df6f044b3c98f253411cb6ef3c65cb9f1571b1ab1e0639"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
-   },
-   {
-    "caminho": "lib/libssl.3.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 388,
-    "sha256": "27c14be769e4661788eed22e2842cb475ef3f77a79443c22e2cbfd144b66caf4"
-   }
-  ],
-  "manifesto": null,
-  "runPython": null,
-  "sounddevice": null,
-  "chamadas": [
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/bin/python3.15",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
-   "install_name_tool -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../../../../lib/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "install_name_tool -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/../../../../../../../lib/libportaudio.2.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-   "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "install_name_tool -id @loader_path/libcrypto.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "install_name_tool -id @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib"
-  ]
- },
- "sounddevice.py sem a linha do find_library": {
-  "codigo": 0,
-  "stdout": "Python portátil criado: 7 arquivos Mach-O\n",
-  "erro": "",
-  "arvore": [
-   {
-    "caminho": "Python.framework",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Python",
-    "tipo": "link",
-    "alvo": "Versions/Current/Python"
-   },
-   {
-    "caminho": "Python.framework/Resources",
-    "tipo": "link",
-    "alvo": "Versions/Current/Resources"
-   },
-   {
-    "caminho": "Python.framework/Versions",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Python",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 343,
-    "sha256": "c66f68c1d3161749188125e45060f74d6d6d57dd0407c3a85075b4493f1026d4"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources/Info.plist",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 9,
-    "sha256": "b62f9714ac7f08b49bdf44178409779fd47c9884ce5212cd2ce83cbb5bb566ec"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin/python3",
-    "tipo": "link",
-    "alvo": "python3.15"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/bin/python3.15",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 136,
-    "sha256": "076657a987c9e5823621a92c5f1cd46d658285ee9e5241ae683d0ebabf75540a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/lib-dynload",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 498,
-    "sha256": "3f6fcc72224d9eaadbb26cb1c4309bf1bfc9c408373cafc04db7d1724a509f6a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/os.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 11,
-    "sha256": "c517577851c489e45abae2591256c40404a05c6d19cd4d5ae7fd22b0084cec6c"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi/cacert.pem",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 13,
-    "sha256": "61ab671f976f37c212052f0a071ed613592f3c7cda46e6daa6de001d7f27b9fc"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 537,
-    "sha256": "f1c8ddf2444c1ebdaee126d9d86d42262dcb803c2b7192e64d8a2f7bcf46d45a"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 17,
-    "sha256": "1a64bba15793ad5bba35a9c004781fa7a70460537ead82a712de55cb816f0de2"
-   },
-   {
-    "caminho": "Python.framework/Versions/Current",
-    "tipo": "link",
-    "alvo": "3.15"
-   },
-   {
-    "caminho": "lib",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libcrypto.3.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 315,
-    "sha256": "9ca2ff177c22481404df6f044b3c98f253411cb6ef3c65cb9f1571b1ab1e0639"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 333,
-    "sha256": "7c3c320728c559ad3274d9ba54ac267a2ee5d6bfc0b997814aca40dd1184828a"
-   },
-   {
-    "caminho": "lib/libssl.3.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 388,
-    "sha256": "27c14be769e4661788eed22e2842cb475ef3f77a79443c22e2cbfd144b66caf4"
-   },
-   {
-    "caminho": "manifest.json",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 1114,
-    "sha256": "aed80fcd77a4d7e31ce466f7e64227d6af626da4cce16b7bbb6efeb8c3b24c8e"
-   },
-   {
-    "caminho": "run-python",
-    "tipo": "arquivo",
-    "executavel": true,
-    "bytes": 417,
-    "sha256": "6d9906e500e8910efb2ef185028e27dcb8189c939b2c464529aaa921904cc111"
-   }
-  ],
-  "manifesto": [
-   {
-    "file": "lib/libcrypto.3.dylib",
-    "source": "<raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib"
-   },
-   {
-    "file": "lib/libportaudio.2.dylib",
-    "source": "<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib"
-   },
-   {
-    "file": "lib/libssl.3.dylib",
-    "source": "<raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib"
-   },
-   {
-    "file": "Python.framework/Versions/3.15/bin/python3.15",
-    "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/bin/python3.15"
-   },
-   {
-    "file": "Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-    "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so"
-   },
-   {
-    "file": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-    "source": "<raiz>/recursos/python-env/lib/python3.15/site-packages/pacote/nativo.so"
-   },
-   {
-    "file": "Python.framework/Versions/3.15/Python",
-    "source": "<raiz>/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python"
-   }
-  ],
-  "runPython": "#!/bin/sh\nnova_runtime=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexport NOVA_PYTHON_RUNTIME=\"$nova_runtime\"\nexport PYTHONHOME=\"$nova_runtime/Python.framework/Versions/3.15\"\nexport PYTHONNOUSERSITE=1\nexport PYTHONDONTWRITEBYTECODE=1\nexport SSL_CERT_FILE=\"$PYTHONHOME/lib/python3.15/site-packages/certifi/cacert.pem\"\nexport REQUESTS_CA_BUNDLE=\"$SSL_CERT_FILE\"\nunset PYTHONPATH\nexec \"$PYTHONHOME/bin/python3.15\" \"$@\"\n",
-  "sounddevice": "import os as _os\n",
-  "chamadas": [
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/bin/python3.15",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "codesign --force --sign - <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib",
-   "install_name_tool -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../../../../lib/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/lib-dynload/_ssl.so",
-   "install_name_tool -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/../../../../../../../lib/libportaudio.2.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/../../../../../../../lib/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote/nativo.so",
-   "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python",
-   "install_name_tool -id @loader_path/libcrypto.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libcrypto.3.dylib",
-   "install_name_tool -id @loader_path/libportaudio.2.dylib -change <raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib @loader_path/libportaudio.2.dylib <raiz>/recursos/python-runtime-portable/lib/libportaudio.2.dylib",
-   "install_name_tool -id @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/libssl.3.dylib -change <raiz>/homebrew/opt/openssl@3/lib/libcrypto.3.dylib @loader_path/libcrypto.3.dylib <raiz>/recursos/python-runtime-portable/lib/libssl.3.dylib"
-  ]
- },
- "sem o portaudio do Homebrew": {
-  "codigo": 1,
-  "stdout": "",
-  "erro": "FileNotFoundError: [Errno 2] No such file or directory: '<raiz>/homebrew/opt/portaudio/lib/libportaudio.2.dylib'",
-  "arvore": [
-   {
-    "caminho": "Python.framework",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Python",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 19,
-    "sha256": "ce0aeb0283507e2eac95bf86507d6d23455b5e06beefd6abc79a4049e49425ae"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/Resources/Info.plist",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 9,
-    "sha256": "b62f9714ac7f08b49bdf44178409779fd47c9884ce5212cd2ce83cbb5bb566ec"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/os.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 11,
-    "sha256": "c517577851c489e45abae2591256c40404a05c6d19cd4d5ae7fd22b0084cec6c"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/certifi/cacert.pem",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 13,
-    "sha256": "61ab671f976f37c212052f0a071ed613592f3c7cda46e6daa6de001d7f27b9fc"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/pacote",
-    "tipo": "diretorio"
-   },
-   {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
-    "caminho": "lib",
-    "tipo": "diretorio"
-   }
-  ],
-  "manifesto": null,
-  "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
-  "chamadas": []
  },
  "install_name_tool falha": {
   "codigo": 1,
@@ -1469,13 +933,6 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
     "caminho": "lib",
     "tipo": "diretorio"
    },
@@ -1487,13 +944,6 @@
     "sha256": "78179bca41594aa8c36eac9e5eae3d20ba2e2930b22d1a7fc815a85c3d135f5b"
    },
    {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 22,
-    "sha256": "3f4263f8d54465bcf8ab3d125a01b8877d59034621cfa2c96ac09ebf4c0e7a86"
-   },
-   {
     "caminho": "lib/libssl.3.dylib",
     "tipo": "arquivo",
     "executavel": false,
@@ -1503,7 +953,6 @@
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
   "chamadas": []
  },
  "codesign falha": {
@@ -1576,13 +1025,6 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
     "caminho": "lib",
     "tipo": "diretorio"
    },
@@ -1594,13 +1036,6 @@
     "sha256": "78179bca41594aa8c36eac9e5eae3d20ba2e2930b22d1a7fc815a85c3d135f5b"
    },
    {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 22,
-    "sha256": "3f4263f8d54465bcf8ab3d125a01b8877d59034621cfa2c96ac09ebf4c0e7a86"
-   },
-   {
     "caminho": "lib/libssl.3.dylib",
     "tipo": "arquivo",
     "executavel": false,
@@ -1610,7 +1045,6 @@
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
   "chamadas": [
    "install_name_tool -id @loader_path/Python -change <raiz>/homebrew/opt/openssl@3/lib/libssl.3.dylib @loader_path/../../../lib/libssl.3.dylib <raiz>/recursos/python-runtime-portable/Python.framework/Versions/3.15/Python"
   ]
@@ -1685,27 +1119,12 @@
     "tipo": "diretorio"
    },
    {
-    "caminho": "Python.framework/Versions/3.15/lib/python3.15/site-packages/sounddevice.py",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 71,
-    "sha256": "8f5dfa14a8ab8d617dd72b41b2b6879f1b9568678ccfbc6359a3f4347a149beb"
-   },
-   {
     "caminho": "lib",
     "tipo": "diretorio"
-   },
-   {
-    "caminho": "lib/libportaudio.2.dylib",
-    "tipo": "arquivo",
-    "executavel": false,
-    "bytes": 22,
-    "sha256": "3f4263f8d54465bcf8ab3d125a01b8877d59034621cfa2c96ac09ebf4c0e7a86"
    }
   ],
   "manifesto": null,
   "runPython": null,
-  "sounddevice": "import os as _os\nfrom ctypes.util import find_library as _find_library\n",
   "chamadas": []
  }
 }
