@@ -122,9 +122,10 @@ static void anelDaAVolta(void) {
     pcmDoMacParaUnidade(entrada.bytes, 20000);
     AudioBufferList *blocos = blocosDe(1, 20000, 0xEE);
     unidadeRenderHook(unidadeA, NULL, NULL, 1, 10000, blocos);
+    conferir(@"unidade: o anel passa os 20000 primeiros", memcmp(blocos->mBuffers[0].mData, entrada.bytes, 20000) == 0, YES);
     pcmDoMacParaUnidade(entrada.bytes + 20000, 14000);
     unidadeRenderHook(unidadeA, NULL, NULL, 1, 7000, blocos);
-    conferir(@"unidade: o anel dá a volta sem trocar a ordem", memcmp(blocos->mBuffers[0].mData, entrada.bytes, 20000) == 0 && memcmp(blocos->mBuffers[0].mData, entrada.bytes + 20000, 14000) == 0, YES);
+    conferir(@"unidade: o anel dá a volta sem trocar a ordem", memcmp(blocos->mBuffers[0].mData, entrada.bytes + 20000, 14000) == 0, YES);
     liberarBlocos(blocos);
 }
 
