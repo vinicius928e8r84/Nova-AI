@@ -10,7 +10,7 @@ const { abrirNavegador, acharNavegador } = require('./cam-live-janela.palco');
 const PREFIXO_DO_PERFIL = '--user-data-dir=';
 const navegadorQueNaoAbre = (pasta) => {
   const script = path.join(pasta, 'chrome-falso.sh');
-  fs.writeFileSync(script, `#!/bin/sh\necho "$$" > "${pasta}/pid"\necho "$@" > "${pasta}/argumentos"\necho "o navegador falso nunca abre a porta" >&2\nexec sleep 60\n`, { mode: 0o755 });
+  fs.writeFileSync(script, `#!/bin/sh\necho "$$" > "${pasta}/pid"\necho "$@" > "${pasta}/argumentos"\nnice > "${pasta}/nice"\necho "o navegador falso nunca abre a porta" >&2\nexec sleep 60\n`, { mode: 0o755 });
   return script;
 };
 
@@ -36,6 +36,17 @@ test('o navegador que não abre uma página em tempo é derrubado, o perfil some
     assert.strictEqual(processoVive(pid), false, 'o navegador que falhou não pode ficar vivo, senão o teste nunca termina');
     const perfil = fs.readFileSync(path.join(pasta, 'argumentos'), 'utf8').split(/\s+/).find((argumento) => argumento.startsWith(PREFIXO_DO_PERFIL)).slice(PREFIXO_DO_PERFIL.length);
     assert.strictEqual(fs.existsSync(perfil), false, 'o perfil temporário do navegador que falhou tem de ser apagado');
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+});
+
+test('no Linux o navegador da prova roda com nice de pelo menos 10, para não tirar CPU de quem divide a máquina', { skip: process.platform !== 'linux' && 'o nice da prova vale só no Linux' }, async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'camlive-navegador-nice-'));
+  try {
+    await assert.rejects(() => abrirNavegador(navegadorQueNaoAbre(pasta), 700));
+    const nice = Number(fs.readFileSync(path.join(pasta, 'nice'), 'utf8'));
+    assert.ok(nice >= 10, `o navegador rodou com nice ${nice}`);
   } finally {
     fs.rmSync(pasta, { recursive: true, force: true });
   }

@@ -13,6 +13,7 @@ const ESPERA_DO_NAVEGADOR_MS = 60000;
 const TAMANHO_DO_ERRO_DO_NAVEGADOR = 2000;
 const ESPERA_PARA_ENCERRAR_MS = 5000;
 const SEMENTE_DO_SORTEIO = 20261129;
+const NICE_DA_PROVA_NO_LINUX = 10;
 const ARGUMENTOS_DO_NAVEGADOR = [
   '--headless=new', '--no-first-run', '--no-default-browser-check', '--no-sandbox', '--disable-gpu',
   '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required',
@@ -75,7 +76,12 @@ function lerLinhasDoProcesso(processo, aoLer) {
   });
 }
 
+function cederACpuNoLinux() {
+  if (process.platform === 'linux') os.setPriority(Math.max(os.getPriority(), NICE_DA_PROVA_NO_LINUX));
+}
+
 async function abrirBancada() {
+  cederACpuNoLinux();
   const porta = await portaLivre();
   const portaRtmp = await portaLivre();
   const processo = childProcess.spawn(process.execPath, [HARNESS_USB], { env: { ...process.env, PORT: String(porta), RTMP_PORT: String(portaRtmp) }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -128,6 +134,7 @@ function conectarCdp(urlDoSocket) {
 }
 
 async function lancarNavegador(binario) {
+  cederACpuNoLinux();
   const porta = await portaLivre();
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'camlive-janela-'));
   const processo = childProcess.spawn(binario, [...ARGUMENTOS_DO_NAVEGADOR, `--remote-debugging-port=${porta}`, `--user-data-dir=${perfil}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
