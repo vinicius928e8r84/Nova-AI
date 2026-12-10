@@ -175,3 +175,6 @@
 .encenario.tela-da-fazenda > .rodape { grid-row: 3; }
 .encenario.palco-aberto h1, .encenario.palco-aberto h2 { font-family: var(--letra) !important; color: inherit; border: 0; }
 .encenario.palco-aberto .abas { margin-top: auto; padding-top: 2vh; }
+.encenario.tela-dos-ajustes { grid-template-rows: clamp(52px, 6vh, 68px) minmax(0, 1fr) auto; }
+.encenario.tela-dos-ajustes > .rodape { min-height: clamp(44px, 5.4vh, 60px); }
+.encenario.tela-dos-ajustes > .rodape:empty { display: none; }
