@@ -19,6 +19,23 @@ function deveSeguir(resposta) {
     return ehRedirecionamento(resposta.statusCode) && Boolean(resposta.headers.location);
 }
 
+function ehSucesso(codigo) {
+    return codigo >= 200 && codigo < 300;
+}
+
+function gravarResposta(resposta, destPath) {
+    if (!ehSucesso(resposta.statusCode)) {
+        resposta.resume();
+        return Promise.reject(new Error(`O download do vídeo falhou: o servidor respondeu HTTP ${resposta.statusCode}.`));
+    }
+    return new Promise((resolve, reject) => {
+        const file = fs.createWriteStream(destPath);
+        file.on('error', reject);
+        resposta.pipe(file);
+        file.on('finish', () => file.close(() => resolve(destPath)));
+    });
+}
+
 class KlingVideoService {
     constructor(app) {
         this.app = app;
@@ -108,6 +125,7 @@ class KlingVideoService {
             motionPreset: pedido.motionPreset,
             onProgress: pedido.onProgress
         });
+        exigirVideoGravado(pedido.outFilePath, 'O motor local não gravou o vídeo.');
         concluir(pedido);
         return { duration, engine: rotuloDoMotorLocal(pedido) };
     }
@@ -295,6 +313,7 @@ class KlingVideoService {
         if (!videoUrl) throw new Error('Kling API completed but returned empty video URL');
         pedido.onProgress({ step: 'downloading', percent: 92, message: 'Baixando vídeo da Kling Cloud...' });
         await this._downloadFile(videoUrl, pedido.outFilePath);
+        exigirVideoGravado(pedido.outFilePath, 'O vídeo da Kling veio vazio.');
         return { success: true };
     }
 
@@ -313,18 +332,18 @@ class KlingVideoService {
 
     _downloadFile(fileUrl, destPath) {
         return new Promise((resolve, reject) => {
-            const file = fs.createWriteStream(destPath);
             const client = fileUrl.startsWith('https') ? https : http;
             client.get(fileUrl, (response) => {
                 if (deveSeguir(response)) {
+                    response.resume();
                     return this._downloadFile(response.headers.location, destPath).then(resolve).catch(reject);
                 }
-                response.pipe(file);
-                file.on('finish', () => file.close(() => resolve(destPath)));
-            }).on('error', (err) => {
+                gravarResposta(response, destPath).then(resolve, falhar);
+            }).on('error', falhar);
+            function falhar(err) {
                 fs.unlink(destPath, () => {});
                 reject(err);
-            });
+            }
         });
     }
 }

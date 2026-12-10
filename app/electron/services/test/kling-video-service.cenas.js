@@ -93,7 +93,7 @@ const cenasDoMotorLocal = {
     palco.ffmpeg = { erro: 'saiu com 1' };
     await palco.converter({ imageBase64: 'data:image/png;base64,QUJD', onProgress: palco.progresso() });
   },
-  'local: vídeo não gravado devolve tamanho 0': async palco => {
+  'local: vídeo não gravado dá erro': async palco => {
     palco.ffmpeg = { bytes: null };
     await pedirComFoto(palco, {});
   },
@@ -153,12 +153,12 @@ const cenasDaKlingCloud = {
   },
   'kling: foto png com prompt próprio': async palco => {
     klingConclui(palco);
-    palco.rota(DOWNLOAD, { corpo: 'abc' });
+    palco.rota(DOWNLOAD, { corpo: VIDEO_GRANDE });
     await palco.converter({ imagePath: comFoto(palco, '/fotos/a.PNG'), apiKey: CHAVE_KLING, prompt: 'voa', duration: 10, aspectRatio: '9:16', onProgress: palco.progresso() });
   },
   'kling: foto webp': async palco => {
     klingConclui(palco);
-    palco.rota(DOWNLOAD, { corpo: 'abc' });
+    palco.rota(DOWNLOAD, { corpo: VIDEO_GRANDE });
     await palco.converter({ imagePath: comFoto(palco, '/fotos/a.webp'), apiKey: CHAVE_KLING, onProgress: palco.progresso() });
   },
   'kling: criação recusada com mensagem': async palco => {
@@ -203,14 +203,25 @@ const cenasDaKlingCloud = {
     palco.rota('GET http://espelho.exemplo/v.mp4', { erro: 'ECONNREFUSED' });
     await pedirComFoto(palco, { apiKey: CHAVE_KLING });
   },
-  'kling: download 301 sem location grava o corpo': async palco => {
+  'kling: download 301 sem location cai no motor local': async palco => {
     klingConclui(palco);
     palco.rota(DOWNLOAD, { status: 301, corpo: 'corpo' });
     await pedirComFoto(palco, { apiKey: CHAVE_KLING });
   },
-  'kling: download 400 com location grava o corpo': async palco => {
+  'kling: download 400 com location cai no motor local': async palco => {
     klingConclui(palco);
     palco.rota(DOWNLOAD, { status: 400, location: 'https://outro', corpo: 'erro' });
+    await pedirComFoto(palco, { apiKey: CHAVE_KLING });
+  },
+  'kling: redirecionamento abre e fecha um arquivo só': async palco => {
+    klingConclui(palco);
+    palco.rota(DOWNLOAD, { status: 302, location: 'https://espelho.exemplo/v.mp4' });
+    palco.rota('GET https://espelho.exemplo/v.mp4', { corpo: VIDEO_GRANDE });
+    await pedirComFoto(palco, { apiKey: CHAVE_KLING });
+  },
+  'kling: vídeo vazio cai no motor local': async palco => {
+    klingConclui(palco);
+    palco.rota(DOWNLOAD, { corpo: 'abc' });
     await pedirComFoto(palco, { apiKey: CHAVE_KLING });
   },
   'kling: erro de rede na criação': async palco => {
@@ -300,6 +311,22 @@ const cenasDoFal = {
   'fal: vídeo vazio': async palco => {
     falCompleta(palco, { video: { url: 'https://cdn.exemplo/video.mp4' } });
     palco.rota(DOWNLOAD, { corpo: 'pequeno' });
+    await pedirComFoto(palco, { engine: 'fal' });
+  },
+  'fal: download 404 dá erro e apaga o arquivo parcial': async palco => {
+    falCompleta(palco, { video: { url: 'https://cdn.exemplo/video.mp4' } });
+    palco.rota(DOWNLOAD, { status: 404, corpo: VIDEO_GRANDE });
+    await pedirComFoto(palco, { engine: 'fal' });
+  },
+  'fal: download 500 dá erro e apaga o arquivo parcial': async palco => {
+    falCompleta(palco, { video: { url: 'https://cdn.exemplo/video.mp4' } });
+    palco.rota(DOWNLOAD, { status: 500, corpo: VIDEO_GRANDE });
+    await pedirComFoto(palco, { engine: 'fal' });
+  },
+  'fal: gravação do vídeo falha e apaga o arquivo parcial': async palco => {
+    falCompleta(palco, { video: { url: 'https://cdn.exemplo/video.mp4' } });
+    palco.rota(DOWNLOAD, { corpo: VIDEO_GRANDE });
+    palco.disco.escritaFalha = true;
     await pedirComFoto(palco, { engine: 'fal' });
   },
 };
@@ -405,6 +432,16 @@ const cenasDoVeo = {
   },
   'veo: vídeo embutido vazio': async palco => {
     veoAceitaDeCara(palco, embutido(10));
+    await pedirComFoto(palco, { engine: 'system' });
+  },
+  'veo: download 404 da uri dá erro e apaga o arquivo parcial': async palco => {
+    veoAceitaDeCara(palco, { uri: 'https://cdn.exemplo/video.mp4' });
+    palco.rota(DOWNLOAD, { status: 404, corpo: VIDEO_GRANDE });
+    await pedirComFoto(palco, { engine: 'system' });
+  },
+  'veo: download 500 da uri dá erro e apaga o arquivo parcial': async palco => {
+    veoAceitaDeCara(palco, { uri: 'https://cdn.exemplo/video.mp4' });
+    palco.rota(DOWNLOAD, { status: 500, corpo: VIDEO_GRANDE });
     await pedirComFoto(palco, { engine: 'system' });
   },
 };
