@@ -1,0 +1,116 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const RAIZ = path.join(__dirname, '..', '..');
+const SCRIPT = path.join(RAIZ, 'interface', 'encenario', 'controle-do-celular.py');
+const BUNDLE = path.join(RAIZ, 'app', 'dist', 'assets', 'index-Dun7lr2S.js');
+const DE_HOJE = fs.readFileSync(path.join(__dirname, 'fixtures', 'controle-do-celular-antes-do-encenario.txt'), 'utf8');
+const SEM_PYTHON = 'precisa de Python 3';
+
+const python = ['python3', 'python'].find(nome => {
+  const resposta = spawnSync(nome, ['--version'], { encoding: 'utf8' });
+  return !resposta.error && resposta.status === 0;
+});
+const opcoes = { skip: !python && SEM_PYTHON };
+
+const ANTES = 'const Jr=1;';
+const DEPOIS = 'function iy({isVisible:I}){return null}';
+const INICIO_DAS_ABAS_DO_APARELHO = 'c==="controls"&&';
+
+function rodarSobre(texto) {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'etapa-do-controle-do-celular-'));
+  try {
+    const bundle = path.join(pasta, 'bundle.js');
+    fs.writeFileSync(bundle, texto);
+    const resposta = spawnSync(python, [SCRIPT, bundle], { encoding: 'utf8' });
+    return { ...resposta, bundle: fs.readFileSync(bundle, 'utf8') };
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+}
+
+const IP_DE_EXEMPLO = /\b192\.\d+\.\d+\.15\b/g;
+const componenteDe = (texto) => texto.slice(texto.indexOf('function III({onClose:I})'), texto.indexOf('function iy({isVisible:I')).replace(IP_DE_EXEMPLO, '<ip>');
+const contar = (texto, padrao) => (texto.match(padrao) || []).length;
+const abasDoAparelho = (texto) => texto.slice(texto.indexOf(INICIO_DAS_ABAS_DO_APARELHO));
+
+const novo = (() => {
+  if (!python) return '';
+  const resposta = rodarSobre(ANTES + DE_HOJE + DEPOIS);
+  assert.equal(resposta.status, 0, resposta.stderr);
+  return resposta.bundle;
+})();
+
+test('o script põe no Controle do Celular de hoje o mesmo componente que está no bundle do repositório', opcoes, () => {
+  assert.ok(novo.startsWith(ANTES) && novo.endsWith(DEPOIS));
+  assert.equal(componenteDe(novo), componenteDe(fs.readFileSync(BUNDLE, 'utf8')));
+});
+
+test('a moldura nova fica no palco anil, com ← Painel, a marca, o título, a Plataforma e as abas em linhas', opcoes, () => {
+  for (const pedaco of [
+    '{id:"controle-do-celular",className:"cc-moldura",children:[',
+    'className:"pm-drag encenario palco-camera cc-topo"',
+    'onClick:I,className:"pilula",title:"Voltar ao painel",children:"← Painel"',
+    'className:"encenario palco-camera cc-lombada"',
+    'b.jsxs("h1",{className:"cc-titulo",children:["Controle",b.jsx("br",{}),"do Celular"]})',
+    'className:"pilula","aria-pressed":pIsIos',
+    'className:"pilula","aria-pressed":!pIsIos',
+    'className:"encenario palco-camera cc-abas"',
+    'className:"cc-dispositivos space-y-6"',
+  ]) assert.ok(novo.includes(pedaco), pedaco);
+  for (const aba of ['devices', 'controls', 'apps', 'browser', 'spoofer', 'camspoof']) {
+    assert.equal(contar(novo, new RegExp(`className:"linha-fio","aria-pressed":c==="${aba}"`, 'g')), 1, aba);
+  }
+});
+
+test('Esc chama o mesmo onClose do ← Painel, e só quando ninguém tratou a tecla antes', opcoes, () => {
+  assert.ok(novo.includes('pK.key==="Escape"&&!pK.defaultPrevented&&I()'));
+  assert.ok(novo.includes('return window.addEventListener("keydown",pEsc),()=>window.removeEventListener("keydown",pEsc)},[I]);'));
+});
+
+test('muda o visual e não a função: os mesmos cliques, campos e estados, nenhum canal novo e nada de window.camLive', opcoes, () => {
+  const antes = componenteDe(DE_HOJE + DEPOIS);
+  const depois = componenteDe(novo);
+  for (const padrao of [/onClick:/g, /onChange:/g, /[,{]disabled:/g, /placeholder:/g, /value:/g, /invoke\(/g, /F\.useState\(/g]) {
+    assert.equal(contar(depois, padrao), contar(antes, padrao), String(padrao));
+  }
+  assert.equal(contar(depois, /camLive/g), 0);
+  assert.equal(contar(depois, /addEventListener\("keydown"/g), contar(antes, /addEventListener\("keydown"/g) + 1);
+});
+
+test('as abas que dependem do aparelho (Controles, Aplicativos, Navegador, Identidade simulada e Sequestro de câmera) ficam com o conteúdo de hoje', opcoes, () => {
+  assert.equal(abasDoAparelho(componenteDe(novo)), abasDoAparelho(componenteDe(DE_HOJE + DEPOIS)));
+});
+
+test('rodar de novo sobre a saída não muda nada', opcoes, () => {
+  const resposta = rodarSobre(novo);
+  assert.equal(resposta.status, 0, resposta.stderr);
+  assert.equal(resposta.bundle, novo);
+});
+
+const RECUSADOS = {
+  'sem o Controle do Celular': [ANTES + DEPOIS, /esperava 1 ocorrência de 'function III\(\{onClose:I\}\)\{const\[l,G\]/],
+  'com o topo de outro jeito': [ANTES + DE_HOJE.replace('title:"Voltar aos Recursos"', 'title:"Voltar"') + DEPOIS, /esperava 1 ocorrência de 'b\.jsxs\("div",\{className:"pm-drag flex/],
+  'com o Controle do Celular duas vezes': [ANTES + DE_HOJE + DE_HOJE + DEPOIS, /achei 2 e 0/],
+};
+
+for (const [caso, [texto, mensagem]] of Object.entries(RECUSADOS)) {
+  test(`o script recusa o bundle ${caso}, diz o motivo e não grava nada`, opcoes, () => {
+    const resposta = rodarSobre(texto);
+    assert.equal(resposta.status, 1);
+    assert.match(resposta.stderr, mensagem);
+    assert.equal(resposta.bundle, texto);
+  });
+}
+
+test('sem o caminho do bundle o script mostra o uso e sai com 2', opcoes, () => {
+  const resposta = spawnSync(python, [SCRIPT], { encoding: 'utf8' });
+  assert.equal(resposta.status, 2);
+  assert.match(resposta.stderr, /uso: controle-do-celular\.py <bundle\.js>/);
+});
