@@ -333,7 +333,7 @@ test('iosControlApp troca o nome de app do Android pelo do iPhone e deixa os out
   };
   palco.reiniciar(respostaDoSsh(semResposta));
   await emSerie(Object.keys(apelidos), (origem) => servico.iosControlApp(ID_DO_IPHONE, origem, 'open'));
-  assert.deepStrictEqual(comandosDoSsh(), Object.values(apelidos).map((destino) => `uiopen --bundleid ${JSON.stringify(destino)}`));
+  assert.deepStrictEqual(comandosDoSsh(), Object.values(apelidos).map((destino) => `uiopen --bundleid '${destino}'`));
   palco.reiniciar(respostaDoSsh(comFalha('não abriu')));
   assert.deepStrictEqual(await servico.iosControlApp(ID_DO_IPHONE, 'com.x', 'open'), { success: false, error: 'não abriu' });
 });
@@ -369,7 +369,7 @@ test('iosControlApp recusa ação desconhecida ou vazia, e trata nomes herdados 
   assert.deepStrictEqual(respostas, casos.map(([, escrita]) => ({ success: false, error: `Ação não suportada no iOS: ${escrita}` })));
   assert.deepStrictEqual(palco.chamadas, []);
   await servico.iosControlApp(ID_DO_IPHONE, 'constructor', 'open');
-  assert.deepStrictEqual(comandosDoSsh(), ['uiopen --bundleid "function Object() { [native code] }"']);
+  assert.deepStrictEqual(comandosDoSsh(), ["uiopen --bundleid 'function Object() { [native code] }'"]);
 });
 
 test('iosAutomateBrowser abre a URL com https quando falta o esquema, busca no Google se só há texto e recusa o vazio', async () => {
@@ -384,7 +384,24 @@ test('iosAutomateBrowser abre a URL com https quando falta o esquema, busca no G
   ];
   const respostas = await emSerie(casos, ([[url, busca]]) => servico.iosAutomateBrowser(ID_DO_IPHONE, url, busca));
   assert.deepStrictEqual(respostas, Array(casos.length).fill({ success: true }));
-  assert.deepStrictEqual(comandosDoSsh(), casos.map(([, aberto]) => `uiopen ${JSON.stringify(aberto)}`));
+  assert.deepStrictEqual(comandosDoSsh(), casos.map(([, aberto]) => `uiopen '${aberto}'`));
+});
+
+test('iosAutomateBrowser manda a URL entre aspas simples, sem o shell do aparelho expandir $(...), crase, $HOME nem quebrar no apóstrofo', async () => {
+  const servico = novoServico();
+  palco.reiniciar(semResposta);
+  const enderecos = [
+    'https://x.test/$(touch${IFS}/tmp/pwn)',
+    'https://x.test/?a=`id`&h=$HOME&preco=$5',
+    "https://x.test/d'agua?q='",
+  ];
+  const respostas = await emSerie(enderecos, (endereco) => servico.iosAutomateBrowser(ID_DO_IPHONE, endereco));
+  assert.deepStrictEqual(respostas, Array(enderecos.length).fill({ success: true }));
+  assert.deepStrictEqual(comandosDoSsh(), [
+    "uiopen 'https://x.test/$(touch${IFS}/tmp/pwn)'",
+    "uiopen 'https://x.test/?a=`id`&h=$HOME&preco=$5'",
+    "uiopen 'https://x.test/d'\\''agua?q='\\'''",
+  ]);
 });
 
 test('iosToggleSetting roda o atalho Nova de Wi-Fi ou Bluetooth ligado ou desligado', async () => {
@@ -393,7 +410,7 @@ test('iosToggleSetting roda o atalho Nova de Wi-Fi ou Bluetooth ligado ou deslig
   const casos = [['wifi', true, 'Nova WiFi On'], ['WiFi', false, 'Nova WiFi Off'], ['bluetooth', true, 'Nova BT On'], ['BLUETOOTH', 0, 'Nova BT Off']];
   const respostas = await emSerie(casos, ([ajuste, ligar]) => servico.iosToggleSetting(ID_DO_IPHONE, ajuste, ligar));
   assert.deepStrictEqual(respostas, Array(casos.length).fill({ success: true }));
-  assert.deepStrictEqual(comandosDoSsh(), casos.map(([, , atalho]) => `uiopen ${JSON.stringify(`shortcuts://run-shortcut?name=${encodeURIComponent(atalho)}`)}`));
+  assert.deepStrictEqual(comandosDoSsh(), casos.map(([, , atalho]) => `uiopen 'shortcuts://run-shortcut?name=${encodeURIComponent(atalho)}'`));
 });
 
 const RECUSAS_DE_ATALHO = [

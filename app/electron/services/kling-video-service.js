@@ -5,7 +5,7 @@ const http = require('http');
 const { execFile } = require('child_process');
 const { criarPasta, exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria } = require('./kling-arquivos');
 const { esperarAProximaConsulta, textoDoPrompt, resumoDoErro, primeiroModeloQueAceita, lerPedido, duracaoOuCinco, concluir, resultadoDoVideo, rotuloDoMotorLocal } = require('./kling-pedido');
-const { localizarFfmpeg, roteiroDoFfmpeg } = require('./kling-ffmpeg');
+const { localizarFfmpeg, duracaoEfetiva, roteiroDoFfmpeg } = require('./kling-ffmpeg');
 const { API_DA_KLING, TAREFAS_DA_KLING, CONSULTAS_DA_KLING, FILA_FAL, MODELOS_FAL, CONSULTAS_DA_FILA_FAL, FAL_FALHOU, RECUSA_DO_FAL, temChaveDaKling, corpoDaKling, idDaTarefaDaKling, urlDoVideoDaKling, cabecalhosDoFal, duracaoDoFal, urlDoVideoFal } = require('./kling-nuvem');
 const { MODELOS_VEO_CONHECIDOS, RECUSA_DO_VEO, CONSULTAS_DO_VEO, podeGerarComIa, criarClienteDoVeo, ehModeloDeVideo, nomeCurtoDoModelo, consultarOperacao, videoDaOperacao, temVideoEmbutido, urlComChave, pedidoParaOVeo } = require('./kling-veo');
 
@@ -17,6 +17,23 @@ function ehRedirecionamento(codigo) {
 
 function deveSeguir(resposta) {
     return ehRedirecionamento(resposta.statusCode) && Boolean(resposta.headers.location);
+}
+
+function ehSucesso(codigo) {
+    return codigo >= 200 && codigo < 300;
+}
+
+function gravarResposta(resposta, destPath) {
+    if (!ehSucesso(resposta.statusCode)) {
+        resposta.resume();
+        return Promise.reject(new Error(`O download do vídeo falhou: o servidor respondeu HTTP ${resposta.statusCode}.`));
+    }
+    return new Promise((resolve, reject) => {
+        const file = fs.createWriteStream(destPath);
+        file.on('error', reject);
+        resposta.pipe(file);
+        file.on('finish', () => file.close(() => resolve(destPath)));
+    });
 }
 
 class KlingVideoService {
@@ -98,17 +115,19 @@ class KlingVideoService {
     }
 
     async _gerarComMotorLocal(pedido, imagem) {
-        pedido.onProgress({ step: 'synthesizing', percent: 40, message: 'Sintetizando vídeo de movimento cinematográfico a 60fps...' });
+        pedido.onProgress({ step: 'synthesizing', percent: 40, message: 'Sintetizando vídeo de movimento cinematográfico a 30 fps...' });
+        const duration = duracaoEfetiva(pedido.duration);
         await this._generateLocalMotionVideo({
             imagePath: imagem,
             outFilePath: pedido.outFilePath,
-            duration: duracaoOuCinco(pedido.duration),
+            duration,
             aspectRatio: pedido.aspectRatio,
             motionPreset: pedido.motionPreset,
             onProgress: pedido.onProgress
         });
+        exigirVideoGravado(pedido.outFilePath, 'O motor local não gravou o vídeo.');
         concluir(pedido);
-        return { duration: pedido.duration, engine: rotuloDoMotorLocal(pedido) };
+        return { duration, engine: rotuloDoMotorLocal(pedido) };
     }
 
     _getFalKey() {
@@ -157,6 +176,7 @@ class KlingVideoService {
             if (st.status === 'COMPLETED') return;
             if (FAL_FALHOU.has(st.status)) throw new Error('fal.ai: geração falhou (' + JSON.stringify(st).slice(0, 200) + ')');
         }
+        throw new Error('Tempo esgotado esperando o fal.ai (10 min).');
     }
 
     async _tokenDaIa() {
@@ -247,7 +267,7 @@ class KlingVideoService {
                 console.info('[KlingService] Local motion video generated successfully:', outFilePath);
                 resolve();
             });
-            onProgress({ step: 'rendering', percent: 70, message: 'Renderizando caminho de câmera cinematográfico a 60fps...' });
+            onProgress({ step: 'rendering', percent: 70, message: 'Renderizando caminho de câmera cinematográfico a 30 fps...' });
         });
     }
 
@@ -293,6 +313,7 @@ class KlingVideoService {
         if (!videoUrl) throw new Error('Kling API completed but returned empty video URL');
         pedido.onProgress({ step: 'downloading', percent: 92, message: 'Baixando vídeo da Kling Cloud...' });
         await this._downloadFile(videoUrl, pedido.outFilePath);
+        exigirVideoGravado(pedido.outFilePath, 'O vídeo da Kling veio vazio.');
         return { success: true };
     }
 
@@ -311,18 +332,18 @@ class KlingVideoService {
 
     _downloadFile(fileUrl, destPath) {
         return new Promise((resolve, reject) => {
-            const file = fs.createWriteStream(destPath);
             const client = fileUrl.startsWith('https') ? https : http;
             client.get(fileUrl, (response) => {
                 if (deveSeguir(response)) {
+                    response.resume();
                     return this._downloadFile(response.headers.location, destPath).then(resolve).catch(reject);
                 }
-                response.pipe(file);
-                file.on('finish', () => file.close(() => resolve(destPath)));
-            }).on('error', (err) => {
+                gravarResposta(response, destPath).then(resolve, falhar);
+            }).on('error', falhar);
+            function falhar(err) {
                 fs.unlink(destPath, () => {});
                 reject(err);
-            });
+            }
         });
     }
 }

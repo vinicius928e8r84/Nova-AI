@@ -27,8 +27,12 @@ function localizarFfmpeg() {
     return empacotado || 'ffmpeg';
 }
 
+function duracaoEfetiva(duration) {
+    return Math.max(3, Math.min(15, Number(duration) || 5));
+}
+
 function roteiroDoFfmpeg({ imagePath, outFilePath, duration, aspectRatio, motionPreset }) {
-    const dur = Math.max(3, Math.min(15, duration || 5));
+    const dur = duracaoEfetiva(duration);
     const totalFrames = dur * 30;
     const tamanho = TAMANHO_POR_PROPORCAO.get(aspectRatio) || TAMANHO_PADRAO;
     const movimento = MOVIMENTOS.get(motionPreset) || ZOOM_PADRAO;
@@ -46,4 +50,4 @@ function roteiroDoFfmpeg({ imagePath, outFilePath, duration, aspectRatio, motion
     ];
 }
 
-module.exports = { localizarFfmpeg, roteiroDoFfmpeg };
+module.exports = { localizarFfmpeg, duracaoEfetiva, roteiroDoFfmpeg };
