@@ -6,6 +6,7 @@ const path = require('path');
 const os = require('os');
 const { execFile, spawn } = require('child_process');
 const iphoneSsh = require('./iphone-ssh');
+const { entreAspasSimples } = require('./aspas-do-shell');
 const { WebSocketServer } = require('ws');
 
 const PORT = parseInt(process.env.NOVA_IOS_PORT || '8778', 10);
@@ -126,12 +127,12 @@ async function listApps() {
 
 function openOnPhone(target) {
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s]+$/.test(target)) return Promise.resolve({ ok: false, error: 'URL invalida (use esquema://...)' });
-  return ssh('uiopen ' + JSON.stringify(target)).then(r => ({ ok: r.ok, error: r.ok ? null : (r.stderr || r.error) }));
+  return ssh('uiopen ' + entreAspasSimples(target)).then(r => ({ ok: r.ok, error: r.ok ? null : (r.stderr || r.error) }));
 }
 
 function launchApp(bundleId) {
   if (!/^[A-Za-z0-9.-]+$/.test(bundleId)) return Promise.resolve({ ok: false, error: 'bundle id invalido' });
-  return ssh('uiopen --bundleid ' + JSON.stringify(bundleId)).then(r => ({ ok: r.ok, error: r.ok ? null : (r.stderr || r.error) }));
+  return ssh('uiopen --bundleid ' + entreAspasSimples(bundleId)).then(r => ({ ok: r.ok, error: r.ok ? null : (r.stderr || r.error) }));
 }
 
 function attachVncBridge(wssInstance) {
