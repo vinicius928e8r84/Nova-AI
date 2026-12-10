@@ -4,7 +4,7 @@ import sys
 INICIO = 'EQ=({onFinished:I})=>{'
 FIM = '};var Rm={exports:{}}'
 SINAL_DA_ABERTURA_ANTIGA = 'children:"CARGA.SISTEMA"'
-DURACAO_EM_MS = 1800
+DURACAO_EM_MS = 1600
 CORPO = (
     'const[l,G]=F.useState("");'
     'F.useEffect(()=>{let c=!0;'

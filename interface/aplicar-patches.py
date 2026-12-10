@@ -149,7 +149,7 @@ ETAPAS = (
         'J(!1);return}if(Al){Kl(!1);r',
     ), no_lugar(SEM_FUNCOES / 'baixador_fotos_gravador_e_sinais.py')),
     Etapa('abertura-do-encenario', (), (
-        'const d=setTimeout(()=>{I&&I()},1800);',
+        'const d=setTimeout(()=>{I&&I()},1600);',
         'window.electronAPI.invoke("get-app-version"))',
         '{id:"abertura",className:"encenario",children:[',
         '{className:"glifo",src:"marca.svg",alt:""}',
