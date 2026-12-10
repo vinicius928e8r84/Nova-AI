@@ -30,7 +30,10 @@ function lado({ novo }) {
 
 test('a main de hoje e a tela nova com os mesmos controles e respostas passam, e o Voltar que virou ← Painel conta como o mesmo botão', () => {
   assert.deepEqual(problemasDaComparacao(lado({ novo: false }), lado({ novo: true })), []);
-  assert.match(resumoDaComparacao(lado({ novo: false }), lado({ novo: true }))[0], /^1280×800: 48 controles vistos em 12 abas; 20 botões que respondiam antes conferidos; ← Painel volta; Esc volta$/);
+  assert.deepEqual(resumoDaComparacao(lado({ novo: false }), lado({ novo: true })), [
+    '1280×800: 48 controles vistos em 12 abas; 20 botões que respondiam antes conferidos; ← Painel volta; Esc volta',
+    '1920×1080: 48 controles vistos em 12 abas; os cliques ficam no primeiro tamanho; ← Painel volta; Esc volta',
+  ]);
 });
 
 const DESVIOS = {

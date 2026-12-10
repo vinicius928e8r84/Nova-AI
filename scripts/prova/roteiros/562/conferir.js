@@ -106,7 +106,8 @@ function resumoDaComparacao(antes, depois) {
   return depois.tamanhos.map((tamanho, indice) => {
     const controles = PLATAFORMAS.flatMap((plataforma) => ABAS.map((aba) => tamanho.plataformas[plataforma][aba].controles.length));
     const respostas = Object.values(antes.tamanhos[indice].respostas).flat().filter(respondeu).length;
-    return `${tamanho.largura}×${tamanho.altura}: ${controles.reduce((soma, n) => soma + n, 0)} controles vistos em ${PLATAFORMAS.length * ABAS.length} abas; ${respostas} botões que respondiam antes conferidos; ← Painel ${tamanho.voltaPeloBotao['← Painel'] ? 'volta' : 'não volta'}; Esc ${tamanho.voltaPeloEsc ? 'volta' : 'não volta'}`;
+    const cliques = indice === 0 ? `${respostas} botões que respondiam antes conferidos` : 'os cliques ficam no primeiro tamanho';
+    return `${tamanho.largura}×${tamanho.altura}: ${controles.reduce((soma, n) => soma + n, 0)} controles vistos em ${PLATAFORMAS.length * ABAS.length} abas; ${cliques}; ← Painel ${tamanho.voltaPeloBotao['← Painel'] ? 'volta' : 'não volta'}; Esc ${tamanho.voltaPeloEsc ? 'volta' : 'não volta'}`;
   });
 }
 
