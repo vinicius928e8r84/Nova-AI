@@ -42,7 +42,7 @@ function conferir(nome, passou, detalhe) {
 const naoDeu = (oQue, motivo) => console.log(`NÃO DEU | ${oQue} | ${motivo}`);
 
 function prepararOAmbiente() {
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'aparelho-440-'));
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'aparelho-531-'));
   const chaves = path.join(pasta, 'dados', 'iphone-ssh');
   fs.mkdirSync(chaves, { recursive: true });
   fs.symlinkSync(path.join(CASA, '.ssh', 'id_ed25519'), path.join(chaves, 'id_iphone'));
