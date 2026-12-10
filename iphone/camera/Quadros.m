@@ -270,9 +270,8 @@ static BOOL sequenciaDeFotoDevida(PedidoDoQuadro pedido, EstadoDasFontes fontes,
 }
 
 static BOOL fotoDevida(PedidoDoQuadro pedido, EstadoDasFontes fontes, BOOL tickDaSequencia) {
-    if (!fontes.temFonteDeFoto) return NO;
-    if (pedido.configuracoesDaFoto) return YES;
-    return !pedido.soPrevia && tickDaSequencia;
+    if (pedido.configuracoesDaFoto) return fontes.temFonteDeFoto;
+    return sequenciaDeFotoDevida(pedido, fontes, tickDaSequencia);
 }
 
 static BOOL compressorPronto(id compressor, id entrada) {
@@ -401,17 +400,10 @@ static void pedirBusca(OBSBridgeContext *ctx) {
 
 static BOOL reservarFotografo(OBSBridgeContext *ctx, id configuracoesDaFoto) {
     [g_lock lock];
-    BOOL fotoJaAtendida = configuracoesDaFoto && ctx.pendingPhotoSettings != configuracoesDaFoto;
-    BOOL reservado = !ctx.fotoEmCurso && !fotoJaAtendida;
+    BOOL reservado = !ctx.fotoEmCurso && (!configuracoesDaFoto || ctx.pendingPhotoSettings == configuracoesDaFoto);
     if (reservado) ctx.fotoEmCurso = YES;
     [g_lock unlock];
     return reservado;
-}
-
-static void liberarFotografo(OBSBridgeContext *ctx) {
-    [g_lock lock];
-    ctx.fotoEmCurso = NO;
-    [g_lock unlock];
 }
 
 static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido) {
@@ -425,7 +417,9 @@ static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pe
             CGImageRelease(origem.imagem);
             if (foto && concessaoAtiva(ctx)) emitirFoto(ctx, foto, pedido);
             if (foto) CFRelease(foto);
-            liberarFotografo(ctx);
+            [g_lock lock];
+            ctx.fotoEmCurso = NO;
+            [g_lock unlock];
         }
     });
 }
