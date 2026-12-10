@@ -288,7 +288,7 @@ const cenasDoFal = {
     falAceita(palco, FAL_SEEDANCE, { status: 'ERROR' });
     await pedirComFoto(palco, { engine: 'fal' });
   },
-  'fal: fila não conclui em 150 consultas e busca o resultado mesmo assim': async palco => {
+  'fal: fila não conclui em 150 consultas e dá tempo esgotado': async palco => {
     falAceita(palco, FAL_SEEDANCE, { status: 'IN_QUEUE' });
     falEntrega(palco, FAL_SEEDANCE, { video_url: 'https://cdn.exemplo/video.mp4' });
     palco.rota(DOWNLOAD, { corpo: VIDEO_GRANDE });
