@@ -107,6 +107,49 @@ static void cenarioFoto(void) {
     verificar(@"foto: no primeiro quadro, sequência, vídeo e foto, nessa ordem", [[eventosRegistrados() subarrayWithRange:NSMakeRange(0, 3)] isEqual:@[@"sequencia", @"video", @"foto"]]);
 }
 
+static double maiorIdade(NSArray<NSNumber *> *idades) {
+    double maior = 0;
+    for (NSNumber *idade in idades) maior = MAX(maior, idade.doubleValue);
+    return maior;
+}
+
+static void cenarioFotoLenta(void) {
+    [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoComFoto();
+    fonte(ctx.stillSource).atrasoDaEntrega = 400000;
+    startProducer(ctx);
+    usleep(2500000);
+    pararProdutor(ctx);
+    NSUInteger quadros = [fonte(ctx.videoSource) amostras].count;
+    NSArray<NSNumber *> *idades = [fonte(ctx.stillSource) idadesNaChegada];
+    verificar([NSString stringWithFormat:@"foto lenta: o vídeo sai no ritmo do relógio, não no da foto (%lu amostras)", (unsigned long)quadros], quadros >= 40);
+    verificar([NSString stringWithFormat:@"foto lenta: a foto segue, sem fila de fotos velhas (%lu fotos, a mais velha com %.0f ms)", (unsigned long)idades.count, maiorIdade(idades) * 1000], idades.count >= 2 && maiorIdade(idades) < 0.3);
+    verificar(@"foto lenta: a sequência segue a cada cinco quadros", sequenciasSaemDe1Ate((int)(quadros + 4) / 5));
+}
+
+static void cenarioFotoPedidaComFotoLenta(void) {
+    [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoComFoto();
+    fonte(ctx.stillSource).atrasoDaEntrega = 300000;
+    EntregaFalsa *entrega = [EntregaFalsa new];
+    NSDictionary *configuracoes = @{@"foto": @2};
+    startProducer(ctx);
+    usleep(400000);
+    [g_lock lock];
+    ctx.pendingPhotoSettings = configuracoes;
+    ctx.pendingPhotoStream = [FluxoFalso fluxoComEntrega:entrega];
+    [g_lock unlock];
+    NSDate *limite = [NSDate dateWithTimeIntervalSinceNow:8];
+    while (entrega.chamadas.count < 1 && [limite timeIntervalSinceNow] > 0) usleep(10000);
+    usleep(700000);
+    pararProdutor(ctx);
+    NSUInteger pedidas = 0;
+    for (id foto in [fonte(ctx.stillSource) amostras])
+        pedidas += CMGetAttachment((__bridge CMSampleBufferRef)foto, CFSTR("BWStillImageCaptureSettings"), NULL) == (__bridge CFTypeRef)configuracoes;
+    verificar(@"foto pedida com foto lenta: sai uma foto só com as configurações pedidas", pedidas == 1);
+    verificar(@"foto pedida com foto lenta: uma conclusão sintética, e o pedido é limpo", entrega.chamadas.count == 1 && ctx.pendingPhotoSettings == nil);
+}
+
 static void cenarioPrevia(void) {
     g_previewOnly = YES;
     ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
@@ -272,7 +315,8 @@ struct Cenario {
 };
 
 static const struct Cenario cenarios[] = {
-    {"video", cenarioVideo}, {"busca-lenta", cenarioBuscaLenta}, {"foto", cenarioFoto}, {"previa", cenarioPrevia},
+    {"video", cenarioVideo}, {"busca-lenta", cenarioBuscaLenta}, {"foto", cenarioFoto}, {"foto-lenta", cenarioFotoLenta},
+    {"foto-pedida-com-foto-lenta", cenarioFotoPedidaComFotoLenta}, {"previa", cenarioPrevia},
     {"foto-pedida", cenarioFotoPedida}, {"gravacao", cenarioGravacao}, {"compressor", cenarioCompressor},
     {"http", cenarioHttp}, {"falhas", cenarioFalhas}, {"sem-concessao", cenarioSemConcessao},
     {"concessao-perdida", cenarioSemConcessaoNoMeio}, {"sem-mestre", cenarioSemMestre}, {"partida", cenarioPartida}

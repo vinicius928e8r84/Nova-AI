@@ -33,6 +33,8 @@
 @property (nonatomic, strong) dispatch_queue_t buscador;
 @property (nonatomic, strong) id ultimoQuadro;
 @property BOOL buscaEmCurso;
+@property (nonatomic, strong) dispatch_queue_t fotografo;
+@property BOOL fotoEmCurso;
 @property (nonatomic, strong) dispatch_source_t timer;
 @property BOOL videoConnected;
 @property BOOL stillConnected;

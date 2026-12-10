@@ -44,8 +44,11 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
 @property (nonatomic, strong) NSMutableArray *recebidas;
 @property (nonatomic, strong) id saida;
 @property (nonatomic, copy) NSString *portaPedida;
+@property (atomic) useconds_t atrasoDaEntrega;
+@property (nonatomic, strong) NSMutableArray<NSNumber *> *idades;
 + (instancetype)fonteChamada:(NSString *)nome;
 - (NSArray *)amostras;
+- (NSArray<NSNumber *> *)idadesNaChegada;
 - (void)processBuffer:(CMSampleBufferRef)amostra;
 - (id)outputForPortType:(id)porta;
 @end
@@ -55,6 +58,7 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
     FonteFalsa *fonte = [self new];
     fonte.nome = nome;
     fonte.recebidas = [NSMutableArray new];
+    fonte.idades = [NSMutableArray new];
     fonte.saida = [NSObject new];
     return fonte;
 }
@@ -65,11 +69,20 @@ static BOOL sequenciasSaemDe1Ate(int ultimo) {
     }
 }
 
+- (NSArray<NSNumber *> *)idadesNaChegada {
+    @synchronized(self) {
+        return [self.idades copy];
+    }
+}
+
 - (void)processBuffer:(CMSampleBufferRef)amostra {
     registrarEvento(self.nome);
+    CMTime idade = CMTimeSubtract(CMClockGetTime(CMClockGetHostTimeClock()), CMSampleBufferGetPresentationTimeStamp(amostra));
     @synchronized(self) {
         [self.recebidas addObject:(__bridge id)amostra];
+        [self.idades addObject:@(CMTimeGetSeconds(idade))];
     }
+    if (self.atrasoDaEntrega) usleep(self.atrasoDaEntrega);
     if ([self.nome isEqual:@"foto"] && !instanteDaFoto) instanteDaFoto = [NSDate date];
 }
 
@@ -347,6 +360,7 @@ static void pararProdutor(OBSBridgeContext *ctx) {
     if (ctx.timer) dispatch_source_cancel(ctx.timer);
     if (ctx.worker) dispatch_sync(ctx.worker, ^{});
     if (ctx.buscador) dispatch_sync(ctx.buscador, ^{});
+    if (ctx.fotografo) dispatch_sync(ctx.fotografo, ^{});
 }
 
 static NSDictionary *descreverAmostra(CMSampleBufferRef amostra) {
@@ -437,7 +451,8 @@ static BOOL configuracaoDoProdutorConfere(OBSBridgeContext *ctx) {
     BOOL displayP3 = espaco && CFEqual(espaco, kCGColorSpaceDisplayP3);
     if (espaco) CFRelease(espaco);
     BOOL filaDaBusca = [@(dispatch_queue_get_label(ctx.buscador)) isEqual:@"com.aquiles.obsgraphbridge.busca"];
-    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && filaDaBusca && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
+    BOOL filaDaFoto = [@(dispatch_queue_get_label(ctx.fotografo)) isEqual:@"com.aquiles.obsgraphbridge.foto"];
+    return [fila isEqual:@"com.aquiles.obsgraphbridge.frames"] && filaDaBusca && filaDaFoto && ctx.renderContext != nil && displayP3 && redeDoProdutorConfere(ctx);
 }
 
 static int executarEmProcesso(NSString *executavel, NSString *cenario) {
