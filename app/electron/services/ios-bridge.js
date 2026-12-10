@@ -92,24 +92,35 @@ setInterval(async () => {
 async function deviceInfo() {
   const keys = ['DeviceName', 'ProductType', 'ProductVersion', 'ModelNumber', 'SIMStatus'];
   const out = { connected: false };
-  const info = await run(require('./ios-tools').tool('ideviceinfo'), ['-u', await firstUdid()], 10000);
+  const { udid, info } = await consultarAparelho();
   if (!info.ok) return out;
   out.connected = true;
   for (const k of keys) {
     const m = info.stdout.split('\n').find(l => l.startsWith(k + ':'));
     if (m) out[k] = m.split(':').slice(1).join(':').trim();
   }
-  const bat = await run(require('./ios-tools').tool('ideviceinfo'), ['-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000);
+  const bat = await run(require('./ios-tools').tool('ideviceinfo'), ['-u', udid, '-q', 'com.apple.mobile.battery', '-k', 'BatteryCurrentCapacity'], 8000);
   if (bat.ok) out.battery = bat.stdout.trim();
   return out;
 }
 
 let udidCache = null;
-async function firstUdid() {
-  if (udidCache) return udidCache;
+async function listarPrimeiroUdid() {
   const r = await run(require('./ios-tools').tool('idevice_id'), ['-l'], 8000);
-  udidCache = (r.stdout.split('\n')[0] || '').trim();
-  return udidCache;
+  return (r.stdout.split('\n')[0] || '').trim();
+}
+
+const lerInfoDoAparelho = (udid) => run(require('./ios-tools').tool('ideviceinfo'), ['-u', udid], 10000);
+
+async function consultarAparelho() {
+  if (udidCache) {
+    const info = await lerInfoDoAparelho(udidCache);
+    if (info.ok) return { udid: udidCache, info };
+  }
+  const udid = await listarPrimeiroUdid();
+  const info = await lerInfoDoAparelho(udid);
+  udidCache = info.ok ? udid : null;
+  return { udid, info };
 }
 
 async function listApps() {
@@ -338,6 +349,7 @@ function stop() {
   iproxyChild?.kill();
   portaDaTela = null;
   sshProxyChild?.kill();
+  udidCache = null;
 }
 
 module.exports = { start, stop, PORT, isRunning: () => !!server };
