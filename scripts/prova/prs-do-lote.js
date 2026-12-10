@@ -24,7 +24,7 @@ function separarAsPrs(prs, opcoes) {
   for (const { cru, ...pr } of prs) {
     if (!pr.deConfianca) separadas.deFora.push({ pr, motivo: DE_FORA });
     else if (cru.isDraft) separadas.deFora.push({ pr, motivo: RASCUNHO });
-    else if (temProvaValida(cru, { so: opcoes.lote, refazer: opcoes.refazer })) separadas.comProva.push(pr.numero);
+    else if (temProvaValida(cru, { so: opcoes.lote, refazer: opcoes.refazer })) separadas.comProva.push(pr);
     else separadas.aProvar.push(pr);
   }
   return separadas;

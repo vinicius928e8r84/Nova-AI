@@ -11,7 +11,7 @@ const { rodarOsItensProprios } = require('./roteiro-proprio');
 
 const NUMERO_DO_LOTE = 'lote';
 
-const menuSemDoLote = entraram => [...new Set(entraram.flatMap(pr => pr.roteiro.menuSem || []))];
+const menuSemDoLote = lote => [...new Set([...lote.entraram.flatMap(pr => pr.roteiro.menuSem || []), ...(lote.menuSemHerdado || [])])];
 
 const arquivosDoLote = entraram => entraram.flatMap(pr => pr.arquivos);
 
@@ -27,7 +27,7 @@ async function rodarOsRoteiros(mesa, lote, pasta) {
 async function rodarOLote(mesa, lote, evidencia) {
   const pasta = mesa.maquina.caminho.join(mesa.raiz, 'lote-dados');
   const abertura = await abrirSemMexerNosDadosDoDono(mesa.maquina, lote.checkout, pasta);
-  const comuns = itensDoApp(mesa.fumaca, abertura, { menuSem: menuSemDoLote(lote.entraram) });
+  const comuns = itensDoApp(mesa.fumaca, abertura, { menuSem: menuSemDoLote(lote) });
   const iphone = await instalarOIphoneDoHead({ mesa, pr: { numero: NUMERO_DO_LOTE, arquivos: arquivosDoLote(lote.entraram) }, head: lote.checkout, evidencia });
   const proprios = await rodarOsRoteiros(mesa, lote, pasta);
   const devolucao = await devolverOIphone(mesa, iphone);
@@ -87,17 +87,17 @@ function naOrdemDoLote(linhas, opcoes) {
   return [...linhas].sort((a, b) => opcoes.lote.indexOf(a.numero) - opcoes.lote.indexOf(b.numero));
 }
 
-async function montarEProvar(contexto, aProvar) {
-  const lote = await montarOLote(contexto.mesa.maquina, contexto.mesa.main, aProvar);
+async function montarEProvar(contexto, aProvar, jaProvadas) {
+  const lote = await montarOLote(contexto.mesa.maquina, contexto.mesa.main, aProvar, jaProvadas);
   const provadas = await provarOQueEntrou(contexto, lote);
   return { lote, linhas: [...provadas, ...linhasDeFora(lote.fora, contexto.opcoes)] };
 }
 
-async function provarNaMesa(opcoes, dependencias, aProvar) {
+async function provarNaMesa(opcoes, dependencias, { aProvar, comProva }) {
   const mesa = await abrirAMesa(opcoes, dependencias, aProvar);
   let provado;
   try {
-    provado = await montarEProvar({ mesa, opcoes, dependencias }, aProvar);
+    provado = await montarEProvar({ mesa, opcoes, dependencias }, aProvar, comProva);
   } catch (erro) {
     await fecharAMesa(mesa).catch(() => null);
     throw erro;
@@ -107,10 +107,10 @@ async function provarNaMesa(opcoes, dependencias, aProvar) {
 }
 
 async function provarOLoteDePrs(opcoes, dependencias) {
-  const { aProvar, deFora, comProva } = separarAsPrs(await lerAsPrsDoLote(dependencias.gh, opcoes.lote), opcoes);
-  const provado = aProvar.length ? await provarNaMesa(opcoes, dependencias, aProvar) : { linhas: [], avisos: [] };
-  const linhas = naOrdemDoLote([...provado.linhas, ...linhasDeFora(deFora, opcoes)], opcoes);
-  return { linhas, comProva, avisos: provado.avisos, composicao: provado.composicao };
+  const separadas = separarAsPrs(await lerAsPrsDoLote(dependencias.gh, opcoes.lote), opcoes);
+  const provado = separadas.aProvar.length ? await provarNaMesa(opcoes, dependencias, separadas) : { linhas: [], avisos: [] };
+  const linhas = naOrdemDoLote([...provado.linhas, ...linhasDeFora(separadas.deFora, opcoes)], opcoes);
+  return { linhas, comProva: separadas.comProva.map(pr => pr.numero), avisos: provado.avisos, composicao: provado.composicao };
 }
 
 module.exports = { provarOLoteDePrs };

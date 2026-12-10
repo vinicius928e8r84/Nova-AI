@@ -52,7 +52,26 @@ async function tentarJuntar(maquina, lote, pr) {
   }
 }
 
-async function montarOLote(maquina, main, prs) {
+async function estaNoLote(maquina, pasta, pr) {
+  const resposta = await maquina.executar(['git', '-C', pasta, 'merge-base', '--is-ancestor', pr.head, 'HEAD']);
+  return resposta.codigo === 0;
+}
+
+async function menuSemDaContida(maquina, lote, pr) {
+  if (!await estaNoLote(maquina, lote.pasta, pr)) return [];
+  const cabeca = { pasta: lote.pasta, commit: pr.head };
+  const nome = await nomeDoRoteiro(maquina, cabeca, pr);
+  const roteiro = nome === null ? null : await roteiroDoHead(maquina, cabeca, nome);
+  return roteiro ? roteiro.menuSem : [];
+}
+
+async function menuSemDasJaProvadas(maquina, lote, jaProvadas) {
+  const entradas = [];
+  for (const pr of jaProvadas) entradas.push(...await menuSemDaContida(maquina, lote, pr).catch(() => []));
+  return entradas;
+}
+
+async function montarOLote(maquina, main, prs, jaProvadas = []) {
   const pasta = maquina.caminho.join(maquina.caminho.dirname(main.pasta), 'lote');
   await git(maquina, main.pasta, ['worktree', 'add', '-q', '--detach', pasta, main.commit]);
   const lote = { main, pasta, entraram: [], fora: [] };
@@ -62,6 +81,7 @@ async function montarOLote(maquina, main, prs) {
     else lote.entraram.push({ ...pr, roteiro: juntada.roteiro });
   }
   const commit = (await git(maquina, pasta, ['rev-parse', 'HEAD'])).saida.trim();
+  lote.menuSemHerdado = await menuSemDasJaProvadas(maquina, lote, jaProvadas);
   lote.checkout = lote.entraram.length ? await prepararOCheckout(maquina, main, pasta, commit) : null;
   return lote;
 }

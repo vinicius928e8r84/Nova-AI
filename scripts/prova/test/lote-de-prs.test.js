@@ -38,6 +38,7 @@ const RESPOSTAS_DO_GIT = {
   show: ({ resto }, estado, config) => ({ saida: config.roteiroNoCommit(...resto[0].split(':')) }),
   '-c': ({ argv }, estado, config) => ({ codigo: config.conflitos.includes(argv.at(-1)) ? 1 : 0, erro: 'CONFLICT' }),
   diff: () => ({ saida: 'app/Quadros.m\n' }),
+  'merge-base': ({ resto }, estado, config) => ({ codigo: config.contidas.includes(resto[1]) ? 0 : 1 }),
 };
 
 function responderAoGit(argv, estado, config) {
@@ -60,10 +61,10 @@ function responderAoNode(argv, opcoes, config) {
 
 const RESPONDEDORES = { git: (argv, opcoes, estado, config) => responderAoGit(argv, estado, config), node: (argv, opcoes, estado, config) => responderAoNode(argv, opcoes, config) };
 
-function montarOLote({ prs, arquivos = {}, roteiros = {}, conflitos = [], falhas = [], mudou = {}, menuDoLote = MENU_DA_MAIN }) {
+function montarOLote({ prs, arquivos = {}, roteiros = {}, contidas = [], conflitos = [], falhas = [], mudou = {}, menuDoLote = MENU_DA_MAIN }) {
   const cabecas = Object.fromEntries(prs.map(pr => [pr.number, pr.headRefOid]));
   const roteiroNoCommit = (commit, caminho) => (roteiros[commit] || {})[/roteiros\/(\d+)\.md$/.exec(caminho)[1]] || '';
-  const config = { cabecas, roteiroNoCommit, conflitos, falhas, mudou, menuDoLote };
+  const config = { cabecas, roteiroNoCommit, contidas, conflitos, falhas, mudou, menuDoLote };
   const maquina = criarMaquinaFalsa();
   const executarOriginal = maquina.executar;
   const estado = { buscado: null };
@@ -164,6 +165,23 @@ test('--prs: o menu do lote aceita as entradas que cada PR declara tirar', async
   await executarOLote(opcoesDoLote([20, 21]), dependencias);
   assert.deepEqual(registros.map(registro => argumentoDe(registro, '--cobertura')), ['total', 'total']);
   assert.match(registros[0].nota, /a PR tira de propósito: ASSISTENTE DE IA, GRAVAÇÃO DE TELA/);
+});
+
+test('--prs: a PR pulada por ter prova cujo head está dentro do lote soma o Menu sem dela; a que não está, não', async () => {
+  const prs = [prAberta(20, 'a', corpoComProva(sha('a'))), prAberta(21, 'b', corpoSemRoteiro)];
+  const roteiros = {
+    [sha('a')]: { 20: roteiroCom('a.test.js', '\nMenu sem: ASSISTENTE DE IA') },
+    [sha('b')]: { 21: roteiroCom('b.test.js', '\nMenu sem: GRAVAÇÃO DE TELA') },
+  };
+  const contida = montarOLote({ prs, roteiros, contidas: [sha('a')], menuDoLote: ['NOVA', 'CAM LIVE'] });
+  const resultado = await executarOLote(opcoesDoLote([20, 21]), contida.dependencias);
+  assert.deepEqual(resultado.comProva, [20]);
+  assert.deepEqual(mergesDe(contida.maquina), [sha('b')]);
+  assert.equal(argumentoDe(contida.registros[0], '--cobertura'), 'total');
+  assert.match(contida.registros[0].nota, /a PR tira de propósito: GRAVAÇÃO DE TELA, ASSISTENTE DE IA/);
+  const fora = montarOLote({ prs, roteiros, menuDoLote: ['NOVA', 'CAM LIVE'] });
+  await executarOLote(opcoesDoLote([20, 21]), fora.dependencias);
+  assert.equal(argumentoDe(fora.registros[0], '--cobertura'), 'parcial');
 });
 
 test('--prs pula a PR com prova válida no head, deixa o rascunho fora e não mescla o head que mudou', async () => {
