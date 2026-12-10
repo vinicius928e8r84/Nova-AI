@@ -117,12 +117,7 @@
 
     class JpegEncoder {
       constructor(aoFalhar, aoPedirProporcao = () => {}, aoSaberACamera = () => {}) {
-        this.aoFalhar = aoFalhar;
-        this.aoPedirProporcao = aoPedirProporcao;
-        this.aoSaberACamera = aoSaberACamera;
-        this.frames = 0;
-        this.vivo = true;
-        this.ocupado = false;
+        Object.assign(this, { aoFalhar, aoPedirProporcao, aoSaberACamera, frames: 0, vivo: true, ocupado: false });
       }
 
       async start() {}
