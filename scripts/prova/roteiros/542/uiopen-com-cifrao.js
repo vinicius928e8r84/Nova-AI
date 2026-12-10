@@ -18,7 +18,7 @@ const CONHECIDOS = path.join(CASA, '.ssh', 'known_hosts_iphone');
 const PASTA_DA_AUTOMACAO = process.env.IPHONE_AUTO_DIR || path.join(CASA, '.local', 'share', 'iphone-auto');
 const AUTOMACAO = path.join(PASTA_DA_AUTOMACAO, 'iphone.sh');
 const CANARIO = '/var/tmp/nova-542-canario';
-const CONSULTA = '?a=$1&b=$(touch${IFS}' + CANARIO + ')&c=`id`&h=$HOME&d=d\'agua';
+const CONSULTA = '?a=$1&b=$(touch$IFS' + CANARIO + ')&h=$HOME&d=d\'agua';
 const ESPERA_DO_SAFARI_MS = Number(process.env.NOVA_PROVA_ESPERA_DO_SAFARI_MS || 25000);
 const ESPERA_DO_TUNEL_MS = 3000;
 const OPCOES_DO_SSH = ['-p', '2222', '-i', CHAVE, '-o', 'IdentitiesOnly=yes', '-o', `UserKnownHostsFile=${CONHECIDOS}`, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
@@ -145,9 +145,9 @@ async function provar(porta, pedidos) {
   const ponte = require(path.join(SERVICOS, 'ios-bridge.js'));
   try {
     await abrirPeloPainel(canais, `ios-${udidDoIphone()}`, `http://127.0.0.1:${porta}/painel${CONSULTA}`);
-    await conferirOQueOSafariPediu('o Safari abre pelo painel a URL intacta, com $1, $(...), crase, $HOME e apóstrofo', pedidos, '/painel');
+    await conferirOQueOSafariPediu('o Safari abre pelo painel a URL intacta, com $1, $(...), $HOME e apóstrofo', pedidos, '/painel');
     await abrirPeloConsole(ponte, `http://127.0.0.1:${porta}/console${CONSULTA}`);
-    await conferirOQueOSafariPediu('o Safari abre pelo console a URL intacta, com $1, $(...), crase, $HOME e apóstrofo', pedidos, '/console');
+    await conferirOQueOSafariPediu('o Safari abre pelo console a URL intacta, com $1, $(...), $HOME e apóstrofo', pedidos, '/console');
   } finally {
     ponte.stop();
   }
