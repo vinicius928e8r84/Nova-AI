@@ -13,7 +13,8 @@ const pausar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 const udidDoIphone = (deviceId) => String(deviceId || '').replace(PREFIXO_DO_IPHONE, '');
 
 async function esperarOFusoVoltar(servico, fuso) {
-  for (let esperado = 0; esperado < PRAZO_DA_VOLTA_DO_FUSO_MS; esperado += PAUSA_ENTRE_LEITURAS_DO_FUSO_MS) {
+  const inicio = Date.now();
+  while (Date.now() - inicio < PRAZO_DA_VOLTA_DO_FUSO_MS) {
     await pausar(PAUSA_ENTRE_LEITURAS_DO_FUSO_MS);
     if ((await servico.iosDeviceTimeZone()) === fuso) return true;
   }

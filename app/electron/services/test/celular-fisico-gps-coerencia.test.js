@@ -234,7 +234,7 @@ test('fuso: a imagem de desenvolvedor que já saiu também devolve o fuso, mante
 const CIDADE_DO_FUSO_REAL = '-- -23.53 -46.62';
 const LEITURAS_NO_PRAZO = 30;
 
-function semOAjudante(servico, { leiturasAteVoltar = Infinity, falhas = {} } = {}) {
+function semOAjudante(servico, { leiturasAteVoltar = Infinity, falhas = {}, demoraDaLeituraMs = 0 } = {}) {
   const eventos = [];
   let leiturasNaCidade = 0;
   let naCidade = false;
@@ -247,6 +247,7 @@ function semOAjudante(servico, { leiturasAteVoltar = Infinity, falhas = {} } = {
     return falhas[pedido] && falhas[pedido].shift();
   });
   servico.iosDeviceTimeZone = async () => {
+    if (demoraDaLeituraMs) await new Promise((resolver) => setTimeout(resolver, demoraDaLeituraMs));
     if (naCidade) leiturasNaCidade++;
     const fuso = leiturasNaCidade >= leiturasAteVoltar ? FUSO_REAL : FUSO_DO_PONTO;
     eventos.push(`leitura ${fuso}`);
@@ -258,7 +259,7 @@ function semOAjudante(servico, { leiturasAteVoltar = Infinity, falhas = {} } = {
 const pararNoRelogio = (t, servico) => comRelogioFalso(t, servico.iosStopLocation(ID_DO_IPHONE));
 
 test('fuso: sem o ajudante, o Parar leva o GPS à cidade do fuso guardado, espera o fuso voltar e só então desliga o GPS', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
   const eventos = semOAjudante(servico, { leiturasAteVoltar: 3 });
@@ -272,7 +273,7 @@ test('fuso: sem o ajudante, o Parar leva o GPS à cidade do fuso guardado, esper
 });
 
 test('fuso: sem o ajudante, se o fuso não volta em 5 min o GPS sai da cidade, o fuso fica guardado e o aviso manda conferir nos Ajustes', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
   const eventos = semOAjudante(servico);
@@ -286,8 +287,18 @@ test('fuso: sem o ajudante, se o fuso não volta em 5 min o GPS sai da cidade, o
   assert.deepStrictEqual(eventos.slice(0, 2), ['reset', CIDADE_DO_FUSO_REAL]);
 });
 
+test('fuso: sem o ajudante, o prazo de 5 min conta o tempo, e a leitura lenta pelo SSH não o estica', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico, { demoraDaLeituraMs: 20000 });
+  const resposta = await pararNoRelogio(t, servico);
+  assert.match(resposta.avisoFuso, /não o trouxe de volta em 5 min/);
+  assert.deepStrictEqual(eventos, ['reset', CIDADE_DO_FUSO_REAL, ...Array(10).fill(`leitura ${FUSO_DO_PONTO}`), 'reset']);
+});
+
 test('fuso: sem o ajudante, se o iPhone recusa a cidade do fuso o Parar não espera nem dá outro reset, e avisa com o erro', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
   const eventos = semOAjudante(servico, { falhas: { [CIDADE_DO_FUSO_REAL]: [{ erro: 'x', stderr: 'Device is locked' }] } });
@@ -297,7 +308,7 @@ test('fuso: sem o ajudante, se o iPhone recusa a cidade do fuso o Parar não esp
 });
 
 test('fuso: sem o ajudante, se o reset depois da cidade falha o fuso conta como devolvido e o aviso pede outro Parar', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone();
   await aplicar(t, servico, LISBOA);
   const eventos = semOAjudante(servico, { leiturasAteVoltar: 1, falhas: { reset: [undefined, { erro: 'x', stderr: 'Device is locked' }] } });
@@ -310,7 +321,7 @@ test('fuso: sem o ajudante, se o reset depois da cidade falha o fuso conta como 
 });
 
 test('fuso: sem o ajudante e com um fuso guardado que não tem cidade na tabela, o Parar só desliga o GPS e avisa', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone({ fusos: ['Etc/GMT+3', FUSO_DO_PONTO] });
   await aplicar(t, servico, LISBOA);
   const eventos = semOAjudante(servico);
