@@ -350,7 +350,6 @@ static void encerrarPedidoDaFoto(OBSBridgeContext *ctx, PedidoDoQuadro pedido) {
 }
 
 static void emitirFoto(OBSBridgeContext *ctx, CMSampleBufferRef still, PedidoDoQuadro pedido) {
-    if (pedido.configuracoesDaFoto) emitStillSequence(ctx);
     entregarAmostra(ctx.stillSource, still);
     __atomic_add_fetch(&g_emittedStill, 1, __ATOMIC_RELAXED);
     if (pedido.configuracoesDaFoto) encerrarPedidoDaFoto(ctx, pedido);
@@ -417,6 +416,7 @@ static void liberarFotografo(OBSBridgeContext *ctx) {
 
 static void pedirFoto(OBSBridgeContext *ctx, CGImageRef image, PedidoDoQuadro pedido) {
     if (!reservarFotografo(ctx, pedido.configuracoesDaFoto)) return;
+    if (pedido.configuracoesDaFoto) emitStillSequence(ctx);
     OrigemDoQuadro origem = origemDoQuadro(ctx, image);
     CGImageRetain(image);
     dispatch_async(ctx.fotografo, ^{
