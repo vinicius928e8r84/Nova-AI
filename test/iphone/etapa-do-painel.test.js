@@ -38,7 +38,7 @@ test('o script troca o bloco do cabeçalho até a barra de baixo pela chamada do
   assert.equal(resposta.status, 0, resposta.stderr);
   assert.ok(resposta.bundle.startsWith('const Jr=1;const PainelDoEncenario=I=>{'));
   assert.ok(resposta.bundle.includes('};function ZII(){return b.jsxs("div",{children:[b.jsx("div",{}),b.jsx(PainelDoEncenario,{criarVideo:'));
-  assert.ok(resposta.bundle.endsWith(`abrirAjustes:()=>{oG(),vl(!0)}}),${DEPOIS}`));
+  assert.ok(resposta.bundle.endsWith(`abrirAjustes:()=>{oG(),vl(!0)},cameraLigada:Ll}),${DEPOIS}`));
   assert.ok(!resposta.bundle.includes('TODOS OS RECURSOS DESBLOQUEADOS'));
   assert.ok(!resposta.bundle.includes('b.jsxs("header",{className:"h-14'));
 });

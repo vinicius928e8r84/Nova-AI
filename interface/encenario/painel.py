@@ -1,5 +1,6 @@
 import pathlib
 import sys
+from typing import NamedTuple
 
 INICIO_DO_BLOCO = 'b.jsxs("header",{className:"h-14 flex items-center justify-between px-3 sm:px-8'
 INICIO_DA_BARRA_DE_BAIXO = 'b.jsxs("nav",{className:"md:hidden h-14'
@@ -7,24 +8,33 @@ SINAL_DO_PAINEL_ANTIGO = 'children:"TODOS OS RECURSOS DESBLOQUEADOS"'
 LUGAR_DO_COMPONENTE = 'function ZII(){'
 
 
-def linha(nome, faz, dentro, abrir):
-    itens = ','.join(f'"{item}"' for item in dentro)
-    return f'{{nome:"{nome}",faz:"{faz}",dentro:[{itens}],abrir:I.{abrir}}}'
+class Ferramenta(NamedTuple):
+    nome: str
+    faz: str
+    dentro: tuple
+    abrir: str
+    ligada: str = ''
 
 
-LINHAS_DO_VIDEO = ','.join((
-    linha('Criar vídeo com IA', 'O roteiro vira vídeo narrado, pronto para publicar.',
-          ('Criador de IA', 'Foto → Vídeo', 'Recortador Seguro', 'Mesclador de Vídeos'), 'criarVideo'),
-    linha('Encenario Studio', 'Gerador de vídeo por IA numa janela própria.',
-          ('Janela do gerador (Nova Pro Core)',), 'abrirStudio'),
+def linha(ferramenta):
+    itens = ','.join(f'"{item}"' for item in ferramenta.dentro)
+    ligada = f',ligada:I.{ferramenta.ligada}' if ferramenta.ligada else ''
+    return f'{{nome:"{ferramenta.nome}",faz:"{ferramenta.faz}",dentro:[{itens}],abrir:I.{ferramenta.abrir}{ligada}}}'
+
+
+LINHAS_DO_VIDEO = ','.join(linha(ferramenta) for ferramenta in (
+    Ferramenta('Criar vídeo com IA', 'O roteiro vira vídeo narrado, pronto para publicar.',
+               ('Criador de IA', 'Foto → Vídeo', 'Recortador Seguro', 'Mesclador de Vídeos'), 'criarVideo'),
+    Ferramenta('Encenario Studio', 'Gerador de vídeo por IA numa janela própria.',
+               ('Janela do gerador (Nova Pro Core)',), 'abrirStudio'),
 ))
-LINHAS_DA_CAMERA = ','.join((
-    linha('Câmera Falsa', 'Um vídeo ou foto entra no lugar da câmera.',
-          ('Enviar vídeo', 'Controles ao vivo', 'Webcam do PC', 'Leitura por QR no celular'), 'abrirCameraFalsa'),
-    linha('Ponte de Câmera ao Vivo', 'A câmera vai do celular para o PC e do PC para o celular.',
-          ('Celular → PC', 'PC → Celular', 'Wi-Fi local direto'), 'abrirPonte'),
-    linha('Controle do Celular', 'iPhone e Android na mão: toque, apps, identidade e câmera.',
-          ('Dispositivos', 'Controles', 'Aplicativos', 'Navegador', 'Identidade simulada', 'Sequestro de câmera'), 'abrirControle'),
+LINHAS_DA_CAMERA = ','.join(linha(ferramenta) for ferramenta in (
+    Ferramenta('Câmera Falsa', 'Um vídeo ou foto entra no lugar da câmera.',
+               ('Enviar vídeo', 'Controles ao vivo', 'Webcam do PC', 'Leitura por QR no celular'), 'abrirCameraFalsa', 'cameraLigada'),
+    Ferramenta('Ponte de Câmera ao Vivo', 'A câmera vai do celular para o PC e do PC para o celular.',
+               ('Celular → PC', 'PC → Celular', 'Wi-Fi local direto'), 'abrirPonte'),
+    Ferramenta('Controle do Celular', 'iPhone e Android na mão: toque, apps, identidade e câmera.',
+               ('Dispositivos', 'Controles', 'Aplicativos', 'Navegador', 'Identidade simulada', 'Sequestro de câmera'), 'abrirControle'),
 ))
 
 
@@ -48,7 +58,7 @@ COMPONENTE = (
     'Promise.resolve().then(()=>window.electronAPI.invoke("get-app-version"))'
     '.then(e=>{c&&typeof e=="string"&&G(e)}).catch(()=>{});return()=>{c=!1}},[]);'
     'const d=e=>b.jsx("li",{children:b.jsxs("button",{type:"button",className:"entrada",onClick:e.abrir,children:['
-    'b.jsx("span",{className:"e-nome",children:e.nome}),'
+    'b.jsxs("span",{className:"e-nome",children:[e.nome,e.ligada?b.jsx("span",{className:"no-ar",children:"Ligada"}):null]}),'
     'b.jsx("span",{className:"e-faz",children:e.faz}),'
     'b.jsx("span",{className:"e-dentro",children:e.dentro.join("  ·  ")}),'
     'b.jsx("span",{className:"seta",children:"→"})]})},e.nome);'
@@ -77,7 +87,8 @@ CHAMADA = (
     'abrirPonte:()=>{oG(),J(!0)},'
     'abrirControle:()=>{oG(),C(!0)},'
     'abrirFazenda:()=>{oG(),Q(!0)},'
-    'abrirAjustes:()=>{oG(),vl(!0)}}),'
+    'abrirAjustes:()=>{oG(),vl(!0)},'
+    'cameraLigada:Ll}),'
 )
 
 

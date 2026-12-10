@@ -45,21 +45,21 @@ function criarReact() {
 const elemento = (tipo, props) => ({ tipo, props });
 const Engrenagem = () => null;
 
-function chamadasDoPainel() {
+function chamadasDoPainel(cameraLigada) {
   const feitas = [];
   const registrar = (nome) => (valor) => feitas.push(valor === undefined ? nome : `${nome}(${valor})`);
   const setters = Object.fromEntries(['B', 'Kl', 'TI', 'J', 'C', 'Q', 'vl'].map((nome) => [nome, registrar(nome)]));
-  const contexto = { ...setters, oG: registrar('som'), iI: (_nome, abrir) => abrir(), PainelDoEncenario: 'painel', b: { jsx: elemento, jsxs: elemento } };
+  const contexto = { ...setters, Ll: cameraLigada, oG: registrar('som'), iI: (_nome, abrir) => abrir(), PainelDoEncenario: 'painel', b: { jsx: elemento, jsxs: elemento } };
   vm.createContext(contexto);
   return { props: vm.runInContext(fonteDaChamada(), contexto).props, feitas };
 }
 
-function montar(electronAPI) {
+function montar(electronAPI, cameraLigada = 0) {
   const { React, efeitos, desenhar } = criarReact();
   const contexto = { F: React, b: { jsx: elemento, jsxs: elemento }, ea: Engrenagem, window: { electronAPI }, Promise };
   vm.createContext(contexto);
   const componente = vm.runInContext(fonteDoComponente(), contexto);
-  const chamadas = chamadasDoPainel();
+  const chamadas = chamadasDoPainel(cameraLigada);
   desenhar(componente, chamadas.props);
   const limpezas = efeitos.splice(0).map((efeito) => efeito());
   return { chamadas, tela: () => desenhar(componente, chamadas.props), desmontar: () => limpezas.forEach((limpeza) => limpeza && limpeza()) };
@@ -160,6 +160,15 @@ for (const [caso, electronAPI] of Object.entries({ 'um canal que falha': { invok
   });
 }
 
+test('com a câmera virtual ligada a linha da Câmera Falsa diz Ligada, como o botão de hoje ficava vermelho, e com ela desligada não diz nada', () => {
+  const ligada = montar(canalQueResponde('1.1.15'), true).tela();
+  assert.deepStrictEqual(comClasse(ligada, 'no-ar').map(textoDe), ['Ligada']);
+  assert.deepStrictEqual(nomesDasLinhas(comClasse(ligada, 'palco-camera')), ['Câmera Falsa Ligada', 'Ponte de Câmera ao Vivo', 'Controle do Celular']);
+  assert.deepStrictEqual(comClasse(montar(canalQueResponde('1.1.15'), 0).tela(), 'no-ar'), []);
+  assert.ok(fonteDaChamada().endsWith('cameraLigada:Ll})'));
+  assert.ok(texto().includes('b.jsx(Vy,{isVisible:nI,onClose:()=>TI(!1),isActive:Ll,setIsActive:tl})'));
+});
+
 test('o painel pede a versão pelo canal get-app-version uma vez', async () => {
   const pedidos = [];
   montar(canalQueResponde('7.8.9', pedidos));
@@ -170,6 +179,6 @@ test('o painel pede a versão pelo canal get-app-version uma vez', async () => {
 test('cada classe do painel tem estilo na folha do Encenario', () => {
   const folha = fs.readFileSync(path.join(DIST, 'encenario.css'), 'utf8');
   const tailwind = /^(hidden|md:flex|md:hidden|py-3|px-4|items-center)$/;
-  const classes = [...new Set(elementosDe(montar(canalQueResponde('1.1.15')).tela()).flatMap(({ props }) => (props.className || '').split(' ').filter(Boolean)))];
+  const classes = [...new Set(elementosDe(montar(canalQueResponde('1.1.15'), true).tela()).flatMap(({ props }) => (props.className || '').split(' ').filter(Boolean)))];
   assert.deepStrictEqual(classes.filter((classe) => !tailwind.test(classe) && !folha.includes(`.${classe} `) && !folha.includes(`.${classe},`)), []);
 });
