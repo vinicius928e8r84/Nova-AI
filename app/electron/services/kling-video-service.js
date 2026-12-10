@@ -109,7 +109,7 @@ class KlingVideoService {
             if (cloudResult && cloudResult.success) return { duration: pedido.duration, engine: 'Kling AI Cloud API' };
         } catch (cloudErr) {
             console.warn('[KlingService] Kling Cloud API notice:', cloudErr.message, '→ Seamlessly using Nova Motion Engine.');
-            pedido.onProgress({ step: 'fallback', percent: 35, message: `Kling Cloud: ${cloudErr.message}. Running Nova Motion Engine...` });
+            pedido.onProgress({ step: 'fallback', percent: 35, message: `Kling Cloud: ${cloudErr.message}. Running Encenario Motion Engine...` });
         }
         return null;
     }

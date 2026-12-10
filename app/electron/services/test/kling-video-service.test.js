@@ -18,3 +18,9 @@ for (const [nome, cena] of Object.entries(cenas)) {
     assert.deepStrictEqual(await encenar(MODULO, cena), esperado[nome]);
   });
 }
+
+test('o motor local chega à tela como Encenario Motion Engine, no progresso e no resultado', () => {
+  const naTela = Object.values(esperado).flat().filter((linha) => /^(?:progresso|resultado) /.test(linha));
+  assert.ok(naTela.some((linha) => linha.includes('Encenario Motion Engine')));
+  assert.deepStrictEqual(naTela.filter((linha) => linha.includes('Nova Motion Engine')), []);
+});

@@ -9,7 +9,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "local: ffmpeg no cwd, pan_right, 9:16 e 7,5 s": [
     "ffmpeg /trabalho/resources/bin/ffmpeg",
@@ -21,7 +21,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":7.5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"9:16\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":7.5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"9:16\"}"
   ],
   "local: ffmpeg na raiz/bin, pan_left, 1:1 e duração 1": [
     "ffmpeg <raiz>/bin/ffmpeg",
@@ -33,7 +33,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":3,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"1:1\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":3,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"1:1\"}"
   ],
   "local: ffmpeg em app/resources/bin, zoom_out, 4:3 e duração 20": [
     "ffmpeg <raiz>/app/resources/bin/ffmpeg",
@@ -45,7 +45,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":15,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"4:3\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":15,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"4:3\"}"
   ],
   "local: sem ffmpeg empacotado, orbit e duração em texto": [
     "ffmpeg ffmpeg",
@@ -57,7 +57,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":10,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":10,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "local: preset desconhecido, duração 0 e duração inválida": [
     "ffmpeg ffmpeg",
@@ -69,7 +69,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}",
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}",
     "mkdir <raiz>/app/youtube_auto/exports {\"recursive\":true}",
     "progresso {\"step\":\"prepare\",\"percent\":10,\"message\":\"Preparando imagens...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
@@ -78,7 +78,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"constructor\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"constructor\"}"
   ],
   "local: ffmpeg falha e a foto temporária é apagada": [
     "ffmpeg ffmpeg",
@@ -120,7 +120,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: /trabalho/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"/trabalho/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"/trabalho/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "pasta: cai para Downloads": [
     "ffmpeg ffmpeg",
@@ -133,7 +133,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: /casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"/casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"/casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "pasta: Downloads também travada": [
     "ffmpeg ffmpeg",
@@ -146,7 +146,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: /casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"/casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"/casa/downloads/Nova_AI_Videos/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "foto: base64 sem prefixo e imagePath inexistente": [
     "ffmpeg ffmpeg",
@@ -160,7 +160,7 @@
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
     "apaga <raiz>/app/youtube_auto/exports/tmp_kling_1700000000000.png",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "foto: base64 com prefixo jpeg": [
     "ffmpeg ffmpeg",
@@ -174,7 +174,7 @@
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
     "apaga <raiz>/app/youtube_auto/exports/tmp_kling_1700000000000.png",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "foto: nada fornecido": [
     "ffmpeg ffmpeg",
@@ -194,7 +194,7 @@
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
     "apaga <raiz>/app/youtube_auto/exports/tmp_kling_1700000000000.png",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "sem argumento": [
     "ffmpeg ffmpeg",
@@ -206,7 +206,7 @@
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: chave curta usa o motor local com rótulo de fallback": [
     "ffmpeg ffmpeg",
@@ -218,7 +218,7 @@
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: chave com espaços, consultas e sucesso": [
     "ffmpeg ffmpeg",
@@ -281,14 +281,14 @@
     "progresso {\"step\":\"cloud_kling\",\"percent\":25,\"message\":\"Enviando tarefa para a Kling AI Cloud...\"}",
     "https POST api.klingai.com/v1/videos/image2video {\"Content-Type\":\"application/json\",\"Authorization\":\"Bearer kling-falso-123\",\"Content-Length\":185} {\"model_name\":\"kling-v1\",\"image\":\"data:image/jpeg;base64,REFET1MtREEtRk9UTw==\",\"prompt\":\"Cinematic dynamic camera motion, high detail\",\"duration\":\"5\",\"aspect_ratio\":\"16:9\",\"mode\":\"std\"}",
     "erro [KlingService] Kling Cloud API notice: saldo insuficiente → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: saldo insuficiente. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: saldo insuficiente. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: criação sem task_id e sem mensagem": [
     "ffmpeg ffmpeg",
@@ -297,14 +297,14 @@
     "progresso {\"step\":\"cloud_kling\",\"percent\":25,\"message\":\"Enviando tarefa para a Kling AI Cloud...\"}",
     "https POST api.klingai.com/v1/videos/image2video {\"Content-Type\":\"application/json\",\"Authorization\":\"Bearer kling-falso-123\",\"Content-Length\":185} {\"model_name\":\"kling-v1\",\"image\":\"data:image/jpeg;base64,REFET1MtREEtRk9UTw==\",\"prompt\":\"Cinematic dynamic camera motion, high detail\",\"duration\":\"5\",\"aspect_ratio\":\"16:9\",\"mode\":\"std\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API task submission error → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: code diferente de 0 mesmo com task_id": [
     "ffmpeg ffmpeg",
@@ -313,14 +313,14 @@
     "progresso {\"step\":\"cloud_kling\",\"percent\":25,\"message\":\"Enviando tarefa para a Kling AI Cloud...\"}",
     "https POST api.klingai.com/v1/videos/image2video {\"Content-Type\":\"application/json\",\"Authorization\":\"Bearer kling-falso-123\",\"Content-Length\":185} {\"model_name\":\"kling-v1\",\"image\":\"data:image/jpeg;base64,REFET1MtREEtRk9UTw==\",\"prompt\":\"Cinematic dynamic camera motion, high detail\",\"duration\":\"5\",\"aspect_ratio\":\"16:9\",\"mode\":\"std\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API task submission error → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: criação sem data": [
     "ffmpeg ffmpeg",
@@ -329,14 +329,14 @@
     "progresso {\"step\":\"cloud_kling\",\"percent\":25,\"message\":\"Enviando tarefa para a Kling AI Cloud...\"}",
     "https POST api.klingai.com/v1/videos/image2video {\"Content-Type\":\"application/json\",\"Authorization\":\"Bearer kling-falso-123\",\"Content-Length\":185} {\"model_name\":\"kling-v1\",\"image\":\"data:image/jpeg;base64,REFET1MtREEtRk9UTw==\",\"prompt\":\"Cinematic dynamic camera motion, high detail\",\"duration\":\"5\",\"aspect_ratio\":\"16:9\",\"mode\":\"std\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API task submission error → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task submission error. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: tarefa falha com mensagem": [
     "ffmpeg ffmpeg",
@@ -349,14 +349,14 @@
     "https GET api.klingai.com/v1/videos/image2video/t1 {\"Authorization\":\"Bearer kling-falso-123\"} ",
     "progresso {\"step\":\"polling\",\"percent\":32,\"message\":\"Kling AI Cloud generating: failed...\"}",
     "erro [KlingService] Kling Cloud API notice: conteúdo recusado → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: conteúdo recusado. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: conteúdo recusado. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: tarefa falha sem mensagem": [
     "ffmpeg ffmpeg",
@@ -369,14 +369,14 @@
     "https GET api.klingai.com/v1/videos/image2video/t1 {\"Authorization\":\"Bearer kling-falso-123\"} ",
     "progresso {\"step\":\"polling\",\"percent\":32,\"message\":\"Kling AI Cloud generating: failed...\"}",
     "erro [KlingService] Kling Cloud API notice: Kling task failed on cloud → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling task failed on cloud. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling task failed on cloud. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: sucesso sem url": [
     "ffmpeg ffmpeg",
@@ -389,14 +389,14 @@
     "https GET api.klingai.com/v1/videos/image2video/t1 {\"Authorization\":\"Bearer kling-falso-123\"} ",
     "progresso {\"step\":\"polling\",\"percent\":32,\"message\":\"Kling AI Cloud generating: succeed...\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API completed but returned empty video URL → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API completed but returned empty video URL. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API completed but returned empty video URL. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: sucesso sem task_result": [
     "ffmpeg ffmpeg",
@@ -409,14 +409,14 @@
     "https GET api.klingai.com/v1/videos/image2video/t1 {\"Authorization\":\"Bearer kling-falso-123\"} ",
     "progresso {\"step\":\"polling\",\"percent\":32,\"message\":\"Kling AI Cloud generating: succeed...\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API completed but returned empty video URL → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API completed but returned empty video URL. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API completed but returned empty video URL. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: tempo esgotado depois de 30 consultas": [
     "ffmpeg ffmpeg",
@@ -516,14 +516,14 @@
     "https GET api.klingai.com/v1/videos/image2video/t1 {\"Authorization\":\"Bearer kling-falso-123\"} ",
     "progresso {\"step\":\"polling\",\"percent\":90,\"message\":\"Kling AI Cloud generating: processing...\"}",
     "erro [KlingService] Kling Cloud API notice: Kling API task timed out after 120s. → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task timed out after 120s.. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: Kling API task timed out after 120s.. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: download redireciona para http e falha": [
     "ffmpeg ffmpeg",
@@ -541,14 +541,14 @@
     "http get http://espelho.exemplo/v.mp4",
     "apaga-assincrono <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "erro [KlingService] Kling Cloud API notice: ECONNREFUSED → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: ECONNREFUSED. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: ECONNREFUSED. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: download 301 sem location cai no motor local": [
     "ffmpeg ffmpeg",
@@ -565,14 +565,14 @@
     "descarta o corpo do 301",
     "apaga-assincrono <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "erro [KlingService] Kling Cloud API notice: O download do vídeo falhou: o servidor respondeu HTTP 301. → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O download do vídeo falhou: o servidor respondeu HTTP 301.. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O download do vídeo falhou: o servidor respondeu HTTP 301.. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: download 400 com location cai no motor local": [
     "ffmpeg ffmpeg",
@@ -589,14 +589,14 @@
     "descarta o corpo do 400",
     "apaga-assincrono <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "erro [KlingService] Kling Cloud API notice: O download do vídeo falhou: o servidor respondeu HTTP 400. → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O download do vídeo falhou: o servidor respondeu HTTP 400.. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O download do vídeo falhou: o servidor respondeu HTTP 400.. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: redirecionamento abre e fecha um arquivo só": [
     "ffmpeg ffmpeg",
@@ -631,14 +631,14 @@
     "abre-escrita <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "fecha <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "erro [KlingService] Kling Cloud API notice: O vídeo da Kling veio vazio. → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O vídeo da Kling veio vazio.. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: O vídeo da Kling veio vazio.. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: erro de rede na criação": [
     "ffmpeg ffmpeg",
@@ -647,14 +647,14 @@
     "progresso {\"step\":\"cloud_kling\",\"percent\":25,\"message\":\"Enviando tarefa para a Kling AI Cloud...\"}",
     "https POST api.klingai.com/v1/videos/image2video {\"Content-Type\":\"application/json\",\"Authorization\":\"Bearer kling-falso-123\",\"Content-Length\":185} {\"model_name\":\"kling-v1\",\"image\":\"data:image/jpeg;base64,REFET1MtREEtRk9UTw==\",\"prompt\":\"Cinematic dynamic camera motion, high detail\",\"duration\":\"5\",\"aspect_ratio\":\"16:9\",\"mode\":\"std\"}",
     "erro [KlingService] Kling Cloud API notice: ECONNRESET → Seamlessly using Nova Motion Engine.",
-    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: ECONNRESET. Running Nova Motion Engine...\"}",
+    "progresso {\"step\":\"fallback\",\"percent\":35,\"message\":\"Kling Cloud: ECONNRESET. Running Encenario Motion Engine...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "execFile ffmpeg [\"-y\",\"-i\",\"/fotos/foto.jpg\",\"-vf\",\"zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p\",\"-c:v\",\"libx264\",\"-t\",\"5\",\"-pix_fmt\",\"yuv420p\",\"-preset\",\"fast\",\"-crf\",\"18\",\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\"] {\"windowsHide\":true}",
     "progresso {\"step\":\"rendering\",\"percent\":70,\"message\":\"Renderizando caminho de câmera cinematográfico a 30 fps...\"}",
     "saida [KlingService] Local motion video generated successfully: <raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
-    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
+    "resultado {\"success\":true,\"videoPath\":\"<raiz>/app/youtube_auto/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Encenario Motion Engine (Cloud fallback)\",\"aspectRatio\":\"16:9\"}"
   ],
   "kling: chave que não é texto": [
     "ffmpeg ffmpeg",

@@ -68,7 +68,7 @@ function resultadoDoVideo(pedido, { duration, engine }) {
 }
 
 function rotuloDoMotorLocal(pedido) {
-    return pedido.apiKey ? 'Nova Motion Engine (Cloud fallback)' : 'Nova Motion Engine';
+    return pedido.apiKey ? 'Encenario Motion Engine (Cloud fallback)' : 'Encenario Motion Engine';
 }
 
 module.exports = { esperarAProximaConsulta, textoDoPrompt, mensagemDoErro, resumoDoErro, primeiroModeloQueAceita, lerPedido, duracaoOuCinco, concluir, resultadoDoVideo, rotuloDoMotorLocal };
