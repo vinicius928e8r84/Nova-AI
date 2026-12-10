@@ -5,7 +5,7 @@ const PAINEIS = [
   { rotulo: 'CÂMERA VIRTUAL', textos: ['ENVIAR VÍDEO DE CÂMERA FALSA', 'SEQUESTRO DE WEBCAM DO PC'] },
   { rotulo: 'PONTE DE CÂMERA MÓVEL', textos: ['CELULAR ➔ PC', 'PC ➔ CELULAR', 'DIRECT WI-FI SSL'] },
   { rotulo: 'CONTROLE DO CELULAR', textos: ['DISPOSITIVOS (0)', 'IPHONE', 'ANDROID', 'SEQUESTRO DE CÂMERA'] },
-  { rotulo: 'NOVA STUDIO', textos: ['Voltar', 'Ativo'] },
+  { rotulo: 'NOVA STUDIO', textos: ['Pro', 'Ativo'] },
 ];
 
 const ABA_DA_SUITE = 'Recursos';
