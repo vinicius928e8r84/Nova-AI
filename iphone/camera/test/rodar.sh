@@ -37,5 +37,5 @@ clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/said
 "$T/saidas_test"
 clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/quadros_test" "$D/quadros_test.m" $FONTES
 "$T/quadros_test"
-clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/unidade_test" "$D/unidade_test.m" "$P/Controle.m" "$P/Estado.m" $OUTRAS
+clang -fobjc-arc -Wno-unused-function -I "$D/falso" -I "$P" $QUADROS -o "$T/unidade_test" "$D/unidade_test.m" "$P/Controle.m" "$P/Estado.m" "$P/Ganchos.m" $OUTRAS
 "$T/unidade_test"
