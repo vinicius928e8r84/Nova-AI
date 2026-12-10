@@ -1,0 +1,5 @@
+width=320
+height=240
+r_frame_rate=133/10
+nb_read_frames=200
+duration=15.037594
