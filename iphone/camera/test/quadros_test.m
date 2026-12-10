@@ -269,7 +269,10 @@ static void conferirRotacaoEProporcao(void) {
     verificar(@"tabela: o formato pedido em paisagem gira 270, em retrato não gira", rotacaoDaSaida(tam(1584, 1188)) == 270 && rotacaoDaSaida(tam(1920, 1080)) == 270 && rotacaoDaSaida(tam(1080, 1920)) == 0 && rotacaoDaSaida(tam(720, 1280)) == 0 && rotacaoDaSaida(tam(480, 480)) == 270);
     verificar(@"tabela: a proporção pedida ao Mac é sempre em retrato", tamanhoIgual(proporcaoDoQuadroPedido(tam(1584, 1188)), 1188, 1584) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1920, 1080)), 1080, 1920) && tamanhoIgual(proporcaoDoQuadroPedido(tam(1080, 1920)), 1080, 1920));
     verificar(@"tabela: a consulta leva a proporção", [consultaDaProporcao(proporcaoDoQuadroPedido(tam(1584, 1188))) isEqual:@"proporcao=1188x1584"]);
-    verificar(@"tabela: a consulta diz a câmera, frontal só na porta frontal", [consultaDaCamera(@"PortTypeFront") isEqual:@"camera=frontal"] && [consultaDaCamera(@"PortTypeBack") isEqual:@"camera=traseira"] && [consultaDaCamera(nil) isEqual:@"camera=traseira"]);
+}
+
+static void conferirConsultaDaCamera(void) {
+    verificar(@"tabela: a consulta diz a câmera, frontal só na porta frontal", [consultaDaCamera(portaEhFrontal(@"PortTypeFront")) isEqual:@"camera=frontal"] && [consultaDaCamera(portaEhFrontal(@"PortTypeBack")) isEqual:@"camera=traseira"] && [consultaDaCamera(portaEhFrontal(nil)) isEqual:@"camera=traseira"]);
 }
 
 static void conferirTabelaDaFotoEDaGravacao(void) {
@@ -298,6 +301,7 @@ static void cenarioTabelaDeTamanhos(void) {
     conferirPortasDaTabela();
     conferirFormatoDeVideo();
     conferirRotacaoEProporcao();
+    conferirConsultaDaCamera();
 }
 
 static OBSBridgeContext *contextoFrontal(void) {
