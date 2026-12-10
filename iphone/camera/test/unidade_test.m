@@ -244,7 +244,7 @@ static void foraDoBarramentoOuSemInjecao(void) {
 
 static void formatosDeSaida(void) {
     recomecar();
-    prepararCaptura(unidadeA, descricaoDe(48000, 2, 32, YES, YES));
+    prepararCaptura(unidadeA, descricaoDe(48000, 2, 32, YES, NO));
     NSData *tom = alimentar(16384.0f, 400, 1000.0);
     pcmDoMacParaUnidade(tom.bytes, tom.length);
     AudioBufferList *separados = blocosDe(2, 400, 0xEE);
@@ -255,7 +255,7 @@ static void formatosDeSaida(void) {
         fabs(esquerdo[12] - 0.5) < 0.001 && fabs(direito[12] - 0.5) < 0.001, YES);
     liberarBlocos(separados);
     recomecar();
-    prepararCaptura(unidadeA, descricaoDe(48000, 2, 32, YES, NO));
+    prepararCaptura(unidadeA, descricaoDe(48000, 2, 32, YES, YES));
     pcmDoMacParaUnidade(tom.bytes, tom.length);
     AudioBufferList *entrelacado = blocosDe(1, 800, 0xEE);
     unidadeRenderHook(unidadeA, NULL, NULL, 1, 100, entrelacado);

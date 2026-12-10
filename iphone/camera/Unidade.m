@@ -27,6 +27,7 @@ static double faseDaUnidade;
 static int16_t amostraAnteriorDaUnidade;
 static int16_t amostraSeguinteDaUnidade;
 static BOOL unidadeAlimentada;
+static BOOL olhoCarregado;
 static int16_t blocoDaUnidade[MAIOR_BLOCO_DA_UNIDADE];
 
 OSStatus (*g_originalAudioUnitRender)(AudioUnit, AudioUnitRenderActionFlags *, const AudioTimeStamp *, UInt32, UInt32, AudioBufferList *);
@@ -77,19 +78,22 @@ static int16_t amostraDaFonte(BOOL *secou) {
 static void gerarAmostras(int16_t *saida, NSUInteger quadros, double passo, BOOL *secou) {
     for (NSUInteger i = 0; i < quadros; i++) {
         if (!unidadeAlimentada) {
-            amostraSeguinteDaUnidade = amostraDaFonte(secou);
-            amostraAnteriorDaUnidade = amostraSeguinteDaUnidade;
+            amostraAnteriorDaUnidade = amostraDaFonte(secou);
             unidadeAlimentada = YES;
         }
+        if (faseDaUnidade > 0 && !olhoCarregado) {
+            amostraSeguinteDaUnidade = amostraDaFonte(secou);
+            olhoCarregado = YES;
+        }
+        double valor = (double)amostraAnteriorDaUnidade;
+        if (olhoCarregado) valor += (double)(amostraSeguinteDaUnidade - amostraAnteriorDaUnidade) * faseDaUnidade;
+        saida[i] = (int16_t)(valor + (valor >= 0 ? 0.5 : -0.5));
         faseDaUnidade += passo;
         while (faseDaUnidade >= 1.0) {
-            amostraAnteriorDaUnidade = amostraSeguinteDaUnidade;
-            amostraSeguinteDaUnidade = amostraDaFonte(secou);
+            amostraAnteriorDaUnidade = olhoCarregado ? amostraSeguinteDaUnidade : amostraDaFonte(secou);
+            olhoCarregado = NO;
             faseDaUnidade -= 1.0;
         }
-        double valor = (double)amostraAnteriorDaUnidade +
-            (double)(amostraSeguinteDaUnidade - amostraAnteriorDaUnidade) * faseDaUnidade;
-        saida[i] = (int16_t)(valor + (valor >= 0 ? 0.5 : -0.5));
     }
 }
 
@@ -216,6 +220,7 @@ void limparUnidade(void) {
     amostraAnteriorDaUnidade = 0;
     amostraSeguinteDaUnidade = 0;
     unidadeAlimentada = NO;
+    olhoCarregado = NO;
 }
 
 void instalarGanchosDaUnidade(void) {
