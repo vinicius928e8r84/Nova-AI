@@ -106,6 +106,11 @@ test('cada linha diz numa frase o que a ferramenta faz e o que tem dentro', () =
   }
 });
 
+test('a linha do Encenario Studio chama a janela do gerador de Núcleo Pro, o nome que a janela ganha, e não de Nova Pro Core', () => {
+  const studio = botaoComTexto(montar(canalQueResponde('1.1.15')).tela(), 'Encenario Studio');
+  assert.strictEqual(textoDe(comClasse(studio, 'e-dentro')), 'Janela do gerador (Núcleo Pro)');
+});
+
 const DESTINOS = {
   'Criar vídeo com IA': ['som', 'B(true)'],
   'Encenario Studio': ['Kl(true)'],
@@ -138,10 +143,10 @@ test('o botão de Ajustes é um só por largura: o de texto de 768 px para cima 
   assert.strictEqual(ajustes[0].props.onClick, ajustes[1].props.onClick);
 });
 
-test('o painel não tem o Status do Sistema, o relógio, o selo nem nada do CAM LIVE', () => {
+test('o painel não tem o Status do Sistema, o relógio, o selo, o nome Nova nem nada do CAM LIVE', () => {
   const fonte = fonteDoComponente() + fonteDaChamada();
   const tela = montar(canalQueResponde('1.1.15')).tela();
-  assert.doesNotMatch(textoDe(tela), /Status do Sistema|TODOS OS RECURSOS|CAM LIVE|Envio com IA|Nova Studio/i);
+  assert.doesNotMatch(textoDe(tela), /Status do Sistema|TODOS OS RECURSOS|CAM LIVE|Envio com IA|\bNova\b/i);
   assert.doesNotMatch(fonte, /camLive|cam-live|CAM LIVE|dII|eII/);
 });
 

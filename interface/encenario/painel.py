@@ -26,7 +26,7 @@ LINHAS_DO_VIDEO = ','.join(linha(ferramenta) for ferramenta in (
     Ferramenta('Criar vídeo com IA', 'O roteiro vira vídeo narrado, pronto para publicar.',
                ('Criador de IA', 'Foto → Vídeo', 'Recortador Seguro', 'Mesclador de Vídeos'), 'criarVideo'),
     Ferramenta('Encenario Studio', 'Gerador de vídeo por IA numa janela própria.',
-               ('Janela do gerador (Nova Pro Core)',), 'abrirStudio'),
+               ('Janela do gerador (Núcleo Pro)',), 'abrirStudio'),
 ))
 LINHAS_DA_CAMERA = ','.join(linha(ferramenta) for ferramenta in (
     Ferramenta('Câmera Falsa', 'Um vídeo ou foto entra no lugar da câmera.',
