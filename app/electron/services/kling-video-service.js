@@ -5,7 +5,7 @@ const http = require('http');
 const { execFile } = require('child_process');
 const { criarPasta, exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria } = require('./kling-arquivos');
 const { esperarAProximaConsulta, textoDoPrompt, resumoDoErro, primeiroModeloQueAceita, lerPedido, duracaoOuCinco, concluir, resultadoDoVideo, rotuloDoMotorLocal } = require('./kling-pedido');
-const { localizarFfmpeg, roteiroDoFfmpeg } = require('./kling-ffmpeg');
+const { localizarFfmpeg, duracaoEfetiva, roteiroDoFfmpeg } = require('./kling-ffmpeg');
 const { API_DA_KLING, TAREFAS_DA_KLING, CONSULTAS_DA_KLING, FILA_FAL, MODELOS_FAL, CONSULTAS_DA_FILA_FAL, FAL_FALHOU, RECUSA_DO_FAL, temChaveDaKling, corpoDaKling, idDaTarefaDaKling, urlDoVideoDaKling, cabecalhosDoFal, duracaoDoFal, urlDoVideoFal } = require('./kling-nuvem');
 const { MODELOS_VEO_CONHECIDOS, RECUSA_DO_VEO, CONSULTAS_DO_VEO, podeGerarComIa, criarClienteDoVeo, ehModeloDeVideo, nomeCurtoDoModelo, consultarOperacao, videoDaOperacao, temVideoEmbutido, urlComChave, pedidoParaOVeo } = require('./kling-veo');
 
@@ -98,17 +98,18 @@ class KlingVideoService {
     }
 
     async _gerarComMotorLocal(pedido, imagem) {
-        pedido.onProgress({ step: 'synthesizing', percent: 40, message: 'Sintetizando vídeo de movimento cinematográfico a 60fps...' });
+        pedido.onProgress({ step: 'synthesizing', percent: 40, message: 'Sintetizando vídeo de movimento cinematográfico a 30 fps...' });
+        const duration = duracaoEfetiva(pedido.duration);
         await this._generateLocalMotionVideo({
             imagePath: imagem,
             outFilePath: pedido.outFilePath,
-            duration: duracaoOuCinco(pedido.duration),
+            duration,
             aspectRatio: pedido.aspectRatio,
             motionPreset: pedido.motionPreset,
             onProgress: pedido.onProgress
         });
         concluir(pedido);
-        return { duration: pedido.duration, engine: rotuloDoMotorLocal(pedido) };
+        return { duration, engine: rotuloDoMotorLocal(pedido) };
     }
 
     _getFalKey() {
@@ -157,6 +158,7 @@ class KlingVideoService {
             if (st.status === 'COMPLETED') return;
             if (FAL_FALHOU.has(st.status)) throw new Error('fal.ai: geração falhou (' + JSON.stringify(st).slice(0, 200) + ')');
         }
+        throw new Error('Tempo esgotado esperando o fal.ai (10 min).');
     }
 
     async _tokenDaIa() {
@@ -247,7 +249,7 @@ class KlingVideoService {
                 console.info('[KlingService] Local motion video generated successfully:', outFilePath);
                 resolve();
             });
-            onProgress({ step: 'rendering', percent: 70, message: 'Renderizando caminho de câmera cinematográfico a 60fps...' });
+            onProgress({ step: 'rendering', percent: 70, message: 'Renderizando caminho de câmera cinematográfico a 30 fps...' });
         });
     }
 
