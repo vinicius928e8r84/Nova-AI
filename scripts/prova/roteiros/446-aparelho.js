@@ -142,6 +142,9 @@ async function gravar(pasta) {
   gesto('abrir', 'com.apple.camera');
   await esperar(4000);
   gesto('swipe', ...ARRASTE_DA_FOTO_PARA_O_VIDEO);
+  await esperar(1500);
+  const cor = obturadorNaTela(pasta);
+  if (!cor.deVideo) return { motivo: `depois do arraste o obturador está rgb(${cor.r}, ${cor.g}, ${cor.b}), não o vermelho do VÍDEO` };
   try {
     return await gravarNoVideo(pasta, antes);
   } finally {
@@ -150,9 +153,6 @@ async function gravar(pasta) {
 }
 
 async function gravarNoVideo(pasta, antes) {
-  await esperar(1500);
-  const cor = obturadorNaTela(pasta);
-  if (!cor.deVideo) return { motivo: `depois do arraste o obturador está rgb(${cor.r}, ${cor.g}, ${cor.b}), não o vermelho do VÍDEO` };
   gesto('tap', OBTURADOR.x, OBTURADOR.y);
   await esperar(SEGUNDOS_GRAVADOS * 1000);
   gesto('tap', OBTURADOR.x, OBTURADOR.y);
