@@ -49,9 +49,13 @@ function prepararOAmbiente() {
   return pasta;
 }
 
-function cameraDoAparelho() {
+function montarOServico() {
   const PhysicalMobileService = require(path.join(SERVICOS, 'physicalMobileService'));
-  return new PhysicalMobileService(null, { getPath: () => process.env.NOVA_USER_DATA }).iosCamera();
+  const { CamLiveIphone } = require(path.join(SERVICOS, 'cam-live-iphone'));
+  const celular = new PhysicalMobileService(null, { getPath: () => process.env.NOVA_USER_DATA });
+  const camLive = new CamLiveIphone({ getMobileService: () => celular, ffmpegPath: path.join(HOMEBREW, 'ffmpeg') });
+  celular.camLiveIphone = camLive;
+  return { camLive, camera: celular.iosCamera() };
 }
 
 const automacaoInstalada = () => fs.existsSync(AUTOMACAO) && fs.existsSync(path.join(PASTA_DA_AUTOMACAO, 'venv', 'bin', 'python'));
@@ -150,12 +154,13 @@ async function medirAGravacao(pasta) {
 async function provarNoMac() {
   if (!automacaoInstalada()) return naoDeu('toques e gravação na Câmera do iPhone', `a ferramenta de toque não está instalada em ${PASTA_DA_AUTOMACAO} (iphone.sh e venv)`);
   const pasta = prepararOAmbiente();
-  const camera = cameraDoAparelho();
+  const { camLive, camera } = montarOServico();
   try {
     const desligada = await camera.setCameraInjection(false);
     conferir('a injeção está desligada: a gravação é da câmera de verdade', desligada.success === true, desligada.message || desligada.error || 'ok');
     if (desligada.success === true) await medirAGravacao(pasta);
   } finally {
+    await camLive.stop();
     await camera.stop();
     fs.rmSync(pasta, { recursive: true, force: true });
   }
@@ -178,4 +183,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { compararComATabela, corDoObturador, numerosFinitos };
+module.exports = { compararComATabela, corDoObturador, montarOServico, numerosFinitos };
