@@ -24,7 +24,7 @@ Fonte lida: tag `releases/Apple/Safari-16.6-iOS-16.7.2` (commit `fa74de80`, 04/1
 | Eco ligado por padrão | `BaseAudioSharedUnit.h` 122 | `m_enableEchoCancellation { true }`; a fonte de áudio herda isso em `CoreAudioCaptureSource.cpp` 226 |
 | Entrada habilitada | `CoreAudioSharedUnit.cpp` 272-277 | no iOS, `kAudioOutputUnitProperty_EnableIO` na entrada (barramento 1) |
 | Função de retorno do microfone | `CoreAudioSharedUnit.cpp` 351-352 | `kAudioOutputUnitProperty_SetInputCallback` com `microphoneCallback` |
-| Formato | `CoreAudioSharedUnit.cpp` 358-379 | lê `kAudioUnitProperty_StreamFormat` (escopo de saída do barramento de entrada), troca só `mSampleRate` e grava de volta; cria `AudioSampleBufferList` com `preferredIOBufferSize() * 2` bytes |
+| Formato | `CoreAudioSharedUnit.cpp` 358-379 | lê `kAudioUnitProperty_StreamFormat` (escopo de saída do barramento de entrada), troca só `mSampleRate` e grava de volta; cria `AudioSampleBufferList` com `preferredIOBufferSize() * 2` quadros (o segundo argumento de `AudioSampleBufferList::create` é o número máximo de amostras, e `preferredIOBufferSize()` devolve `AudioSession::bufferSize()`, em quadros, 237-240) |
 | Puxar o som | `CoreAudioSharedUnit.cpp` 164-167 e 465-475 | `processMicrophoneSamples` chama `AudioUnitRender(m_ioUnit, ..., inNumberFrames, &bufferList)`, que enche o buffer do WebKit |
 | Entregar | `CoreAudioSharedUnit.cpp` 499-502 | aplica ganho se `volume() != 1` e chama `audioSamplesAvailable` |
 | Passar ao processo de página | `UserMediaCaptureManagerProxy.cpp` 141-172 | guarda no `ProducerSharedCARingBuffer` (2 s de áudio) e sinaliza um semáforo a cada bloco; o processo de página lê pelo `RemoteCaptureSampleManager` |
@@ -42,7 +42,7 @@ O processo de GPU é um só por aplicativo (`GPUProcessProxy::getOrCreate`, `GPU
 |---|---|---|
 | `com.apple.WebKit.GPU` | cria a unidade e chama `AudioUnitRender`; guarda no anel compartilhado | **hipótese forte** (código da tag + o vídeo do Safari já chega por ele); falta log do aparelho |
 | `com.apple.WebKit.WebContent` | lê o anel e entrega à `MediaStreamTrack` | só consumidor; os bytes aqui já são os do microfone real |
-| `mediaserverd` | onde a ponte troca imagem e som da Câmera, Instagram e WhatsApp | **não captura o som do Safari**: o grafo do Safari não tem nó de áudio (medição de #423) |
+| `mediaserverd` | onde a ponte troca a imagem da Câmera, Instagram e WhatsApp; na `main`, troca o som só da Câmera (o do Instagram e do WhatsApp, na fila remota, vem da PR #489, ainda aberta) | **não captura o som do Safari**: o grafo do Safari não tem nó de áudio (medição de #401) |
 | daemon de áudio do sistema (no iOS 16, `audiomxd` e/ou `mediaserverd` para a E/S da `RemoteIO`) | recebe o pedido de E/S da unidade | **desconhecido**: não há fonte pública; só o aparelho diz quem serve a E/S |
 
 O som real do microfone chega ao processo de GPU de qualquer jeito: o aparelho entrega esses bytes à unidade. A pergunta útil para a ponte é onde **trocar** antes de alguém os usar.
@@ -51,9 +51,9 @@ O som real do microfone chega ao processo de GPU de qualquer jeito: o aparelho e
 
 | Item | Valor | Base |
 |---|---|---|
-| Taxa | a da sessão de áudio (`AudioSession::sharedSession().sampleRate()`); 44,1 ou 48 kHz nas medições de #423 | código (`BaseAudioSharedUnit.cpp` 41 e `CoreAudioSharedUnit.cpp` 225, 361-366) + medição anterior |
+| Taxa | a da sessão de áudio (`AudioSession::sharedSession().sampleRate()`); 44,1 ou 48 kHz na medição de #401 | código (`BaseAudioSharedUnit.cpp` 41 e `CoreAudioSharedUnit.cpp` 225, 361-366) + medição anterior |
 | Canais, bits, intercalado ou não | **o que a unidade der**: o WebKit só troca `mSampleRate` | código (360-366); **hipótese:** mono, ponto flutuante de 32 bits, não intercalado (o formato "nativo" das unidades de áudio no iOS), sem medir |
-| Tamanho do bloco | `inNumberFrames` de cada chamada, definido pela duração do buffer de E/S da sessão; o buffer do WebKit tem `bufferSize * 2` bytes e **cresce** se a unidade devolve `kAudio_ParamError` (`m_minimumMicrophoneSampleFrames`, 372-376 e 475-477) | código; o valor real só se mede (**hipótese:** 512 a 1024 quadros, 10 a 23 ms) |
+| Tamanho do bloco | `inNumberFrames` de cada chamada, definido pela duração do buffer de E/S da sessão; o buffer do WebKit tem `bufferSize * 2` quadros e **cresce** se a unidade devolve `kAudio_ParamError` (`m_minimumMicrophoneSampleFrames`, 372-376 e 475-477) | código; o valor real só se mede (**hipótese:** 512 a 1024 quadros, 10 a 23 ms) |
 | O que a página vê | `track.getSettings()` dá `sampleRate`, `echoCancellation`, `volume`, `deviceId`; **não dá** número de canais (`settings()` em `CoreAudioCaptureSource.cpp` 287-302 só preenche esses) | código |
 
 Comparação com o que a ponte já troca:
@@ -99,7 +99,7 @@ Pelo código, sim: o buffer é do WebKit, é preenchido por `AudioUnitRender` e 
 
 Para quem tem o aparelho e a trava do Mac de prova, usando o preparo de `roteiro-preparo-e-restauracao.md` (funções `no_iphone` e `como_root`, `$PASTA`) e a página de `scripts/prova/camera/pagina-de-prova.html`. **Nenhum passo está feito.** Cada um diz o que confirma a hipótese e o que a derruba.
 
-**Aviso sobre a página de prova.** O modo `som` da página pede `echoCancellation: false` (`pagina-de-prova.html`, função `som`), então ele exercita a unidade `RemoteIO`, e não a `VoiceProcessingIO` que um site comum recebe. A medição de #423 listou o microfone do Safari com "cancelamento de eco ligado". Os dois caminhos usam a mesma `AudioUnitRender`, mas os dois precisam ser medidos; a variante com o padrão pede uma página nova (fora desta pesquisa).
+**Aviso sobre a página de prova.** O modo `som` da página pede `echoCancellation: false` (`pagina-de-prova.html`, função `som`), então ele exercita a unidade `RemoteIO`, e não a `VoiceProcessingIO` que um site comum recebe. A medição de #401 listou o microfone do Safari com "cancelamento de eco ligado". Os dois caminhos usam a mesma `AudioUnitRender`, mas os dois precisam ser medidos; a variante com o padrão pede uma página nova (fora desta pesquisa).
 
 | Passo | Pergunta | Como | Hipótese confirmada se | Derrubada se |
 |---|---|---|---|---|
