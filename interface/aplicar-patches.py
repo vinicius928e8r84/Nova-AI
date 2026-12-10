@@ -170,6 +170,16 @@ ETAPAS = (
         'children:l&&`versão ${l}`',
     ), no_lugar(ENCENARIO / 'abertura.py')),
     Etapa('encenario-nos-textos', ('controle-do-celular', 'identidade-do-iphone'), textos_novos_do_encenario(), no_lugar(ENCENARIO / 'textos.py')),
+    Etapa('criar-video-do-encenario', ('encenario-nos-textos',), (
+        'className:"encenario palco-video criar-video",children:[',
+        'title:"Voltar ao painel",children:"← Painel"',
+        'b.jsx("ul",{className:"linhas abas",children:[',
+        'className:`ficha-exportados${e==="library"?"":" escondida"}`',
+        'b.jsxs("footer",{className:"rodape",children:[',
+        'b.jsx("dl",{className:"dados",children:[',
+        'b.jsx("summary",{children:"Ajuste fino da voz"})',
+        'b.jsxs("details",{className:"mais chave-kling",children:[b.jsxs("summary",{children:[',
+    ), no_lugar(ENCENARIO / 'criar_video.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
