@@ -91,7 +91,7 @@ static void contratoDoEstado(NSString *versao) {
     method_setImplementation(serializar, serializarOriginal);
     NSDictionary *estado = estadoGravado ? [NSJSONSerialization JSONObjectWithData:estadoGravado options:0 error:nil] : nil;
     NSString *chaves = @"version pid observedAppIDs allowedAppIDs audioInjection audioQueued audioSequence audioReplaced "
-        "audioDropped audioFetchFailures directRecording recordConnections videoInjection compressorImageSamples "
+        "audioDropped audioFetchFailures audioPcmReplaced audioPcmSilenced audioPcmUnreplaced audioPcmFetchFailures directRecording recordConnections videoInjection compressorImageSamples "
         "compressorControlSamples photoPrepareBypass photoPrepareBypasses photoPrepareHookReady photoStillHookReady "
         "photoStillRequests photoPortRemapHookReady photoPortRemaps lastPhotoStreamSettings lastTimeMachineFrame "
         "photoTimeMachineHandleHookReady photoTimeMachineHandles photoTimeMachineOutputEmits photoTimeMachineCompleteChecks "
@@ -103,7 +103,7 @@ static void contratoDoEstado(NSString *versao) {
         "graphCommits graphCommitFailures connectionsResumed remoteQueueRenders remoteQueuePortRemaps remoteQueueRenderFailures "
         "remoteQueuePortType graphStopsSkipped lastCommitError faultedGraphs faultsCleared graphsReleased forgottenGraphRenders";
     NSSet *esperadas = [NSSet setWithArray:[chaves componentsSeparatedByString:@" "]];
-    conferir(@"estado: grava JSON com as 76 chaves", [caminhoGravado isEqual:@"/var/tmp/obs-graph-bridge-status.json"] && estado.count == 76 && [[NSSet setWithArray:estado.allKeys] isEqualToSet:esperadas], YES);
+    conferir(@"estado: grava JSON com as 80 chaves", [caminhoGravado isEqual:@"/var/tmp/obs-graph-bridge-status.json"] && estado.count == 80 && [[NSSet setWithArray:estado.allKeys] isEqualToSet:esperadas], YES);
     conferir(@"estado: versão emitida igual à do pacote", versao.length > 0 && [estado[@"version"] isEqual:versao], YES);
 }
 
