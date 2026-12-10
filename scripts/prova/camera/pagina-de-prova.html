@@ -117,7 +117,36 @@ async function som() {
   registrar('som', { nivelMaximo: +maximo.toFixed(4), frequenciaHz: Math.round(freq), taxa: ctx.sampleRate });
   fluxo.getTracks().forEach(t => t.stop());
 }
-const rodar = { ciclos, cores, som }[modo];
+function medirToques(quantos) {
+  let atual = null, recebidos = 0;
+  return new Promise(fim => {
+    addEventListener('pointerdown', e => { atual = { inicio: e.timeStamp, x: e.clientX, y: e.clientY }; });
+    addEventListener('pointerup', e => {
+      if (!atual) return;
+      registrar('toque', { inicio: Math.round(atual.inicio), fim: Math.round(e.timeStamp), x: Math.round(atual.x), y: Math.round(atual.y), dx: Math.round(e.clientX - atual.x), dy: Math.round(e.clientY - atual.y) });
+      atual = null;
+      if (++recebidos >= quantos) { clearTimeout(prazo); fim(); }
+    });
+    const prazo = setTimeout(fim, num('segundos', 60) * 1000);
+  });
+}
+async function toques() {
+  const v = document.getElementById('v');
+  document.body.style.touchAction = 'none';
+  v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1';
+  const medida = medirToques(num('toques', 2));
+  const fluxo = await comLimite(abrir(false), num('limite', 2000) * 5).catch(e => registrar('erro', { nome: e.name, mensagem: e.message }));
+  if (fluxo) {
+    v.srcObject = fluxo;
+    await v.play();
+    if (await proximoQuadro(v, num('limite', 2000))) registrar('camera-pronta', {});
+  }
+  await medida;
+  if (!fluxo) return;
+  registrar('foto', { largura: v.videoWidth, altura: v.videoHeight });
+  fluxo.getTracks().forEach(t => t.stop());
+}
+const rodar = { ciclos, cores, som, toques }[modo];
 rodar().catch(e => registrar('erro', { nome: e.name, mensagem: e.message })).finally(() => {
   registrar('fim', {});
   navigator.sendBeacon('/resultado', JSON.stringify(resultado));
