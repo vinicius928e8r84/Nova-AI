@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const iosModelo = require('./ios-modelo');
 const { ehIphone, executarIdeviceinstaller } = require('./iphone-comando');
+const { entreAspasSimples } = require('./aspas-do-shell');
 
 const ARQUIVO_DOS_MODELOS = path.join(__dirname, 'iosModels.json');
 const ARQUIVO_DAS_CHAVES_DOS_APARELHOS = 'iphone-hosts.json';
@@ -29,7 +30,9 @@ const ATALHOS_DOS_AJUSTES = {
 
 const recusaDeModeloParaQuemNaoEIphone = () => ({ success: false, error: AVISO_MODELO_SO_IPHONE });
 const resultadoDoSsh = (resposta) => (resposta.ok ? { success: true } : { success: false, error: resposta.error });
-const executarUiopen = async (servico, argumentos) => resultadoDoSsh(await servico.iosSsh('uiopen ' + argumentos));
+const UIOPEN_DO_ENDERECO = 'uiopen ';
+const UIOPEN_DO_APP = 'uiopen --bundleid ';
+const executarUiopen = async (servico, alvo, comando = UIOPEN_DO_ENDERECO) => resultadoDoSsh(await servico.iosSsh(comando + entreAspasSimples(alvo)));
 
 function listarModelosDoIphone() {
   try {
@@ -139,7 +142,7 @@ async function listarAppsDoIphone() {
   return { success: true, apps: appsDaLista(resposta.stdout) };
 }
 
-const abrirAppDoIphone = (servico, pacote) => executarUiopen(servico, '--bundleid ' + JSON.stringify(String(pacote)));
+const abrirAppDoIphone = (servico, pacote) => executarUiopen(servico, pacote, UIOPEN_DO_APP);
 const desinstalarAppDoIphone = async (servico, pacote) => resultadoDoSsh(await executarIdeviceinstaller(['uninstall', String(pacote)]));
 
 const ACOES_DO_APP = new Map([
@@ -168,14 +171,14 @@ function enderecoParaAbrir(url, busca) {
 async function abrirEnderecoNoIphone(servico, url, busca) {
   const alvo = enderecoParaAbrir(url, busca);
   if (!alvo) return { success: false, error: 'Sem URL.' };
-  return executarUiopen(servico, JSON.stringify(alvo));
+  return executarUiopen(servico, alvo);
 }
 
 async function alternarAjusteDoIphone(servico, ajuste, ligar) {
   const nomes = ATALHOS_DOS_AJUSTES[String(ajuste).toLowerCase()];
   if (!nomes) return { success: false, error: 'Unsupported setting.' };
   const endereco = 'shortcuts://run-shortcut?name=' + encodeURIComponent(ligar ? nomes.on : nomes.off);
-  return executarUiopen(servico, JSON.stringify(endereco));
+  return executarUiopen(servico, endereco);
 }
 
 module.exports = {
