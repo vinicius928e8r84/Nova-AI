@@ -13,7 +13,7 @@ const WebSocket = require('ws');
 const CAMINHO_DA_PONTE = path.join(__dirname, '..', 'ios-bridge.js');
 const PASTA_DO_NOVNC = path.join(__dirname, '..', '..', '..', 'node_modules', '@novnc', 'novnc');
 const PREFIXO_DO_SSH = ['-p', '2222', 'OPCOES-DO-SSH', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mobile@127.0.0.1'];
-const SHA256_DA_PAGINA = '9d1afdb93cc882db03e50480cc8d2dd3acacc4b49b4d2b0c62ac6a157cc80a41';
+const SHA256_DA_PAGINA = '9209eb2a9d4cf5585270e48b5d5de3186c29ea2f44ace6bcb21b9df5c29c4d1c';
 
 const palco = {
   execucoes: [],
@@ -229,6 +229,7 @@ test('a pagina do console sai com o mesmo texto, em HTML e sem cache, na raiz e 
     assert.strictEqual(resposta.tipo, 'text/html; charset=utf-8');
     assert.strictEqual(resposta.cache, 'no-store');
     const pagina = resposta.corpo.toString('utf8');
+    assert.deepStrictEqual([...pagina.matchAll(/<title>([^<]*)<\/title>/g)].map(([, titulo]) => titulo), ['Encenario — iPhone Console (USB)']);
     const segredo = pagina.match(SEGREDO_NA_PAGINA)[1];
     const semOSegredo = pagina.replace(segredo, 'SEGREDO-DO-TESTE');
     assert.strictEqual(crypto.createHash('sha256').update(semOSegredo).digest('hex'), SHA256_DA_PAGINA);

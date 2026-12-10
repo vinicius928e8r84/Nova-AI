@@ -5,10 +5,20 @@ const { menuTemplate, extraShutdownTasks, runShutdownTasks, guardBeforeQuit } = 
 
 const roles = tpl => tpl.flatMap(m => m.submenu.map(i => i.role).filter(Boolean));
 
-test('darwin mantem o menu de antes', () => {
+test('darwin mantem o menu de antes, com o nome Encenario', () => {
   const tpl = menuTemplate('darwin');
-  assert.deepStrictEqual(tpl.map(m => m.label), ['Nova AI', 'Editar', 'Visualizar', 'Janela']);
+  assert.deepStrictEqual(tpl.map(m => m.label), ['Encenario', 'Editar', 'Visualizar', 'Janela']);
   assert.ok(roles(tpl).includes('about') && roles(tpl).includes('zoom'));
+});
+
+test('darwin: os itens que o Electron rotularia com o nome do pacote dizem Encenario', () => {
+  const [doApp] = menuTemplate('darwin');
+  const rotulados = doApp.submenu.filter(i => i.label).map(i => [i.role, i.label]);
+  assert.deepStrictEqual(rotulados, [['about', 'Sobre o Encenario'], ['hide', 'Ocultar o Encenario'], ['quit', 'Sair do Encenario']]);
+});
+
+test('win32: o primeiro menu se chama Encenario', () => {
+  assert.strictEqual(menuTemplate('win32')[0].label, 'Encenario');
 });
 
 test('win32 tem recarregar e DevTools', () => {
