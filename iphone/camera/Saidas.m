@@ -72,10 +72,15 @@ typedef struct {
     BOOL esquecido;
 } SituacaoDoGrafoDaFila;
 
+static NSString *portaDaFilaDoGrafo(id graph) {
+    NSString *camera = contextoMestreDoGrafo(graph).portaDaCamera;
+    return portaEhFrontal(camera) ? camera : g_remoteQueuePortType;
+}
+
 static SituacaoDoGrafoDaFila situacaoDoGrafoDaFila(id graph, NSString **portType) {
     [g_lock lock];
     SituacaoDoGrafoDaFila situacao = {grafoEstaRedirecionado(graph), grafoJaEsquecido(graph)};
-    if (situacao.redirecionado && leaseValid()) *portType = g_remoteQueuePortType;
+    if (situacao.redirecionado && leaseValid()) *portType = portaDaFilaDoGrafo(graph);
     if (situacao.esquecido) g_forgottenGraphRenders++;
     [g_lock unlock];
     return situacao;

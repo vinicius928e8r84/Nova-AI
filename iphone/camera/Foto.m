@@ -184,9 +184,19 @@ static void gravarQuadroDaMaquinaDeTempoRemapeado(id no, CMSampleBufferRef amost
     [g_lock unlock];
 }
 
-static void trocarPortaDoPedidoPelaTraseira(CMSampleBufferRef amostra, NSDictionary *metadados) {
+static NSString *portaDaCameraDoPedido(CMSampleBufferRef amostra) {
+    id fluxos = getObject((__bridge id)configuracaoDeFotoDaAmostra(amostra), "captureStreamSettings");
+    if (![fluxos isKindOfClass:[NSArray class]]) return portaDaCameraOuTraseira(nil);
+    for (id fluxo in (NSArray *)fluxos) {
+        id porta = getObject(fluxo, "portType");
+        if ([porta isKindOfClass:[NSString class]] && [porta length] > 0) return portaDaCameraOuTraseira(porta);
+    }
+    return portaDaCameraOuTraseira(nil);
+}
+
+static void trocarPortaDoPedidoPelaDaCamera(CMSampleBufferRef amostra, NSDictionary *metadados) {
     NSMutableDictionary *reescritos = [metadados mutableCopy];
-    reescritos[@"PortType"] = @"PortTypeBack";
+    reescritos[@"PortType"] = portaDaCameraDoPedido(amostra);
     CMSetAttachment(amostra, CFSTR("MetadataDictionary"),
         (__bridge CFTypeRef)reescritos, kCMAttachmentMode_ShouldPropagate);
     __atomic_add_fetch(&g_photoPortRemaps, 1, __ATOMIC_RELAXED);
@@ -196,7 +206,7 @@ void bridgeTimeMachineRender(id node, SEL selector, CMSampleBufferRef sample, id
     NSDictionary *metadados = metadadosDoPedidoDaPonte(sample);
     if (metadados && concessaoVigente()) {
         gravarQuadroDaMaquinaDeTempoRemapeado(node, sample);
-        trocarPortaDoPedidoPelaTraseira(sample, metadados);
+        trocarPortaDoPedidoPelaDaCamera(sample, metadados);
     }
     g_originalTimeMachineRender(node, selector, sample, input);
 }

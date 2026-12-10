@@ -61,7 +61,15 @@
 }
 @end
 
+@interface FalsoFluxoDaCamera : NSObject
+@property (nonatomic, strong) id portType;
+@end
+
+@implementation FalsoFluxoDaCamera
+@end
+
 @interface FalsoFisico : NSObject
+@property (nonatomic, strong) id captureStream;
 @property (nonatomic, strong) id videoCaptureOutput;
 @property (nonatomic, strong) id stillImageOutput;
 @property (nonatomic, strong) id detectedObjectsOutput;
@@ -519,6 +527,42 @@ static void tamanhoDoVideoSemFormato(void) {
         fisicoLigadoPeloVideo(novoGrafo(), formatoDeAudioDoGrafo(), nil), 1584, 1188);
 }
 
+static FalsoFisico *fisicoDaCamera(NSString *porta, id formatoAoVivo) {
+    FalsoFisico *fisico = novoFisico(formatoAoVivo, nil);
+    FalsoFluxoDaCamera *fluxo = [FalsoFluxoDaCamera new];
+    fluxo.portType = porta;
+    fisico.captureStream = fluxo;
+    return fisico;
+}
+
+static void cameraDoContexto(void) {
+    prepararGrafoDeTeste();
+    FalsoFisico *traseira = fisicoDaCamera(@"PortTypeBack", nil);
+    ligarNoGrafo(novoGrafo(), traseira.videoCaptureOutput, novaEntrada(nil));
+    conferir(@"grafo: câmera traseira guarda a porta traseira", [contextoDe(traseira).portaDaCamera isEqual:@"PortTypeBack"], YES);
+    FalsoFisico *frontal = fisicoDaCamera(@"PortTypeFront", nil);
+    ligarNoGrafo(novoGrafo(), frontal.videoCaptureOutput, novaEntrada(nil));
+    conferir(@"grafo: câmera frontal guarda a porta frontal", [contextoDe(frontal).portaDaCamera isEqual:@"PortTypeFront"], YES);
+    FalsoFisico *semFluxo = novoFisico(nil, nil);
+    ligarNoGrafo(novoGrafo(), semFluxo.videoCaptureOutput, novaEntrada(nil));
+    conferir(@"grafo: sem fluxo guarda a porta traseira", [contextoDe(semFluxo).portaDaCamera isEqual:@"PortTypeBack"], YES);
+}
+
+static void frontalCriaAsFontesNoTamanhoDela(void) {
+    prepararGrafoDeTeste();
+    FalsoGrafo *grafo = novoGrafo();
+    FalsoFisico *fisico = fisicoDaCamera(@"PortTypeFront", nil);
+    ligarNoGrafo(grafo, fisico.videoCaptureOutput, novaEntrada(nil));
+    conferirTamanhoDoVideo(@"grafo: vídeo frontal sem formato usa 1440x1080", fisico, 1440, 1080);
+    ligarNoGrafo(grafo, fisico.stillImageOutput, novaEntrada(nil));
+    conferir(@"grafo: foto frontal cria a fonte de 3088x2320",
+        fonteCriadaNaPosicao(1, @"OBSBridgeStill", atributosDoVideo(3088, 2320, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)), YES);
+    prepararGrafoDeTeste();
+    FalsoFisico *comFormato = fisicoDaCamera(@"PortTypeFront", formatoDeVideoDoGrafo(640, 480));
+    ligarNoGrafo(novoGrafo(), comFormato.videoCaptureOutput, novaEntrada(nil));
+    conferirTamanhoDoVideo(@"grafo: vídeo frontal segue o formato que o app pede", comFormato, 640, 480);
+}
+
 static void fotoCriaFonteELiga(void) {
     prepararGrafoDeTeste();
     FalsoGrafo *grafo = novoGrafo();
@@ -884,6 +928,8 @@ static void contratoDoVideoDoGrafo(void) {
     grafoComGanchoDeInicio();
     tamanhoDoVideoLimites();
     tamanhoDoVideoSemFormato();
+    cameraDoContexto();
+    frontalCriaAsFontesNoTamanhoDela();
 }
 
 static void contratoDaFotoEDosMetadados(void) {
