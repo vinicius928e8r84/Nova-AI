@@ -368,31 +368,33 @@ test('kling:save-video copia o video para Downloads sem sobrescrever, mostra na 
   assert.deepStrictEqual(mostradas, ['gerado.mp4', 'gerado-2.mp4', 'gerado-3.mp4'].map((nome) => path.join(downloads, nome)));
 });
 
-function fsComUnidadeDoWindows(arquivoDeVerdade) {
-  const origensPedidas = [];
-  const naUnidade = (caminho) => typeof caminho === 'string' && /^[A-Za-z]:/.test(caminho);
+const ORIGENS_NA_UNIDADE_DO_WINDOWS = ['C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'D:/v.mp4'];
+
+function fsComUnidadeDoWindows() {
+  const unidade = { origensPedidas: [], arquivoDeVerdade: null };
+  const naUnidade = (caminho) => ORIGENS_NA_UNIDADE_DO_WINDOWS.includes(caminho);
   const existe = (alvo, traduzir, caminho) => {
     if (!naUnidade(caminho)) return alvo.existsSync(traduzir(caminho));
-    origensPedidas.push(caminho);
+    unidade.origensPedidas.push(caminho);
     return true;
   };
-  const copiar = (alvo, traduzir, origem, destino) => alvo.copyFileSync(naUnidade(origem) ? arquivoDeVerdade : traduzir(origem), traduzir(destino));
-  return { origensPedidas, fsAjustes: { existsSync: existe, copyFileSync: copiar } };
+  const copiar = (alvo, traduzir, origem, destino) => alvo.copyFileSync(naUnidade(origem) ? unidade.arquivoDeVerdade : traduzir(origem), traduzir(destino));
+  unidade.fsAjustes = { existsSync: existe, copyFileSync: copiar };
+  return unidade;
 }
 
 test('kling:save-video tira a barra e o file: da frente da letra de unidade do Windows, inclusive o /C:/ que a interface manda', async () => {
-  const arquivo = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kling-unidade-')), 'v.mp4');
-  fs.writeFileSync(arquivo, 'video');
-  const { origensPedidas, fsAjustes } = fsComUnidadeDoWindows(arquivo);
-  const { main } = cenario({ fsAjustes, eletron: { shell: { showItemInFolder: () => {} } } });
+  const unidade = fsComUnidadeDoWindows();
+  const { main, raiz } = cenario({ fsAjustes: unidade.fsAjustes, eletron: { shell: { showItemInFolder: () => {} } } });
+  unidade.arquivoDeVerdade = path.join(raiz, 'v.mp4');
+  fs.writeFileSync(unidade.arquivoDeVerdade, 'video');
   const entradas = ['/C:/Users/usuario/v.mp4', '/C:\\Users\\usuario\\v.mp4', 'file:///C:/Users/usuario/v.mp4', 'file://C:\\Users\\usuario\\v.mp4', 'D:/v.mp4'];
   for (const sourcePath of entradas) {
     const resposta = await main.invocar('kling:save-video', { sourcePath });
     assert.strictEqual(resposta.success, true, sourcePath);
     assert.strictEqual(fs.readFileSync(resposta.path, 'utf8'), 'video', sourcePath);
   }
-  assert.deepStrictEqual(origensPedidas, ['C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'D:/v.mp4']);
-  fs.rmSync(path.dirname(arquivo), { recursive: true, force: true });
+  assert.deepStrictEqual(unidade.origensPedidas, ['C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'C:/Users/usuario/v.mp4', 'C:\\Users\\usuario\\v.mp4', 'D:/v.mp4']);
 });
 
 test('kling:save-video avisa quando a origem nao existe, nao foi dada ou o shell falha', async () => {
