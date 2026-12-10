@@ -154,7 +154,7 @@ function comPlataforma(plataforma, fn) {
 }
 
 const ARGUMENTOS_DO_SCRCPY = (id) => [
-  '-s', id, '--window-title', `Nova Phone Control - [${id}]`, '--stay-awake', '--no-audio', '--video-codec=h264',
+  '-s', id, '--window-title', `Encenario Phone Control - [${id}]`, '--stay-awake', '--no-audio', '--video-codec=h264',
   '--max-size', '1024', '--video-bit-rate', '4M', '--max-fps', '60', '--tunnel-host=127.0.0.1',
 ];
 

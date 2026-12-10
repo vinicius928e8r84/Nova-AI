@@ -129,7 +129,7 @@ test('pacote com assinatura de outra chave, de outra versão ou de outro conteú
   ];
   for (const assinatura of adulteradas) {
     atualizador.assinaturaNoServidor = assinatura;
-    await assert.rejects(atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_ASSINATURA_ERRADA', message: /A assinatura da atualização não confere e ela foi recusada/ });
+    await assert.rejects(atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_ASSINATURA_ERRADA', message: 'A assinatura da atualização não confere e ela foi recusada. O Encenario continua como estava.' });
     assert.strictEqual(fs.existsSync(path.join(atualizador.pastaDeDados, 'Nova-2.0.0.zip')), false);
   }
   assert.deepStrictEqual(chamadas, []);
@@ -141,13 +141,13 @@ test('pacote com assinatura de outra chave, de outra versão ou de outro conteú
 
 test('sem arquivo de assinatura, sem chave ou sem zip, nada é baixado e a mensagem vem em português', async () => {
   const semAssinatura = await criarAtualizador();
-  await assert.rejects(semAssinatura.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_SEM_ASSINATURA', message: /veio sem a assinatura/ });
+  await assert.rejects(semAssinatura.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_SEM_ASSINATURA', message: 'A atualização veio sem a assinatura do Encenario e foi recusada. O Encenario continua como estava.' });
 
   const semChave = await criarAtualizador({ chave: false });
-  await assert.rejects(semChave.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_SEM_CHAVE', message: /não tem a chave/ });
+  await assert.rejects(semChave.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD()), { code: 'NOVA_SEM_CHAVE', message: 'Esta versão do Encenario não tem a chave para conferir atualizações. Baixe a versão nova pelo instalador.' });
 
   const semZip = await criarAtualizador();
-  await assert.rejects(semZip.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD([{ url: new URL('http://127.0.0.1:1/Nova.dmg') }])), { code: 'NOVA_SEM_PACOTE' });
+  await assert.rejects(semZip.atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD([{ url: new URL('http://127.0.0.1:1/Nova.dmg') }])), { code: 'NOVA_SEM_PACOTE', message: 'A atualização não trouxe o pacote do Mac. O Encenario continua como estava.' });
 
   for (const { atualizador } of [semAssinatura, semChave, semZip]) assert.deepStrictEqual(atualizador.eventos, []);
 });
@@ -158,7 +158,7 @@ test('se a troca não consegue começar, o app não fecha e o erro vai para a ja
   atualizador.assinaturaNoServidor = assinar();
   await atualizador.doDownloadUpdate(OPCOES_DO_DOWNLOAD());
   atualizador.quitAndInstall();
-  assert.match(atualizador.erros[0].message, /Não consegui preparar a troca/);
+  assert.strictEqual(atualizador.erros[0].message, 'Não consegui preparar a troca da versão. O Encenario continua como estava.');
   assert.deepStrictEqual(atualizador.eventos.filter((e) => e === 'quit'), []);
 });
 

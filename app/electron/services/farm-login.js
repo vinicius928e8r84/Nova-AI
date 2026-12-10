@@ -97,7 +97,7 @@ async function abrirNoNavegador(farm, perfil, navegador, plataforma) {
 async function abrirNaJanela(farm, perfil, plataforma) {
   const sessao = await sessaoDoPerfil(farm, perfil);
   const endereco = urlDoLogin(perfil, plataforma);
-  const janela = criarAJanela(farm, perfil, sessao, { titulo: `Nova Farm Login — ${perfil.name}` });
+  const janela = criarAJanela(farm, perfil, sessao, { titulo: `Encenario Farm Login — ${perfil.name}` });
   reinjetarOScriptFurtivo(janela);
   janela.loadURL(endereco);
   farm.profileWindows.set(perfil.id, janela);
