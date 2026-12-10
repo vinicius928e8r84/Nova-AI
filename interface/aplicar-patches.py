@@ -16,6 +16,7 @@ SEQUESTRO = RAIZ / 'sequestro-de-camera'
 SEM_CANAL = RAIZ / 'sem-canal-de-instalacao'
 AVISO_DO_GPS = CONTROLE / 'aviso-do-gps'
 SEM_FUNCOES = RAIZ / 'sem-funcoes-sem-uso'
+AJUSTES_NA_JANELA_LARGA = RAIZ / 'ajustes-na-janela-larga'
 ENCENARIO = RAIZ / 'encenario'
 
 
@@ -156,6 +157,10 @@ ETAPAS = (
         '"tools");const{i',
         'J(!1);return}if(Al){Kl(!1);r',
     ), no_lugar(SEM_FUNCOES / 'baixador_fotos_gravador_e_sinais.py')),
+    Etapa('ajustes-na-janela-larga', ('sem-assistente',), (
+        'className:"hidden md:flex py-3 px-4 items-center',
+        'children:[b.jsx(ea,{size:15}),"Ajustes"]})',
+    ), no_lugar(AJUSTES_NA_JANELA_LARGA / 'aplicar.py')),
     Etapa('encenario-nos-textos', ('controle-do-celular', 'identidade-do-iphone'), textos_novos_do_encenario(), no_lugar(ENCENARIO / 'textos.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
