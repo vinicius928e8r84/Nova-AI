@@ -148,6 +148,16 @@ extern void (*g_originalDeferredStart)(id, SEL);
 extern void (*g_originalDeferredPrepare)(id, SEL, id);
 extern BOOL (*g_originalGraphStop)(id, SEL, void *);
 extern BOOL (*g_originalGraphCommit)(id, SEL, long long, id *);
+extern NSMutableDictionary *g_pedidosDoAparelho;
+extern unsigned long g_pedidosDoAparelhoSeq;
+extern void (*g_originalSetTorchLevel)(id, SEL, float);
+extern void (*g_originalSetMaxTorchLevel)(id, SEL, float);
+extern void (*g_originalSetAutoTorch)(id, SEL, BOOL);
+extern void (*g_originalSetFlashMode)(id, SEL, int, int, int, int);
+extern BOOL (*g_originalSetAutoFlash)(id, SEL, BOOL, id *);
+extern void (*g_originalSetExposureBias)(id, SEL, float, int);
+extern void (*g_originalSetFocusManual)(id, SEL, float, int);
+extern void (*g_originalSetExposureRect)(id, SEL, CGRect);
 
 BOOL hasABI(Class cls, const char *name, const char *expected);
 id getObject(id object, const char *name);
@@ -204,5 +214,14 @@ void fetchAudio(void);
 void bridgeMovieSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeCompressorRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeQueueSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);
+void bridgeSetTorchLevel(id device, SEL selector, float nivel);
+void bridgeSetMaxTorchLevel(id device, SEL selector, float nivel);
+void bridgeSetAutoTorch(id device, SEL selector, BOOL automatico);
+void bridgeSetFlashMode(id device, SEL selector, int flashMode, int hdrMode, int qualidade, int digital);
+BOOL bridgeSetAutoFlash(id device, SEL selector, BOOL habilitado, id *erro);
+void bridgeSetExposureBias(id device, SEL selector, float vies, int requestID);
+void bridgeSetFocusManual(id device, SEL selector, float posicaoDaLente, int requestID);
+void bridgeSetExposureRect(id device, SEL selector, CGRect retangulo);
+NSDictionary *estadoDosPedidosDoAparelho(void);
 
 #pragma GCC visibility pop
