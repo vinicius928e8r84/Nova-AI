@@ -5,6 +5,8 @@ struct GanchoProntoDeTeste { const char *chave; void **variavel; };
 static struct ContadorDeTeste contadoresDoEstado[] = {
     {"audioReplaced", &g_audioReplaced}, {"audioDropped", &g_audioDropped},
     {"audioFetchFailures", &g_audioFetchFailures}, {"recordConnections", &g_recordConnections},
+    {"audioPcmReplaced", &g_pcmSubstituido}, {"audioPcmSilenced", &g_pcmSilenciado},
+    {"audioPcmUnreplaced", &g_pcmNaoTrocado}, {"audioPcmFetchFailures", &g_pcmFalhasDeBusca},
     {"compressorImageSamples", &g_compressorImageSamples}, {"compressorControlSamples", &g_compressorControlSamples},
     {"photoPrepareBypasses", &g_photoPrepareBypasses}, {"photoStillRequests", &g_photoStillRequests},
     {"photoPortRemaps", &g_photoPortRemaps}, {"photoTimeMachineHandles", &g_photoTimeMachineHandles},
