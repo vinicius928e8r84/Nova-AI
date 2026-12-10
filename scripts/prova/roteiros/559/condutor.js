@@ -125,6 +125,8 @@ async function medirODestino(janela, tamanho, destino) {
 async function medirNaJanela(janela, tamanho) {
   await recarregar(janela);
   await porNoTamanho(janela, tamanho);
+  janela.webContents.sendInputEvent({ type: 'mouseMove', x: 0, y: 0 });
+  await esperar(ESPERA_DO_CLIQUE_EM_MS);
   const medida = { ...tamanho, pagina: await executar(janela, TAMANHO_DA_PAGINA), painel: await fotografar(janela, `${nomeDaJanela(tamanho)}-painel`), destinos: [] };
   for (const destino of DESTINOS) medida.destinos.push(await medirODestino(janela, tamanho, destino));
   return medida;
