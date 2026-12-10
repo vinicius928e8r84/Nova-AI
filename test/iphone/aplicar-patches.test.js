@@ -48,14 +48,15 @@ test('o bundle do repositório sai do comando byte a byte igual, com todas as et
 
 const COMMITS_DA_MAIN_SEM_A_ETAPA_SEM_ASSISTENTE = { 'antes do estoque': '06fbde4', 'com o estoque': '60f7564' };
 
-function bundleDoCommit(commit) {
-  const resposta = spawnSync('git', ['show', `${commit}:app/dist/assets/index-Dun7lr2S.js`], { cwd: RAIZ, maxBuffer: 64 * 1024 * 1024 });
-  return resposta.status === 0 ? resposta.stdout : null;
+function bundleDoHistorico(commit, caminho) {
+  if (!python) return { conteudo: null, opcoes: { skip: SEM_PYTHON } };
+  const resposta = spawnSync('git', ['show', `${commit}:${caminho}`], { cwd: RAIZ, maxBuffer: 64 * 1024 * 1024 });
+  if (resposta.status !== 0) return { conteudo: null, opcoes: { skip: `precisa do commit ${commit} no clone` } };
+  return { conteudo: resposta.stdout, opcoes: {} };
 }
 
 for (const [momento, commit] of Object.entries(COMMITS_DA_MAIN_SEM_A_ETAPA_SEM_ASSISTENTE)) {
-  const bundleDaMain = python && bundleDoCommit(commit);
-  const opcoesComHistorico = { skip: (!python && SEM_PYTHON) || (!bundleDaMain && `precisa do commit ${commit} no clone`) };
+  const { conteudo: bundleDaMain, opcoes: opcoesComHistorico } = bundleDoHistorico(commit, 'app/dist/assets/index-Dun7lr2S.js');
 
   test(`o bundle da main ${momento} (${commit}) sai do comando byte a byte igual ao do repositório`, opcoesComHistorico, () => {
     const resposta = rodarSobre(bundleDaMain);
@@ -64,6 +65,16 @@ for (const [momento, commit] of Object.entries(COMMITS_DA_MAIN_SEM_A_ETAPA_SEM_A
     assert.ok(resposta.saida.equals(fs.readFileSync(BUNDLE)));
   });
 }
+
+const { conteudo: bundleLimpo, opcoes: opcoesDoLimpo } = bundleDoHistorico('1b45c3f', 'MAC/controle-celular-plataformas/reservas/index-Dun7lr2S.antes-20261104.js');
+
+test('o bundle limpo do histórico (1b45c3f, antes de 04/11) passa por todas as etapas e sai sem os canais do assistente', opcoesDoLimpo, () => {
+  assert.ok(bundleLimpo.includes('"get-custom-models"'));
+  const resposta = rodarSobre(bundleLimpo);
+  assert.equal(resposta.status, 0, resposta.stderr);
+  assert.match(resposta.stdout, /sem-assistente: aplicada agora/);
+  assert.ok(!resposta.saida.includes('"get-custom-models"'));
+});
 
 test('cada etapa tem ao menos duas âncoras e nenhuma se repete entre etapas', opcoes, () => {
   const todas = Object.values(ancorasPorEtapa());

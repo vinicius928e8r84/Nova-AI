@@ -41,4 +41,4 @@ try {
 }
 const faltam = PAINEL_DA_IDENTIDADE.filter(trecho => !montado.includes(trecho));
 if (faltam.length) throw new Error(`o bundle montado do limpo está sem: ${faltam.join(' | ')}`);
-console.log('ok: o bundle limpo passou pelas 13 etapas, passa no node --check e tem o painel da identidade');
+console.log('ok: o bundle limpo passou por todas as etapas, passa no node --check e tem o painel da identidade');

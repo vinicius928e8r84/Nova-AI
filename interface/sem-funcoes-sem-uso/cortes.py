@@ -6,6 +6,10 @@ class Falha(ValueError):
     pass
 
 
+def tamanhos_aceitos(tamanho):
+    return tamanho if isinstance(tamanho, tuple) else (tamanho,)
+
+
 def cortar(texto, corte):
     ate, desde, tamanho, no_lugar = corte
     achados = texto.count(ate)
@@ -13,7 +17,7 @@ def cortar(texto, corte):
         raise Falha(f'esperava 1 trecho antes do corte e achei {achados}: {ate[-70:]}')
     inicio = texto.index(ate) + len(ate)
     fim = texto.find(desde, inicio)
-    if fim < 0 or fim - inicio != tamanho:
+    if fim < 0 or fim - inicio not in tamanhos_aceitos(tamanho):
         raise Falha(f'o corte depois de "{ate[-40:]}" não tem {tamanho} caracteres até "{desde[:40]}"')
     return texto[:inicio] + no_lugar + texto[fim:]
 
