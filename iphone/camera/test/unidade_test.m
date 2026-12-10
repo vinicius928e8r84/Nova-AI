@@ -117,20 +117,20 @@ static void anelPassaOsBytes(void) {
 static void anelDaAVolta(void) {
     recomecar();
     prepararCaptura(unidadeA, descricaoDe(48000, 1, 16, NO, YES));
-    NSMutableData *entrada = [NSMutableData dataWithLength:24000];
-    for (NSUInteger i = 0; i < 24000; i++) ((uint8_t *)entrada.mutableBytes)[i] = (uint8_t)(i % 251);
-    pcmDoMacParaUnidade(entrada.bytes, 15000);
-    AudioBufferList *blocos = blocosDe(1, 15000, 0xEE);
-    unidadeRenderHook(unidadeA, NULL, NULL, 1, 7500, blocos);
-    pcmDoMacParaUnidade(entrada.bytes + 15000, 9000);
-    unidadeRenderHook(unidadeA, NULL, NULL, 1, 4500, blocos);
-    conferir(@"unidade: o anel dá a volta sem trocar a ordem", memcmp(blocos->mBuffers[0].mData, entrada.bytes, 15000) == 0 && memcmp(blocos->mBuffers[0].mData, entrada.bytes + 15000, 9000) == 0, YES);
+    NSMutableData *entrada = [NSMutableData dataWithLength:34000];
+    for (NSUInteger i = 0; i < 34000; i++) ((uint8_t *)entrada.mutableBytes)[i] = (uint8_t)(i % 251);
+    pcmDoMacParaUnidade(entrada.bytes, 20000);
+    AudioBufferList *blocos = blocosDe(1, 20000, 0xEE);
+    unidadeRenderHook(unidadeA, NULL, NULL, 1, 10000, blocos);
+    pcmDoMacParaUnidade(entrada.bytes + 20000, 14000);
+    unidadeRenderHook(unidadeA, NULL, NULL, 1, 7000, blocos);
+    conferir(@"unidade: o anel dá a volta sem trocar a ordem", memcmp(blocos->mBuffers[0].mData, entrada.bytes, 20000) == 0 && memcmp(blocos->mBuffers[0].mData, entrada.bytes + 20000, 14000) == 0, YES);
     liberarBlocos(blocos);
 }
 
 static void anelDescarta(void) {
     recomecar();
-    uint8_t bloco[20480];
+    uint8_t bloco[32768];
     memset(bloco, 1, sizeof(bloco));
     pcmDoMacParaUnidade(bloco, sizeof(bloco));
     pcmDoMacParaUnidade(bloco, 100);

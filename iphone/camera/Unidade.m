@@ -3,7 +3,7 @@
 #import <AudioUnit/AudioUnit.h>
 #import <stdatomic.h>
 
-#define ANEL_DA_UNIDADE 20480
+#define ANEL_DA_UNIDADE 32768
 #define MARCA_DO_ANEL (ANEL_DA_UNIDADE - 1)
 #define MAIOR_BLOCO_DA_UNIDADE 8192
 #define MAIOR_DE_UNIDADES 8
@@ -97,6 +97,7 @@ static void gerarAmostras(int16_t *saida, NSUInteger quadros, double passo, BOOL
         double valor = (double)amostraAnteriorDaUnidade;
         if (olhoCarregado) valor += (double)(amostraSeguinteDaUnidade - amostraAnteriorDaUnidade) * faseDaUnidade;
         saida[i] = (int16_t)(valor + (valor >= 0 ? 0.5 : -0.5));
+        primeiroQuadro = NO;
     }
 }
 
