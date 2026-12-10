@@ -16,7 +16,7 @@ function erroDeAtualizacao(mensagem, code) {
 
 function localizarAppInstalado(caminhoDoExecutavel) {
   const app = path.resolve(caminhoDoExecutavel, '..', '..', '..');
-  if (!app.endsWith('.app')) throw erroDeAtualizacao('Não achei o Nova instalado para trocar pela versão nova. A atualização foi cancelada.', 'NOVA_APP_NAO_ACHADO');
+  if (!app.endsWith('.app')) throw erroDeAtualizacao('Não achei o Encenario instalado para trocar pela versão nova. A atualização foi cancelada.', 'NOVA_APP_NAO_ACHADO');
   return app;
 }
 
@@ -24,7 +24,7 @@ async function conferirPermissaoDeEscrita(pasta) {
   try {
     await fs.promises.access(pasta, fs.constants.W_OK);
   } catch (_) {
-    throw erroDeAtualizacao(`Sem permissão para trocar o Nova na pasta ${pasta}. Baixe a versão nova e arraste para Aplicativos.`, 'NOVA_SEM_PERMISSAO');
+    throw erroDeAtualizacao(`Sem permissão para trocar o Encenario na pasta ${pasta}. Baixe a versão nova e arraste para Aplicativos.`, 'NOVA_SEM_PERMISSAO');
   }
 }
 
@@ -37,7 +37,7 @@ async function limparPastasDeTrabalhoAntigas(pasta) {
 async function acharOAppExtraido(pastaExtraida) {
   const nomes = await fs.promises.readdir(pastaExtraida);
   const apps = nomes.filter((nome) => nome.endsWith('.app'));
-  if (apps.length !== 1) throw erroDeAtualizacao('O pacote da atualização não tem um app só e foi recusado. O Nova continua como estava.', 'NOVA_PACOTE_INVALIDO');
+  if (apps.length !== 1) throw erroDeAtualizacao('O pacote da atualização não tem um app só e foi recusado. O Encenario continua como estava.', 'NOVA_PACOTE_INVALIDO');
   return path.join(pastaExtraida, apps[0]);
 }
 

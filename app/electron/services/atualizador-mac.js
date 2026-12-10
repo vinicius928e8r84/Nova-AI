@@ -6,11 +6,11 @@ const { chavePublica: CHAVE_PUBLICA_DO_APP } = require('./atualizacao-chave-publ
 const SUFIXO_DA_ASSINATURA = '.sig';
 
 const MENSAGENS = {
-  semChave: 'Esta versão do Nova não tem a chave para conferir atualizações. Baixe a versão nova pelo instalador.',
-  semPacote: 'A atualização não trouxe o pacote do Mac. O Nova continua como estava.',
-  semAssinatura: 'A atualização veio sem a assinatura do Nova e foi recusada. O Nova continua como estava.',
-  assinaturaErrada: 'A assinatura da atualização não confere e ela foi recusada. O Nova continua como estava.',
-  trocaNaoIniciou: 'Não consegui preparar a troca da versão. O Nova continua como estava.',
+  semChave: 'Esta versão do Encenario não tem a chave para conferir atualizações. Baixe a versão nova pelo instalador.',
+  semPacote: 'A atualização não trouxe o pacote do Mac. O Encenario continua como estava.',
+  semAssinatura: 'A atualização veio sem a assinatura do Encenario e foi recusada. O Encenario continua como estava.',
+  assinaturaErrada: 'A assinatura da atualização não confere e ela foi recusada. O Encenario continua como estava.',
+  trocaNaoIniciou: 'Não consegui preparar a troca da versão. O Encenario continua como estava.',
   nadaBaixado: 'Não há atualização baixada para instalar. Baixe a atualização primeiro.',
 };
 

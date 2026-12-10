@@ -24,3 +24,4 @@ Nova_Vault/
 client_secret.json
 token*.json
 *_key.json
+youtube_auto/exports/

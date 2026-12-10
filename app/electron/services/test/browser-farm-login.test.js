@@ -85,6 +85,6 @@ test('perfil gravado como aloha abre o login na janela do Electron, como a corri
   const resposta = await servico.openLoginBrowser(perfil.id, 'youtube');
   assert.deepStrictEqual(resposta, { success: true });
   assert.deepStrictEqual(lancamentos, []);
-  assert.deepStrictEqual(janelasAbertas.map(j => j.titulo), ['Nova Farm Login — Profile 01']);
+  assert.deepStrictEqual(janelasAbertas.map(j => j.titulo), ['Encenario Farm Login — Profile 01']);
   janelasAbertas[0].fechar();
 });
