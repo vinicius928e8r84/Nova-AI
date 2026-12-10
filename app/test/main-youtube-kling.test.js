@@ -4,11 +4,13 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const Module = require('module');
 const { EventEmitter } = require('events');
 const { carregarMain } = require('./ajuda/carregar-main');
 
 const PASTA_DO_ELECTRON = path.join(__dirname, '..', 'electron');
 const PASTA_REAL_DO_YOUTUBE = path.join(PASTA_DO_ELECTRON, '..', 'youtube_auto');
+const MODULO_DAS_EXPORTACOES = path.join(PASTA_DO_ELECTRON, 'services', 'kling-exportacoes.js');
 const AGORA = 1790000000000;
 
 const CANAIS_HANDLE = [
@@ -61,6 +63,21 @@ function fsRedirecionado(estado, ajustes) {
   });
 }
 
+function exportacoesSobre(fsFalso) {
+  const carregarAntes = Module._load;
+  Module._load = function (pedido, pai, ...resto) {
+    if (pai?.filename === MODULO_DAS_EXPORTACOES && pedido === 'fs') return fsFalso;
+    return carregarAntes.call(this, pedido, pai, ...resto);
+  };
+  try {
+    delete require.cache[MODULO_DAS_EXPORTACOES];
+    return require(MODULO_DAS_EXPORTACOES);
+  } finally {
+    Module._load = carregarAntes;
+    delete require.cache[MODULO_DAS_EXPORTACOES];
+  }
+}
+
 function processoFalso() {
   const processo = new EventEmitter();
   processo.stdout = new EventEmitter();
@@ -82,9 +99,10 @@ function cenario({ fsAjustes = {}, modulos = {}, eletron = {} } = {}) {
     },
   };
   const osFalso = { ...os, homedir: () => path.join(estado.raiz, 'casa'), tmpdir: () => path.join(estado.raiz, 'tmp') };
+  const fsDoCenario = fsRedirecionado(estado, fsAjustes);
   const main = carregarMain({
     electron: eletron,
-    modulos: { child_process, os: osFalso, fs: fsRedirecionado(estado, fsAjustes), ...modulos },
+    modulos: { child_process, os: osFalso, fs: fsDoCenario, './services/kling-exportacoes': exportacoesSobre(fsDoCenario), ...modulos },
     preparar: (raiz) => {
       estado.raiz = raiz;
       fs.mkdirSync(path.join(raiz, 'tmp'), { recursive: true });
@@ -255,16 +273,53 @@ function arquivoComData(pasta, nome, tamanho, nascimento) {
   return { nome, nascimento: new Date(nascimento) };
 }
 
-test('get-exported-files cria a pasta de exportacao e devolve lista vazia quando ela nao existe', async () => {
+const pastaDosVideos = (main) => path.join(main.pasta('userData'), 'exports');
+
+test('get-exported-files cria a pasta dos videos nos dados do usuario e devolve lista vazia quando ela nao existe', async () => {
   const { main, youtube } = cenario();
   assert.deepStrictEqual(await main.invocar('get-exported-files'), []);
-  assert.ok(fs.statSync(youtube('exports')).isDirectory());
+  assert.ok(fs.statSync(pastaDosVideos(main)).isDirectory());
+  assert.strictEqual(fs.existsSync(youtube('exports')), false);
   assert.deepStrictEqual(await main.invocar('get-exported-files'), []);
+});
+
+test('get-exported-files usa a pasta de pastaDosVideosExportados, fora da pasta do app', async () => {
+  const { main } = cenario();
+  const { pastaDosVideosExportados } = exportacoesSobre(fsRedirecionado({ raiz: main.raiz }, {}));
+  const appSoComDadosDoUsuario = { getPath: (nome) => main.pasta(nome) };
+  assert.strictEqual(pastaDosVideosExportados(appSoComDadosDoUsuario), pastaDosVideos(main));
+  arquivoComData(pastaDosVideos(main), 'v.mp4', 2, '2026-01-01T00:00:00.000Z');
+  const [video] = await main.invocar('get-exported-files');
+  assert.strictEqual(path.dirname(video.path), pastaDosVideos(main));
+  assert.ok(!video.path.startsWith(path.join(PASTA_DO_ELECTRON, '..') + path.sep));
+});
+
+test('get-exported-files traz os videos da pasta antiga dentro do app para a dos dados do usuario e os lista', async () => {
+  const { main, youtube } = cenario();
+  arquivoComData(youtube('exports'), 'kling_video_1.mp4', 4, '2026-01-01T00:00:00.000Z');
+  arquivoComData(youtube('exports'), 'kling_video_2.mp4', 6, '2026-01-02T00:00:00.000Z');
+  fs.mkdirSync(youtube('exports', 'subpasta'));
+  const lista = await main.invocar('get-exported-files');
+  assert.deepStrictEqual(lista.map((video) => [video.name, video.path, video.size]).sort(), [
+    ['kling_video_1.mp4', path.join(pastaDosVideos(main), 'kling_video_1.mp4'), 4],
+    ['kling_video_2.mp4', path.join(pastaDosVideos(main), 'kling_video_2.mp4'), 6],
+  ]);
+  assert.deepStrictEqual(fs.readdirSync(youtube('exports')), ['subpasta']);
+  assert.strictEqual(fs.readFileSync(path.join(pastaDosVideos(main), 'kling_video_2.mp4'), 'utf8'), 'xxxxxx');
+});
+
+test('get-exported-files nao sobrescreve o video que ja esta na pasta nova com o de mesmo nome da antiga', async () => {
+  const { main, youtube } = cenario();
+  arquivoComData(youtube('exports'), 'kling_video_1.mp4', 9, '2026-01-01T00:00:00.000Z');
+  arquivoComData(pastaDosVideos(main), 'kling_video_1.mp4', 3, '2026-01-01T00:00:00.000Z');
+  const lista = await main.invocar('get-exported-files');
+  assert.deepStrictEqual(lista.map((video) => [video.name, video.size]), [['kling_video_1.mp4', 3]]);
+  assert.strictEqual(fs.statSync(youtube('exports', 'kling_video_1.mp4')).size, 9);
 });
 
 test('get-exported-files lista so os arquivos, com nome, caminho, tamanho e criacao, do mais novo para o mais velho', async () => {
   const nascimentos = new Map();
-  const { main, youtube } = cenario({
+  const { main } = cenario({
     fsAjustes: {
       statSync: (real, traduzir, arquivo) => {
         const estatistica = real.statSync(traduzir(arquivo));
@@ -273,13 +328,13 @@ test('get-exported-files lista so os arquivos, com nome, caminho, tamanho e cria
       },
     },
   });
-  const pasta = youtube('exports');
+  const pasta = pastaDosVideos(main);
   for (const [nome, tamanho, data] of [['a.mp4', 3, '2026-01-01T00:00:00.000Z'], ['b.mp4', 5, '2026-03-01T00:00:00.000Z'], ['c.png', 1, '2026-02-01T00:00:00.000Z']]) {
     const { nascimento } = arquivoComData(pasta, nome, tamanho, data);
     nascimentos.set(nome, nascimento);
   }
   fs.mkdirSync(path.join(pasta, 'subpasta'));
-  const caminhoReal = (nome) => path.join(PASTA_REAL_DO_YOUTUBE, 'exports', nome);
+  const caminhoReal = (nome) => path.join(pasta, nome);
   assert.deepStrictEqual(await main.invocar('get-exported-files'), [
     { name: 'b.mp4', path: caminhoReal('b.mp4'), size: 5, created: '2026-03-01T00:00:00.000Z' },
     { name: 'c.png', path: caminhoReal('c.png'), size: 1, created: '2026-02-01T00:00:00.000Z' },
@@ -288,8 +343,8 @@ test('get-exported-files lista so os arquivos, com nome, caminho, tamanho e cria
 });
 
 test('get-exported-files devolve lista vazia e registra o erro quando a leitura falha', async () => {
-  const { main, youtube } = cenario({ fsAjustes: { readdirSync: () => { throw new Error('disco ruim'); } } });
-  fs.mkdirSync(youtube('exports'), { recursive: true });
+  const { main } = cenario({ fsAjustes: { readdirSync: () => { throw new Error('disco ruim'); } } });
+  fs.mkdirSync(pastaDosVideos(main), { recursive: true });
   const { resultado, chamadas } = await anotandoConsole(() => main.canais.handle.get('get-exported-files')({ sender: {} }));
   assert.deepStrictEqual(resultado, []);
   assert.strictEqual(chamadas[0][1], 'Error fetching exported files:');
@@ -297,7 +352,7 @@ test('get-exported-files devolve lista vazia e registra o erro quando a leitura 
 });
 
 test('get-exported-files ignora o que nao da para medir', async () => {
-  const { main, youtube } = cenario({
+  const { main } = cenario({
     fsAjustes: {
       statSync: (real, traduzir, arquivo) => {
         if (path.basename(arquivo) === 'fantasma.mp4') throw new Error('sumiu');
@@ -305,7 +360,7 @@ test('get-exported-files ignora o que nao da para medir', async () => {
       },
     },
   });
-  arquivoComData(youtube('exports'), 'fantasma.mp4', 1, '2026-01-01T00:00:00.000Z');
+  arquivoComData(pastaDosVideos(main), 'fantasma.mp4', 1, '2026-01-01T00:00:00.000Z');
   assert.deepStrictEqual(await main.invocar('get-exported-files'), []);
 });
 

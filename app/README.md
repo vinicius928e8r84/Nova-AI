@@ -29,7 +29,9 @@ npm start
   liberados em `allowScripts` no `package.json`; o `puppeteer` fica de fora de propósito (baixaria
   um Chrome que o app não usa). No npm 10, se quiser evitar esse download: `PUPPETEER_SKIP_DOWNLOAD=1 npm install`.
 - O app abre direto, sem a tela **Controle de Acesso**; a chave de API do Gemini se informa em Configurações. Os dados do usuário
-  ficam em `~/Library/Application Support/nova_dsktp/` (Mac) ou `%APPDATA%\nova_dsktp\` (Windows).
+  ficam em `~/Library/Application Support/nova_dsktp/` (Mac) ou `%APPDATA%\nova_dsktp\` (Windows). Os vídeos feitos por IA
+  ficam na pasta `exports/` dela, fora do app instalado, e sobrevivem à atualização; o que estiver na pasta antiga
+  `youtube_auto/exports/` do app vai para lá na primeira listagem ou geração.
 - Teste rápido sem abrir janela e sem tocar nos seus dados:
   `NOVA_SMOKE_TEST=1 NOVA_SMOKE_DIR=/tmp/nova-smoke npm start` grava `screen.png` e `result.json` em
   `NOVA_SMOKE_DIR` e sai com código 0.
@@ -104,4 +106,5 @@ Nada de chave, token, senha, perfil de navegador, `.deb` ou binário de terceiro
 - `node_modules/` (instale com `npm install`; o `package-lock.json` fixa as versões) e
   `electron/services/iphone-setup/node_modules/`.
 - Arquivos `.bak*` (backups de edição), bancos `.db` e os `.deb` de `electron/services/iphone-setup/`.
-- `.mp4` de exportação e `.wav` entraram: são parte do que o sistema produz.
+- Os `.wav` entraram: são parte do que o sistema produz. Os `.mp4` de exportação de `youtube_auto/exports/` saíram do
+  git na #543 (o histórico os guarda) e a pasta está no `app/.gitignore`.

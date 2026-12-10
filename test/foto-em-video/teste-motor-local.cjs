@@ -23,7 +23,7 @@ test('motor local do Kling: ffmpeg do pacote, pasta de saída e vídeo válido',
     const KlingVideoService = require(SERVICE);
     const svc = new KlingVideoService({ getPath: () => base });
     assert.equal(svc._resolveFfmpegPath(), empacotado);
-    assert.ok(svc._getExportDir().includes(path.join('youtube_auto', 'exports')));
+    assert.equal(svc._getExportDir(), path.join(base, 'exports'));
 
     const saida = path.join(base, 'saida');
     fs.mkdirSync(saida);
