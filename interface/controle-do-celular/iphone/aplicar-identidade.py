@@ -37,7 +37,7 @@ MAPA = ('pPaisIdioma=pC=>{const pM={US:"en-US",GB:"en-GB",AU:"en-AU",CA:"en-CA",
         'PL:"pl-PL",RU:"ru-RU",SE:"sv-SE",TR:"tr-TR",SA:"ar-SA",AE:"ar-SA",EG:"ar-SA",IN:"hi-IN",'
         'JP:"ja-JP",KR:"ko-KR",CN:"zh-Hans",TW:"zh-Hant",HK:"zh-Hant"};'
         'return pM[String(pC||"").toUpperCase()]||"en-US"}')
-ANC_MAPA = '["zh-Hant","Chinês (tradicional)","zh_TW"]'
+ANC_MAPA = '["zh-Hant","Chinês (tradicional)","zh_TW"]]'
 if "pPaisIdioma=" in s:
     print("ID1b ja aplicado")
 else:
@@ -248,7 +248,9 @@ PAINEL = (
 
 INICIO_PAINEL = 'b.jsxs("div",{className:"space-y-3 mb-4",children:['
 GRID = 'b.jsxs("div",{className:"grid grid-cols-2 gap-5",children:['
-GRID_OCULTO = 'b.jsxs("div",{className:"grid grid-cols-2 gap-5",children:[b.jsxs("div",{className:"space-y-3",style:{display:"none"},children:['
+COLUNA_ANTIGA = 'b.jsxs("div",{className:"space-y-3",children:['
+GRID_VISIVEL = GRID + COLUNA_ANTIGA
+GRID_OCULTO = GRID + COLUNA_ANTIGA.replace('children:[', 'style:{display:"none"},children:[')
 
 i = s.find(INICIO_PAINEL)
 if i >= 0:
@@ -262,10 +264,10 @@ if i >= 0:
         s = s[:i] + PAINEL + s[fim:]
         print("ID2 ok (painel v2 no lugar do anterior)")
 else:
-    if s.count(GRID) != 1:
-        print("ID2 ERRO: ancora do grid x%d (esperado 1)" % s.count(GRID))
+    if s.count(GRID_VISIVEL) != 1:
+        print("ID2 ERRO: ancora do grid x%d (esperado 1)" % s.count(GRID_VISIVEL))
         sys.exit(2)
-    s = s.replace(GRID, PAINEL + GRID_OCULTO)
+    s = s.replace(GRID_VISIVEL, PAINEL + GRID_OCULTO)
     print("ID2 ok (painel novo + coluna antiga oculta)")
 
 ANC_LAT = ('b.jsxs("div",{className:"grid grid-cols-2 gap-2",children:[b.jsxs("div",{children:['
@@ -276,11 +278,12 @@ NOVO_LAT = ANC_LAT.replace('className:"grid grid-cols-2 gap-2"',
 if NOVO_LAT in s:
     print("ID3 ja aplicado")
 else:
-    c = s.count(ANC_LAT)
+    coluna_antiga = s.find(GRID_OCULTO)
+    c = s.count(ANC_LAT, coluna_antiga)
     if c != 1:
         print("ID3 ERRO: ancora das coordenadas antigas x%d (esperado 1)" % c)
         sys.exit(2)
-    s = s.replace(ANC_LAT, NOVO_LAT)
+    s = s[:coluna_antiga] + s[coluna_antiga:].replace(ANC_LAT, NOVO_LAT)
     print("ID3 ok")
 
 if s == o:

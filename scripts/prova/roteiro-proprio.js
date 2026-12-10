@@ -9,10 +9,16 @@ const TEMPO_DO_ITEM = 900000;
 const LINHA_NAO_DEU = /^[ \t]*NÃO DEU\b[ \t]*\|?([^\r\n]*)/gm;
 const PARECE_ARQUIVO = /[\\/]|\.(?:c?js|mjs|sh|py|json)$/;
 
-async function roteiroDoHead(maquina, head, numero) {
-  const caminho = `scripts/prova/roteiros/${numero}.md`;
-  const arquivo = await git(maquina, head.pasta, ['ls-tree', '--name-only', head.commit, '--', caminho]);
-  if (!arquivo.saida.trim()) return null;
+const caminhoDoRoteiro = nome => `scripts/prova/roteiros/${nome}.md`;
+
+async function roteiroExiste(maquina, head, nome) {
+  const arquivo = await git(maquina, head.pasta, ['ls-tree', '--name-only', head.commit, '--', caminhoDoRoteiro(nome)]);
+  return Boolean(arquivo.saida.trim());
+}
+
+async function roteiroDoHead(maquina, head, nome) {
+  if (!await roteiroExiste(maquina, head, nome)) return null;
+  const caminho = caminhoDoRoteiro(nome);
   const conteudo = await git(maquina, head.pasta, ['show', `${head.commit}:${caminho}`]);
   const roteiro = lerRoteiro(conteudo.saida);
   if (!roteiro || !roteiro.itens.length) throw new Error(`roteiro vazio ou inválido em ${caminho}`);
@@ -70,4 +76,4 @@ async function rodarOsItensProprios(maquina, roteiro, pastas) {
   return itens;
 }
 
-module.exports = { rodarOsItensProprios, roteiroDoHead };
+module.exports = { caminhoDoRoteiro, rodarOsItensProprios, roteiroDoHead, roteiroExiste };

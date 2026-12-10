@@ -51,6 +51,18 @@ test('o lote pega o lock uma vez, monta a main uma vez e cada head uma vez, e n�
   assert.equal(heads.length, 2);
 });
 
+test('o analisador das regras (acorn) é instalado sem scripts na main e em cada head que o tem, para os testes das regras rodarem como no CI', async () => {
+  const prs = [prAberta(11, 'b', corpoSemRoteiro), prAberta(12, 'c', corpoSemRoteiro)];
+  const { dependencias, maquina } = montarAmbiente({ prs });
+  await executarOLote(opcoesDoMac(), dependencias);
+  const analisador = maquina.chamadas.filter(({ argv }) => argv[0] === 'npm' && argv.includes('scripts/regras/analisador'));
+  assert.equal(analisador.length, 3);
+  assert.ok(analisador.every(({ argv }) => argv.includes('--ignore-scripts') && argv.includes('ci')));
+  const pastas = analisador.map(({ opcoes }) => opcoes.cwd);
+  assert.ok(pastas[0].endsWith('/main'));
+  assert.ok(pastas[1].endsWith('/pr-11') && pastas[2].endsWith('/pr-12'));
+});
+
 test('PR sem roteiro versionado roda só o comum, mesmo se o corpo pedir um comando', async () => {
   const corpo = corpoComRoteiro([['Só no corpo', 'node --version']]);
   const { dependencias, registros, maquina } = montarAmbiente({ prs: [prAberta(11, 'b', corpo)] });
@@ -193,6 +205,19 @@ test('o head que muda depois da prova invalida só aquela PR: a recusa do regist
   const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
   assert.match(linhas[0].faltou.join(' '), /não publicada: Nada foi publicado na PR 11/);
   assert.doesNotMatch(linhas[1].faltou.join(' '), /não publicada/);
+});
+
+test('o registro que sai sem gravar o corpo (processo que não abre, cai ou fica mudo) é publicação que falhou, com o erro na evidência', async () => {
+  const prs = [prAberta(11, 'b', corpoSemRoteiro), prAberta(12, 'c', corpoSemRoteiro)];
+  const { dependencias, reservas } = montarAmbiente({ prs });
+  dependencias.rodarLocal = async (_, args) => (args.includes('11')
+    ? { codigo: 1, saida: '', erro: 'Error: spawn EAGAIN' }
+    : { codigo: -1, saida: '', erro: '' });
+  const { linhas } = await executarOLote(opcoesDoMac(), dependencias);
+  assert.match(linhas[0].faltou.join(' '), /não publicada: o registro saiu com 1 sem gravar o corpo: Error: spawn EAGAIN/);
+  assert.match(linhas[1].faltou.join(' '), /não publicada: o registro saiu com -1 sem gravar o corpo/);
+  const evidencia = fs.readdirSync(reservas).map(pasta => path.join(reservas, pasta, '11', 'publicacao.txt')).find(fs.existsSync);
+  assert.match(fs.readFileSync(evidencia, 'utf8'), /spawn EAGAIN/);
 });
 
 test('a evidência de cada PR fica em <reservas>/<data>-lote/<pr>/, com a nota, o corpo anterior e os itens', async () => {

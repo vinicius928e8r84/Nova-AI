@@ -87,13 +87,16 @@ window.CamLiveDocumento = (function () {
       return (medida && medida(rt.get(item.id), video)) || KINDS[item.kind].nat || [video.w, video.h];
     }
 
+    function quadroDoAjuste(item, mode, W, H) {
+      if (mode === 'stretch') return { x: 0, y: 0, w: W, h: H };
+      const [nw, nh] = nativeOf(item), s = (mode === 'cover' ? Math.max : Math.min)(W / nw, H / nh), w = nw * s, h = nh * s;
+      return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+    }
+
     function fitItem(item, mode) {
       if (KINDS[item.kind].noFrame) return;
-      const W = videoDoEstudo().w, H = videoDoEstudo().h;
       item.fitMode = mode; delete item.rel; item.rot = 0;
-      if (mode === 'stretch') { item.frame = { x: 0, y: 0, w: W, h: H }; return; }
-      const [nw, nh] = nativeOf(item), s = (mode === 'cover' ? Math.max : Math.min)(W / nw, H / nh), w = nw * s, h = nh * s;
-      item.frame = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+      item.frame = quadroDoAjuste(item, mode, videoDoEstudo().w, videoDoEstudo().h);
     }
 
     function containSize(item, W, H) {
@@ -101,16 +104,30 @@ window.CamLiveDocumento = (function () {
       return [nw * s, nh * s];
     }
 
+    function relativoDe(item, W, H) {
+      const [cw, ch] = containSize(item, W, H), f = item.frame;
+      return { w: f.w / cw, h: f.h / ch, cx: (f.x + f.w / 2) / W, cy: (f.y + f.h / 2) / H };
+    }
+
     function captureRel(item, largura, altura) {
       if (semQuadro(item)) return;
-      const W = largura || videoDoEstudo().w, H = altura || videoDoEstudo().h;
-      const [cw, ch] = containSize(item, W, H), f = item.frame;
-      item.rel = { w: f.w / cw, h: f.h / ch, cx: (f.x + f.w / 2) / W, cy: (f.y + f.h / 2) / H };
+      item.rel = relativoDe(item, largura || videoDoEstudo().w, altura || videoDoEstudo().h);
+    }
+
+    function quadroDaRelacao(item, rel, W, H) {
+      const [cw, ch] = containSize(item, W, H), w = cw * rel.w, h = ch * rel.h;
+      return { x: limitarAoQuadro(rel.cx * W - w / 2, w, W), y: limitarAoQuadro(rel.cy * H - h / 2, h, H), w, h };
     }
 
     function applyRel(item, W, H) {
-      const [cw, ch] = containSize(item, W, H), r = item.rel, w = cw * r.w, h = ch * r.h;
-      item.frame = { x: limitarAoQuadro(r.cx * W - w / 2, w, W), y: limitarAoQuadro(r.cy * H - h / 2, h, H), w, h };
+      item.frame = quadroDaRelacao(item, item.rel, W, H);
+    }
+
+    function itemNoTamanho(item, W, H) {
+      if (semQuadro(item)) return item;
+      if (MODOS_DE_AJUSTE.includes(item.fitMode)) return { ...item, rot: 0, frame: quadroDoAjuste(item, item.fitMode, W, H) };
+      const rel = item.rel || relativoDe(item, videoDoEstudo().w, videoDoEstudo().h);
+      return { ...item, frame: quadroDaRelacao(item, rel, W, H) };
     }
 
     function rescaleItems(items, { de, para }) {
@@ -122,12 +139,12 @@ window.CamLiveDocumento = (function () {
       });
     }
 
-    return { fitItem, captureRel, rescaleItems };
+    return { fitItem, captureRel, rescaleItems, itemNoTamanho };
   }
 
   return function criar(contexto) {
     const { R, scene } = contexto;
-    const { fitItem, captureRel, rescaleItems } = criarEnquadramento(contexto);
+    const { fitItem, captureRel, rescaleItems, itemNoTamanho } = criarEnquadramento(contexto);
 
     function normalizeDoc(doc) {
       const items = juntarCenas(doc);
@@ -184,6 +201,6 @@ window.CamLiveDocumento = (function () {
       if (mudouDeTamanho(de, v)) rescaleItems(scene().items, { de, para: v });
     }
 
-    return { load, fitItem, captureRel, trocarFormato };
+    return { load, fitItem, captureRel, trocarFormato, itemNoTamanho };
   };
 })();

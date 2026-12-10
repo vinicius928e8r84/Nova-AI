@@ -6,7 +6,8 @@ const { AJUDA, ErroDeUso, lerArgumentos } = require('./argumentos');
 const { criarMaquina } = require('./maquina');
 const { rodar } = require('./processo');
 const { acharPendentes, jaPassouNaPlataforma } = require('./pendentes');
-const { abrirAMesa, fecharAMesa, provarAPr } = require('./mesa');
+const { abrirAMesa, fecharAMesa, fecharSemPerderATabela, provarAPr } = require('./mesa');
+const { provarOLoteDePrs } = require('./prova-do-lote');
 const { imprimirATabela } = require('./tabela');
 const { ErroDeDialogo } = require('./dialogo');
 const { relatarODialogo } = require('./relato-do-dialogo');
@@ -18,15 +19,6 @@ const executarGh = (repo, args) => new Promise((resolve, reject) => {
     else resolve(saida);
   });
 });
-
-async function fecharSemPerderATabela(mesa) {
-  try {
-    await fecharAMesa(mesa);
-    return [];
-  } catch (erro) {
-    return [`AVISO: a limpeza do fim do lote falhou (${erro.message}); as provas da tabela valem, mas apague ${mesa.raiz} à mão antes da próxima rodada`];
-  }
-}
 
 async function provarOsPendentes(opcoes, dependencias) {
   const { pendentes, comProva } = await acharPendentes(dependencias.gh, opcoes);
@@ -48,7 +40,8 @@ const erroDoLote = (erro, vigia) => (vigia.dialogo() ? new ErroDeDialogo(vigia.d
 async function executarOLote(opcoes, dependencias) {
   const vigia = dependencias.vigia || VIGIA_AUSENTE;
   try {
-    return await provarOsPendentes(opcoes, { ...dependencias, vigia, maquina: vigia.vigiar(dependencias.maquina) });
+    const provar = opcoes.lote && opcoes.lote.length ? provarOLoteDePrs : provarOsPendentes;
+    return await provar(opcoes, { ...dependencias, vigia, maquina: vigia.vigiar(dependencias.maquina) });
   } catch (erro) {
     throw erroDoLote(erro, vigia);
   }
