@@ -12,18 +12,18 @@ function moverSemSobrescrever(origem, destino) {
     }
 }
 
-function trazerOsVideosDaPastaAntiga(pasta) {
-    if (!fs.existsSync(PASTA_ANTIGA_DENTRO_DO_APP)) return;
-    for (const entrada of fs.readdirSync(PASTA_ANTIGA_DENTRO_DO_APP, { withFileTypes: true })) {
-        if (entrada.isFile()) moverSemSobrescrever(path.join(PASTA_ANTIGA_DENTRO_DO_APP, entrada.name), path.join(pasta, entrada.name));
+function trazerOsVideosDaPastaAntiga(pastaAntiga, pasta) {
+    if (!fs.existsSync(pastaAntiga)) return;
+    for (const entrada of fs.readdirSync(pastaAntiga, { withFileTypes: true })) {
+        if (entrada.isFile()) moverSemSobrescrever(path.join(pastaAntiga, entrada.name), path.join(pasta, entrada.name));
     }
 }
 
-function pastaDosVideosExportados(app) {
+function pastaDosVideosExportados(app, pastaAntiga = PASTA_ANTIGA_DENTRO_DO_APP) {
     const pasta = path.join(app.getPath('userData'), 'exports');
     fs.mkdirSync(pasta, { recursive: true });
-    trazerOsVideosDaPastaAntiga(pasta);
+    trazerOsVideosDaPastaAntiga(pastaAntiga, pasta);
     return pasta;
 }
 
-module.exports = { pastaDosVideosExportados };
+module.exports = { PASTA_ANTIGA_DENTRO_DO_APP, pastaDosVideosExportados };

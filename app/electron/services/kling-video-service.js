@@ -3,7 +3,7 @@ const path = require('path');
 const https = require('https');
 const http = require('http');
 const { execFile } = require('child_process');
-const { pastaDosVideosExportados } = require('./kling-exportacoes');
+const { PASTA_ANTIGA_DENTRO_DO_APP, pastaDosVideosExportados } = require('./kling-exportacoes');
 const { exigirVideoGravado, tipoDaImagem, imagemEmDataUri, imagemExiste, apagarImagemTemporaria } = require('./kling-arquivos');
 const { esperarAProximaConsulta, textoDoPrompt, resumoDoErro, primeiroModeloQueAceita, lerPedido, duracaoOuCinco, concluir, resultadoDoVideo, rotuloDoMotorLocal } = require('./kling-pedido');
 const { localizarFfmpeg, duracaoEfetiva, roteiroDoFfmpeg } = require('./kling-ffmpeg');
@@ -38,8 +38,9 @@ function gravarResposta(resposta, destPath) {
 }
 
 class KlingVideoService {
-    constructor(app) {
+    constructor(app, pastaAntigaDosVideos = PASTA_ANTIGA_DENTRO_DO_APP) {
         this.app = app;
+        this.pastaAntigaDosVideos = pastaAntigaDosVideos;
         this.ffmpegPath = this._resolveFfmpegPath();
     }
 
@@ -48,7 +49,7 @@ class KlingVideoService {
     }
 
     _getExportDir() {
-        return pastaDosVideosExportados(this.app);
+        return pastaDosVideosExportados(this.app, this.pastaAntigaDosVideos);
     }
 
     async convertPictureToVideo(entrada) {
