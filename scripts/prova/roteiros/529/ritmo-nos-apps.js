@@ -150,24 +150,60 @@ function toquesNoSafari(pasta) {
   };
 }
 
-const ENDERECO_DA_PAGINA = `http://localhost:${PORTA_DA_PAGINA}/pagina-de-prova.html?modo=toques`;
+const enderecoDaPagina = numero => `http://localhost:${PORTA_DA_PAGINA}/pagina-de-prova.html?modo=toques&sequencia=${numero}-${Date.now()}`;
+
+const respostaDoAparelho = comando => { try { return noAparelho(comando); } catch { return ''; } };
+const appsQueAPonteViu = () => { try { return JSON.parse(noAparelho('cat /var/tmp/obs-graph-bridge-status.json')).observedAppIDs || []; } catch { return []; } };
+
+function capturar(arquivo) {
+  const resultado = spawnSync('bash', [IPHONE_SH, 'shot', arquivo], { env: ambienteDoGesto(''), encoding: 'utf8', timeout: 60000 });
+  return resultado.status === 0 && fs.existsSync(arquivo) ? arquivo : `sem captura (${String(resultado.stderr || resultado.error).trim()})`;
+}
+
+function cameraDoApp(app) {
+  return pasta => {
+    let viuAntes;
+    return {
+      antes: () => {
+        respostaDoAparelho(`killall ${app.processo}`);
+        viuAntes = appsQueAPonteViu().includes(app.bundle);
+      },
+      depois: async numero => {
+        const captura = capturar(path.join(pasta, `depois-do-disparo-${numero}.png`));
+        const pid = respostaDoAparelho(`ps -ax -o pid=,command= | grep '/${app.processo}$'`).split(/\s+/)[0];
+        conferir(`sequência ${numero}: ${app.nome} aberto pela sequência`, Boolean(pid), `pid ${pid || 'nenhum'}; captura depois do disparo: ${captura}`);
+        const viu = appsQueAPonteViu().includes(app.bundle);
+        conferir(`sequência ${numero}: a câmera do ${app.nome} abriu (observedAppIDs da ponte)`, viu, `${viu ? 'na lista' : 'fora da lista'}${viuAntes ? ', já estava antes da sequência' : ''}`);
+        if (!viu || !pid) console.log(`NÃO DEU | ritmo de mão em ${app.nome}, sequência ${numero} | a sequência não chegou à câmera do app: confira na captura ${captura} se o caminho ${app.alvo().slice(1).join(' ')} ou o disparo ${app.disparo.join(' ')} (coordenadas estimadas, quadro 1242x2208) acertou o botão`);
+        return {};
+      },
+    };
+  };
+}
+
+function deTerceiro(nome, bundle, caminho, disparo) {
+  const app = { nome, processo: nome, bundle, foco: [621, 1000], disparo, alvo: () => [bundle, ...caminho] };
+  return { ...app, chegada: cameraDoApp(app) };
+}
 
 const APPS = {
-  camera: { nome: 'Câmera', foco: [621, 900], disparo: [621, 2037], alvo: [], chegada: fotoNaCamera },
-  safari: { nome: 'Safari', foco: [621, 1000], disparo: [621, 1600], alvo: [ENDERECO_DA_PAGINA], chegada: toquesNoSafari },
+  camera: { nome: 'Câmera', foco: [621, 900], disparo: [621, 1950], alvo: () => [], chegada: fotoNaCamera },
+  safari: { nome: 'Safari', foco: [621, 1000], disparo: [621, 1600], alvo: numero => [enderecoDaPagina(numero)], chegada: toquesNoSafari },
+  instagram: deTerceiro('Instagram', 'com.burbn.instagram', [130, 330], [621, 1960]),
+  tiktok: deTerceiro('TikTok', 'com.zhiliaoapp.musically', [621, 2130], [621, 1880]),
+  whatsapp: deTerceiro('WhatsApp', 'net.whatsapp.WhatsApp', [870, 2140, 1000, 170], [621, 1930]),
 };
 
 async function rodarOApp(app) {
   const pasta = fs.mkdtempSync(path.join(process.env.NOVA_LOTE_DADOS || os.tmpdir(), `ritmo-${app.nome}-`));
   const arquivoDoRitmo = path.join(pasta, 'ritmo.json');
   const chegada = app.chegada(pasta);
-  const argumentos = [...app.foco, ...app.disparo, ...app.alvo];
-  const botoes = Math.max(0, app.alvo.length - 1) / 2;
+  const botoes = Math.max(0, app.alvo(0).length - 1) / 2;
   const corridas = [];
   await chegada.pronta;
   for (let numero = 1; numero <= SEQUENCIAS; numero++) {
     if (chegada.antes) chegada.antes();
-    const corrida = rodarASequencia(app.nome, argumentos, arquivoDoRitmo);
+    const corrida = rodarASequencia(app.nome, [...app.foco, ...app.disparo, ...app.alvo(numero)], arquivoDoRitmo);
     conferirORitmo(corrida, numero, faixasDoApp(botoes));
     corridas.push({ ...corrida, medidas: await chegada.depois(numero, corrida.ritmo) });
   }
