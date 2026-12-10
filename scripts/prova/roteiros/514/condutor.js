@@ -75,6 +75,9 @@ async function verTelaInicial(janela) {
   }
   diario.canaisQueFicam = {};
   for (const canal of pagina.CANAIS_QUE_FICAM) diario.canaisQueFicam[canal] = await executar(janela, pagina.chamarCanal(canal));
+  diario.abriuASuite = await executar(janela, pagina.clicarNoBotaoDeNome(pagina.ABA_DA_SUITE));
+  await esperar(ESPERA_DO_CLIQUE_EM_MS);
+  diario.botoesComASuite = await executar(janela, pagina.NOMES_DOS_BOTOES);
 }
 
 async function abrirOsPaineis(janela) {

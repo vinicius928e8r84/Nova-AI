@@ -8,6 +8,8 @@ const PAINEIS = [
   { rotulo: 'NOVA STUDIO', textos: ['Nova Pro Core'] },
 ];
 
+const ABA_DA_SUITE = 'Recursos';
+
 const PAGINA_PRONTA = "typeof window.electronAPI === 'object' && document.querySelectorAll('button').length > 5";
 
 const NOMES_DOS_BOTOES = `[...document.querySelectorAll('button')].map((botao) => (botao.innerText || botao.title || botao.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim())`;
@@ -56,4 +58,4 @@ const CHAVES_DA_PONTE = "Object.keys(window.electronAPI).sort()";
 
 const chamarCanal = (canal, argumento) => `window.electronAPI.invoke(${JSON.stringify(canal)}${argumento === undefined ? '' : `, ${JSON.stringify(argumento)}`}).then(() => 'respondeu', (erro) => String(erro && erro.message || erro))`;
 
-module.exports = { PAINEIS, PAGINA_PRONTA, NOMES_DOS_BOTOES, clicarNoBotaoDeNome, clicarNoBotaoDeNumero, botaoOculto, clicarNosIrmaosDoBotao, ASSINATURA_DA_TELA, CANAIS_QUE_SAIRAM, CANAIS_QUE_FICAM, CHAVES_DA_PONTE, chamarCanal };
+module.exports = { PAINEIS, ABA_DA_SUITE, PAGINA_PRONTA, NOMES_DOS_BOTOES, clicarNoBotaoDeNome, clicarNoBotaoDeNumero, botaoOculto, clicarNosIrmaosDoBotao, ASSINATURA_DA_TELA, CANAIS_QUE_SAIRAM, CANAIS_QUE_FICAM, CHAVES_DA_PONTE, chamarCanal };

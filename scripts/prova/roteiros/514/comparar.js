@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { PAINEIS, CANAIS_QUE_SAIRAM } = require('./pagina');
+const { PAINEIS, ABA_DA_SUITE, CANAIS_QUE_SAIRAM } = require('./pagina');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -17,9 +17,11 @@ const PARTE = argumento('parte');
 const raizDoHead = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const raizDaMain = path.resolve(argumento('main') || process.env.NOVA_PROVA_MAIN || path.join(path.dirname(raizDoHead), 'main'));
 const TEMPO_DO_ELETRON_EM_MS = 480000;
-const BOTOES_QUE_SAIRAM = ['GRAVAÇÃO DE TELA', 'BAIXADOR NOVA', 'ESTÚDIO DE FOTOS', 'SINAIS DE NEGOCIAÇÃO', 'Captura de Tela HD', 'Baixador de Mídia de Todos os Formatos', 'Síntese de Imagem por IA', 'Scanner EMA de 1 Min'];
+const MENU_QUE_SAIU = ['GRAVAÇÃO DE TELA', 'BAIXADOR NOVA', 'ESTÚDIO DE FOTOS', 'SINAIS DE NEGOCIAÇÃO'];
+const CARTOES_QUE_SAIRAM = ['Captura de Tela HD', 'Baixador de Mídia de Todos os Formatos', 'Síntese de Imagem por IA', 'Scanner EMA de 1 Min'];
 const CHAVES_QUE_SAIRAM = ['onOpenDownloader', 'onYtFloatingDownload', 'screenRecorder'];
 const CANAIS_DE_VIDEO_COM_IA_E_CAMERA = /kling|youtube|voice|virtual-cam|cam-?live|physical-mobile|studio|rtmp|ios|veo|exported-files/i;
+const CANAIS_DO_ASSISTENTE_QUE_A_504_TIROU = ['get-nova-voice', 'save-nova-voice'];
 const SEM_MANIPULADOR = /No handler registered/;
 const ERRO_DE_CODIGO = /No handler registered|is not a function|Cannot read prop|is not defined/;
 const mostra = (tela, texto) => tela.toLocaleUpperCase('pt-BR').includes(texto.toLocaleUpperCase('pt-BR'));
@@ -70,15 +72,22 @@ async function verNoApp({ lado, raiz, pasta }) {
 }
 
 const soNaPrimeira = (primeira, segunda) => primeira.filter((item) => !segunda.includes(item));
+const nomeSemForma = (nome) => nome.toLocaleUpperCase('pt-BR').replace(/\s+/g, '');
+
+function botoesQueAMainNaoTem(main, head) {
+  assert.ok(main.abriuASuite, `main: não achei o botão ${ABA_DA_SUITE}, que abre a suíte de ferramentas`);
+  const daMain = new Set([...main.botoes, ...main.botoesComASuite].map(nomeSemForma));
+  return head.botoes.filter((nome) => !daMain.has(nomeSemForma(nome)));
+}
 
 function conferirBotoes(main, head) {
-  const faltamNaMain = BOTOES_QUE_SAIRAM.filter((texto) => !mostra(main.textoDaTelaInicial, texto));
+  const faltamNaMain = MENU_QUE_SAIU.filter((texto) => !mostra(main.textoDaTelaInicial, texto));
   assert.deepStrictEqual(faltamNaMain, [], `main: a tela inicial não mostrou ${faltamNaMain.join(', ')}; a conferência do head não provaria nada`);
-  const sobrasNoHead = BOTOES_QUE_SAIRAM.filter((texto) => mostra(head.textoDaTelaInicial, texto));
+  const sobrasNoHead = [...MENU_QUE_SAIU, ...CARTOES_QUE_SAIRAM].filter((texto) => mostra(head.textoDaTelaInicial, texto));
   assert.deepStrictEqual(sobrasNoHead, [], `head: a tela inicial ainda mostra ${sobrasNoHead.join(', ')}`);
   const sumiram = soNaPrimeira(main.botoes, head.botoes);
-  const apareceram = soNaPrimeira(head.botoes, main.botoes);
-  assert.deepStrictEqual(apareceram, [], `head: botões novos que a main não tem: ${JSON.stringify(apareceram)}`);
+  const apareceram = botoesQueAMainNaoTem(main, head);
+  assert.deepStrictEqual(apareceram, [], `head: botões novos que a main não tem nem na tela inicial nem na suíte de ferramentas (aba ${ABA_DA_SUITE}): ${JSON.stringify(apareceram)}`);
   return sumiram;
 }
 
@@ -96,7 +105,7 @@ function conferirCanais(main, head) {
     assert.ok(!head.canaisRegistrados.includes(canal), `head: o canal ${canal} ainda está registrado`);
     assert.ok(SEM_MANIPULADOR.test(head.canaisQueSairam[canal]), `head: o canal ${canal} ainda responde (${head.canaisQueSairam[canal]})`);
   }
-  const deVideoEDeCamera = main.canaisRegistrados.filter((canal) => CANAIS_DE_VIDEO_COM_IA_E_CAMERA.test(canal));
+  const deVideoEDeCamera = main.canaisRegistrados.filter((canal) => CANAIS_DE_VIDEO_COM_IA_E_CAMERA.test(canal) && !CANAIS_DO_ASSISTENTE_QUE_A_504_TIROU.includes(canal));
   const perdidos = soNaPrimeira(deVideoEDeCamera, head.canaisRegistrados);
   assert.deepStrictEqual(perdidos, [], `head: canais de vídeo com IA ou de câmera que a main tem e o head perdeu: ${perdidos.join(', ')}`);
   for (const canal of Object.keys(head.canaisQueFicam)) assert.strictEqual(head.canaisQueFicam[canal], 'respondeu', `head: o canal ${canal} deveria continuar (${head.canaisQueFicam[canal]})`);
@@ -111,10 +120,10 @@ async function provarSemFuncoes(pasta) {
   const preservados = conferirCanais(main, head);
   const erros = head.errosDaAbertura.filter((erro) => ERRO_DE_CODIGO.test(erro));
   assert.deepStrictEqual(erros, [], `head: o console da abertura tem erro de código: ${JSON.stringify(erros)}`);
-  console.log(`main: a tela inicial mostra ${BOTOES_QUE_SAIRAM.join(', ')}; os canais ${CANAIS_QUE_SAIRAM.join(', ')} existem`);
-  console.log(`head: a tela inicial sem nenhum desses textos; botões que sumiram em relação à main ${JSON.stringify(botoes)}; chaves da ponte que sumiram ${JSON.stringify(chaves)}`);
+  console.log(`main: a tela inicial mostra ${MENU_QUE_SAIU.join(', ')}; os canais ${CANAIS_QUE_SAIRAM.join(', ')} existem`);
+  console.log(`head: a tela inicial sem nenhum desses botões nem os cartões ${CARTOES_QUE_SAIRAM.join(', ')}; botões que sumiram em relação à main ${JSON.stringify(botoes)}; chaves da ponte que sumiram ${JSON.stringify(chaves)}`);
   console.log(`head: os 7 canais respondem "${SEM_MANIPULADOR.source}"; ${Object.keys(head.canaisQueFicam).join(', ')} seguem respondendo; os ${preservados.length} canais de vídeo com IA e câmera da main seguem registrados`);
-  return 'no app inteiro (main.js real, dados temporários) a tela inicial da main mostra Baixador, Estúdio de fotos, Sinais de negociação e Gravação de tela e a do head não, os 7 canais dessas funções e as 3 chaves da ponte deixaram de existir no head, e nenhum canal de vídeo com IA ou de câmera sumiu';
+  return 'no app inteiro (main.js real, dados temporários) a tela inicial da main mostra os botões do Baixador, do Estúdio de fotos, dos Sinais de negociação e da Gravação de tela e a do head não mostra nem eles nem os cartões dessas funções, os 7 canais dessas funções e as 3 chaves da ponte deixaram de existir no head, e nenhum canal de vídeo com IA ou de câmera sumiu';
 }
 
 function conferirPaineis(lado, diario) {
