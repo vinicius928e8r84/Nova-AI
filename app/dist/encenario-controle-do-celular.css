@@ -11,7 +11,7 @@
 
 #controle-do-celular .cc-lombada { grid-column: 1; grid-row: 2; position: relative; padding: 32px 28px 8px; background: radial-gradient(120% 90% at 0% 0%, var(--leve), transparent 65%); border-right: 1px solid var(--fio); }
 #controle-do-celular .cc-lombada .arte { top: 28px; right: 24px; width: clamp(96px, 9vw, 150px); }
-#controle-do-celular .cc-titulo { margin: 20px 0 16px; font-size: clamp(36px, 3.4vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: .95; }
+#controle-do-celular .cc-titulo { margin: 20px 0 16px; font-family: var(--letra) !important; font-size: clamp(36px, 3.4vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: .95; color: var(--tinta); }
 #controle-do-celular .cc-faz { max-width: 26ch; margin: 0 0 24px; font-size: 13px; line-height: 1.45; color: var(--apagado); }
 #controle-do-celular .cc-lombada .pilula { font-size: 13px; }
 #controle-do-celular .cc-lombada .pilula svg { opacity: .8; }
@@ -28,16 +28,16 @@
 #controle-do-celular .cc-ficha { grid-column: 2; grid-row: 2 / 4; min-width: 0; min-height: 0; overflow: auto; padding: 24px 28px; }
 
 #controle-do-celular .cc-dispositivos { font-family: var(--letra); }
-#controle-do-celular .cc-dispositivos > .space-y-3 > span:first-child { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--tinta); text-transform: lowercase; }
-#controle-do-celular .cc-dispositivos > .space-y-3 > span:first-child::first-letter { text-transform: uppercase; }
+#controle-do-celular .cc-dispositivos > .space-y-3 > span:first-child { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .16em; color: var(--cor); }
 #controle-do-celular .cc-dispositivos .border-dashed { align-items: flex-start; padding: 12px 0 18px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--fio); border-radius: 0; }
 #controle-do-celular .cc-dispositivos .border-dashed > svg { display: none; }
 #controle-do-celular .cc-dispositivos p { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--apagado); }
 #controle-do-celular .cc-dispositivos .grid > div { background: none; border-color: var(--fio); border-radius: 0; }
 #controle-do-celular .cc-dispositivos .grid > div.border-j-cyan\/50 { border-color: var(--cor); background: var(--leve); }
-#controle-do-celular .cc-dispositivos h4 { font-family: var(--mono); font-weight: 500; letter-spacing: .04em; text-transform: none; }
+#controle-do-celular .cc-dispositivos h4 { font-family: var(--mono) !important; color: var(--tinta); font-weight: 500; letter-spacing: .04em; text-transform: none; }
 #controle-do-celular .cc-dispositivos .border-t { border-color: var(--fio); }
-#controle-do-celular .cc-dispositivos button { border-radius: 99px; font-family: var(--letra); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; box-shadow: none; }
+#controle-do-celular .cc-dispositivos .justify-between { flex-wrap: wrap; gap: 12px; }
+#controle-do-celular .cc-dispositivos button { white-space: nowrap; border-radius: 99px; font-family: var(--letra); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; box-shadow: none; }
 #controle-do-celular .cc-dispositivos .border-t button { padding: .55em 1.1em; color: var(--tinta); background: none; border: 1px solid var(--fio); }
 #controle-do-celular .cc-dispositivos .border-t button:hover { color: var(--fundo); background: var(--tinta); border-color: var(--tinta); }
 #controle-do-celular .cc-dispositivos .border-t button[class*="/15 "] { color: #0b0b0d; background: var(--cor); border-color: var(--cor); }
