@@ -151,7 +151,7 @@ async function reunirOsItens(mesa, pr, evidencia) {
   const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado, faltasDoPc: recursosDoPc.faltas, faltas: ferramentas.faltas, main: mesa.main, head };
   const iphone = await instalarOIphoneDoHead({ mesa, pr, head, evidencia });
   const proprios = await itensSemExcecao(() => rodarOsItensProprios(maquina, roteiro, pastas));
-  const itens = [...itensDoApp(mesa.fumaca, abertura), ...iphone.itens, ...proprios, ...await devolverOIphone(mesa, iphone)];
+  const itens = [...itensDoApp(mesa.fumaca, abertura, roteiro), ...iphone.itens, ...proprios, ...await devolverOIphone(mesa, iphone)];
   return { itens, roteiro };
 }
 
