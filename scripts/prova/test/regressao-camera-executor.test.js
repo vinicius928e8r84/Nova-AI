@@ -79,10 +79,27 @@ test('com o toques.json do repositório, a foto frontal toca o modo foto, a troc
   assert.deepEqual(toques, [[620, 1862], [1131, 2038], [620, 2038], [1131, 2038]]);
 });
 
-test('com o toques.json do repositório, o vídeo traseiro ainda dá NÃO DEU só pela volta ao modo foto, que não aparece em captura nenhuma', async () => {
+test('com o toques.json do repositório, o vídeo traseiro grava e volta ao modo foto pelo FOTO da captura no modo vídeo (815, 1862)', async () => {
+  const ambiente = criarAmbiente({ midiaNova: 'video.mov', ffprobe: gravado('ffprobe-injetado.txt') });
+  await rodar('camera-video-traseiro', ambiente, TOQUES_DO_REPOSITORIO);
+  const toques = ambiente.chamadas.filter(([nome]) => nome === 'tocar').map(([, x, y]) => [x, y]);
+  assert.deepEqual(toques, [[425, 1862], [620, 2038], [620, 2038], [815, 1862]]);
+});
+
+test('com o toques.json do repositório, o Instagram toca a história e depois a câmera da galeria "Agregar a historia"', async () => {
   const ambiente = criarAmbiente();
-  const resultados = await rodar('camera-video-traseiro', ambiente, TOQUES_DO_REPOSITORIO);
-  assert.deepEqual(resultados[0].toquesQueFaltam, ['camera.modoFotoNoVideo']);
+  await rodar('instagram-abrir-a-camera', ambiente, TOQUES_DO_REPOSITORIO);
+  const toques = ambiente.chamadas.filter(([nome]) => nome === 'tocar').map(([, x, y]) => [x, y]);
+  assert.deepEqual(toques, [[241, 442], [204, 1035]]);
+});
+
+test('sem a câmera da galeria do Instagram calibrada, o Instagram dá NÃO DEU e não abre o app (antes media 0 quadros na galeria e dava FALHOU)', async () => {
+  const toques = structuredClone(TOQUES_DO_REPOSITORIO);
+  toques[MODELO].toques['instagram.cameraDaHistoria'] = null;
+  const ambiente = criarAmbiente({ amostras: [amostra(10, 0), amostra(10, 0)] });
+  const resultados = await rodar('instagram-abrir-a-camera', ambiente, toques);
+  assert.deepEqual(estados(resultados), ['null:nao-deu']);
+  assert.deepEqual(resultados[0].toquesQueFaltam, ['instagram.cameraDaHistoria']);
   assert.deepEqual(ambiente.chamadas, []);
 });
 
@@ -144,17 +161,32 @@ test('o Safari abre a página com a consulta do cenário, espera até o limite e
   const ciclo = i => ({ tipo: 'ciclo', i, fps: 29 });
   const pagina = JSON.stringify({ eventos: [1, 2, 3, 4, 5, 6].map(ciclo).concat({ tipo: 'fim' }) });
   const ambiente = criarAmbiente({ pagina });
-  const resultados = await rodar('safari-aberturas-espacadas', ambiente, SEM_COORDENADA);
+  const resultados = await rodar('safari-aberturas-espacadas', ambiente, TOQUES_DO_REPOSITORIO);
   assert.deepEqual(estados(resultados), ['E0:passou', 'E1:passou', 'E2:passou', 'E3:passou', 'E5:passou']);
+  const ordem = ambiente.chamadas.map(([nome]) => nome);
+  assert.ok(ordem.indexOf('abrirPagina') < ordem.indexOf('tocar') && ordem.indexOf('tocar') < ordem.indexOf('aguardarPagina'));
+  assert.deepEqual(ambiente.chamadas.find(([nome]) => nome === 'tocar'), ['tocar', 822, 1257]);
   assert.deepEqual(ambiente.chamadas.find(([nome]) => nome === 'abrirPagina'), ['abrirPagina', 'modo=ciclos&vezes=6&aberta=3000&fechada=10000']);
   assert.deepEqual(ambiente.chamadas.find(([nome]) => nome === 'aguardarPagina'), ['aguardarPagina', 6 * 13000 + 30000]);
 });
 
-test('o Safari que pede permissão da câmera e não tem o toque calibrado dá NÃO DEU, não regressão', async () => {
+test('sem o Permitir do Safari calibrado, o Safari dá NÃO DEU e não abre a página: o pedido de permissão ficava aberto, a página não respondia e a rodada dava FALHOU com 0 quadros', async () => {
+  const semResposta = i => ({ tipo: 'erro', i, nome: 'Error', mensagem: 'sem resposta em 10000 ms' });
+  const pagina = JSON.stringify({ eventos: [1, 2, 3, 4, 5, 6].map(semResposta).concat({ tipo: 'fim' }) });
+  for (const id of ['safari-aberturas-espacadas', 'safari-aberturas-rapidas']) {
+    const ambiente = criarAmbiente({ amostras: [amostra(10, 0), amostra(10, 0)], pagina });
+    const resultados = await rodar(id, ambiente, SEM_COORDENADA);
+    assert.deepEqual(estados(resultados), ['null:nao-deu'], id);
+    assert.deepEqual(resultados[0].toquesQueFaltam, ['safari.permitirCamera'], id);
+    assert.deepEqual(ambiente.chamadas, [], id);
+  }
+});
+
+test('o Safari que nega a permissão mesmo com o toque calibrado dá NÃO DEU apontando o toque, não regressão', async () => {
   const pagina = JSON.stringify({ eventos: [{ tipo: 'erro', i: 1, nome: 'NotAllowedError', mensagem: 'x' }, { tipo: 'fim' }] });
-  const resultados = await rodar('safari-aberturas-rapidas', criarAmbiente({ pagina }), SEM_COORDENADA);
+  const resultados = await rodar('safari-aberturas-rapidas', criarAmbiente({ pagina }));
   assert.deepEqual(estados(resultados), ['null:nao-deu']);
-  assert.match(resultados[0].detalhe, /safari\.permitirCamera/);
+  assert.match(resultados[0].detalhe, /safari\.permitirCamera não caiu em Permitir/);
   assert.deepEqual(resultados[0].toquesQueFaltam, ['safari.permitirCamera']);
 });
 
@@ -186,5 +218,5 @@ test('os cenários cobrem os cinco apps e os toques obrigatórios existem em toq
       assert.ok(valor[0] >= 0 && valor[0] <= dados.captura[0] && valor[1] >= 0 && valor[1] <= dados.captura[1], `${modelo}: toque fora da captura`);
     }
   }
-  assert.deepEqual(toquesObrigatorios(cenarioDe('safari-aberturas-rapidas')), []);
+  assert.deepEqual(toquesObrigatorios(cenarioDe('safari-aberturas-rapidas')), ['safari.permitirCamera']);
 });

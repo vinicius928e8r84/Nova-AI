@@ -13,6 +13,8 @@ const GUARDADO = { impressao: '0.1-41\nabc', versao: '0.1-41', anterior: '/x/ant
 const RESERVA = '/casa/Nova-AI-reservas/20261202-120000-prova-camera';
 
 const SEM_COORDENADA = structuredClone(TOQUES);
+const SEM_A_VOLTA_AO_MODO_FOTO = structuredClone(TOQUES);
+SEM_A_VOLTA_AO_MODO_FOTO['iPhone10,2'].toques['camera.modoFotoNoVideo'] = null;
 for (const modelo of Object.values(SEM_COORDENADA)) for (const nome of Object.keys(modelo.toques)) modelo.toques[nome] = null;
 
 function montar({ modo = 'regressao', apps = ['camera'], toques = SEM_COORDENADA, pacote = null, restaurou = true, guardarFalha = false, injecaoFalha = false, abrirFalha = false } = {}) {
@@ -125,7 +127,7 @@ test('modo calibrar não liga a injeção, captura cada app com grade na pasta d
 });
 
 test('com o modo vídeo calibrado, o calibrar captura também a Câmera no modo vídeo e avisa que ela ficou nele', async () => {
-  const { deps, eventos } = montar({ modo: 'calibrar', apps: ['camera'], toques: TOQUES });
+  const { deps, eventos } = montar({ modo: 'calibrar', apps: ['camera'], toques: SEM_A_VOLTA_AO_MODO_FOTO });
   const saida = await rodarProva(deps);
   assert.ok(eventos.indexOf('tocar 425 1862') < eventos.indexOf(`capturar ${RESERVA}/camera-video.png`));
   assert.ok(eventos.includes(`grade ${RESERVA}/camera-video.png ${RESERVA}/camera-video-grade.png 100`));
@@ -143,9 +145,27 @@ test('com a volta ao modo foto calibrada, o calibrar toca nela antes de sair e n
 });
 
 test('na regressão, o vídeo sem a volta ao modo foto aponta a captura da Câmera no modo vídeo', async () => {
-  const { deps } = montar({ apps: ['camera'], toques: TOQUES });
+  const { deps } = montar({ apps: ['camera'], toques: SEM_A_VOLTA_AO_MODO_FOTO });
   const saida = await rodarProva(deps);
   assert.match(saida.linhas.join('\n'), new RegExp(`NÃO DEU \\| camera \\| falta calibrar o toque camera\\.modoFotoNoVideo .*; captura com grade para calibrar: ${RESERVA}/camera-video-grade\\.png; a Câmera ficou no modo vídeo`));
+});
+
+test('com a história do Instagram calibrada, o calibrar captura também a galeria "Agregar a historia" para o toque da câmera dela', async () => {
+  const toques = structuredClone(TOQUES);
+  toques['iPhone10,2'].toques['instagram.cameraDaHistoria'] = null;
+  const { deps, eventos } = montar({ modo: 'calibrar', apps: ['instagram'], toques });
+  const saida = await rodarProva(deps);
+  assert.ok(eventos.indexOf('tocar 241 442') < eventos.indexOf(`capturar ${RESERVA}/instagram-historia.png`));
+  assert.ok(saida.linhas.includes(`calibrar | instagram | ${RESERVA}/instagram-grade.png | todos os toques já têm coordenada`));
+  assert.ok(saida.linhas.includes(`calibrar | instagram | ${RESERVA}/instagram-historia-grade.png | toques a preencher: instagram.cameraDaHistoria`));
+});
+
+test('na regressão, o Instagram sem a câmera da galeria aponta a captura da galeria "Agregar a historia"', async () => {
+  const toques = structuredClone(TOQUES);
+  toques['iPhone10,2'].toques['instagram.cameraDaHistoria'] = null;
+  const { deps } = montar({ apps: ['instagram'], toques });
+  const saida = await rodarProva(deps);
+  assert.match(saida.linhas.join('\n'), new RegExp(`NÃO DEU \\| instagram \\| falta calibrar o toque instagram\\.cameraDaHistoria .*; captura com grade para calibrar: ${RESERVA}/instagram-historia-grade\\.png$`, 'm'));
 });
 
 test('a grade usa 50 px de passo na captura pequena do iPhone 8', async () => {
@@ -169,7 +189,9 @@ test('na regressão, o app com toque sem coordenada é calibrado na mesma rodada
   const texto = saida.linhas.join('\n');
   assert.ok(eventos.includes(`capturar ${RESERVA}/camera.png`));
   assert.ok(eventos.includes(`grade ${RESERVA}/tiktok.png ${RESERVA}/tiktok-grade.png 100`));
-  assert.ok(!eventos.includes(`capturar ${RESERVA}/safari.png`), 'o Safari não precisou de toque nesta rodada');
+  assert.ok(eventos.includes(`capturar ${RESERVA}/safari.png`), 'o Safari precisa do Permitir calibrado');
+  assert.ok(!eventos.some(evento => evento.startsWith('pagina modo=ciclos&vezes=6')), 'sem o Permitir, a página da regressão não é aberta');
+  assert.match(texto, new RegExp(`NÃO DEU \\| safari \\| falta calibrar o toque safari\\.permitirCamera .*; captura com grade para calibrar: ${RESERVA}/safari-grade\\.png`));
   assert.ok(eventos.indexOf(`capturar ${RESERVA}/tiktok.png`) < eventos.indexOf('desligar a injeção'));
   assert.match(texto, new RegExp(`NÃO DEU \\| camera \\| falta calibrar o toque camera\\.modoFoto, camera\\.obturador \\(camera-foto-traseira, modelo iPhone10,2\\); captura com grade para calibrar: ${RESERVA}/camera-grade\\.png`));
   assert.match(texto, new RegExp(`NÃO DEU \\| tiktok \\| falta calibrar o toque tiktok\\.botaoMais .*; captura com grade para calibrar: ${RESERVA}/tiktok-grade\\.png`));

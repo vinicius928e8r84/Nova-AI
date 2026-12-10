@@ -49,7 +49,7 @@ async function medirOVideo(execucao, antes) {
 
 function medirAPagina(cenario, execucao, injecao) {
   const resultado = lerResultadoDoSafari(execucao.textoDaPagina || '');
-  if (semPermissao(resultado)) return [naoDeu(cenario, 'o Safari pediu permissão da câmera: falta calibrar o toque safari.permitirCamera', ['safari.permitirCamera'])];
+  if (semPermissao(resultado)) return [naoDeu(cenario, 'o Safari negou a permissão da câmera: o toque safari.permitirCamera não caiu em Permitir; confira a coordenada', ['safari.permitirCamera'])];
   return [...injecao, ...verificarPagina(execucao.contexto, { resultado, vezes: execucao.vezesDaPagina })];
 }
 

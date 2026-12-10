@@ -12,7 +12,8 @@ const LARGURA_DO_APARELHO_GRANDE = 1000;
 const CONSULTA_DA_PAGINA = 'modo=ciclos&vezes=1';
 
 const TELAS_DEPOIS_DE_UM_TOQUE = {
-  camera: [{ tela: 'camera-video', toque: 'camera.modoVideo', toques: ['camera.modoFotoNoVideo'], ficouEm: 'a Câmera ficou no modo vídeo: volte ao modo foto à mão antes da próxima prova' }],
+  camera: [{ tela: 'camera-video', toque: 'camera.modoVideo', toques: ['camera.modoFotoNoVideo'], volta: 'camera.modoFotoNoVideo', ficouEm: 'a Câmera ficou no modo vídeo: volte ao modo foto à mão antes da próxima prova' }],
+  instagram: [{ tela: 'instagram-historia', toque: 'instagram.abrirCamera', toques: ['instagram.cameraDaHistoria'], volta: null, ficouEm: null }],
 };
 
 const passoDaGrade = captura => (captura[0] > LARGURA_DO_APARELHO_GRANDE ? PASSO_DA_GRADE_NO_APARELHO_GRANDE : PASSO_DA_GRADE_NO_APARELHO_PEQUENO);
@@ -35,7 +36,7 @@ async function tocarONome(aparelho, toque) {
   await aparelho.esperar(ESPERA_DEPOIS_DO_TOQUE);
 }
 
-async function calibrarATelaDepoisDoToque(contexto, app, { tela, toque, toques, ficouEm }) {
+async function calibrarATelaDepoisDoToque(contexto, app, { tela, toque, toques, volta: toqueDaVolta, ficouEm }) {
   const { aparelho, modelo } = contexto;
   const coordenada = toqueDe(contexto.toques, modelo, toque);
   if (!coordenada) return null;
@@ -44,10 +45,10 @@ async function calibrarATelaDepoisDoToque(contexto, app, { tela, toque, toques, 
   await tocarONome(aparelho, coordenada);
   const imagem = await capturarComGrade(contexto, tela);
   const pendentes = toquesSemCoordenada(contexto.toques, modelo, toques);
-  const volta = toqueDe(contexto.toques, modelo, toques[0]);
+  const volta = toqueDaVolta ? toqueDe(contexto.toques, modelo, toqueDaVolta) : null;
   if (volta) await tocarONome(aparelho, volta);
   await aparelho.abrir(BUNDLES.inicio);
-  return { app, imagem, pendentes, toques, aviso: volta ? null : ficouEm };
+  return { app, imagem, pendentes, toques, aviso: volta || !toqueDaVolta ? null : ficouEm };
 }
 
 async function calibrarOApp(contexto, app) {

@@ -21,12 +21,14 @@ const ABRIR_E_FECHAR_A_CAMERA = [1, 2, 3].flatMap(() => [abrir('camera'), espera
 const passosDaPaginaDoSafari = ({ vezes, aberta, fechada }) => [
   { pagina: { consulta: `modo=ciclos&vezes=${vezes}&aberta=${aberta}&fechada=${fechada}`, vezes } },
   esperar(4000),
-  tocar('safari.permitirCamera', { opcional: true }),
+  tocar('safari.permitirCamera'),
   { aguardarPagina: vezes * (aberta + fechada) + 30000 },
   voltarAoInicio(),
 ];
 
 const abrirAPelaCameraDoApp = (app, toque) => [abrir(app), esperar(5000), tocar(toque), esperar(8000), voltarAoInicio(), esperar(2000)];
+
+const ABRIR_A_CAMERA_DO_INSTAGRAM = [abrir('instagram'), esperar(5000), tocar('instagram.abrirCamera'), esperar(3000), tocar('instagram.cameraDaHistoria'), esperar(8000), voltarAoInicio(), esperar(2000)];
 
 const CENARIOS = [
   { id: 'camera-abrir-e-fechar', app: 'camera', passos: ABRIR_E_FECHAR_A_CAMERA },
@@ -58,12 +60,12 @@ const CENARIOS = [
     app: 'safari',
     passos: passosDaPaginaDoSafari({ vezes: 10, aberta: 3000, fechada: 3000 }),
   },
-  { id: 'instagram-abrir-a-camera', app: 'instagram', passos: abrirAPelaCameraDoApp('instagram', 'instagram.abrirCamera') },
+  { id: 'instagram-abrir-a-camera', app: 'instagram', passos: ABRIR_A_CAMERA_DO_INSTAGRAM },
   { id: 'tiktok-abrir-a-camera', app: 'tiktok', passos: abrirAPelaCameraDoApp('tiktok', 'tiktok.botaoMais') },
   { id: 'whatsapp-abrir-a-camera', app: 'whatsapp', passos: abrirAPelaCameraDoApp('whatsapp', 'whatsapp.abrirCamera') },
 ];
 
-const toquesObrigatorios = cenario => cenario.passos.filter(passo => passo.toque && !passo.opcional).map(passo => passo.toque);
+const toquesObrigatorios = cenario => cenario.passos.filter(passo => passo.toque).map(passo => passo.toque);
 
 const cenariosDos = apps => CENARIOS.filter(cenario => !apps.length || apps.includes(cenario.app));
 
