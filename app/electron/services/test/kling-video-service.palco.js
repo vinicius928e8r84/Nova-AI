@@ -55,6 +55,7 @@ class FluxoFalso extends EventEmitter {
   }
 
   receber(corpo) {
+    if (this.disco.escritaFalha) return depois(() => this.emit('error', new Error(`ENOSPC ${this.caminho}`)));
     this.disco.arquivos.set(this.caminho, Buffer.from(corpo));
     depois(() => this.emit('finish'));
   }
@@ -72,6 +73,7 @@ class DiscoFalso {
     this.pastas = new Set();
     this.pastasTravadas = new Set();
     this.apagarFalha = false;
+    this.escritaFalha = false;
   }
 
   existsSync(caminho) {
@@ -179,6 +181,7 @@ class RedeFalsa {
       statusCode: resposta.status || 200,
       headers: { location: resposta.location },
       pipe: destino => destino.receber(resposta.corpo || ''),
+      resume: () => this.palco.anotar(`descarta o corpo do ${resposta.status}`),
     });
   }
 }
