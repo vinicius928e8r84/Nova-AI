@@ -173,7 +173,6 @@ ETAPAS = (
     Etapa('controle-do-celular-no-visual-a', ('controle-do-celular', 'abertura-do-encenario'), (
         '{id:"controle-do-celular",className:"cc-moldura",children:[',
         'className:"pm-drag encenario palco-camera cc-topo"',
-        'pK.key==="Escape"&&!pK.defaultPrevented&&I()',
         'children:"02 · Câmera do iPhone"',
         'className:"linha-fio","aria-pressed":c==="devices"',
         'className:"cc-dispositivos space-y-6"',

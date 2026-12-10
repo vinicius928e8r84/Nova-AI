@@ -3,12 +3,6 @@ import pathlib
 import sys
 import typing
 
-COMPONENTE = 'function III({onClose:I}){'
-PRIMEIRO_ESTADO = 'const[l,G]=F.useState(!1),[c,d]=F.useState("devices")'
-ESC_VOLTA_AO_PAINEL = (
-    'F.useEffect(()=>{const pEsc=pK=>{pK.key==="Escape"&&!pK.defaultPrevented&&I()};'
-    'return window.addEventListener("keydown",pEsc),()=>window.removeEventListener("keydown",pEsc)},[I]);'
-)
 
 LOMBADA = (
     'b.jsxs("div",{className:"encenario palco-camera cc-lombada",children:['
@@ -72,7 +66,6 @@ def troca_da_plataforma(botao):
 
 
 TROCAS = (
-    (COMPONENTE + PRIMEIRO_ESTADO, COMPONENTE + ESC_VOLTA_AO_PAINEL + PRIMEIRO_ESTADO),
     (
         '[dl,Jl]=F.useState({width:900,height:620,x:120,y:60})',
         '[dl,Jl]=F.useState(()=>{const pW=Math.min(1440,window.innerWidth-160),pH=Math.min(920,window.innerHeight-80);'

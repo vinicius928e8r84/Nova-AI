@@ -69,9 +69,38 @@ test('a moldura nova fica no palco anil, com ← Painel, a marca, o título, a P
   }
 });
 
-test('Esc chama o mesmo onClose do ← Painel, e só quando ninguém tratou a tecla antes', opcoes, () => {
-  assert.ok(novo.includes('pK.key==="Escape"&&!pK.defaultPrevented&&I()'));
-  assert.ok(novo.includes('return window.addEventListener("keydown",pEsc),()=>window.removeEventListener("keydown",pEsc)},[I]);'));
+const ESC_DO_APP = 'const xG=Bb=>{Bb.key==="Escape"&&nl()}';
+const CONTROLE_NO_APP = 'E&&b.jsx(III,{onClose:()=>C(!1)})';
+const JANELAS_DO_ESC = { nI: 'TI', y: 'J', Al: 'Kl', w: 'Q', E: 'C', A: 'B', al: 'vl', N: 'm' };
+
+function escDoApp(abertas) {
+  const bundle = fs.readFileSync(BUNDLE, 'utf8');
+  const inicio = bundle.indexOf('const nl=()=>{if(nI)');
+  const corpo = bundle.slice(inicio, bundle.indexOf(',Hl=window.Capacitor', inicio));
+  const fechadas = [];
+  const estado = {};
+  for (const [aberta, fechar] of Object.entries(JANELAS_DO_ESC)) {
+    estado[aberta] = abertas.includes(aberta);
+    estado[fechar] = (valor) => fechadas.push([fechar, valor]);
+  }
+  estado.j = 'tools';
+  estado.Gl = () => fechadas.push(['Gl']);
+  const nomes = Object.keys(estado);
+  new Function(...nomes, `${corpo};nl()`)(...nomes.map((nome) => estado[nome]));
+  return fechadas;
+}
+
+test('o Esc do app fecha o Controle do Celular quando ele é a janela de cima, e a etapa não põe outro Esc', opcoes, () => {
+  const bundle = fs.readFileSync(BUNDLE, 'utf8');
+  assert.equal(bundle.split(ESC_DO_APP).length, 2);
+  assert.ok(bundle.includes('window.addEventListener("keydown",xG)'));
+  assert.equal(bundle.split(CONTROLE_NO_APP).length, 2);
+  assert.deepEqual(escDoApp(['E']), [['C', false]]);
+  assert.deepEqual(escDoApp(['E', 'A']), [['C', false]]);
+  for (const deCima of ['nI', 'y', 'Al', 'w']) {
+    assert.deepEqual(escDoApp([deCima, 'E']), [[JANELAS_DO_ESC[deCima], false]], deCima);
+  }
+  assert.equal(contar(componenteDe(novo), /Escape/g), 0);
 });
 
 test('muda o visual e não a função: os mesmos cliques, campos e estados, nenhum canal novo e nada de window.camLive', opcoes, () => {
@@ -81,7 +110,7 @@ test('muda o visual e não a função: os mesmos cliques, campos e estados, nenh
     assert.equal(contar(depois, padrao), contar(antes, padrao), String(padrao));
   }
   assert.equal(contar(depois, /camLive/g), 0);
-  assert.equal(contar(depois, /addEventListener\("keydown"/g), contar(antes, /addEventListener\("keydown"/g) + 1);
+  assert.equal(contar(depois, /addEventListener\("keydown"/g), contar(antes, /addEventListener\("keydown"/g));
 });
 
 test('as abas que dependem do aparelho (Controles, Aplicativos, Navegador, Identidade simulada e Sequestro de câmera) ficam com o conteúdo de hoje', opcoes, () => {
@@ -95,7 +124,7 @@ test('rodar de novo sobre a saída não muda nada', opcoes, () => {
 });
 
 const RECUSADOS = {
-  'sem o Controle do Celular': [ANTES + DEPOIS, /esperava 1 ocorrência de 'function III\(\{onClose:I\}\)\{const\[l,G\]/],
+  'sem o Controle do Celular': [ANTES + DEPOIS, /esperava 1 ocorrência de '\[dl,Jl\]=F\.useState\(\{width:900/],
   'com o topo de outro jeito': [ANTES + DE_HOJE.replace('title:"Voltar aos Recursos"', 'title:"Voltar"') + DEPOIS, /esperava 1 ocorrência de 'b\.jsxs\("div",\{className:"pm-drag flex/],
   'com o Controle do Celular duas vezes': [ANTES + DE_HOJE + DE_HOJE + DEPOIS, /achei 2 e 0/],
 };
