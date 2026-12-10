@@ -13,7 +13,7 @@ const WebSocket = require('ws');
 const CAMINHO_DA_PONTE = path.join(__dirname, '..', 'ios-bridge.js');
 const PASTA_DO_NOVNC = path.join(__dirname, '..', '..', '..', 'node_modules', '@novnc', 'novnc');
 const PREFIXO_DO_SSH = ['-p', '2222', 'OPCOES-DO-SSH', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mobile@127.0.0.1'];
-const SHA256_DA_PAGINA = '3eb2ec6314b618ba54b36355a8d7a53597de51c88fadf59af5dfc84e8db33002';
+const SHA256_DA_PAGINA = '9d1afdb93cc882db03e50480cc8d2dd3acacc4b49b4d2b0c62ac6a157cc80a41';
 
 const palco = {
   execucoes: [],
