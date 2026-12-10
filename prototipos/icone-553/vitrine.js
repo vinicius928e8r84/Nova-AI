@@ -73,5 +73,5 @@ new ResizeObserver(avisarAltura).observe(document.body);
 window.addEventListener('load', avisarAltura);
 document.fonts.ready.then(avisarAltura);
 ajustarQuadros();
-mostrar(opcaoDaUrl());
+ir(opcaoDaUrl());
 avisarAltura();
