@@ -65,6 +65,15 @@ function embutido(bytes) {
   return { inlineData: { data: Buffer.alloc(bytes, 7).toString('base64') } };
 }
 
+function trazerDaPastaAntiga(palco) {
+  const antiga = palco.caminho('app', 'youtube_auto', 'exports');
+  palco.pasta(antiga);
+  palco.arquivo(`${antiga}/kling_video_1.mp4`, 'ANTIGO-1');
+  palco.anotar(`_getExportDir ${palco.servico()._getExportDir()}`);
+  palco.anotarArquivosEm('/casa/userData/exports');
+  palco.anotarArquivosEm(antiga);
+}
+
 const cenasDoMotorLocal = {
   'local: foto no disco, ffmpeg em resourcesPath e padrões': async palco => {
     comFfmpegEmRecursos(palco);
@@ -123,13 +132,31 @@ const cenasDaPastaEDaFoto = {
     palco.anotarArquivosEm(antiga);
     palco.anotar(`_getExportDir de novo ${servico._getExportDir()}`);
   },
-  'pasta: o vídeo antigo que não dá para mover fica onde está': async palco => {
+  'pasta: da pasta antiga travada (EPERM) o vídeo é copiado, o original fica onde está e o vídeo novo sai normalmente': async palco => {
     const antiga = palco.caminho('app', 'youtube_auto', 'exports');
     palco.pasta(antiga);
     palco.disco.pastasTravadas.add(antiga);
     palco.arquivo(`${antiga}/kling_video_1.mp4`, 'ANTIGO-1');
     await pedirComFoto(palco, {});
     palco.anotarArquivosEm(antiga);
+    palco.anotarArquivo('/casa/userData/exports/kling_video_1.mp4');
+  },
+  'pasta: entre discos (EXDEV) o vídeo é copiado e só depois apagado da pasta antiga': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: da pasta antiga só de leitura (EROFS) o vídeo é copiado e o original fica onde está': async palco => {
+    palco.disco.pastasSoDeLeitura.add(palco.caminho('app', 'youtube_auto', 'exports'));
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: a cópia que sai com outro tamanho é descartada e o original fica onde está': async palco => {
+    palco.disco.falhaAoMover = 'EXDEV';
+    palco.disco.copiaIncompleta = true;
+    trazerDaPastaAntiga(palco);
+  },
+  'pasta: outro erro ao mover (EBUSY) não copia e o original fica onde está': async palco => {
+    palco.disco.falhaAoMover = 'EBUSY';
+    trazerDaPastaAntiga(palco);
   },
   'foto: base64 sem prefixo e imagePath inexistente': async palco => {
     await palco.converter({ imagePath: '/sumiu.png', imageBase64: 'REVG', onProgress: palco.progresso() });

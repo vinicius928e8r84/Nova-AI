@@ -126,11 +126,13 @@
     "mkdir /casa/userData/exports {\"recursive\":true}",
     "_getExportDir de novo /casa/userData/exports"
   ],
-  "pasta: o vídeo antigo que não dá para mover fica onde está": [
+  "pasta: da pasta antiga travada (EPERM) o vídeo é copiado, o original fica onde está e o vídeo novo sai normalmente": [
     "ffmpeg ffmpeg",
     "mkdir /casa/userData/exports {\"recursive\":true}",
     "move <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4",
-    "erro [KlingService] Não foi possível trazer o vídeo da pasta antiga: <raiz>/app/youtube_auto/exports/kling_video_1.mp4 EPERM <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "copia <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4 modo 1",
+    "apaga <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "erro [KlingService] O vídeo foi copiado para a pasta nova, mas o original ficou na pasta antiga: <raiz>/app/youtube_auto/exports/kling_video_1.mp4 EPERM <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
     "progresso {\"step\":\"prepare\",\"percent\":10,\"message\":\"Preparando imagens...\"}",
     "progresso {\"step\":\"synthesizing\",\"percent\":40,\"message\":\"Sintetizando vídeo de movimento cinematográfico a 30 fps...\"}",
     "saida [KlingService] Spawning FFmpeg Motion Video: ffmpeg -y -i /fotos/foto.jpg -vf zoompan=z='min(1+0.20*on/150,1.20)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4,format=yuv420p -c:v libx264 -t 5 -pix_fmt yuv420p -preset fast -crf 18 /casa/userData/exports/kling_video_1700000000000.mp4",
@@ -139,6 +141,45 @@
     "saida [KlingService] Local motion video generated successfully: /casa/userData/exports/kling_video_1700000000000.mp4",
     "progresso {\"step\":\"complete\",\"percent\":100,\"message\":\"Geração de vídeo concluída!\"}",
     "resultado {\"success\":true,\"videoPath\":\"/casa/userData/exports/kling_video_1700000000000.mp4\",\"fileName\":\"kling_video_1700000000000.mp4\",\"sizeBytes\":4096,\"duration\":5,\"engine\":\"Nova Motion Engine\",\"aspectRatio\":\"16:9\"}",
+    "arquivo <raiz>/app/youtube_auto/exports/kling_video_1.mp4 ANTIGO-1",
+    "arquivo /casa/userData/exports/kling_video_1.mp4 ANTIGO-1"
+  ],
+  "pasta: entre discos (EXDEV) o vídeo é copiado e só depois apagado da pasta antiga": [
+    "ffmpeg ffmpeg",
+    "mkdir /casa/userData/exports {\"recursive\":true}",
+    "move <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4",
+    "copia <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4 modo 1",
+    "apaga <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "_getExportDir /casa/userData/exports",
+    "arquivo /casa/userData/exports/kling_video_1.mp4 ANTIGO-1"
+  ],
+  "pasta: da pasta antiga só de leitura (EROFS) o vídeo é copiado e o original fica onde está": [
+    "ffmpeg ffmpeg",
+    "mkdir /casa/userData/exports {\"recursive\":true}",
+    "move <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4",
+    "copia <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4 modo 1",
+    "apaga <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "erro [KlingService] O vídeo foi copiado para a pasta nova, mas o original ficou na pasta antiga: <raiz>/app/youtube_auto/exports/kling_video_1.mp4 EROFS <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "_getExportDir /casa/userData/exports",
+    "arquivo /casa/userData/exports/kling_video_1.mp4 ANTIGO-1",
+    "arquivo <raiz>/app/youtube_auto/exports/kling_video_1.mp4 ANTIGO-1"
+  ],
+  "pasta: a cópia que sai com outro tamanho é descartada e o original fica onde está": [
+    "ffmpeg ffmpeg",
+    "mkdir /casa/userData/exports {\"recursive\":true}",
+    "move <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4",
+    "copia <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4 modo 1",
+    "remove /casa/userData/exports/kling_video_1.mp4 {\"force\":true}",
+    "erro [KlingService] Não foi possível trazer o vídeo da pasta antiga: <raiz>/app/youtube_auto/exports/kling_video_1.mp4 a cópia /casa/userData/exports/kling_video_1.mp4 saiu com outro tamanho e foi descartada",
+    "_getExportDir /casa/userData/exports",
+    "arquivo <raiz>/app/youtube_auto/exports/kling_video_1.mp4 ANTIGO-1"
+  ],
+  "pasta: outro erro ao mover (EBUSY) não copia e o original fica onde está": [
+    "ffmpeg ffmpeg",
+    "mkdir /casa/userData/exports {\"recursive\":true}",
+    "move <raiz>/app/youtube_auto/exports/kling_video_1.mp4 /casa/userData/exports/kling_video_1.mp4",
+    "erro [KlingService] Não foi possível trazer o vídeo da pasta antiga: <raiz>/app/youtube_auto/exports/kling_video_1.mp4 EBUSY <raiz>/app/youtube_auto/exports/kling_video_1.mp4",
+    "_getExportDir /casa/userData/exports",
     "arquivo <raiz>/app/youtube_auto/exports/kling_video_1.mp4 ANTIGO-1"
   ],
   "foto: base64 sem prefixo e imagePath inexistente": [

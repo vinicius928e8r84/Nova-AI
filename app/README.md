@@ -31,7 +31,9 @@ npm start
 - O app abre direto, sem a tela **Controle de Acesso**; a chave de API do Gemini se informa em Configurações. Os dados do usuário
   ficam em `~/Library/Application Support/nova_dsktp/` (Mac) ou `%APPDATA%\nova_dsktp\` (Windows). Os vídeos feitos por IA
   ficam na pasta `exports/` dela, fora do app instalado, e sobrevivem à atualização; o que estiver na pasta antiga
-  `youtube_auto/exports/` do app vai para lá na primeira listagem ou geração.
+  `youtube_auto/exports/` do app vai para lá na primeira listagem ou geração. Se o arquivo não pode ser movido (outro disco,
+  pasta travada ou só de leitura), ele é copiado, a cópia é conferida pelo tamanho e só então o original sai; se o
+  original não puder ser apagado, ele fica onde está.
 - Teste rápido sem abrir janela e sem tocar nos seus dados:
   `NOVA_SMOKE_TEST=1 NOVA_SMOKE_DIR=/tmp/nova-smoke npm start` grava `screen.png` e `result.json` em
   `NOVA_SMOKE_DIR` e sai com código 0.

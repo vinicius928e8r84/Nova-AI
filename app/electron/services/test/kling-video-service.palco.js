@@ -38,6 +38,10 @@ function depois(funcao) {
   setImmediateReal(funcao);
 }
 
+function erroDoDisco(codigo, caminho) {
+  return Object.assign(new Error(`${codigo} ${caminho}`), { code: codigo });
+}
+
 function semConsulta(endereco) {
   return String(endereco).split('?')[0];
 }
@@ -72,6 +76,9 @@ class DiscoFalso {
     this.arquivos = new Map();
     this.pastas = new Set();
     this.pastasTravadas = new Set();
+    this.pastasSoDeLeitura = new Set();
+    this.falhaAoMover = null;
+    this.copiaIncompleta = false;
     this.apagarFalha = false;
     this.escritaFalha = false;
   }
@@ -107,6 +114,12 @@ class DiscoFalso {
   unlinkSync(caminho) {
     this.palco.anotar(`apaga ${caminho}`);
     if (this.apagarFalha) throw new Error(`EPERM ${caminho}`);
+    this.recusarNaPastaQueNaoMuda(caminho);
+    this.arquivos.delete(caminho);
+  }
+
+  rmSync(caminho, opcoes) {
+    this.palco.anotar(`remove ${caminho} ${serializar(opcoes)}`);
     this.arquivos.delete(caminho);
   }
 
@@ -128,16 +141,29 @@ class DiscoFalso {
     return [...pastas, ...arquivos];
   }
 
+  recusarNaPastaQueNaoMuda(caminho) {
+    const pasta = path.posix.dirname(caminho);
+    if (this.pastasTravadas.has(pasta)) throw erroDoDisco('EPERM', caminho);
+    if (this.pastasSoDeLeitura.has(pasta)) throw erroDoDisco('EROFS', caminho);
+  }
+
   renameSync(origem, destino) {
     this.palco.anotar(`move ${origem} ${destino}`);
-    if (this.pastasTravadas.has(path.posix.dirname(origem))) throw new Error(`EPERM ${origem}`);
+    this.recusarNaPastaQueNaoMuda(origem);
+    if (this.falhaAoMover) throw erroDoDisco(this.falhaAoMover, origem);
     this.arquivos.set(destino, this.lerExistente(origem));
     this.arquivos.delete(origem);
   }
 
+  copyFileSync(origem, destino, modo) {
+    this.palco.anotar(`copia ${origem} ${destino} modo ${modo}`);
+    const bytes = this.lerExistente(origem);
+    this.arquivos.set(destino, this.copiaIncompleta ? bytes.subarray(1) : bytes);
+  }
+
   modulo() {
-    const metodos = ['existsSync', 'mkdirSync', 'writeFileSync', 'readFileSync', 'statSync', 'unlinkSync', 'unlink', 'createWriteStream', 'readdirSync', 'renameSync'];
-    return Object.fromEntries(metodos.map(nome => [nome, (...argumentos) => this[nome](...argumentos)]));
+    const metodos = ['existsSync', 'mkdirSync', 'writeFileSync', 'readFileSync', 'statSync', 'unlinkSync', 'rmSync', 'unlink', 'createWriteStream', 'readdirSync', 'renameSync', 'copyFileSync'];
+    return { ...Object.fromEntries(metodos.map(nome => [nome, (...argumentos) => this[nome](...argumentos)])), constants: fs.constants };
   }
 }
 
@@ -235,9 +261,13 @@ class Palco {
     this.disco.arquivos.set(caminho, Buffer.from(conteudo));
   }
 
+  anotarArquivo(caminho) {
+    this.anotar(`arquivo ${caminho} ${this.disco.arquivos.get(caminho)}`);
+  }
+
   anotarArquivosEm(pasta) {
     const nomes = this.disco.readdirSync(pasta).filter(entrada => entrada.isFile()).map(entrada => entrada.name).sort();
-    for (const nome of nomes) this.anotar(`arquivo ${path.posix.join(pasta, nome)} ${this.disco.arquivos.get(path.posix.join(pasta, nome))}`);
+    for (const nome of nomes) this.anotarArquivo(path.posix.join(pasta, nome));
   }
 
   pasta(caminho) {
