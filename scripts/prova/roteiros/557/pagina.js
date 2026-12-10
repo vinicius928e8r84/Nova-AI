@@ -45,8 +45,10 @@ const PRENDER_O_FIM = `(() => {
     presos.splice(0).forEach(([funcao, argumentos]) => original(funcao, 0, ...argumentos));
     return true;
   };
+  const ehDemorado = (funcao, espera) => typeof funcao === 'function' && Number(espera) >= 1000;
+  const seguraOFim = (funcao, espera) => ehDemorado(funcao, espera) && Boolean(document.getElementById('abertura'));
   window.setTimeout = function (funcao, espera, ...argumentos) {
-    if (typeof funcao === 'function' && Number(espera) >= 1000 && document.getElementById('abertura')) {
+    if (seguraOFim(funcao, espera)) {
       presos.push([funcao, argumentos]);
       return 0;
     }

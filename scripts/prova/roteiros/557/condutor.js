@@ -28,21 +28,27 @@ if (process.platform === 'win32') app.disableHardwareAcceleration();
 const diario = { plataforma: process.platform, eletron: process.versions.electron, versaoDoApp: null, rodadas: {}, cortados: [], erros: [] };
 const redeCaida = { ligada: false };
 
+const pedidoPassa = (endereco) => !redeCaida.ligada || ENDERECO_LOCAL.test(endereco);
+const mandar = (depurador, metodo, parametros) => depurador.sendCommand(metodo, parametros).catch(() => {});
+
+function decidirOPedido(depurador, { requestId, request }) {
+  if (pedidoPassa(request.url)) {
+    mandar(depurador, 'Fetch.continueRequest', { requestId });
+    return;
+  }
+  diario.cortados.push(request.url);
+  mandar(depurador, 'Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' });
+}
+
 function prepararODepurador(conteudo) {
   const depurador = protocoloDe(conteudo);
   depurador.attach('1.3');
   depurador.on('message', (_evento, metodo, parametros) => {
-    if (metodo !== 'Fetch.requestPaused') return;
-    if (!redeCaida.ligada || ENDERECO_LOCAL.test(parametros.request.url)) {
-      depurador.sendCommand('Fetch.continueRequest', { requestId: parametros.requestId }).catch(() => {});
-      return;
-    }
-    diario.cortados.push(parametros.request.url);
-    depurador.sendCommand('Fetch.failRequest', { requestId: parametros.requestId, errorReason: 'InternetDisconnected' }).catch(() => {});
+    if (metodo === 'Fetch.requestPaused') decidirOPedido(depurador, parametros);
   });
-  depurador.sendCommand('Page.enable').catch(() => {});
-  depurador.sendCommand('Fetch.enable', { patterns: [{ urlPattern: '*' }] }).catch(() => {});
-  depurador.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: pagina.OBSERVADOR }).catch(() => {});
+  mandar(depurador, 'Page.enable');
+  mandar(depurador, 'Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  mandar(depurador, 'Page.addScriptToEvaluateOnNewDocument', { source: pagina.OBSERVADOR });
 }
 
 app.on('web-contents-created', (_evento, conteudo) => {
