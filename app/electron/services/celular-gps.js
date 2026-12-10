@@ -11,6 +11,7 @@ const AVISO_DE_RECUSA_DO_SERVICO = 'O iPhone recusou o serviço de localização
 const AVISO_SEM_FERRAMENTA = 'idevicesetlocation não encontrado neste computador.';
 const AVISO_DE_FALHA_NO_IPHONE = 'Falha ao aplicar a localização no iPhone.';
 const NOTA_DA_IMAGEM_QUE_SAIU = 'GPS simulado removido junto com a imagem de desenvolvedor.';
+const AVISO_DO_PARAR_EM_ANDAMENTO = 'O Parar do GPS ainda está devolvendo o fuso deste iPhone (sem o ajudante de fuso leva até 5 min). Aplique de novo quando ele terminar.';
 const ENDERECO_IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const IMAGEM_DE_DESENVOLVEDOR_AUSENTE = /developer disk image|invalid service/i;
 const SERVICO_RECUSADO_PELO_IPHONE = /could not start|failed to start service|simulatelocation service/i;
@@ -32,6 +33,7 @@ const ehIphone = (deviceId) => String(deviceId || '').startsWith('ios-');
 const udidDoIphone = (deviceId) => String(deviceId || '').replace(PREFIXO_DO_IPHONE, '');
 const falhaDaConsulta = (erro) => ({ success: false, error: String(erro.message || erro) });
 const pausar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
+const paradasDoGpsEmAndamento = new Map();
 
 async function ipDeSaidaDoIphone(servico, deviceId) {
   if (!ehIphone(deviceId)) return null;
@@ -126,6 +128,7 @@ async function concluirGpsNoIphone(servico, deviceId, { latitude, longitude }, f
 }
 
 async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
+  if (paradasDoGpsEmAndamento.has(deviceId)) return { success: false, error: AVISO_DO_PARAR_EM_ANDAMENTO };
   const udid = udidDoIphone(deviceId);
   const fusoAntes = await servico.iosDeviceTimeZone();
   if (!(await servico.mountDeveloperImage(udid))) return { success: false, error: AVISO_SEM_IMAGEM_DE_DESENVOLVEDOR };
@@ -141,11 +144,21 @@ async function aplicarGpsNoIphone(servico, deviceId, latitude, longitude) {
   return concluirGpsNoIphone(servico, deviceId, { latitude, longitude }, fusoAntes);
 }
 
-async function removerGpsDoIphone(servico, deviceId) {
+async function desligarGpsEDevolverOFuso(servico, deviceId) {
   const r = await servico.runIdevicesetlocation(udidDoIphone(deviceId), ['reset'], TEMPO_DE_RESETAR_MS);
   const imagemSaiu = !r.ok && IMAGEM_DE_DESENVOLVEDOR_AUSENTE.test(r.err);
   if (!r.ok && !imagemSaiu) return { success: false, error: (r.err || '').slice(0, LIMITE_DO_ERRO_NA_RESPOSTA) };
   return { success: true, ...(imagemSaiu ? { note: NOTA_DA_IMAGEM_QUE_SAIU } : {}), ...(await devolverFusoReal(servico, deviceId)) };
+}
+
+async function removerGpsDoIphone(servico, deviceId) {
+  const parada = desligarGpsEDevolverOFuso(servico, deviceId);
+  paradasDoGpsEmAndamento.set(deviceId, parada);
+  try {
+    return await parada;
+  } finally {
+    if (paradasDoGpsEmAndamento.get(deviceId) === parada) paradasDoGpsEmAndamento.delete(deviceId);
+  }
 }
 
 function scriptDoLacoDeGps(latitude, longitude) {

@@ -320,6 +320,68 @@ test('fuso: sem o ajudante, se o reset depois da cidade falha o fuso conta como 
   assert.deepStrictEqual(eventos, ['reset']);
 });
 
+const AVISO_DO_PARAR_EM_ANDAMENTO = 'O Parar do GPS ainda está devolvendo o fuso deste iPhone (sem o ajudante de fuso leva até 5 min). Aplique de novo quando ele terminar.';
+
+function aplicarNaPrimeiraLeitura(servico, [latitude, longitude]) {
+  const lerFuso = servico.iosDeviceTimeZone;
+  const aplicacao = { resposta: null };
+  servico.iosDeviceTimeZone = async () => {
+    const fuso = await lerFuso();
+    if (!aplicacao.resposta) aplicacao.resposta = servico.iosSetLocation(ID_DO_IPHONE, latitude, longitude, PAIS_DA_SAIDA);
+    return fuso;
+  };
+  return aplicacao;
+}
+
+test('fuso: sem o ajudante, o Aplicar durante a espera do Parar é recusado com aviso e o reset final não apaga GPS novo', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const eventos = semOAjudante(servico, { leiturasAteVoltar: 3 });
+  const aplicacao = aplicarNaPrimeiraLeitura(servico, RECIFE);
+  assert.deepStrictEqual(await pararNoRelogio(t, servico), { success: true, timezone: FUSO_REAL });
+  assert.deepStrictEqual(await aplicacao.resposta, { success: false, error: AVISO_DO_PARAR_EM_ANDAMENTO });
+  assert.deepStrictEqual(eventos, [
+    'reset', CIDADE_DO_FUSO_REAL, `leitura ${FUSO_DO_PONTO}`, `leitura ${FUSO_DO_PONTO}`, `leitura ${FUSO_REAL}`, 'reset',
+  ]);
+  eventos.length = 0;
+  const depois = await aplicar(t, servico, RECIFE);
+  assert.strictEqual(depois.success, true);
+  assert.deepStrictEqual(eventos.filter((evento) => !evento.startsWith('leitura')), ['-- -8.05 -34.9']);
+});
+
+function ajudanteQueSoRespondeQuandoSoltar(servico) {
+  const pedido = {};
+  servico.iosApplyLocale = (id, fuso) => new Promise((resolver) => {
+    pedido.soltar = () => resolver({ success: true, timezone: fuso });
+  });
+  return pedido;
+}
+
+test('fuso: enquanto o Parar de um iPhone não termina, o Aplicar dele é recusado e o de outro iPhone passa', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  const pedido = ajudanteQueSoRespondeQuandoSoltar(servico);
+  const parada = servico.iosStopLocation(ID_DO_IPHONE);
+  while (!pedido.soltar) await new Promise((resolver) => setImmediate(resolver));
+  assert.deepStrictEqual(await aplicar(t, servico, RECIFE), { success: false, error: AVISO_DO_PARAR_EM_ANDAMENTO });
+  assert.strictEqual((await aplicar(t, servico, RECIFE, { id: OUTRO_IPHONE })).success, true);
+  pedido.soltar();
+  assert.deepStrictEqual(await parada, { success: true, timezone: FUSO_REAL });
+  assert.strictEqual((await aplicar(t, servico, RECIFE)).success, true);
+});
+
+test('fuso: o Parar cujo reset falha não deixa o Aplicar travado', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const servico = servicoDoIphone();
+  await aplicar(t, servico, LISBOA);
+  palco.reiniciar(() => ({ erro: 'x', stderr: 'Device is locked' }));
+  assert.deepStrictEqual(await servico.iosStopLocation(ID_DO_IPHONE), { success: false, error: 'Device is locked' });
+  palco.reiniciar(() => ({}));
+  assert.strictEqual((await aplicar(t, servico, RECIFE)).success, true);
+});
+
 test('fuso: sem o ajudante e com um fuso guardado que não tem cidade na tabela, o Parar só desliga o GPS e avisa', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const servico = servicoDoIphone({ fusos: ['Etc/GMT+3', FUSO_DO_PONTO] });
