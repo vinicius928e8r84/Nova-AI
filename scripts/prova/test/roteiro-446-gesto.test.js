@@ -55,20 +55,23 @@ test('o arraste do roteiro 446 anda metade dos 600 px que levaram a FOTO dois mo
   assert.strictEqual(xFinal - xInicial, 300);
 });
 
-function telaComObturador([r, g, b]) {
+function telaComObturador(miolo) {
   const largura = 1242;
   const altura = 2208;
-  const dados = Buffer.alloc(largura * altura * 4, 255);
-  const inicio = (1950 * largura + 621) * 4;
-  dados[inicio] = r;
-  dados[inicio + 1] = g;
-  dados[inicio + 2] = b;
+  const dados = Buffer.alloc(largura * altura * 4);
+  for (let y = 1930; y < 2150; y++) {
+    for (let x = 510; x < 735; x++) {
+      const raio = Math.hypot(x - 621, y - 2039);
+      const cor = raio <= 75 ? miolo : raio >= 84 && raio <= 99 ? [255, 255, 255] : null;
+      if (cor) dados.set([...cor, 255], (y * largura + x) * 4);
+    }
+  }
   return { largura, altura, canais: 4, dados };
 }
 
-test('o roteiro 446 só grava com o obturador vermelho do VÍDEO na tela', () => {
+test('o roteiro 446 lê o miolo do obturador da Câmera do iPhone 8 Plus, não o anel branco em volta, e só grava com o vermelho do VÍDEO', () => {
   const { corDoObturador } = require('../roteiros/446-aparelho.js');
-  assert.deepStrictEqual(corDoObturador(telaComObturador([255, 59, 48])), { r: 255, g: 59, b: 48, deVideo: true });
+  assert.deepStrictEqual(corDoObturador(telaComObturador([226, 71, 62])), { r: 226, g: 71, b: 62, deVideo: true });
   assert.strictEqual(corDoObturador(telaComObturador([255, 255, 255])).deVideo, false);
   assert.strictEqual(corDoObturador(telaComObturador([40, 40, 40])).deVideo, false);
 });
