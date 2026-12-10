@@ -32,11 +32,11 @@ test('num processo de verdade com HOME temporário, o home resolvido é o do usu
   assert.notEqual(resposta.stdout, CASA_TEMPORARIA);
 });
 
-test('a chave e o known_hosts saem da casa real, e o ambiente do iphone.sh leva os dois e o HOME real', () => {
+test('a chave e o known_hosts saem da casa real, e o ambiente do iphone.sh leva os dois, o HOME real e o endereço 127.0.0.1 que está no known_hosts', () => {
   assert.equal(chaveDoIphone(CASA_REAL), `${CASA_REAL}/.ssh/id_ed25519`);
   assert.equal(conhecidosDoIphone(CASA_REAL), `${CASA_REAL}/.ssh/known_hosts_iphone`);
   const ambiente = ambienteDoIphoneAuto(CASA_REAL, { HOME: CASA_TEMPORARIA, PATH: '/bin' });
-  assert.deepEqual(ambiente, { HOME: CASA_REAL, PATH: '/bin', IPHONE_SSH_IDENTITY: `${CASA_REAL}/.ssh/id_ed25519`, IPHONE_SSH_KNOWN_HOSTS: `${CASA_REAL}/.ssh/known_hosts_iphone` });
+  assert.deepEqual(ambiente, { HOME: CASA_REAL, PATH: '/bin', IPHONE_SSH_HOST: '127.0.0.1', IPHONE_SSH_IDENTITY: `${CASA_REAL}/.ssh/id_ed25519`, IPHONE_SSH_KNOWN_HOSTS: `${CASA_REAL}/.ssh/known_hosts_iphone` });
 });
 
 function aparelhoDaCasa(casa) {
@@ -75,6 +75,7 @@ test('o toque pelo iphone.sh recebe chave, known_hosts e HOME reais, com HOME te
     assert.equal(env.HOME, CASA_REAL);
     assert.equal(env.IPHONE_SSH_IDENTITY, `${CASA_REAL}/.ssh/id_ed25519`);
     assert.equal(env.IPHONE_SSH_KNOWN_HOSTS, `${CASA_REAL}/.ssh/known_hosts_iphone`);
+    assert.equal(env.IPHONE_SSH_HOST, '127.0.0.1');
     assert.equal(env.IPHONE_SHOT_LARGURA, '1242');
   } finally {
     process.env.HOME = antes;

@@ -2,12 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ambienteDoIphoneAuto, chaveDoIphone, conhecidosDoIphone } = require('./casa');
+const { ENDERECO_DO_IPHONE, ambienteDoIphoneAuto, chaveDoIphone, conhecidosDoIphone } = require('./casa');
 const { COMANDO_DO_FFPROBE, lerEstado } = require('./leitores');
 const { capturaDe } = require('./toques');
 
 const PORTA_DO_IPHONE = '2222';
-const ALVO = 'mobile@127.0.0.1';
+const ALVO = `mobile@${ENDERECO_DO_IPHONE}`;
 const CAMINHO_NO_IPHONE = '/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/bin:/usr/sbin:/sbin';
 const ESTADO = '/var/tmp/obs-graph-bridge-status.json';
 const PASTA_DA_MIDIA = '/var/mobile/Media/DCIM';
