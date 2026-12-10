@@ -240,13 +240,14 @@ static NSArray *recordFunnelInputs(id funnel) {
 
 static BOOL connectRecordingFunnel(const ConnectCall *call) {
     OBSBridgeContext *recordContext = masterContextForGraph(call->graph);
-    if (!recordContext || recordContext.recordSource || !grafoComListas(call->graph)) return forwardConnect(call);
+    if (!recordContext || recordContext.recordSource || !grafoComListas(call->graph)
+        || !hasABI(objc_getClass("BWNodeConnection"), "detach", "B16@0:8")) return forwardConnect(call);
     TamanhoDeSaida gravacao = tamanhoDaGravacao(recordContext.portaDaCamera);
     id recordSource = createVideoSourceWithAttributes(call->graph, @"OBSBridgeRecord",
         videoAttributes(gravacao.largura, gravacao.altura, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
     id funnel = recordSource ? createRecordFunnel(call->graph) : nil;
     NSArray *inputs = recordFunnelInputs(funnel);
-    if (!inputs) return forwardConnect(call);
+    if (!inputs) { tirarDoGrafo(call->graph, funnel); tirarDoGrafo(call->graph, recordSource); return forwardConnect(call); }
     recordContext.recordSource = recordSource;
     recordContext.recordFunnel = funnel;
     recordContext.recordInputs = @[inputs[0], inputs[1], call->input];
