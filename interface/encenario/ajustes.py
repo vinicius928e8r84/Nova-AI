@@ -1,5 +1,6 @@
 import pathlib
 import sys
+from typing import NamedTuple
 
 COMPONENTE = 'const uX=({isOpen:I,onClose:l,initialSection:G="general",license:c,onLicenseUpdated:d})=>{'
 INICIO = 'return I?b.jsxs("div",{className:"fixed inset-0 z-[200] flex items-center justify-center bg-black/85'
@@ -73,15 +74,23 @@ GUIA_DO_YOUTUBE = (
 )
 
 
-def escolha_de_arquivo(rotulo, valor, definir, tipo, texto_do_botao, nota):
-    nome = NOME_DO_ARQUIVO.format(valor)
-    return (
-        'b.jsxs("div",{children:[b.jsx("span",{className:"rotulo",children:"' + rotulo + '"}),'
-        + valor + '?b.jsxs("div",{className:"arquivo-escolhido",children:[b.jsx("span",{className:"dado",title:' + valor + ',children:' + nome + '}),'
-        'b.jsx("button",{type:"button",className:"pilula",onClick:()=>' + definir + '(""),"aria-label":"Tirar",children:b.jsx(GG,{size:12})})]})'
-        ':b.jsx("div",{className:"pilulas",children:b.jsx("button",{type:"button",className:"pilula",onClick:async()=>{const WI=await ol.invoke("select-media-file","' + tipo + '");WI&&' + definir + '(WI)},children:"' + texto_do_botao + '"})}),'
-        'b.jsx("p",{className:"faz nota",children:"' + nota + '"})]})'
-    )
+class EscolhaDeArquivo(NamedTuple):
+    rotulo: str
+    valor: str
+    definir: str
+    tipo: str
+    texto_do_botao: str
+    nota: str
+
+    def marcacao(self):
+        nome = NOME_DO_ARQUIVO.format(self.valor)
+        return (
+            'b.jsxs("div",{children:[b.jsx("span",{className:"rotulo",children:"' + self.rotulo + '"}),'
+            + self.valor + '?b.jsxs("div",{className:"arquivo-escolhido",children:[b.jsx("span",{className:"dado",title:' + self.valor + ',children:' + nome + '}),'
+            'b.jsx("button",{type:"button",className:"pilula",onClick:()=>' + self.definir + '(""),"aria-label":"Tirar",children:b.jsx(GG,{size:12})})]})'
+            ':b.jsx("div",{className:"pilulas",children:b.jsx("button",{type:"button",className:"pilula",onClick:async()=>{const WI=await ol.invoke("select-media-file","' + self.tipo + '");WI&&' + self.definir + '(WI)},children:"' + self.texto_do_botao + '"})}),'
+            'b.jsx("p",{className:"faz nota",children:"' + self.nota + '"})]})'
+        )
 
 
 ABA_YOUTUBE = (
@@ -98,8 +107,8 @@ ABA_YOUTUBE = (
     + GUIA_DO_YOUTUBE + ']})]})]}),'
     'b.jsxs("section",{className:"passo",children:[b.jsx("span",{className:"n",children:"02"}),b.jsx("div",{children:'
     'b.jsxs("div",{className:"corpo grade2",children:['
-    + escolha_de_arquivo('Vídeo de Destino', 'C', 'y', 'video', 'Escolher Vídeo', 'Se definido, o Encenario fará upload deste vídeo específico na próxima vez.') + ','
-    + escolha_de_arquivo('Miniatura Personalizada', 'J', 'A', 'image', 'Escolher Miniatura', 'Imagem personalizada opcional para o vídeo selecionado.') + ']})})]})]}),'
+    + EscolhaDeArquivo('Vídeo de Destino', 'C', 'y', 'video', 'Escolher Vídeo', 'Se definido, o Encenario fará upload deste vídeo específico na próxima vez.').marcacao() + ','
+    + EscolhaDeArquivo('Miniatura Personalizada', 'J', 'A', 'image', 'Escolher Miniatura', 'Imagem personalizada opcional para o vídeo selecionado.').marcacao() + ']})})]})]}),'
     'b.jsxs("div",{className:"acoes",children:['
     'b.jsxs("button",{type:"button",className:"acao",onClick:async()=>{XG(),ol.invoke("run-youtube-pipeline",{videoPath:C,thumbnailPath:J}),M({type:"success",text:"Pipeline iniciado! Veja o terminal para acompanhar."}),setTimeout(()=>M(null),3e3)},'
     'children:[b.jsx("span",{children:"INICIAR UPLOAD DO YOUTUBE AGORA"}),b.jsx("span",{className:"seta",children:"→"})]}),'

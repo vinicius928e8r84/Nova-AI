@@ -36,6 +36,9 @@ const base = {
   on: () => () => {},
 };
 
+const NOMES_QUE_A_PROMESSA_PROCURA = new Set(['then']);
+const passaDireto = (nome) => typeof nome === 'symbol' || NOMES_QUE_A_PROMESSA_PROCURA.has(nome);
+
 window.electronAPI = new Proxy(base, {
-  get: (alvo, nome) => (nome in alvo || typeof nome === 'symbol' || nome === 'then' ? alvo[nome] : semNada()),
+  get: (alvo, nome) => (nome in alvo || passaDireto(nome) ? alvo[nome] : semNada()),
 });
