@@ -139,7 +139,7 @@ test('prepararANota: a prova parcial anterior do mesmo head é mantida em citaç
 });
 
 test('lerArgumentos: plataforma, opções e erros de uso', () => {
-  assert.deepEqual(lerArgumentos(['mac', '--pr', '4', '--pr', '9', '--publicar', '--sem-iphone']), { plataforma: 'mac', so: [4, 9], publicar: true, semIphone: true, refazer: false });
+  assert.deepEqual(lerArgumentos(['mac', '--pr', '4', '--pr', '9', '--publicar', '--sem-iphone']), { plataforma: 'mac', so: [4, 9], lote: [], publicar: true, semIphone: true, refazer: false });
   assert.deepEqual(lerArgumentos(['--help']), { ajuda: true });
   assert.deepEqual(lerArgumentos([]), { ajuda: true });
   assert.equal(lerArgumentos(['windows', '--senha-iphone', 'arq', '--repo', 'a/b', '--refazer']).senhaIphone, 'arq');

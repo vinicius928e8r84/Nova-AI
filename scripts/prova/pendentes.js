@@ -45,4 +45,4 @@ async function acharPendentes(gh, { so = [], refazer = false } = {}) {
 
 const jaPassouNaPlataforma = (pr, opcoes) => pr.anteriores[opcoes.plataforma] === 'PASSOU' && !opcoes.refazer;
 
-module.exports = { acharPendentes, ehDeConfianca, jaPassouNaPlataforma };
+module.exports = { CAMPOS, acharPendentes, descrever, ehDeConfianca, jaPassouNaPlataforma, temProvaValida };

@@ -138,6 +138,12 @@ async function itensSemExcecao(rodarOsItens) {
   }
 }
 
+function pastasDosItens(mesa, pasta, head) {
+  const { maquina, recursosDoPc, ferramentas } = mesa;
+  const isolado = { ...maquina.ambienteIsolado(pasta), ...recursosDoPc.ambiente, ...ferramentas.ambiente };
+  return { dados: maquina.caminho.join(pasta, 'dados'), isolado, faltasDoPc: recursosDoPc.faltas, faltas: ferramentas.faltas, main: mesa.main, head };
+}
+
 async function reunirOsItens(mesa, pr, evidencia) {
   const { maquina } = mesa;
   const pasta = maquina.caminho.join(mesa.raiz, `pr-${pr.numero}-dados`);
@@ -146,12 +152,10 @@ async function reunirOsItens(mesa, pr, evidencia) {
   const abertura = await abrirSemMexerNosDadosDoDono(maquina, head, pasta);
   await evidencia.guardarArquivo(mesa.fumaca.tela, 'tela-main.png');
   await evidencia.guardarArquivo(abertura.tela, 'tela-head.png');
-  const { recursosDoPc, ferramentas } = mesa;
-  const isolado = { ...maquina.ambienteIsolado(pasta), ...recursosDoPc.ambiente, ...ferramentas.ambiente };
-  const pastas = { dados: maquina.caminho.join(pasta, 'dados'), isolado, faltasDoPc: recursosDoPc.faltas, faltas: ferramentas.faltas, main: mesa.main, head };
+  const pastas = pastasDosItens(mesa, pasta, head);
   const iphone = await instalarOIphoneDoHead({ mesa, pr, head, evidencia });
   const proprios = await itensSemExcecao(() => rodarOsItensProprios(maquina, roteiro, pastas));
-  const itens = [...itensDoApp(mesa.fumaca, abertura), ...iphone.itens, ...proprios, ...await devolverOIphone(mesa, iphone)];
+  const itens = [...itensDoApp(mesa.fumaca, abertura, roteiro), ...iphone.itens, ...proprios, ...await devolverOIphone(mesa, iphone)];
   return { itens, roteiro };
 }
 
@@ -174,9 +178,13 @@ async function provarAPr(mesa, opcoes, dependencias, pr) {
   const evidencia = criarEvidencia({ data: mesa.data, numero: pr.numero, maquina: mesa.maquina, raiz: dependencias.reservas });
   const { itens, roteiro } = await itensDaPr(mesa, pr, evidencia);
   if (mesa.vigia.dialogo()) throw new ErroDeDialogo(mesa.vigia.dialogo());
+  return registrarAProva({ mesa, opcoes, dependencias, pr: { ...pr, roteiro }, itens, evidencia });
+}
+
+async function registrarAProva({ mesa, opcoes, dependencias, pr, itens, evidencia, lote }) {
   evidencia.gravarItens(itens);
   evidencia.gravarTexto('corpo-anterior.md', pr.corpo);
-  const preparada = prepararANota({ pr: { ...pr, roteiro }, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit, node: mesa.node });
+  const preparada = prepararANota({ pr, plataforma: opcoes.plataforma, itens, data: mesa.data, main: mesa.main.commit, node: mesa.node, lote });
   evidencia.gravarTexto('nota.md', preparada.nota);
   const publicacao = await publicarAProva({ pr, cobertura: preparada.cobertura, arquivoDaNota: path.join(evidencia.pasta, 'nota.md'), opcoes }, dependencias.rodarLocal);
   evidencia.gravarTexto('publicacao.txt', publicacao.saida);
@@ -184,4 +192,13 @@ async function provarAPr(mesa, opcoes, dependencias, pr) {
   return { numero: pr.numero, head: pr.head, estados: preparada.estados, faltou, plataforma: opcoes.plataforma, cobertura: preparada.cobertura };
 }
 
-module.exports = { abrirAMesa, carimbo, fecharAMesa, provarAPr };
+async function fecharSemPerderATabela(mesa) {
+  try {
+    await fecharAMesa(mesa);
+    return [];
+  } catch (erro) {
+    return [`AVISO: a limpeza do fim do lote falhou (${erro.message}); as provas da tabela valem, mas apague ${mesa.raiz} à mão antes da próxima rodada`];
+  }
+}
+
+module.exports = { abrirAMesa, carimbo, devolverOIphone, fecharAMesa, fecharSemPerderATabela, instalarOIphoneDoHead, itensQueNaoRodaram, itensSemExcecao, linhaSemRodar, pastasDosItens, provarAPr, registrarAProva };

@@ -66,13 +66,18 @@ const quemFechouAProva = pr => (soWindows(pr) ? 'o roteiro é só de Windows e o
 
 const fechamentoDaNota = (pr, faltou) => (faltou.length ? `O que faltou: ${faltou.join('; ')}.` : `O que faltou para o merge: nada; ${quemFechouAProva(pr)}.`);
 
-function montarANota({ pr, plataforma, itens, data, main, node, estados }) {
+const cabecasDoLote = lote => lote.mescladas.map(mesclada => `#${mesclada.numero} ${mesclada.head.slice(0, 8)}`).join(', ');
+
+const linhaDoLote = lote => (lote ? [`Prova em lote: o commit ${lote.commit.slice(0, 8)} é a main com os heads ${cabecasDoLote(lote)} mesclados, nessa ordem; o app, o iPhone e os itens de cada roteiro rodaram uma vez, nesse commit.`, ''] : []);
+
+function montarANota({ pr, plataforma, itens, data, main, node, estados, lote }) {
   const conta = plataformaQueConta(pr);
   const faltou = oQueFaltou(pr, estados, itensDaPlataformaQueConta(pr, plataforma, itens), itens);
   const anterior = registroAnterior(pr.corpo, pr.head);
   return [
     `${MARCA_DO_LOTE}, plataforma ${plataforma}, rodada de ${data}. Head provado: ${pr.head.slice(0, 8)}; main usada: ${main.slice(0, 8)}; ${versaoDoNodeNaNota(node)}.`,
     '',
+    ...linhaDoLote(lote),
     ...PLATAFORMAS.map(nome => `Plataforma ${nome}: ${estados[nome]}`),
     '',
     plataforma === conta ? tabelaDeItens(itens) : `O resultado do ${plataforma === 'windows' ? 'Windows' : 'Mac'} é informativo; os detalhes estão na evidência local.`,
