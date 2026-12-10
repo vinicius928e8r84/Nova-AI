@@ -13,7 +13,7 @@ function carregarSdkDoGoogle() {
     try {
         return require('@google/genai').GoogleGenAI;
     } catch (e) {
-        throw new Error('SDK da IA do Nova não encontrado no app.');
+        throw new Error('SDK da IA do Encenario não encontrado no app.');
     }
 }
 
