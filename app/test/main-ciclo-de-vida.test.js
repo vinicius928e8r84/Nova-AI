@@ -367,7 +367,7 @@ test('na instancia de teste os dados do usuario vao para uma pasta temporaria pr
   assert.ok(fs.statSync(main.app.getPath('userData')).isDirectory());
 });
 
-function conteudoFalso({ tipo = 'window', resultado = '{"titulo":"Nova AI"}', falha = null } = {}) {
+function conteudoFalso({ tipo = 'window', resultado = '{"titulo":"Encenario"}', falha = null } = {}) {
   const ouvintes = {};
   return {
     ouvintes,
@@ -403,7 +403,7 @@ test('no teste de fumaca, 8 s depois de a janela carregar o app grava a tela e o
   assert.deepStrictEqual(main.chamadasDoApp.filter(([nome]) => nome === 'exit'), []);
   await passar(t, 1);
   assert.deepStrictEqual(main.chamadasDoApp.filter(([nome]) => nome === 'exit'), [['exit', 0]]);
-  assert.strictEqual(fs.readFileSync(path.join(pasta, 'result.json'), 'utf8'), '{"titulo":"Nova AI"}');
+  assert.strictEqual(fs.readFileSync(path.join(pasta, 'result.json'), 'utf8'), '{"titulo":"Encenario"}');
   assert.strictEqual(fs.readFileSync(path.join(pasta, 'screen.png'), 'utf8'), 'imagem');
 });
 

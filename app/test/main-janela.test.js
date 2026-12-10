@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('fs');
 const path = require('path');
 const { menuTemplate } = require('../electron/services/nova-desktop-parity');
 const {
@@ -16,7 +17,8 @@ const {
 } = require('./ajuda/ciclo-de-vida');
 
 const EM_DESENVOLVIMENTO = { NODE_ENV: 'development' };
-const ROTULO_MOSTRAR = 'Nova AI — Mostrar Janela';
+const ROTULO_MOSTRAR = 'Encenario — Mostrar janela';
+const ROTULO_SAIR = 'Sair do Encenario';
 const PAGINA_DO_APP = path.join(PASTA_DO_APP, 'dist', 'index.html');
 
 function rotulos(modelo) {
@@ -37,7 +39,7 @@ test('a janela principal nasce com as opcoes de hoje, aparece, ganha foco e carr
   const janela = main.janelaPrincipal;
   const { icon, ...opcoes } = janela.opcoes;
   assert.deepStrictEqual(opcoes, {
-    title: 'Nova AI',
+    title: 'Encenario',
     width: 1400,
     height: 900,
     show: true,
@@ -60,6 +62,11 @@ test('a janela principal nasce com as opcoes de hoje, aparece, ganha foco e carr
   assert.deepStrictEqual(janela.chamadas.map(([nome]) => nome), ['on', 'setMenu', 'show', 'focus', 'loadURL']);
   assert.deepStrictEqual(chamadasDaJanela(janela, 'loadURL'), [['loadURL', 'http://localhost:5173']]);
   assert.ok(main.registro.some((r) => r.nome === 'app.setAppUserModelId' && r.args[0] === 'com.nova.ai'));
+});
+
+test('o titulo que a janela mostra vem da pagina e e so Encenario, sem Assistente Avancado', () => {
+  const titulos = [...fs.readFileSync(PAGINA_DO_APP, 'utf8').matchAll(/<title>([^<]*)<\/title>/g)].map(([, titulo]) => titulo);
+  assert.deepStrictEqual(titulos, ['Encenario']);
 });
 
 test('empacotado, o icone da janela vem da pasta de recursos', (t) => {
@@ -118,8 +125,8 @@ test('a bandeja tem as acoes da janela e o Console do iPhone quando as ferrament
   const { main, estado } = carregarCompleto(t);
   const janela = main.janelaPrincipal;
   assert.deepStrictEqual(estado.bandeja.imagem, { caminho: path.join(main.raiz, 'public', ICONE_EMPACOTADO), tamanho: { width: 18, height: 18 } });
-  assert.strictEqual(estado.bandeja.dica, 'Nova AI');
-  assert.deepStrictEqual(rotulos(estado.bandeja.menu.modelo), ['Console do iPhone', 'separator', ROTULO_MOSTRAR, 'Ocultar Janela', 'separator', 'Sair do Nova']);
+  assert.strictEqual(estado.bandeja.dica, 'Encenario');
+  assert.deepStrictEqual(rotulos(estado.bandeja.menu.modelo), ['Console do iPhone', 'separator', ROTULO_MOSTRAR, 'Ocultar Janela', 'separator', ROTULO_SAIR]);
   janela.chamadas.length = 0;
   itemDaBandeja(estado, ROTULO_MOSTRAR).click();
   estado.bandeja.ouvintes.click();
@@ -127,7 +134,7 @@ test('a bandeja tem as acoes da janela e o Console do iPhone quando as ferrament
   janela.chamadas.length = 0;
   itemDaBandeja(estado, 'Ocultar Janela').click();
   assert.deepStrictEqual(janela.chamadas, [['hide']]);
-  itemDaBandeja(estado, 'Sair do Nova').click();
+  itemDaBandeja(estado, ROTULO_SAIR).click();
   assert.deepStrictEqual(main.chamadasDoApp, [['quit']]);
 });
 
@@ -147,7 +154,7 @@ test('o item Console do iPhone abre uma segunda janela na ponte do iPhone', (t) 
 
 test('sem as ferramentas do iOS a bandeja nao tem o Console do iPhone', (t) => {
   const { estado } = carregarCompleto(t, { iosDisponivel: false });
-  assert.deepStrictEqual(rotulos(estado.bandeja.menu.modelo), [ROTULO_MOSTRAR, 'Ocultar Janela', 'separator', 'Sair do Nova']);
+  assert.deepStrictEqual(rotulos(estado.bandeja.menu.modelo), [ROTULO_MOSTRAR, 'Ocultar Janela', 'separator', ROTULO_SAIR]);
 });
 
 test('sem o arquivo do icone nao ha bandeja, e a janela abre do mesmo jeito', (t) => {

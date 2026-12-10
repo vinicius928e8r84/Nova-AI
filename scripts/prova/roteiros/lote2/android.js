@@ -25,7 +25,7 @@ async function baixarAsFerramentas(celular) {
 
 function tituloDaJanelaDoScrcpy(id) {
   const saida = executar('tasklist', ['/v', '/fo', 'csv', '/nh', '/fi', 'imagename eq scrcpy.exe']).saida;
-  return saida.includes(`Nova Phone Control - [${id}]`);
+  return saida.includes(`Encenario Phone Control - [${id}]`);
 }
 
 async function espelharATela(celular, aparelho) {
@@ -33,7 +33,7 @@ async function espelharATela(celular, aparelho) {
   await esperar(6000);
   const janela = tituloDaJanelaDoScrcpy(aparelho.id);
   const processos = processosPorNome('scrcpy.exe');
-  conferir('o espelhamento do scrcpy abre pelo app', iniciado.success === true && processos.length > 0, `scrcpy pids ${processos.join(', ')}; janela com o título do Nova: ${janela}`);
+  conferir('o espelhamento do scrcpy abre pelo app', iniciado.success === true && processos.length > 0, `scrcpy pids ${processos.join(', ')}; janela com o título do Encenario: ${janela}`);
   await celular.stopStream(aparelho.id);
   await esperar(2000);
   const depois = processosPorNome('scrcpy.exe');

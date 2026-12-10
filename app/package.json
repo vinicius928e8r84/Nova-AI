@@ -1,7 +1,7 @@
 {
   "name": "nova_dsktp",
   "version": "1.1.15",
-  "description": "Nova AI - Your advanced desktop assistant.",
+  "description": "Encenario - vídeo por IA e câmera do iPhone.",
   "author": "The Carl Moon",
   "main": "electron/main.js",
   "scripts": {
@@ -138,9 +138,9 @@
       "icon": "public/icon-512.png",
       "hardenedRuntime": false,
       "extendInfo": {
-        "NSCameraUsageDescription": "Nova usa a câmera nas funções de vídeo e na câmera virtual.",
-        "NSMicrophoneUsageDescription": "Nova usa o microfone na gravação de tela.",
-        "NSAppleEventsUsageDescription": "Nova controla os aplicativos escolhidos por você.",
+        "NSCameraUsageDescription": "O Encenario usa a câmera nas funções de vídeo e na câmera virtual.",
+        "NSMicrophoneUsageDescription": "O Encenario usa o microfone quando a câmera virtual ou uma página aberta nele pede o som.",
+        "NSAppleEventsUsageDescription": "O Encenario controla os aplicativos escolhidos por você.",
         "NSBluetoothAlwaysUsageDescription": "This app needs access to Bluetooth",
         "NSBluetoothPeripheralUsageDescription": "This app needs access to Bluetooth"
       }
