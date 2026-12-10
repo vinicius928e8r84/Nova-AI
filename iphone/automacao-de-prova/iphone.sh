@@ -16,8 +16,15 @@ if [[ -n ${IPHONE_SSH_KNOWN_HOSTS:-} ]]; then
 fi
 ssh_iphone+=(-- "${IPHONE_SSH_HOST:-localhost}")
 
+ir_ao_inicio() {
+  for _ in 1 2; do
+    "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto inicio
+    sleep 1
+  done
+}
+
 uso() {
-  printf '%s\n' 'Uso: iphone.sh shot <arquivo.png> | tap <x> <y> | swipe <x1> <y1> <x2> <y2> [ms] | abrir <bundle> | log <segundos>' >&2
+  printf '%s\n' 'Uso: iphone.sh shot <arquivo.png> | tap <x> <y> | swipe <x1> <y1> <x2> <y2> [ms] | abrir <bundle> | camera <x_foco> <y_foco> <x_disparo> <y_disparo> | log <segundos>' >&2
   exit 2
 }
 
@@ -39,12 +46,14 @@ case "${1:-}" in
     if [[ $2 == com.apple.springboard ]]; then
       "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto inicio
     else
-      for _ in 1 2; do
-        "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto inicio
-        sleep 1
-      done
+      ir_ao_inicio
       "${ssh_iphone[0]}" -n "${ssh_iphone[@]:1}" "/var/jb/usr/bin/uiopen --bundleid $2"
     fi
+    ;;
+  camera)
+    [[ $# == 5 ]] || uso
+    ir_ao_inicio
+    "$python" "$base/toque.py" "${ssh_iphone[@]}" --gesto camera "$2" "$3" "$4" "$5"
     ;;
   log)
     [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,2}$ ]] || uso
