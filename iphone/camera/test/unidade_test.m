@@ -221,8 +221,8 @@ static void formatosQueNaoServem(void) {
     naoTrocaFormatoEstranho(@"unidade: formato que não é PCM não troca", semTaxa);
     recomecar();
     prepararCaptura(unidadeA, descricaoDe(48000, 1, 16, NO, YES));
-    AudioBufferList *grandes = blocosDe(1, 8192 * 2 * 4, 0xEE);
-    unidadeRenderHook(unidadeA, NULL, NULL, 1, 8193, grandes);
+    AudioBufferList *grandes = blocosDe(1, 16384 * 2 * 4, 0xEE);
+    unidadeRenderHook(unidadeA, NULL, NULL, 1, 16385, grandes);
     conferir(@"unidade: bloco maior que o máximo não troca", g_unidadeNaoTrocada == 1, YES);
     liberarBlocos(grandes);
 }
