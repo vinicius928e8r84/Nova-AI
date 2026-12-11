@@ -170,3 +170,12 @@ test('os nomes dos arquivos que o app e o pacote leem continuam os mesmos', () =
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'nova-icon.png')));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8'), /href="\.\/icon\.png"/);
 });
+
+test('a marca da interface (marca.svg) é o desenho do ícone B sem a placa: haste em brasa e três barras em anil', () => {
+  const marca = fs.readFileSync(path.join(__dirname, '..', 'dist', 'marca.svg'), 'utf8');
+  assert.match(marca, /<rect x="0" y="0" width="78\.55" height="320" fill="#ff6a3d"\/>/);
+  const barras = marca.match(/<path fill="#8ea2ff" d="([^"]+)"/)[1].match(/z/g);
+  assert.strictEqual(barras.length, 3);
+  assert.doesNotMatch(marca, /#0b0b0d/i);
+  assert.doesNotMatch(marca, /#(?!ff6a3d|8ea2ff)[0-9a-f]{6}\b/i);
+});
