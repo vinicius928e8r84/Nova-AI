@@ -187,3 +187,14 @@ test('cada classe do painel tem estilo na folha do Encenario', () => {
   const classes = [...new Set(elementosDe(montar(canalQueResponde('1.1.15'), true).tela()).flatMap(({ props }) => (props.className || '').split(' ').filter(Boolean)))];
   assert.deepStrictEqual(classes.filter((classe) => !tailwind.test(classe) && !folha.includes(`.${classe} `) && !folha.includes(`.${classe},`)), []);
 });
+
+test('as regras do painel moram na folha própria, carregada pelo index.html depois da base do Encenario', () => {
+  const folha = fs.readFileSync(path.join(DIST, 'encenario-painel.css'), 'utf8');
+  assert.match(folha, /^#painel \{/m);
+  assert.match(folha, /^#painel \.topo \{/m);
+  assert.doesNotMatch(fs.readFileSync(path.join(DIST, 'encenario.css'), 'utf8'), /#painel/);
+  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const base = html.indexOf('<link rel="stylesheet" href="./encenario.css">');
+  assert.ok(base > 0);
+  assert.ok(html.indexOf('<link rel="stylesheet" href="./encenario-painel.css">') > base);
+});

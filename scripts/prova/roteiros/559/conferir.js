@@ -13,6 +13,11 @@ const DESTINOS = [
   { id: 'fazenda', jeito: 'tela cheia', main: 'FAZENDA DE NAVEGADORES', head: 'FAZENDA DE NAVEGADORES' },
   { id: 'ajustes', jeito: null, main: 'AJUSTES', head: 'AJUSTES' },
 ];
+const PR_QUE_MUDA_TELAS = 576;
+const TELAS_QUE_A_576_MUDA = {
+  fazenda: { botoes: ['← Painel', 'Cópia de segurança', 'Restaurar', 'Iniciar fazenda'], textos: ['Destino e ação', 'Ritmo', 'Resumo da Fila'] },
+  ajustes: { botoes: ['← Painel', 'Sair'], textos: ['Central de Controle'] },
+};
 const COBERTURA_DA_TELA_CHEIA = 1;
 const FOLGA_DA_COBERTURA = 0.02;
 const ERRO_DE_CODIGO = /No handler registered|is not a function|Cannot read prop|is not defined/;
@@ -40,12 +45,24 @@ function problemasDoClique(medida, destino) {
   return erros.length ? [...problemas, `erro de código no console: ${JSON.stringify(erros)}`] : problemas;
 }
 
+const faltaNaTela = (achados, esperados, tipo) => esperados.filter((marca) => !(achados && achados[marca] === true)).map((marca) => `falta ${tipo} "${marca}"`);
+
+function problemasDoConteudoNovo(head, tela) {
+  if (!head.novidades) return [`o conteúdo novo da #${PR_QUE_MUDA_TELAS} (roteiro 563) não foi medido`];
+  const faltas = [...faltaNaTela(head.novidades.botoes, tela.botoes, 'o botão'), ...faltaNaTela(head.novidades.textos, tela.textos, 'o texto')];
+  return faltas.map((falta) => `o que a #${PR_QUE_MUDA_TELAS} promete (roteiro 563) não apareceu: ${falta}`);
+}
+
+function problemasDoTexto(main, head, destino) {
+  if (TELAS_QUE_A_576_MUDA[destino.id]) return problemasDoConteudoNovo(head, TELAS_QUE_A_576_MUDA[destino.id]);
+  return head.destino === main.destino ? [] : [`abriu "${head.destino}" e o botão da main abre "${main.destino}"`];
+}
+
 function problemasDoJeito(main, head, destino) {
   const problemas = [];
   if (destino.jeito && jeitoMedido(head.cobertura) !== destino.jeito) problemas.push(`abriu em ${jeitoMedido(head.cobertura)} e devia abrir em ${destino.jeito}`);
   if (Math.abs(head.cobertura - main.cobertura) > FOLGA_DA_COBERTURA) problemas.push(`cobre ${porcento(head.cobertura)} da página e o botão da main cobre ${porcento(main.cobertura)}`);
-  if (head.destino !== main.destino) problemas.push(`abriu "${head.destino}" e o botão da main abre "${main.destino}"`);
-  return problemas;
+  return [...problemas, ...problemasDoTexto(main, head, destino)];
 }
 
 function problemasDoDestino(main, head, destino) {
@@ -72,4 +89,4 @@ function resumoDaComparacao(head) {
   return JANELAS.flatMap((janela) => DESTINOS.map((destino) => linhaDoDestino(janela, destino, medidaDe(head, janela, destino))));
 }
 
-module.exports = { JANELAS, DESTINOS, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };
+module.exports = { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };
