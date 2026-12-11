@@ -13,6 +13,8 @@ const NUMERO_DO_LOTE = 'lote';
 
 const menuSemDoLote = lote => [...new Set(lote.mescladas.flatMap(pr => (pr.roteiro && pr.roteiro.menuSem) || []))];
 
+const menuComDoLote = lote => lote.mescladas.flatMap(pr => (pr.roteiro && pr.roteiro.menuCom) || []);
+
 const arquivosDoLote = entraram => entraram.flatMap(pr => pr.arquivos);
 
 const cabecasDoLote = mescladas => mescladas.map(pr => `#${pr.numero} ${pr.head.slice(0, 8)}${pr.jaProvada ? ' (já provada)' : ''}`).join(', ') || 'nenhuma';
@@ -27,7 +29,7 @@ async function rodarOsRoteiros(mesa, lote, pasta) {
 async function rodarOLote(mesa, lote, evidencia) {
   const pasta = mesa.maquina.caminho.join(mesa.raiz, 'lote-dados');
   const abertura = await abrirSemMexerNosDadosDoDono(mesa.maquina, lote.checkout, pasta);
-  const comuns = itensDoApp(mesa.fumaca, abertura, { menuSem: menuSemDoLote(lote) });
+  const comuns = itensDoApp(mesa.fumaca, abertura, { menuSem: menuSemDoLote(lote), menuCom: menuComDoLote(lote) });
   const iphone = await instalarOIphoneDoHead({ mesa, pr: { numero: NUMERO_DO_LOTE, arquivos: arquivosDoLote(lote.entraram) }, head: lote.checkout, evidencia });
   const proprios = await rodarOsRoteiros(mesa, lote, pasta);
   const devolucao = await devolverOIphone(mesa, iphone);

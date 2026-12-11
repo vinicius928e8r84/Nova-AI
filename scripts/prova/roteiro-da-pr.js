@@ -35,18 +35,19 @@ function soWindowsDeclarado(textos) {
   return pedidas.length > 0 && pedidas.every(plataforma => plataforma === 'windows');
 }
 
-function menuSemDeclarado(textos) {
-  return valoresDe(textos, 'Menu sem').flatMap(valor => valor.split(';').map(entrada => entrada.trim()).filter(Boolean));
+function menuDeclarado(textos, campo) {
+  return valoresDe(textos, campo).flatMap(valor => valor.split(';').map(entrada => entrada.trim()).filter(Boolean));
 }
 
 function lerRoteiro(corpo) {
   const trecho = trechoDaSecao(linhasDoCorpo(corpo), SECAO_DO_ROTEIRO);
   if (!trecho) return null;
   const validas = trecho.filter(linha => linha.vale);
-  const plataformas = plataformasPedidas(validas.map(linha => linha.texto));
+  const textos = validas.map(linha => linha.texto);
+  const plataformas = plataformasPedidas(textos);
   const itens = validas.map(linha => itemDaLinha(linha.crua)).filter(Boolean);
-  const soWindows = soWindowsDeclarado(validas.map(linha => linha.texto)) && !itens.some(item => item.soMac);
-  return { plataformas: plataformas.length ? plataformas : ['mac'], soWindows, menuSem: menuSemDeclarado(validas.map(linha => linha.texto)), itens };
+  const soWindows = soWindowsDeclarado(textos) && !itens.some(item => item.soMac);
+  return { plataformas: plataformas.length ? plataformas : ['mac'], soWindows, menuSem: menuDeclarado(textos, 'Menu sem'), menuCom: menuDeclarado(textos, 'Menu com'), itens };
 }
 
 function plataformasJaProvadas(corpo, head) {
