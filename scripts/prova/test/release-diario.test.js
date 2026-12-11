@@ -2,15 +2,18 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { lerOpcoes, urlDoZip, julgar } = require('../roteiros/release-diario/feed-real-mac');
+const { lerOpcoes, urlsDoZip, julgar } = require('../roteiros/release-diario/feed-real-mac');
 const { ymlDoFeed } = require('../roteiros/release-diario/publicar-pacote-ruim');
 
 test('as opções da prova vêm como --nome=valor', () => {
   assert.deepEqual(lerOpcoes(['--repositorio=dono/repo', '--antiga=1.0.0', '--esperado=passa']), { repositorio: 'dono/repo', antiga: '1.0.0', esperado: 'passa' });
 });
 
-test('o endereço da prova aponta para o zip do release', () => {
-  assert.equal(urlDoZip({ repositorio: 'dono/repo', versao: '1.2.3' }), 'https://github.com/dono/repo/releases/download/v1.2.3/Nova-AI-Mac-AppleSilicon-1.2.3.zip');
+test('a prova procura o zip do release com o nome Encenario e, nas versões publicadas antes dele, com o nome Nova AI Mac', () => {
+  assert.deepEqual(urlsDoZip({ repositorio: 'dono/repo', versao: '1.2.3' }), [
+    'https://github.com/dono/repo/releases/download/v1.2.3/Encenario-AppleSilicon-1.2.3.zip',
+    'https://github.com/dono/repo/releases/download/v1.2.3/Nova-AI-Mac-AppleSilicon-1.2.3.zip',
+  ]);
 });
 
 test('o feed do pacote ruim leva a versão, o arquivo e a soma', () => {

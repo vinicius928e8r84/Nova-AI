@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 import hashlib,json,shutil,subprocess
 from pathlib import Path
-resources=Path('/Applications/Nova AI Mac.app/Contents/Resources')
+instalados=(Path('/Applications/Nova AI Mac.app/Contents/Resources'),Path('/Applications/Encenario.app/Contents/Resources'))
+def primeira_que_existe(pastas):
+    return next((pasta for pasta in pastas if pasta.is_dir()),pastas[0])
+resources=primeira_que_existe(instalados)
 root=resources/'ios-tools';(root/'bin').mkdir(parents=True,exist_ok=True);(root/'lib').mkdir(exist_ok=True)
 mapping={};pending=[];manifest=[]
 def deps(p):
