@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { problemasDoAparelho } = require('./conferir');
+const { eletronComAsFerramentasDoMac } = require('./recursos-do-aparelho');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -25,11 +26,11 @@ function pastaDeTrabalho() {
   return pasta;
 }
 
-function rodarOEletron(args) {
+function rodarOEletron(binario, args) {
   const ambiente = { ...process.env };
   delete ambiente.ELECTRON_RUN_AS_NODE;
   return new Promise((resolver, rejeitar) => {
-    const filho = spawn(eletron(), args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: ambiente });
+    const filho = spawn(binario, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: ambiente });
     const saida = [];
     filho.stdout.on('data', (pedaco) => saida.push(pedaco));
     filho.stderr.on('data', (pedaco) => saida.push(pedaco));
@@ -43,16 +44,22 @@ function rodarOEletron(args) {
   });
 }
 
-async function verNoApp({ lado, raiz, pasta }) {
+function eletronDoApp(pasta) {
+  if (process.platform !== 'darwin') return eletron();
+  return eletronComAsFerramentasDoMac({ binarioDoEletron: eletron(), destino: path.join(pasta, 'eletron') });
+}
+
+async function verNoApp({ lado, raiz, pasta, binario }) {
   const saida = path.join(pasta, 'saida');
-  await rodarOEletron([path.join(__dirname, 'condutor-do-aparelho.js'), '--raiz', raiz, '--dados', path.join(pasta, `${lado}-dados`), '--saida', saida, '--lado', lado, '--use-mock-keychain']);
+  await rodarOEletron(binario, [path.join(__dirname, 'condutor-do-aparelho.js'), '--raiz', raiz, '--dados', path.join(pasta, `${lado}-dados`), '--saida', saida, '--lado', lado, '--use-mock-keychain']);
   return JSON.parse(fs.readFileSync(path.join(saida, `${lado}-aparelho.json`), 'utf8'));
 }
 
 async function principal() {
   const pasta = pastaDeTrabalho();
-  const antes = await verNoApp({ lado: 'main', raiz: raizDaMain, pasta });
-  const depois = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
+  const binario = eletronDoApp(pasta);
+  const antes = await verNoApp({ lado: 'main', raiz: raizDaMain, pasta, binario });
+  const depois = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta, binario });
   const problemas = problemasDoAparelho(antes, depois);
   const fotos = path.join(pasta, 'saida');
   if (problemas.length) {
