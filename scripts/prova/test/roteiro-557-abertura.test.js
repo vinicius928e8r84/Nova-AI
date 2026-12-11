@@ -17,9 +17,9 @@ function diario(mudar = () => {}) {
     versaoDoApp: VERSAO,
     rodadas: {
       comRede: { medida: medida(), parada: parada(['Bricolage Grotesque 96pt ExtraBold']) },
-      semRede: { medida: medida(), parada: parada(['Helvetica Neue']) },
+      semRede: { medida: medida(), parada: parada(['Bricolage Grotesque 96pt ExtraBold']) },
     },
-    cortados: ['https://fonts.googleapis.com/css2?family=Bricolage+Grotesque'],
+    cortados: ['https://fonts.googleapis.com/css2?family=JetBrains+Mono'],
     erros: ['Uncaught ReferenceError: mermaid is not defined'],
   };
   mudar(lido);
@@ -30,7 +30,7 @@ test('o diário da abertura certa passa nas duas rodadas e o resumo diz tempo, v
   assert.deepStrictEqual(problemasDoDiario(diario(), VERSAO), []);
   const resumo = resumoDoDiario(diario());
   assert.match(resumo[0], /^com rede, recarregada sem cache: a abertura ficou 1820 ms na tela .*"versão 1\.1\.15"; sons: 0; nome em Bricolage Grotesque 96pt ExtraBold/);
-  assert.match(resumo[1], /^sem rede, .*nome em Helvetica Neue.*1 pedidos de fora cortados$/);
+  assert.match(resumo[1], /^sem rede, .*nome em Bricolage Grotesque 96pt ExtraBold.*1 pedidos de fora cortados$/);
 });
 
 const CASOS = {
@@ -43,8 +43,10 @@ const CASOS = {
   'o som da abertura': [(lido) => { lido.rodadas.comRede.medida.sons = [{ origem: 'audio/loading.wav', quando: 500 }]; }, 'com rede: a abertura tocou som: audio/loading.wav'],
   'a folha do Encenario que não carregou': [(lido) => { lido.rodadas.semRede.medida.fundo = 'rgba(0, 0, 0, 0)'; }, 'sem rede: o fundo da abertura é rgba(0, 0, 0, 0), não o do encenario.css (rgb(11, 11, 13))'],
   'a marca que não carregou': [(lido) => { lido.rodadas.comRede.parada.marca.carregou = false; }, 'com rede, parada: a marca não carregou ({"src":"marca.svg","carregou":false})'],
-  'o nome sem a fonte com a rede no ar': [(lido) => { lido.rodadas.comRede.parada.fontesDoNome = ['Helvetica Neue']; }, 'com rede, parada: o nome foi desenhado com ["Helvetica Neue"], não com Bricolage Grotesque'],
-  'a fonte da web com a rede cortada': [(lido) => { lido.rodadas.semRede.parada.fontesDoNome = ['Bricolage Grotesque']; }, 'sem rede, parada: com a rede cortada o nome ainda saiu em Bricolage Grotesque; o corte não pegou a fonte'],
+  'o nome sem a fonte com a rede no ar': [(lido) => { lido.rodadas.comRede.parada.fontesDoNome = ['Helvetica Neue']; }, 'com rede, parada: o nome foi desenhado com ["Helvetica Neue"], não com a Bricolage Grotesque que vem no app'],
+  'o nome na fonte do sistema com a rede cortada': [(lido) => { lido.rodadas.semRede.parada.fontesDoNome = ['.SF NS']; }, 'sem rede, parada: o nome foi desenhado com [".SF NS"], não com a Bricolage Grotesque que vem no app'],
+  'a Bricolage pedida pela rede': [(lido) => { lido.cortados.push('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque'); }, 'sem rede: a página ainda pede a Bricolage Grotesque pela rede: https://fonts.googleapis.com/css2?family=Bricolage+Grotesque'],
+  'o arquivo da fonte que não carregou': [(lido) => { lido.erros.push('Failed to load resource: fontes/bricolage-grotesque.woff2'); }, 'o console mostrou erro da abertura: Failed to load resource: fontes/bricolage-grotesque.woff2'],
   'a rede que não foi cortada': [(lido) => { lido.cortados = []; }, 'sem rede: nenhum pedido às fontes do Google foi cortado; a rodada não provou a queda'],
   'o erro da folha no console': [(lido) => { lido.erros.push('Failed to load resource: encenario.css'); }, 'o console mostrou erro da abertura: Failed to load resource: encenario.css'],
   'o condutor que parou': [(lido) => { lido.falha = 'a abertura não apareceu'; }, 'o condutor parou: a abertura não apareceu'],
