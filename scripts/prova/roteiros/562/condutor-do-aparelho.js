@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow } = require('electron');
 const { ABAS_QUE_RESPONDEM } = require('./conferir');
+const { scriptDaPagina } = require('./injetar-pagina');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -59,7 +60,7 @@ async function fotografar(janela, nome) {
 
 async function conduzir() {
   const janela = await acharAJanela();
-  await executar(janela, `window.__prova562 = { chamadas: [] };${fs.readFileSync(path.join(__dirname, 'pagina.js'), 'utf8')}`);
+  await executar(janela, scriptDaPagina());
   const diario = { lado: LADO, plataforma: process.platform, aparelhos: await executar(janela, APARELHOS), abas: {} };
   diario.abriu = await clicarE(janela, 'abrir');
   await clicarE(janela, 'clicarNa', 'iPhone');
