@@ -1,6 +1,6 @@
 # O painel do Encenario é uma etapa do aplicador e cada linha chama o setter de hoje
 
-A issue 559 troca o painel (Status do Sistema, relógio, selo "TODOS OS RECURSOS DESBLOQUEADOS", a barra de botões de cima e os cartões da suíte) pelo painel em dois palcos da direção A do protótipo da 507. É a segunda tela da spec 552, depois da abertura da [0107](0107-a-abertura-do-encenario-e-uma-etapa-do-aplicador-e-a-base-visual-mora-numa-folha-propria.md).
+A issue 559 troca o painel (Status do Sistema, relógio, selo "TODOS OS RECURSOS DESBLOQUEADOS", a barra de botões de cima e os cartões da suíte) pelo painel em dois palcos da direção A do protótipo da 507. É a segunda tela da spec 552, depois da abertura da [0108](0108-a-abertura-do-encenario-e-uma-etapa-do-aplicador-e-a-base-visual-mora-numa-folha-propria.md).
 
 **O painel é uma etapa do aplicador.** A etapa `painel-do-encenario` em `interface/aplicar-patches.py` chama `interface/encenario/painel.py`. O script troca o trecho do bundle que vai do cabeçalho (`b.jsxs("header",{className:"h-14 flex items-center justify-between px-3 sm:px-8`) até a barra de baixo do celular (`b.jsxs("nav",{className:"md:hidden h-14`), sem incluir a barra. Ele só aceita o trecho que tem uma vez `children:"TODOS OS RECURSOS DESBLOQUEADOS"`. O componente novo, `PainelDoEncenario`, entra antes de `function ZII(){`. Os nomes minificados (`ZII`, `F`, `b`, `ea`, os setters) valem para o bundle de hoje. Bundle novo é etapa nova.
 
