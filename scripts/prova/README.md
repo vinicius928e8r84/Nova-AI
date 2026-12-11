@@ -51,7 +51,7 @@ Na rodada `windows`, antes de montar a main, o lote procura no PC os recursos qu
 | Variável | Onde o lote procura |
 | --- | --- |
 | `NOVA_PROVA_CHAVE_IPHONE` | `~/.ssh/id_ed25519_iphone8` |
-| `NOVA_PROVA_RECURSOS_EMPACOTADOS` | `~\AppData\Local\Programs\Nova AI\resources`, a pasta do app instalado |
+| `NOVA_PROVA_RECURSOS_EMPACOTADOS` | `~\AppData\Local\Programs\Nova AI\resources`, a pasta do app instalado de quem atualizou; sem a pasta `Nova AI`, `~\AppData\Local\Programs\Encenario\resources`, a da instalação limpa |
 | `NOVA_PROVA_FERRAMENTAS_USB` | `ios-tools\bin` dentro dessa pasta; sem ela, o lote monta as quatro ferramentas (`iproxy`, `idevice_id`, `ideviceinfo`, `ideviceinstaller`) dos pacotes oficiais do MSYS2 ucrt64 fixados com sha256 em `scripts/prova/ferramentas-usb-do-msys2.json`, com cache em `~\AppData\Local\nova-prova\ferramentas-usb` |
 | `NOVA_PROVA_APK` | `nova-cam-spoofer.apk` dentro dessa pasta |
 

@@ -4,7 +4,8 @@ from pathlib import Path
 from python_portatil.mach_o import e_mach_o
 
 VERSAO = '3.15'
-RECURSOS = Path('/Applications/Nova AI Mac.app/Contents/Resources')
+RECURSOS_INSTALADOS = (Path('/Applications/Nova AI Mac.app/Contents/Resources'), Path('/Applications/Encenario.app/Contents/Resources'))
+RECURSOS = next((pasta for pasta in RECURSOS_INSTALADOS if pasta.is_dir()), RECURSOS_INSTALADOS[0])
 FRAMEWORK_DO_HOMEBREW = Path('/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions')
 
 

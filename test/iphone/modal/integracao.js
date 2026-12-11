@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const { recursosDoAppNoMac } = require('../../../scripts/prova/app-instalado-no-mac');
 const fs = require('fs');
 const http = require('http');
 
@@ -23,7 +24,7 @@ const server = http.createServer((req, res) => {
 });
 
 const SHOTS = path.join(__dirname, 'shots');
-const APP = process.env.NOVA_APP || '/Applications/Nova AI Mac.app/Contents/Resources/app';
+const APP = process.env.NOVA_APP || path.join(recursosDoAppNoMac(), 'app');
 
 ipcMain.on('get-stealth-preload-path', (event) => { event.returnValue = path.join(APP, 'electron/google-stealth-preload.js'); });
 

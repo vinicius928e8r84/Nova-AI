@@ -3,6 +3,7 @@
 set -e
 
 APP="/Applications/Nova AI Mac.app"
+[ -d "$APP" ] || APP="/Applications/Encenario.app"
 IPROXY="$APP/Contents/Resources/ios-tools/bin/iproxy"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 DEB="$(ls -t "$DIR"/tool/packages/*.deb 2>/dev/null | head -1)"
