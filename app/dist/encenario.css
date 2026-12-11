@@ -71,7 +71,7 @@
 .criar-video .marca { display: flex; align-items: center; gap: .45em; font-size: clamp(18px, calc(1.5 * var(--u)), 28px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
 .criar-video .lombada { grid-area: lombada; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 4.2vh calc(2.6 * var(--u)) 3vh; overflow: hidden; background: radial-gradient(120% 90% at 100% 0%, var(--brilho), transparent 60%); }
 .criar-video .lombada > .olho, .criar-video .lombada > h1, .criar-video .lombada > .faz { position: relative; animation: sobe .5s ease both; }
-.criar-video .lombada > h1 { max-width: 7.5em; margin: 2.2vh 0 0; font-size: clamp(36px, calc(4.2 * var(--u)), 84px); font-weight: 700; line-height: .9; letter-spacing: -.045em; animation-delay: .08s; }
+.criar-video .lombada > h1 { max-width: 6em; margin: 2.2vh 0 0; color: var(--tinta); font-family: var(--letra) !important; font-size: clamp(36px, calc(4.2 * var(--u)), 84px); font-weight: 700; line-height: .9; letter-spacing: -.045em; animation-delay: .08s; }
 .criar-video .lombada > .faz { max-width: 34ch; margin: 2.4vh 0 0; color: var(--apagado); font-size: clamp(12px, calc(.92 * var(--u)), 16px); line-height: 1.45; animation-delay: .16s; }
 .criar-video .abas { position: relative; margin-top: auto; padding-top: 2vh; }
 .criar-video .abas .linha-fio { padding-top: clamp(8px, 1.35vh, 17px); padding-bottom: clamp(8px, 1.35vh, 17px); }
@@ -120,6 +120,6 @@
 .criar-video .dados > div:first-child { border-top: 0; padding-top: 0; }
 .criar-video .dados dt { font: 500 clamp(10px, calc(.72 * var(--u)), 12px)/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); }
 .criar-video .dados dd { margin: 0; font-size: clamp(14px, calc(1.1 * var(--u)), 19px); font-weight: 600; letter-spacing: -.01em; text-align: right; }
-.criar-video .lombada > h1 { max-width: 6em; color: var(--tinta); font-family: var(--letra) !important; }
+.criar-video .ficha h2, .criar-video .ficha h4 { font-family: var(--letra) !important; }
 .criar-video .ficha [class*="border-white/10"] { border-color: var(--fio) !important; }
 .criar-video .ficha input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])[class*="pl-9"] { padding-left: 1.8em !important; }
