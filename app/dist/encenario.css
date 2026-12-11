@@ -120,6 +120,6 @@
 .criar-video .dados > div:first-child { border-top: 0; padding-top: 0; }
 .criar-video .dados dt { font: 500 clamp(10px, calc(.72 * var(--u)), 12px)/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); }
 .criar-video .dados dd { margin: 0; font-size: clamp(14px, calc(1.1 * var(--u)), 19px); font-weight: 600; letter-spacing: -.01em; text-align: right; }
-.criar-video .lombada > h1 { max-width: 6em; color: var(--tinta); font-family: var(--letra); }
+.criar-video .lombada > h1 { max-width: 6em; color: var(--tinta); font-family: var(--letra) !important; }
 .criar-video .ficha [class*="border-white/10"] { border-color: var(--fio) !important; }
-.criar-video .ficha input[class*="pl-9"] { padding-left: 1.8em !important; }
+.criar-video .ficha input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])[class*="pl-9"] { padding-left: 1.8em !important; }
