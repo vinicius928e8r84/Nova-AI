@@ -4,11 +4,11 @@ const path = require('path');
 const { app, ipcMain, shell } = require('electron');
 const pythonRuntime = require('./services/python-runtime');
 const { getSecretKeyPath } = require('./main.caminhos');
+const { pastaDosVideosExportados } = require('./services/kling-exportacoes');
 
 const PASTA_DO_YOUTUBE = path.join(__dirname, '..', 'youtube_auto');
 const ARQUIVO_ENV = path.join(PASTA_DO_YOUTUBE, '.env');
 const ARQUIVO_CLIENT_SECRET = path.join(PASTA_DO_YOUTUBE, 'client_secret.json');
-const PASTA_DAS_EXPORTACOES = path.join(PASTA_DO_YOUTUBE, 'exports');
 const SCRIPT_DO_PIPELINE = path.join(PASTA_DO_YOUTUBE, 'pipeline.py');
 
 const ENV_PADRAO = 'VIDEO_DIR=./videos\nDEFAULT_PRIVACY=private\nDEFAULT_CATEGORY=22\nWHISPER_MODEL=base\n';
@@ -127,22 +127,19 @@ function ehArquivo(caminho) {
   }
 }
 
-function descreverExportacao(nome) {
-  const caminho = path.join(PASTA_DAS_EXPORTACOES, nome);
+function descreverExportacao(caminho) {
   const estatisticas = fs.statSync(caminho);
-  return { name: nome, path: caminho, size: estatisticas.size, created: estatisticas.birthtime.toISOString() };
+  return { name: path.basename(caminho), path: caminho, size: estatisticas.size, created: estatisticas.birthtime.toISOString() };
 }
 
 const criadoMaisRecentePrimeiro = (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime();
 
 async function listarArquivosExportados() {
   try {
-    if (!fs.existsSync(PASTA_DAS_EXPORTACOES)) {
-      fs.mkdirSync(PASTA_DAS_EXPORTACOES, { recursive: true });
-      return [];
-    }
-    return fs.readdirSync(PASTA_DAS_EXPORTACOES)
-      .filter((nome) => ehArquivo(path.join(PASTA_DAS_EXPORTACOES, nome)))
+    const pasta = pastaDosVideosExportados(app);
+    return fs.readdirSync(pasta)
+      .map((nome) => path.join(pasta, nome))
+      .filter(ehArquivo)
       .map(descreverExportacao)
       .sort(criadoMaisRecentePrimeiro);
   } catch (e) {
