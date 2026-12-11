@@ -3,9 +3,10 @@
 const { usarOsArquivos } = require('./arquivos-da-maquina');
 
 const SEM_RECURSOS = { ambiente: {}, faltas: [] };
-const PASTA_DO_APP_INSTALADO = ['AppData', 'Local', 'Programs', 'Nova AI', 'resources'];
+const PROGRAMAS_DO_USUARIO = ['AppData', 'Local', 'Programs'];
+const PASTAS_DO_APP_INSTALADO = ['Nova AI', 'Encenario'];
 const NAO_RECEBEU_VALOR = /Received undefined/;
-const CONSERTO_DO_APP_INSTALADO = 'instale o Nova AI neste PC pelo instalador mais recente (por usuário, em %LOCALAPPDATA%\\Programs\\Nova AI) ou aponte a variável para a pasta resources de um app instalado';
+const CONSERTO_DO_APP_INSTALADO = 'instale o Encenario neste PC pelo instalador mais recente (por usuário, em %LOCALAPPDATA%\\Programs\\Encenario, ou em %LOCALAPPDATA%\\Programs\\Nova AI quando ele atualizou o Nova AI) ou aponte a variável para a pasta resources de um app instalado';
 
 const RECURSOS = [
   {
@@ -48,11 +49,20 @@ async function montarAsFerramentasQueFaltam(maquina, home, recursos) {
   }
 }
 
+async function acharAPastaDoAppInstalado({ caminho, home, arquivos }) {
+  const pastas = PASTAS_DO_APP_INSTALADO.map(nome => caminho.join(home, ...PROGRAMAS_DO_USUARIO, nome));
+  for (const pasta of pastas) {
+    if (await arquivos.existe(pasta)) return pasta;
+  }
+  return pastas[0];
+}
+
 async function acharOsRecursosDoPc(maquina, home, ambiente = {}) {
   if (maquina.nome !== 'windows') return SEM_RECURSOS;
   const { caminho } = maquina;
-  const contexto = { caminho, home, maquina, recursos: caminho.join(home, ...PASTA_DO_APP_INSTALADO) };
   const arquivos = usarOsArquivos(maquina);
+  const instalado = await acharAPastaDoAppInstalado({ caminho, home, arquivos });
+  const contexto = { caminho, home, maquina, recursos: caminho.join(instalado, 'resources') };
   const achados = {};
   const faltas = [];
   for (const recurso of RECURSOS) {

@@ -79,6 +79,14 @@ def sequestro_de_camera(bundle):
     bundle.write_text(texto, encoding='utf-8')
 
 
+def textos_novos_do_encenario():
+    sys.path.insert(0, str(ENCENARIO))
+    try:
+        return tuple(novo for _, novo in importlib.import_module('textos').TROCAS)
+    finally:
+        sys.path.remove(str(ENCENARIO))
+
+
 ETAPAS = (
     Etapa('sequestro-de-camera', (), (
         'UI("starting"),bl("Ligando a injeção da câmera pelo jailbreak...");',
@@ -161,6 +169,7 @@ ETAPAS = (
         'children:"câmera do iPhone"',
         'children:l&&`versão ${l}`',
     ), no_lugar(ENCENARIO / 'abertura.py')),
+    Etapa('encenario-nos-textos', ('controle-do-celular', 'identidade-do-iphone'), textos_novos_do_encenario(), no_lugar(ENCENARIO / 'textos.py')),
     Etapa('painel-do-encenario', ('ajustes-na-janela-larga',), (
         'const PainelDoEncenario=I=>{',
         '{id:"painel",className:"encenario",children:[',

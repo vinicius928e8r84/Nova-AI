@@ -1,11 +1,11 @@
 'use strict';
 
 const PAINEIS = [
-  { rotulo: 'ENVIO COM IA', textos: ['Nova Automation', 'Criador de IA', 'Foto ➔ Vídeo', 'TEMA VISUAL / IMAGENS'] },
+  { rotulo: 'ENVIO COM IA', textos: ['Suíte e Estúdio de Vídeo', 'Criador de IA', 'Foto ➔ Vídeo', 'TEMA VISUAL / IMAGENS'] },
   { rotulo: 'CÂMERA VIRTUAL', textos: ['ENVIAR VÍDEO DE CÂMERA FALSA', 'SEQUESTRO DE WEBCAM DO PC'] },
   { rotulo: 'PONTE DE CÂMERA MÓVEL', textos: ['CELULAR ➔ PC', 'PC ➔ CELULAR', 'DIRECT WI-FI SSL'] },
   { rotulo: 'CONTROLE DO CELULAR', textos: ['DISPOSITIVOS (0)', 'IPHONE', 'ANDROID', 'SEQUESTRO DE CÂMERA'] },
-  { rotulo: 'NOVA STUDIO', textos: ['Nova Pro Core'] },
+  { rotulo: 'NOVA STUDIO', textos: ['Voltar', 'Ativo'] },
 ];
 
 const PAGINA_PRONTA = "typeof window.electronAPI === 'object' && document.querySelectorAll('button').length > 5";

@@ -8,12 +8,14 @@ const { spawnSync } = require('child_process');
 const { executar, esperar, dormir, registrar } = require('../394/ambiente');
 const { conectarNaJanela } = require('../394/cdp');
 
-const NOME_DO_APP = 'Nova AI';
+const NOMES_DO_ZIP = ['Encenario-AppleSilicon', 'Nova-AI-Mac-AppleSilicon'];
 const ESPERA_DA_TROCA = 240000;
 
 const lerOpcoes = (argv) => Object.fromEntries(argv.map((item) => item.replace(/^--/, '').split('=')));
-const urlDoZip = ({ repositorio, versao }) => `https://github.com/${repositorio}/releases/download/v${versao}/Nova-AI-Mac-AppleSilicon-${versao}.zip`;
-const versaoDoPlist = (app) => executar('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), 'CFBundleShortVersionString']);
+const urlsDoZip = ({ repositorio, versao }) => NOMES_DO_ZIP.map((nome) => `https://github.com/${repositorio}/releases/download/v${versao}/${nome}-${versao}.zip`);
+const lerDoPlist = (app, chave) => executar('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), chave]);
+const versaoDoPlist = (app) => lerDoPlist(app, 'CFBundleShortVersionString');
+const executavelDoApp = (app) => path.join(app, 'Contents', 'MacOS', lerDoPlist(app, 'CFBundleExecutable'));
 const nomesEm = (pasta) => (fs.existsSync(pasta) ? fs.readdirSync(pasta) : []);
 
 function portaLivre() {
@@ -35,14 +37,24 @@ function pidsDoApp(executavel) {
   return separados.filter(([, comando]) => comando === real || comando.startsWith(`${real} `)).map(([pid]) => Number(pid));
 }
 
+function pidsDoAppAberto(app) {
+  if (!fs.existsSync(path.join(app, 'Contents', 'Info.plist'))) return [];
+  return pidsDoApp(executavelDoApp(app));
+}
+
+function baixarOZip({ repositorio, versao, zip }) {
+  const baixou = urlsDoZip({ repositorio, versao }).some((url) => spawnSync('/usr/bin/curl', ['-fsSL', '-o', zip, url]).status === 0);
+  if (!baixou) throw new Error(`o release v${versao} não tem o zip do Mac com nenhum dos nomes: ${NOMES_DO_ZIP.join(', ')}`);
+}
+
 function instalarAVersao({ repositorio, versao, trabalho }) {
   const zip = path.join(trabalho, 'antiga.zip');
-  executar('/usr/bin/curl', ['-fsSL', '-o', zip, urlDoZip({ repositorio, versao })]);
+  baixarOZip({ repositorio, versao, zip });
   const pasta = path.join(trabalho, 'instalado');
   fs.mkdirSync(pasta, { recursive: true });
   executar('/usr/bin/ditto', ['-x', '-k', zip, pasta]);
   fs.rmSync(zip);
-  const app = path.join(pasta, `${NOME_DO_APP}.app`);
+  const app = path.join(pasta, fs.readdirSync(pasta).find((nome) => nome.endsWith('.app')));
   registrar(`instalada fora de /Applications, em ${app}: versão do pacote ${versaoDoPlist(app)}`);
   return app;
 }
@@ -62,7 +74,7 @@ function apagarOQueAProvaCriou(marcas) {
 }
 
 async function abrirOApp({ app, trabalho, pidsSalvos }) {
-  const executavel = path.join(app, 'Contents', 'MacOS', NOME_DO_APP);
+  const executavel = executavelDoApp(app);
   const cdp = await portaLivre();
   executar('/usr/bin/open', ['-n', app, '--args', `--user-data-dir=${path.join(trabalho, 'dados')}`, `--remote-debugging-port=${cdp}`]);
   const pids = await esperar('o processo do app', () => (pidsDoApp(executavel).length ? pidsDoApp(executavel) : null), 60000);
@@ -83,13 +95,13 @@ async function atualizar({ aberto, app, versaoNova, pidsSalvos }) {
   await dormir(8000);
   const aindaAberto = pidsDoApp(executavel).includes(pid);
   if (aindaAberto) return { trocou: false, aindaAberto, versaoDoPacote: versaoDoPlist(app), erros, busca };
-  await esperar('o app novo abrir', () => pidsDoApp(executavel).some((outro) => outro !== pid), ESPERA_DA_TROCA);
-  pidsDoApp(executavel).forEach((outro) => pidsSalvos.add(outro));
+  await esperar('o app novo abrir', () => pidsDoAppAberto(app).some((outro) => outro !== pid), ESPERA_DA_TROCA);
+  pidsDoAppAberto(app).forEach((outro) => pidsSalvos.add(outro));
   return { trocou: versaoDoPlist(app) === versaoNova, aindaAberto, versaoDoPacote: versaoDoPlist(app), erros, busca };
 }
 
-async function pararOsPidsSalvos({ executavel, pidsSalvos }) {
-  const meus = () => pidsDoApp(executavel).filter((pid) => pidsSalvos.has(pid));
+async function pararOsPidsSalvos({ app, executavel, pidsSalvos }) {
+  const meus = () => [...pidsDoApp(executavel), ...pidsDoAppAberto(app)].filter((pid) => pidsSalvos.has(pid));
   meus().forEach((pid) => process.kill(pid, 'SIGTERM'));
   await esperar('o app fechar', () => meus().length === 0, 30000).catch(() => meus().forEach((pid) => process.kill(pid, 'SIGKILL')));
 }
@@ -129,18 +141,18 @@ async function provar(opcoes) {
   const marcas = registrarMarcasDoSistema();
   const pidsSalvos = new Set();
   const app = instalarAVersao({ repositorio, versao: antiga, trabalho });
-  const executavel = path.join(app, 'Contents', 'MacOS', NOME_DO_APP);
+  const executavel = executavelDoApp(app);
   const restaurarOsDados = guardarOsDadosDoApp(app);
   try {
     const aberto = await abrirOApp({ app, trabalho, pidsSalvos });
     registrar(`app aberto: pid ${aberto.pid}, versão em execução ${aberto.versao}`);
     const resultado = await atualizar({ aberto, app, versaoNova: nova, pidsSalvos });
     await dormir(15000);
-    const sobras = fs.readdirSync(path.dirname(app)).filter((nome) => nome !== `${NOME_DO_APP}.app`);
+    const sobras = fs.readdirSync(path.dirname(app)).filter((nome) => nome !== path.basename(app));
     registrar('resultado:', JSON.stringify({ ...resultado, versaoEmExecucaoAntes: aberto.versao, sobras }));
     return julgar({ esperado, resultado, versaoAntiga: antiga, versaoNova: nova, sobras });
   } finally {
-    await pararOsPidsSalvos({ executavel, pidsSalvos });
+    await pararOsPidsSalvos({ app, executavel, pidsSalvos });
     restaurarOsDados();
     fs.rmSync(trabalho, { recursive: true, force: true });
     apagarOQueAProvaCriou(marcas);
@@ -157,4 +169,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { lerOpcoes, urlDoZip, julgar };
+module.exports = { lerOpcoes, urlsDoZip, julgar };

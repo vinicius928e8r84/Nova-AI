@@ -91,10 +91,10 @@ class KlingVideoService {
     }
 
     async _gerarComIaDoSistema(pedido, imagem) {
-        pedido.onProgress({ step: 'system_prepare', percent: 10, message: 'Preparando a IA do Nova (Veo)...' });
+        pedido.onProgress({ step: 'system_prepare', percent: 10, message: 'Preparando a IA do Encenario (Veo)...' });
         const { durationSeconds } = await this._generateSystemAIVideo(pedido, imagem);
         concluir(pedido);
-        return { duration: durationSeconds, engine: 'IA do Sistema (Veo do Nova)' };
+        return { duration: durationSeconds, engine: 'IA do Sistema (Veo do Encenario)' };
     }
 
     async _tentarKlingCloud(pedido, imagem) {
@@ -105,7 +105,7 @@ class KlingVideoService {
             if (cloudResult && cloudResult.success) return { duration: pedido.duration, engine: 'Kling AI Cloud API' };
         } catch (cloudErr) {
             console.warn('[KlingService] Kling Cloud API notice:', cloudErr.message, '→ Seamlessly using Nova Motion Engine.');
-            pedido.onProgress({ step: 'fallback', percent: 35, message: `Kling Cloud: ${cloudErr.message}. Running Nova Motion Engine...` });
+            pedido.onProgress({ step: 'fallback', percent: 35, message: `Kling Cloud: ${cloudErr.message}. Running Encenario Motion Engine...` });
         }
         return null;
     }
@@ -178,7 +178,7 @@ class KlingVideoService {
     async _tokenDaIa() {
         if (!podeGerarComIa(this.app)) throw new Error('IA do sistema indisponível neste app.');
         const token = await this.app.getGeminiToken();
-        if (!token) throw new Error('Nenhuma chave da IA do Nova configurada. Configure no Nova Studio e tente de novo.');
+        if (!token) throw new Error('Nenhuma chave da IA do Encenario configurada. Configure no Encenario Studio e tente de novo.');
         return token;
     }
 
@@ -219,11 +219,11 @@ class KlingVideoService {
 
     async _enviarParaOVeo(veo, modelos) {
         const envio = await primeiroModeloQueAceita(modelos, RECUSA_DO_VEO, model => this._enviarAoModeloVeo(veo, model));
-        if (!veo.op) throw new Error('A chave do Nova não tem acesso a vídeo (Veo) — a listagem da API não mostrou nenhum modelo de vídeo. Ative o faturamento no Google AI ou use o botão da IA fal.ai. Detalhe: ' + resumoDoErro(envio.ultimoErro, 200, 'nenhum'));
+        if (!veo.op) throw new Error('A chave do Encenario não tem acesso a vídeo (Veo) — a listagem da API não mostrou nenhum modelo de vídeo. Ative o faturamento no Google AI ou use o botão da IA fal.ai. Detalhe: ' + resumoDoErro(envio.ultimoErro, 200, 'nenhum'));
     }
 
     async _enviarAoModeloVeo(veo, model) {
-        veo.pedido.onProgress({ step: 'veo_submit', percent: 20, message: `IA do Nova (${model}): enviando a foto...` });
+        veo.pedido.onProgress({ step: 'veo_submit', percent: 20, message: `IA do Encenario (${model}): enviando a foto...` });
         veo.op = await veo.ai.models.generateVideos(pedidoParaOVeo(veo, model));
         veo.usedModel = model;
     }
@@ -231,14 +231,14 @@ class KlingVideoService {
     async _aguardarOVeo(veo) {
         for (let attempts = 1; !veo.op.done && attempts <= CONSULTAS_DO_VEO; attempts++) {
             await esperarAProximaConsulta();
-            veo.pedido.onProgress({ step: 'veo_wait', percent: Math.min(90, 25 + attempts), message: `IA do Nova gerando o vídeo (${veo.usedModel})... ${attempts * 4}s` });
+            veo.pedido.onProgress({ step: 'veo_wait', percent: Math.min(90, 25 + attempts), message: `IA do Encenario gerando o vídeo (${veo.usedModel})... ${attempts * 4}s` });
             veo.op = await consultarOperacao(veo.ai, veo.op);
         }
-        if (!veo.op.done) throw new Error('Tempo esgotado esperando a IA do Nova (6 min).');
+        if (!veo.op.done) throw new Error('Tempo esgotado esperando a IA do Encenario (6 min).');
     }
 
     async _salvarVideoDoVeo(veo, video) {
-        if (!video) throw new Error('A IA do Nova não devolveu vídeo.');
+        if (!video) throw new Error('A IA do Encenario não devolveu vídeo.');
         const { outFilePath } = veo.pedido;
         veo.pedido.onProgress({ step: 'veo_save', percent: 95, message: 'Salvando o vídeo gerado...' });
         if (temVideoEmbutido(video)) {
