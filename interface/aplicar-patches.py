@@ -177,6 +177,12 @@ ETAPAS = (
         'className:"linha-fio","aria-pressed":c==="devices"',
         'className:"cc-dispositivos space-y-6"',
     ), no_lugar(ENCENARIO / 'controle-do-celular.py')),
+    Etapa('studio-do-encenario', ('encenario-nos-textos',), (
+        'className:"encenario palco-video studio-palco"',
+        'className:"studio-estado",children:["Núcleo Pro"," ativo"]',
+        'default:janelaDoStudio()',
+        'b.jsxs("h1",{children:["Encenario",b.jsx("br",{}),"Studio"]})',
+    ), no_lugar(ENCENARIO / 'studio.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
