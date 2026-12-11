@@ -1,3 +1,4 @@
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 300 800; font-display: block; src: url('./fontes/bricolage-grotesque.woff2') format('woff2'); }
 :root { --fundo: #0b0b0d; --tinta: #f3efe8; --apagado: rgba(243, 239, 232, .55); --fio: rgba(243, 239, 232, .16); --brasa: #ff6a3d; --anil: #8ea2ff; --letra: 'Bricolage Grotesque', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; }
 
 .encenario { --cor: var(--tinta); --brilho: rgba(243, 239, 232, .08); --leve: rgba(243, 239, 232, .08); --u: 1vw; background: var(--fundo); color: var(--tinta); font-family: var(--letra); -webkit-font-smoothing: antialiased; }
