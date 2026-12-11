@@ -170,9 +170,15 @@ ETAPAS = (
         'children:l&&`versão ${l}`',
     ), no_lugar(ENCENARIO / 'abertura.py')),
     Etapa('encenario-nos-textos', ('controle-do-celular', 'identidade-do-iphone'), textos_novos_do_encenario(), no_lugar(ENCENARIO / 'textos.py')),
+    Etapa('studio-do-encenario', ('encenario-nos-textos',), (
+        'className:"encenario palco-video studio-palco"',
+        'className:"studio-estado",children:["Núcleo Pro"," ativo"]',
+        'default:janelaDoStudio()',
+        'b.jsxs("h1",{children:["Encenario",b.jsx("br",{}),"Studio"]})',
+    ), no_lugar(ENCENARIO / 'studio.py')),
     Etapa('criar-video-do-encenario', ('encenario-nos-textos',), (
         'className:"encenario palco-video criar-video",children:[',
-        'title:"Voltar ao painel",children:"← Painel"',
+        'onClick:()=>{G(),l()},title:"Voltar ao painel",children:"← Painel"',
         'b.jsx("ul",{className:"linhas abas",children:[',
         'className:`ficha-exportados${e==="library"?"":" escondida"}`',
         'b.jsxs("footer",{className:"rodape",children:[',
