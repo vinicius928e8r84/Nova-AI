@@ -44,7 +44,7 @@ const NOVA_QUE_FICA = {
   'texto falado na prévia de voz': ['Welcome to Nova AI Studio. Everything is looking good!'],
   'desenhado no vídeo gerado': ['fillText("NOVA AI STUDIO"', '"Nova AI Generated Video Presentation"'],
   'comentário de uma etapa anterior': ['/* Nova AI - leitura de proxy do iPhone.'],
-  'painel, que a #559 troca inteiro': ['alt:"Nova AI"', 'iI("Nova Studio",()=>Kl(!0))', '" NOVA STUDIO"', 'wider",children:"Nova Studio"}'],
+  'logo e nome interno da janela do Studio, que o painel da #559 mantém': ['alt:"Nova AI"', 'iI("Nova Studio",()=>Kl(!0))'],
 };
 
 const PALAVRA_COMUM = ['Uma nova versão do', 'Tentar Download Novamente', 'noValidate', 'Nova WiFi On / Nova WiFi Off'];
