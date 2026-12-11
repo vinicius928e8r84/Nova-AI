@@ -10,6 +10,6 @@ A issue 557 troca a tela de carga (CARGA.SISTEMA, frases de carregamento, HOST, 
 
 **A Bricolage Grotesque vem no app, não da rede.** O arquivo é `app/dist/fontes/bricolage-grotesque.woff2`, o recorte latino da fonte variável (peso 300 a 800, tamanho ótico 12 a 96), com a licença SIL Open Font License 1.1 ao lado em `app/dist/fontes/OFL-bricolage-grotesque.txt`. O `encenario.css` a declara com `font-display: block` e o `index.html` a pré-carrega. Baixada do Google Fonts, ela às vezes não chegava antes do fim da abertura, e no lote do Mac o nome saiu na fonte do sistema; servida pelo servidor local, chega sempre, com ou sem rede. A JetBrains Mono dos pilares continua vindo do Google Fonts como já vinha, e sem rede cai para `ui-monospace`.
 
-**A marca é um arquivo só: `app/dist/marca.svg`.** Ela tem as duas metades com o vão no meio, brasa à esquerda e anil à direita, até o dono escolher o ícone. Trocar a marca é trocar esse arquivo.
+**A marca é um arquivo só: `app/dist/marca.svg`.** Ela é o desenho do ícone B (E partido) sem a placa, a haste em brasa à esquerda e as três barras em anil à direita, o mesmo de `marca-b.svg` do protótipo da 553; a 564 a trocou na abertura. Trocar a marca é trocar esse arquivo.
 
 O roteiro de prova `scripts/prova/roteiros/557.md` abre o app inteiro no Electron e mede a abertura com e sem rede. As capturas saem em 1920×1080 e 1280×800.
