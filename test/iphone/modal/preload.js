@@ -1,5 +1,6 @@
 const path = require('node:path');
-const APP = process.env.NOVA_APP || '/Applications/Nova AI Mac.app/Contents/Resources/app';
+const { recursosDoAppNoMac } = require('../../../scripts/prova/app-instalado-no-mac');
+const APP = process.env.NOVA_APP || path.join(recursosDoAppNoMac(), 'app');
 const { attach } = require(path.join(APP, 'electron/services/iphone-setup/inapp.js'));
 
 const STATE = process.env.TEST_STATE || 'idle';

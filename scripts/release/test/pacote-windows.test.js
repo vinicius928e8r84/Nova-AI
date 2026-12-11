@@ -109,7 +109,7 @@ function montarCenarioDoBuild(pasta, { navegador, extraResources }) {
       fs.cpSync(path.join(app, 'resources'), recursos, { recursive: true });
       if (fs.existsSync(path.join(app, 'browsers'))) fs.cpSync(path.join(app, 'browsers'), path.join(recursos, 'browsers'), { recursive: true });
       extraResources.forEach((partes) => fs.rmSync(path.join(recursos, ...partes), { recursive: true, force: true }));
-      ['', '.blockmap'].forEach((fim) => fs.writeFileSync(path.join(saida, `Nova AI-Setup-${versao}.exe${fim}`), 'x'));
+      ['', '.blockmap'].forEach((fim) => fs.writeFileSync(path.join(saida, `Encenario-Setup-${versao}.exe${fim}`), 'x'));
       return { saida: '' };
     }
     return { saida: '' };
@@ -121,7 +121,7 @@ function montarCenarioDoBuild(pasta, { navegador, extraResources }) {
 test('o build do Windows põe o Python embutido e o Chromium no pacote e entrega o instalador', comPasta(async (pasta) => {
   const { passos, saidas } = montarCenarioDoBuild(pasta, { navegador: true, extraResources: [] });
   const arquivos = await passos.construir('windows', { versao: '1.2.3', commit: 'c' });
-  assert.deepStrictEqual(arquivos.map((arquivo) => path.basename(arquivo)), ['Nova-AI-Setup-1.2.3.exe', 'Nova-AI-Setup-1.2.3.exe.blockmap', 'latest.yml']);
+  assert.deepStrictEqual(arquivos.map((arquivo) => path.basename(arquivo)), ['Encenario-Setup-1.2.3.exe', 'Encenario-Setup-1.2.3.exe.blockmap', 'latest.yml']);
   assert.ok(fs.existsSync(path.join(saidas[0], 'win-unpacked', 'resources', ...PYTHON)));
   assert.ok(fs.existsSync(path.join(saidas[0], 'win-unpacked', 'resources', ...CHROMIUM)));
 }));

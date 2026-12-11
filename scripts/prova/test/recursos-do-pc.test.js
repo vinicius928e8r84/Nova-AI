@@ -17,9 +17,9 @@ const ONDE_ESTA = {
 const VARIAVEIS = Object.keys(ONDE_ESTA);
 const CONSERTOS = {
   NOVA_PROVA_CHAVE_IPHONE: /^copie a chave ssh do iPhone 8 para ~\/\.ssh\/id_ed25519_iphone8 neste PC/,
-  NOVA_PROVA_FERRAMENTAS_USB: /^faltam as ferramentas do iPhone por USB .*instale o Nova AI neste PC pelo instalador mais recente/,
-  NOVA_PROVA_APK: /^falta o nova-cam-spoofer\.apk em resources do app instalado: instale o Nova AI/,
-  NOVA_PROVA_RECURSOS_EMPACOTADOS: /^falta a pasta resources de um app instalado: instale o Nova AI/,
+  NOVA_PROVA_FERRAMENTAS_USB: /^faltam as ferramentas do iPhone por USB .*instale o Encenario neste PC pelo instalador mais recente/,
+  NOVA_PROVA_APK: /^falta o nova-cam-spoofer\.apk em resources do app instalado: instale o Encenario/,
+  NOVA_PROVA_RECURSOS_EMPACOTADOS: /^falta a pasta resources de um app instalado: instale o Encenario/,
 };
 const SAIDA_DO_TYPEERROR = 'FALHOU | a prova parou | TypeError [ERR_INVALID_ARG_TYPE]: The "src" argument must be of type string or an instance of Buffer or URL. Received undefined\n';
 
@@ -113,4 +113,19 @@ test('no Mac o lote não preenche nenhuma das quatro variáveis e não procura n
   assert.deepEqual(VARIAVEIS.filter(variavel => variavel in envDoItem(maquina)), []);
   const procurou = maquina.chamadas.some(({ argv }) => argv[1] === '-e' && argv.slice(3).some(argumento => String(argumento).includes('resources')));
   assert.equal(procurou, false);
+});
+
+test('instalação limpa do Encenario: sem a pasta Programs\\Nova AI, o lote usa os recursos de Programs\\Encenario', async () => {
+  const { dependencias, maquina, reservas } = montarAmbiente({ ausentes: ['/casa/pc/AppData/Local/Programs/Nova AI'] });
+  await executarOLote(opcoes('windows'), dependencias);
+  const encenario = '/casa/pc/AppData/Local/Programs/Encenario/resources';
+  assert.equal(envDoItem(maquina).NOVA_PROVA_RECURSOS_EMPACOTADOS, encenario);
+  assert.equal(envDoItem(maquina).NOVA_PROVA_APK, `${encenario}/nova-cam-spoofer.apk`);
+  assert.equal(itemDe(reservas).estado, 'passou');
+});
+
+test('quem atualizou o Nova AI continua em Programs\\Nova AI, que o lote prefere quando ela existe', async () => {
+  const { dependencias, maquina } = montarAmbiente({});
+  await executarOLote(opcoes('windows'), dependencias);
+  assert.equal(envDoItem(maquina).NOVA_PROVA_RECURSOS_EMPACOTADOS, RECURSOS);
 });

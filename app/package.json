@@ -8,7 +8,7 @@
     "start": "electron .",
     "browsers": "node scripts/baixar-navegador.js",
     "postinstall": "node scripts/postinstall.js && npm --prefix electron/services/iphone-setup install",
-    "dist:mac": "electron-builder --mac dmg --arm64 --config.appId=local.nova.ai.mac \"--config.productName=Nova AI Mac\"",
+    "dist:mac": "electron-builder --mac dmg --arm64 --config.appId=local.nova.ai.mac",
     "dist:win": "electron-builder --win nsis --x64 --config.npmRebuild=false"
   },
   "license": "AGPL-3.0-only",
@@ -71,7 +71,7 @@
   },
   "build": {
     "appId": "local.nova.ai",
-    "productName": "Nova AI",
+    "productName": "Encenario",
     "asar": false,
     "directories": {
       "output": "release"
@@ -134,7 +134,7 @@
     "mac": {
       "identity": "-",
       "category": "public.app-category.developer-tools",
-      "artifactName": "Nova-AI-Mac-AppleSilicon-${version}.${ext}",
+      "artifactName": "Encenario-AppleSilicon-${version}.${ext}",
       "icon": "public/icon-512.png",
       "hardenedRuntime": false,
       "extendInfo": {
