@@ -82,7 +82,8 @@ async function verTelaInicial(janela) {
 
 async function abrirOsPaineis(janela) {
   diario.paineis = [];
-  for (const { rotulo } of pagina.PAINEIS) {
+  for (const painel of pagina.PAINEIS) {
+    const rotulo = pagina.rotuloDoPainel(painel, LADO);
     await recarregar(janela);
     const errosAntes = diario.erros.length;
     const clicou = await executar(janela, pagina.clicarNoBotaoDeNome(rotulo));
@@ -96,15 +97,15 @@ async function medirOClique(janela, numero, errosAntes) {
   const clicou = await executar(janela, pagina.clicarNoBotaoDeNumero(numero));
   await esperar(ESPERA_DO_CLIQUE_EM_MS);
   const depois = await executar(janela, pagina.ASSINATURA_DA_TELA);
-  return { clicou, mudouATela: antes !== depois, erros: errosDesde(errosAntes) };
+  return { clicou, mudouATela: antes !== depois, erros: errosDesde(errosAntes), textoDepois: await textoDaTela(janela) };
 }
 
-async function medirNaJanelaEstreita(janela, numero) {
+async function medirNaJanelaEstreita(janela, numero, nome) {
   const errosAntes = diario.erros.length;
   janela.webContents.enableDeviceEmulation(JANELA_ESTREITA);
   try {
     await esperar(PAUSA_EM_MS);
-    await executar(janela, pagina.clicarNosIrmaosDoBotao(numero));
+    if (!pagina.BOTOES_MEDIDOS_SEM_OS_IRMAOS.includes(nome)) await executar(janela, pagina.clicarNosIrmaosDoBotao(numero));
     await esperar(ESPERA_DO_CLIQUE_EM_MS);
     return await medirOClique(janela, numero, errosAntes);
   } finally {
@@ -119,7 +120,7 @@ async function clicarEmCadaBotao(janela) {
     await recarregar(janela);
     const nome = (await executar(janela, pagina.NOMES_DOS_BOTOES))[numero];
     const naJanelaEstreita = await executar(janela, pagina.botaoOculto(numero));
-    const medida = naJanelaEstreita ? await medirNaJanelaEstreita(janela, numero) : await medirOClique(janela, numero, diario.erros.length);
+    const medida = naJanelaEstreita ? await medirNaJanelaEstreita(janela, numero, nome) : await medirOClique(janela, numero, diario.erros.length);
     diario.cliques.push({ numero, nome, naJanelaEstreita, ...medida });
   }
 }

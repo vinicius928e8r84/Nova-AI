@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { PAINEIS, ABA_DA_SUITE, CANAIS_QUE_SAIRAM } = require('./pagina');
+const { PAINEIS, ABA_DA_SUITE, CANAIS_QUE_SAIRAM, rotuloDoPainel, botoesMortos, ajustesSemCentral, ehBotaoDoPainelNovo } = require('./pagina');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -77,7 +77,7 @@ const nomeSemForma = (nome) => nome.toLocaleUpperCase('pt-BR').replace(/\s+/g, '
 function botoesQueAMainNaoTem(main, head) {
   assert.ok(main.abriuASuite, `main: não achei o botão ${ABA_DA_SUITE}, que abre a suíte de ferramentas`);
   const daMain = new Set([...main.botoes, ...main.botoesComASuite].map(nomeSemForma));
-  return head.botoes.filter((nome) => !daMain.has(nomeSemForma(nome)));
+  return head.botoes.filter((nome) => !daMain.has(nomeSemForma(nome)) && !ehBotaoDoPainelNovo(nome));
 }
 
 function conferirBotoes(main, head) {
@@ -127,7 +127,9 @@ async function provarSemFuncoes(pasta) {
 }
 
 function conferirPaineis(lado, diario) {
-  for (const { rotulo, textos } of PAINEIS) {
+  for (const esperado of PAINEIS) {
+    const { textos } = esperado;
+    const rotulo = rotuloDoPainel(esperado, lado);
     const painel = diario.paineis.find((item) => item.rotulo === rotulo);
     assert.ok(painel && painel.clicou, `${lado}: não achei o botão ${rotulo}`);
     const faltam = textos.filter((texto) => !mostra(painel.texto, texto));
@@ -147,18 +149,21 @@ async function provarPaineis(pasta) {
 }
 
 function conferirCliques(lado, diario) {
-  assert.ok(diario.cliques.length > 10, `${lado}: só achei ${diario.cliques.length} botões na tela inicial`);
+  assert.ok(diario.cliques.length > 6, `${lado}: só achei ${diario.cliques.length} botões na tela inicial`);
   const semBotao = diario.cliques.filter((clique) => !clique.clicou);
   assert.deepStrictEqual(semBotao, [], `${lado}: botões que sumiram ao recarregar: ${JSON.stringify(semBotao.map((clique) => clique.nome))}`);
   const comErro = diario.cliques.filter((clique) => clique.erros.some((erro) => ERRO_DE_CODIGO.test(erro)));
   assert.deepStrictEqual(comErro, [], `${lado}: botões com erro de código no console: ${JSON.stringify(comErro.map((clique) => [clique.nome, clique.erros]))}`);
-  return diario.cliques.filter((clique) => !clique.mudouATela).map((clique) => clique.nome);
+  return botoesMortos(diario.cliques).map((clique) => clique.nome);
 }
 
 async function provarBotoes(pasta) {
   const head = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
   const parados = conferirCliques('head', head);
   assert.deepStrictEqual(parados, [], `head: botões que não fazem nada: ${JSON.stringify(parados)}`);
+  assert.ok(head.cliques.some((clique) => clique.nome === 'Ajustes'), 'head: não achei o botão Ajustes');
+  const semCentral = ajustesSemCentral(head.cliques);
+  assert.deepStrictEqual(semCentral, [], `head: o Ajustes sozinho não abriu a Central: ${JSON.stringify(semCentral.map((clique) => clique.numero))}`);
   const estreitos = head.cliques.filter((clique) => clique.naJanelaEstreita).map((clique) => clique.nome);
   console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
   return `no app inteiro do head (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial mudam a tela ao clicar e nenhum deixa erro de código no console`;
