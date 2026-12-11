@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { iosTool } = require('../../../app/electron/services/tool-paths');
 const { eletronComAsFerramentasDoMac } = require('../roteiros/562/recursos-do-aparelho');
+const { eletronDoApp, verNoApp } = require('../roteiros/562/aparelho');
 
 const TRES = ['iproxy', 'idevice_id', 'ideviceinfo'];
 
@@ -82,9 +83,50 @@ test('a ideviceinstaller é opcional: sem ela a montagem segue e não deixa link
   assert.deepEqual(fs.readdirSync(bin).sort(), [...TRES].sort());
 });
 
-test('o roteiro monta o Electron no Mac e só no Mac, e a conferência de "nenhum iPhone conectado" não mudou', () => {
-  const fonte = fs.readFileSync(path.join(__dirname, '..', 'roteiros', '562', 'aparelho.js'), 'utf8');
-  assert.match(fonte, /process\.platform !== 'darwin'\) return eletron\(\)/);
-  assert.match(fonte, /spawn\(binario, args/);
+function comPlataforma(plataforma, eletronCru, corpo) {
+  const original = Object.getOwnPropertyDescriptor(process, 'platform');
+  const eletronAntes = process.env.NOVA_PROVA_ELECTRON;
+  Object.defineProperty(process, 'platform', { value: plataforma });
+  process.env.NOVA_PROVA_ELECTRON = eletronCru;
+  try {
+    return corpo();
+  } finally {
+    Object.defineProperty(process, 'platform', original);
+    if (eletronAntes === undefined) delete process.env.NOVA_PROVA_ELECTRON; else process.env.NOVA_PROVA_ELECTRON = eletronAntes;
+  }
+}
+
+test('fora do Mac, o roteiro abre o Electron que já tinha, sem montar cópia', () => {
+  const c = cenario(TRES);
+  const pasta = path.join(c.raiz, 'trabalho');
+  const escolhido = comPlataforma('linux', c.binario, () => eletronDoApp(pasta));
+  assert.equal(escolhido, c.binario);
+  assert.equal(fs.existsSync(pasta), false);
+});
+
+test('no Mac, o roteiro abre a cópia com ios-tools e nunca o Electron cru', () => {
+  const c = cenario(TRES);
+  const pasta = path.join(c.raiz, 'trabalho');
+  const escolhido = comPlataforma('darwin', c.binario, () => eletronDoApp(pasta, { pastas: [c.brew] }));
+  assert.notEqual(escolhido, c.binario);
+  assert.ok(escolhido.startsWith(path.join(pasta, 'eletron') + path.sep));
+  const achado = iosTool('idevice_id', { platform: 'darwin', resourcesPath: recursosDe(escolhido) });
+  assert.doesNotThrow(() => fs.accessSync(achado, fs.constants.X_OK));
+});
+
+test('o roteiro roda o binário que recebe e não o Electron cru', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'ver-562-'));
+  const programa = (rotulo) => {
+    const arquivo = path.join(raiz, rotulo);
+    fs.writeFileSync(arquivo, `#!/bin/sh\nwhile [ "$1" != "--saida" ]; do shift; done\nmkdir -p "$2"\necho '{"rodou":"${rotulo}"}' > "$2/head-aparelho.json"\n`, { mode: 0o755 });
+    return arquivo;
+  };
+  const montado = programa('montado');
+  const cru = programa('cru');
+  const lido = await comPlataforma('linux', cru, () => verNoApp({ lado: 'head', raiz, pasta: path.join(raiz, 'trabalho'), binario: montado }));
+  assert.deepEqual(lido, { rodou: 'montado' });
+});
+
+test('a conferência de "nenhum iPhone conectado" não mudou', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'roteiros', '562', 'conferir.js'), 'utf8'), /!depois\.aparelhos\.some\(\(aparelho\) => aparelho\.ios\)\) problemas\.push\('nenhum iPhone conectado/);
 });

@@ -44,9 +44,9 @@ function rodarOEletron(binario, args) {
   });
 }
 
-function eletronDoApp(pasta) {
+function eletronDoApp(pasta, extra = {}) {
   if (process.platform !== 'darwin') return eletron();
-  return eletronComAsFerramentasDoMac({ binarioDoEletron: eletron(), destino: path.join(pasta, 'eletron') });
+  return eletronComAsFerramentasDoMac({ binarioDoEletron: eletron(), destino: path.join(pasta, 'eletron'), ...extra });
 }
 
 async function verNoApp({ lado, raiz, pasta, binario }) {
@@ -70,7 +70,11 @@ async function principal() {
   console.log(`PASSOU: com o iPhone conectado (${depois.aparelhos.filter((aparelho) => aparelho.ios).map((aparelho) => aparelho.id).join(', ')}), o cartão mostra "Abrir controle" e as abas Dispositivos, Controles, Aplicativos, Navegador e Identidade simulada têm os campos e botões da main, ligados e à mão; capturas em ${fotos}`);
 }
 
-principal().catch((erro) => {
-  console.error(erro && erro.stack ? erro.stack : erro);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  principal().catch((erro) => {
+    console.error(erro && erro.stack ? erro.stack : erro);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { eletronDoApp, verNoApp };

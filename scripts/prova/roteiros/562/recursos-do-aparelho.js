@@ -13,17 +13,13 @@ const executavel = (arquivo) => {
 
 const acharEm = (nome, pastas) => pastas.map((pasta) => path.join(pasta, nome)).find(executavel) || null;
 
+const procurarTodas = (nomes, pastas) => nomes.map((nome) => [nome, acharEm(nome, pastas)]);
+
 function ferramentasAchadas(pastas) {
-  const achadas = {};
-  const faltam = [];
-  for (const nome of FERRAMENTAS_OBRIGATORIAS) {
-    const achada = acharEm(nome, pastas);
-    if (achada) achadas[nome] = achada; else faltam.push(nome);
-  }
-  for (const nome of FERRAMENTAS_OPCIONAIS) {
-    const achada = acharEm(nome, pastas);
-    if (achada) achadas[nome] = achada;
-  }
+  const obrigatorias = procurarTodas(FERRAMENTAS_OBRIGATORIAS, pastas);
+  const opcionais = procurarTodas(FERRAMENTAS_OPCIONAIS, pastas);
+  const achadas = Object.fromEntries([...obrigatorias, ...opcionais].filter(([, achada]) => achada));
+  const faltam = obrigatorias.filter(([, achada]) => !achada).map(([nome]) => nome);
   return { achadas, faltam };
 }
 
