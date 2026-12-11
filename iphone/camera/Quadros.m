@@ -301,6 +301,7 @@ static CMSampleBufferRef amostraDeFoto(OBSBridgeContext *ctx, OrigemDoQuadro ori
     SaidaDoQuadro saida = {fontes.foto.largura, fontes.foto.altura, @"OBSBridgeStill", ctx.masterSource,
         kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, 270, fontes.camera};
     CMSampleBufferRef still = copySample(origem, saida);
+    if (still) anexarMetadadosDaFoto(still, pedido.configuracoesDaFoto, fontes.camera, origem.imagem);
     if (still && pedido.configuracoesDaFoto)
         CMSetAttachment(still, CFSTR("BWStillImageCaptureSettings"),
             (__bridge CFTypeRef)pedido.configuracoesDaFoto, kCMAttachmentMode_ShouldPropagate);
