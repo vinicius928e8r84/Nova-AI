@@ -25,6 +25,35 @@ for (const [numero, pagina] of Object.entries(paginas)) {
     assert.deepStrictEqual(pagina.ajustesSemCentral([abriu, semCentral]), [semCentral]);
   });
 
+  test(`roteiro ${numero}: o piso de botões da tela inicial é o 10 do painel novo`, () => {
+    assert.strictEqual(pagina.PISO_DE_BOTOES_DA_TELA_INICIAL, 10);
+  });
+
+  test(`roteiro ${numero}: tirar um botão da tela inicial reprova`, () => {
+    const painelNovo = [...Array.from({ length: 8 }, (_, indice) => clique(`Botão ${indice}`, true)), clique('Recursos', false), clique('Status', false)];
+    assert.strictEqual(painelNovo.length, 10);
+    assert.strictEqual(pagina.botoesAbaixoDoPiso(painelNovo), false);
+    for (let tirado = 0; tirado < painelNovo.length; tirado++) {
+      assert.strictEqual(pagina.botoesAbaixoDoPiso(painelNovo.filter((_, indice) => indice !== tirado)), true);
+    }
+  });
+
+  test(`roteiro ${numero}: sem o clique do Ajustes do ícone na janela estreita reprova`, () => {
+    const doTexto = { ...clique('Ajustes', true), naJanelaEstreita: false };
+    const doIcone = { ...clique('Ajustes', true), naJanelaEstreita: true };
+    assert.strictEqual(pagina.semAjustesNaJanelaEstreita([doTexto, clique('Status', false)]), true);
+    assert.strictEqual(pagina.semAjustesNaJanelaEstreita([clique('Fazenda de Navegadores', true), { ...clique('Status', false), naJanelaEstreita: true }]), true);
+    assert.strictEqual(pagina.semAjustesNaJanelaEstreita([doTexto, doIcone]), false);
+  });
+
+  test(`roteiro ${numero}: o texto do PASSOU separa os botões que mudam a tela dos parados de propósito`, () => {
+    const cliques = [clique('Fazenda de Navegadores', true), clique('Recursos', false), clique('Status', false)];
+    assert.strictEqual(pagina.botoesQueMudaramATela(cliques).length, 1);
+    assert.deepStrictEqual(pagina.botoesParadosDePropositoVistos(cliques), ['Recursos', 'Status']);
+    assert.strictEqual(pagina.resumoDosCliques(cliques), '1 mudam a tela ao clicar e Recursos e Status ficam parados de propósito');
+    assert.strictEqual(pagina.resumoDosCliques([clique('Fazenda de Navegadores', true)]), 'todos mudam a tela ao clicar');
+  });
+
   test(`roteiro ${numero}: o Ajustes é medido sem clicar antes nos irmãos`, () => {
     assert.deepStrictEqual(pagina.BOTOES_MEDIDOS_SEM_OS_IRMAOS, ['Ajustes']);
   });

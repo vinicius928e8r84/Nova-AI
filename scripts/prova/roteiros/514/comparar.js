@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { PAINEIS, ABA_DA_SUITE, CANAIS_QUE_SAIRAM, rotuloDoPainel, botoesMortos, ajustesSemCentral, ehBotaoDoPainelNovo } = require('./pagina');
+const { PAINEIS, ABA_DA_SUITE, CANAIS_QUE_SAIRAM, rotuloDoPainel, PISO_DE_BOTOES_DA_TELA_INICIAL, botoesAbaixoDoPiso, semAjustesNaJanelaEstreita, resumoDosCliques, botoesMortos, ajustesSemCentral, ehBotaoDoPainelNovo } = require('./pagina');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -149,7 +149,7 @@ async function provarPaineis(pasta) {
 }
 
 function conferirCliques(lado, diario) {
-  assert.ok(diario.cliques.length > 6, `${lado}: só achei ${diario.cliques.length} botões na tela inicial`);
+  assert.strictEqual(botoesAbaixoDoPiso(diario.cliques), false, `${lado}: a tela inicial tem de ter ao menos ${PISO_DE_BOTOES_DA_TELA_INICIAL} botões e só achei ${diario.cliques.length}`);
   const semBotao = diario.cliques.filter((clique) => !clique.clicou);
   assert.deepStrictEqual(semBotao, [], `${lado}: botões que sumiram ao recarregar: ${JSON.stringify(semBotao.map((clique) => clique.nome))}`);
   const comErro = diario.cliques.filter((clique) => clique.erros.some((erro) => ERRO_DE_CODIGO.test(erro)));
@@ -161,12 +161,12 @@ async function provarBotoes(pasta) {
   const head = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
   const parados = conferirCliques('head', head);
   assert.deepStrictEqual(parados, [], `head: botões que não fazem nada: ${JSON.stringify(parados)}`);
-  assert.ok(head.cliques.some((clique) => clique.nome === 'Ajustes'), 'head: não achei o botão Ajustes');
+  assert.strictEqual(semAjustesNaJanelaEstreita(head.cliques), false, 'head: o clique do Ajustes do ícone na janela estreita não aconteceu');
   const semCentral = ajustesSemCentral(head.cliques);
   assert.deepStrictEqual(semCentral, [], `head: o Ajustes sozinho não abriu a Central: ${JSON.stringify(semCentral.map((clique) => clique.numero))}`);
   const estreitos = head.cliques.filter((clique) => clique.naJanelaEstreita).map((clique) => clique.nome);
-  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
-  return `no app inteiro do head (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial mudam a tela ao clicar e nenhum deixa erro de código no console`;
+  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, ${resumoDosCliques(head.cliques)}, e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
+  return `no app inteiro do head (main.js real, dados temporários) dos ${head.cliques.length} botões da tela inicial, ${resumoDosCliques(head.cliques)} e o Ajustes do ícone abre a Central na janela estreita, e nenhum deixa erro de código no console`;
 }
 
 const PARTES = {
