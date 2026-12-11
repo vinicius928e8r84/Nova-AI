@@ -7,8 +7,15 @@ const { itensQueFaltam } = require('./insumos');
 
 const ITENS_DA_INSTALACAO = ['bin', 'platform-tools', 'scrcpy', 'cloudflared.exe', 'nova-cam-spoofer.apk'];
 
-function instalacaoPadrao() {
-  return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', 'Nova AI');
+const PASTAS_DA_INSTALACAO = ['Nova AI', 'Encenario'];
+
+function programasDoUsuario() {
+  return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs');
+}
+
+function instalacaoPadrao({ programas = programasDoUsuario(), existe = fs.existsSync } = {}) {
+  const pastas = PASTAS_DA_INSTALACAO.map((nome) => path.join(programas, nome));
+  return pastas.find((pasta) => existe(pasta)) || pastas[0];
 }
 
 function montarInsumosDoWindows({ instalacao = instalacaoPadrao(), destino }) {
@@ -34,4 +41,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { montarInsumosDoWindows, ITENS_DA_INSTALACAO };
+module.exports = { montarInsumosDoWindows, instalacaoPadrao, ITENS_DA_INSTALACAO };

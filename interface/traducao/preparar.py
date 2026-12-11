@@ -6,7 +6,9 @@ import shutil
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-ORIGEM = Path('/Applications/Nova AI Mac.app/Contents/Resources/app/dist/assets/index-Dun7lr2S.js')
+RECURSOS_INSTALADOS = (Path('/Applications/Nova AI Mac.app/Contents/Resources'), Path('/Applications/Encenario.app/Contents/Resources'))
+RECURSOS = next((pasta for pasta in RECURSOS_INSTALADOS if pasta.is_dir()), RECURSOS_INSTALADOS[0])
+ORIGEM = RECURSOS / 'app/dist/assets/index-Dun7lr2S.js'
 ROTULOS = {
     'Phone Control': 'Controle do Celular', 'Browser Farm': 'Fazenda de Navegadores',
     'Nova Browser Farm': 'Fazenda de Navegadores Nova', 'AI Upload': 'Envio com IA',

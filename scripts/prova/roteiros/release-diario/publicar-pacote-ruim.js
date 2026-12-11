@@ -7,7 +7,9 @@ const { execFileSync } = require('child_process');
 const { gerarParDeChaves, resumirArquivo } = require('../../../../app/electron/services/atualizador-mac-assinatura');
 const { assinarZip } = require('../../../atualizacao/assinar');
 
-const nomeDoZip = (versao) => `Nova-AI-Mac-AppleSilicon-${versao}.zip`;
+const nomeDoZip = (versao) => `Encenario-AppleSilicon-${versao}.zip`;
+const padraoDoZip = (versao) => `*-AppleSilicon-${versao}.zip`;
+const zipBaixado = (pasta, versao) => fs.readdirSync(pasta).find((nome) => nome.endsWith(`-AppleSilicon-${versao}.zip`));
 
 function gh(args) {
   return execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
@@ -18,9 +20,9 @@ function ymlDoFeed({ versao, nome, sha512, tamanho }) {
 }
 
 async function prepararPacoteRuim({ repositorio, versaoDeOrigem, versaoRuim, pasta }) {
-  gh(['release', 'download', `v${versaoDeOrigem}`, '--repo', repositorio, '--pattern', nomeDoZip(versaoDeOrigem), '--dir', pasta]);
+  gh(['release', 'download', `v${versaoDeOrigem}`, '--repo', repositorio, '--pattern', padraoDoZip(versaoDeOrigem), '--dir', pasta]);
   const zip = path.join(pasta, nomeDoZip(versaoRuim));
-  fs.renameSync(path.join(pasta, nomeDoZip(versaoDeOrigem)), zip);
+  fs.renameSync(path.join(pasta, zipBaixado(pasta, versaoDeOrigem)), zip);
   const chaveDeTeste = path.join(pasta, 'chave-de-teste.pem');
   fs.writeFileSync(chaveDeTeste, gerarParDeChaves().privateKey, { mode: 0o600 });
   await assinarZip({ zip, versao: versaoRuim, arquivoDaChavePrivada: chaveDeTeste });
