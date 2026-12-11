@@ -5,7 +5,7 @@ const TAMANHOS = [
   { largura: 1280, altura: 800 },
 ];
 
-const ABRIR_OS_AJUSTES = { seletor: 'button[title="Ajustes"]', mesmoEscondido: true };
+const ABRIR_OS_AJUSTES = { botao: 'Ajustes' };
 const ABRIR_CRIAR_VIDEO = { botao: 'Envio com IA' };
 
 const TELAS = [

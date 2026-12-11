@@ -4,10 +4,11 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { recursosDoAppNoMac } = require('../../app-instalado-no-mac');
 
 const raiz = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const COMANDO = path.join(raiz, 'interface', 'aplicar-patches.py');
-const BUNDLE_INSTALADO_NO_MAC = '/Applications/Nova AI Mac.app/Contents/Resources/app/dist/assets/index-Dun7lr2S.js';
+const BUNDLE_INSTALADO_NO_MAC = path.join(recursosDoAppNoMac(), 'app', 'dist', 'assets', 'index-Dun7lr2S.js');
 
 const bundles = [
   path.join(raiz, 'app', 'dist', 'assets', 'index-Dun7lr2S.js'),

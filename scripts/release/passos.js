@@ -19,6 +19,7 @@ const ESPERA_DA_TRAVA_DO_MAC = 3600;
 const TEMPO_DO_BUILD = 90 * 60 * 1000;
 const TEMPO_DO_COMANDO_CURTO = 10 * 60 * 1000;
 const COMMIT_COMPLETO = /^[0-9a-f]{40}$/;
+const NOME_DO_PRODUTO = 'Encenario';
 
 function pastasPadrao(casa = os.homedir()) {
   return {
@@ -139,9 +140,7 @@ function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arqui
     const cli = path.join(app, 'node_modules', 'electron-builder', 'cli.js');
     await rodar(process.execPath, [cli, '--win', 'nsis', '--x64', '--publish', 'never', '--config.npmRebuild=false', `--config.extraMetadata.version=${versao}`, `--config.directories.output=${saida}`], { cwd: app, tempo: TEMPO_DO_BUILD });
     conferirPacoteWindows(path.join(saida, 'win-unpacked', 'resources'));
-    const instalador = `Nova-AI-Setup-${versao}.exe`;
-    fs.copyFileSync(path.join(saida, `Nova AI-Setup-${versao}.exe`), path.join(saida, instalador));
-    fs.copyFileSync(path.join(saida, `Nova AI-Setup-${versao}.exe.blockmap`), path.join(saida, `${instalador}.blockmap`));
+    const instalador = `${NOME_DO_PRODUTO}-Setup-${versao}.exe`;
     return [instalador, `${instalador}.blockmap`, 'latest.yml'].map((nome) => path.join(saida, nome));
   }
 
@@ -160,7 +159,7 @@ function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arqui
     const destino = path.join(saidas, versao, 'mac');
     fs.rmSync(destino, { recursive: true, force: true });
     fs.mkdirSync(destino, { recursive: true });
-    const zip = `Nova-AI-Mac-AppleSilicon-${versao}.zip`;
+    const zip = `${NOME_DO_PRODUTO}-AppleSilicon-${versao}.zip`;
     for (const nome of [zip, 'latest-mac.yml']) {
       if (!somas[nome]) throw new Error(`O Mac não informou a soma de ${nome}`);
       await baixarDoMac(`nova-release/saida/${versao}/${nome}`, path.join(destino, nome));
@@ -178,7 +177,7 @@ function criarPassos({ repositorio, ref = 'main', pastas = pastasPadrao(), arqui
   async function publicar({ versao, commit, notas, rascunho, preRelease = false, plataformas, artefatos }) {
     const arquivos = plataformas.flatMap((plataforma) => artefatos[plataforma]);
     const tag = rascunho ? `v${versao}-rascunho-${plataformas.join('-')}` : `v${versao}`;
-    const titulo = rascunho ? `Nova AI ${versao} (rascunho: ${plataformas.join(', ')})` : `Nova AI ${versao}`;
+    const titulo = rascunho ? `${NOME_DO_PRODUTO} ${versao} (rascunho: ${plataformas.join(', ')})` : `${NOME_DO_PRODUTO} ${versao}`;
     await rodar('gh', ['release', 'create', tag, '--repo', repositorio, '--target', commit, '--title', titulo, '--notes', notas, '--draft', ...arquivos], { tempo: TEMPO_DO_BUILD });
     if (!rascunho) await rodar('gh', ['release', 'edit', tag, '--repo', repositorio, '--draft=false', preRelease ? '--prerelease' : '--latest']);
   }

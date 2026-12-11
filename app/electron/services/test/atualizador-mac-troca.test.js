@@ -101,11 +101,11 @@ test('lerFalhaDaTroca devolve a mensagem uma vez só e apaga o arquivo', comPast
   assert.strictEqual(lerFalhaDaTroca(pasta), null);
 }));
 
-function prepararCenarioDoScript(pasta, { comNovo = true } = {}) {
-  const appAtual = criarApp(pasta, 'Nova AI.app', 'antiga');
+function prepararCenarioDoScript(pasta, { comNovo = true, nomeAtual = 'Nova AI.app', nomeNovo = 'Nova AI.app' } = {}) {
+  const appAtual = criarApp(pasta, nomeAtual, 'antiga');
   const trabalho = path.join(pasta, '.nova-atualizacao-1.2.0');
-  const appNovo = path.join(trabalho, 'extraido', 'Nova AI.app');
-  if (comNovo) criarApp(path.join(trabalho, 'extraido'), 'Nova AI.app', 'nova');
+  const appNovo = path.join(trabalho, 'extraido', nomeNovo);
+  if (comNovo) criarApp(path.join(trabalho, 'extraido'), nomeNovo, 'nova');
   else fs.mkdirSync(trabalho, { recursive: true });
   const ferramentas = path.join(pasta, 'ferramentas');
   fs.mkdirSync(ferramentas);
@@ -139,6 +139,15 @@ test('o script troca o app depois que o processo fechou, tira a quarentena, reab
     `open ${cenario.appAtual} :: nova`,
     `launchctl remove ${ROTULO} :: nova`,
   ]);
+}));
+
+test('o pacote do Encenario.app atualiza o Nova AI Mac.app no mesmo caminho, sem renomear e sem deixar o Encenario.app ao lado', comPastaTemporaria(async (pasta) => {
+  const cenario = prepararCenarioDoScript(pasta, { nomeAtual: 'Nova AI Mac.app', nomeNovo: 'Encenario.app' });
+  const resultado = rodarOScript(cenario);
+  assert.strictEqual(resultado.status, 0, resultado.stderr);
+  assert.strictEqual(cenario.appAtual, path.join(pasta, 'Nova AI Mac.app'));
+  assert.strictEqual(lerVersao(cenario.appAtual), 'nova');
+  assert.deepStrictEqual(fs.readdirSync(pasta).filter((nome) => nome.endsWith('.app')), ['Nova AI Mac.app']);
 }));
 
 test('o script espera o processo do app fechar antes de trocar', comPastaTemporaria(async (pasta) => {
