@@ -67,6 +67,14 @@ static const struct GanchoDaPonte ganchosDaPonte[] = {
     {{"BWGraph", "commitConfigurationWithID:error:", "B32@0:8q16^@24"}, (IMP)bridgeGraphCommit, (IMP *)&g_originalGraphCommit, YES},
     {{"BWGraph", "startDeferredSourceNodesIfNeeded", "v16@0:8"}, (IMP)bridgeDeferredStartHook, (IMP *)&g_originalDeferredStart, NO},
     {{"BWGraph", "startDeferredNodePrepareIfNeededWithCompletionHandler:", "v24@0:8@?16"}, (IMP)bridgeDeferredPrepareHook, (IMP *)&g_originalDeferredPrepare, NO},
+    {{"BWFigVideoCaptureDevice", "setTorchLevel:", "v20@0:8f16"}, (IMP)bridgeSetTorchLevel, (IMP *)&g_originalSetTorchLevel, NO},
+    {{"BWFigVideoCaptureDevice", "setMaxTorchLevel:", "v20@0:8f16"}, (IMP)bridgeSetMaxTorchLevel, (IMP *)&g_originalSetMaxTorchLevel, NO},
+    {{"BWFigVideoCaptureDevice", "setAutomaticallyAdjustsTorch:", "v20@0:8B16"}, (IMP)bridgeSetAutoTorch, (IMP *)&g_originalSetAutoTorch, NO},
+    {{"BWFigVideoCaptureDevice", "setStillImageSceneMonitoringFlashMode:hdrMode:qualityPrioritization:digitalFlashMode:", "v32@0:8i16i20i24i28"}, (IMP)bridgeSetFlashMode, (IMP *)&g_originalSetFlashMode, NO},
+    {{"BWFigVideoCaptureDevice", "setAutoFlashEnabled:error:", "B32@0:8B16^@24"}, (IMP)bridgeSetAutoFlash, (IMP *)&g_originalSetAutoFlash, NO},
+    {{"BWFigVideoCaptureDevice", "setExposureTargetBias:requestID:", "v24@0:8f16i20"}, (IMP)bridgeSetExposureBias, (IMP *)&g_originalSetExposureBias, NO},
+    {{"BWFigVideoCaptureDevice", "setFocusModeManualWithLensPosition:requestID:", "v24@0:8f16i20"}, (IMP)bridgeSetFocusManual, (IMP *)&g_originalSetFocusManual, NO},
+    {{"BWFigVideoCaptureDevice", "setExposureModeAutoWithRect:", "v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"}, (IMP)bridgeSetExposureRect, (IMP *)&g_originalSetExposureRect, NO},
 };
 
 static const size_t kTotalDeGanchos = sizeof(ganchosDaPonte) / sizeof(ganchosDaPonte[0]);
@@ -134,6 +142,7 @@ __attribute__((constructor)) static void iniciarPonte(void) {
         g_observedAppIDs = [NSMutableSet new];
         g_allowedAppIDs = [NSSet set];
         g_photoRoute = [NSMutableArray new];
+        g_pedidosDoAparelho = [NSMutableDictionary new];
         g_audioPackets = [NSMutableArray new];
         NSURLSessionConfiguration *audioConfig = [NSURLSessionConfiguration ephemeralSessionConfiguration];
         audioConfig.timeoutIntervalForRequest = 0.7;

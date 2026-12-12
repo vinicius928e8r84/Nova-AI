@@ -46,6 +46,14 @@ static const struct GanchoDeTeste esperados[] = {
     {{"BWGraph", "commitConfigurationWithID:error:", "B32@0:8q16^@24"}, (IMP)bridgeGraphCommit, (IMP *)&g_originalGraphCommit, YES},
     {{"BWGraph", "startDeferredSourceNodesIfNeeded", "v16@0:8"}, (IMP)bridgeDeferredStartHook, (IMP *)&g_originalDeferredStart, NO},
     {{"BWGraph", "startDeferredNodePrepareIfNeededWithCompletionHandler:", "v24@0:8@?16"}, (IMP)bridgeDeferredPrepareHook, (IMP *)&g_originalDeferredPrepare, NO},
+    {{"BWFigVideoCaptureDevice", "setTorchLevel:", "v20@0:8f16"}, (IMP)bridgeSetTorchLevel, (IMP *)&g_originalSetTorchLevel, NO},
+    {{"BWFigVideoCaptureDevice", "setMaxTorchLevel:", "v20@0:8f16"}, (IMP)bridgeSetMaxTorchLevel, (IMP *)&g_originalSetMaxTorchLevel, NO},
+    {{"BWFigVideoCaptureDevice", "setAutomaticallyAdjustsTorch:", "v20@0:8B16"}, (IMP)bridgeSetAutoTorch, (IMP *)&g_originalSetAutoTorch, NO},
+    {{"BWFigVideoCaptureDevice", "setStillImageSceneMonitoringFlashMode:hdrMode:qualityPrioritization:digitalFlashMode:", "v32@0:8i16i20i24i28"}, (IMP)bridgeSetFlashMode, (IMP *)&g_originalSetFlashMode, NO},
+    {{"BWFigVideoCaptureDevice", "setAutoFlashEnabled:error:", "B32@0:8B16^@24"}, (IMP)bridgeSetAutoFlash, (IMP *)&g_originalSetAutoFlash, NO},
+    {{"BWFigVideoCaptureDevice", "setExposureTargetBias:requestID:", "v24@0:8f16i20"}, (IMP)bridgeSetExposureBias, (IMP *)&g_originalSetExposureBias, NO},
+    {{"BWFigVideoCaptureDevice", "setFocusModeManualWithLensPosition:requestID:", "v24@0:8f16i20"}, (IMP)bridgeSetFocusManual, (IMP *)&g_originalSetFocusManual, NO},
+    {{"BWFigVideoCaptureDevice", "setExposureModeAutoWithRect:", "v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"}, (IMP)bridgeSetExposureRect, (IMP *)&g_originalSetExposureRect, NO},
 };
 
 static const struct AssinaturaDeTeste somenteRequisitos[] = {
@@ -149,7 +157,7 @@ static NSString *rotulo(struct AssinaturaDeTeste alvo) {
 static void todasAsAssinaturas(void) {
     reiniciar(NULL, NULL);
     installHooks();
-    conferir(@"ganchos: com as 18 assinaturas instala os 22 na ordem com seus originais", quantidadeDeChamadas == 22 && chamadasNaOrdemSem(-1), YES);
+    conferir(@"ganchos: com todas as assinaturas instala os 30 na ordem com seus originais", quantidadeDeChamadas == 30 && chamadasNaOrdemSem(-1), YES);
     conferir(@"ganchos: marca a ponte pronta", g_hooksReady, YES);
     conferir(@"ganchos: guarda a sequência original do emitStill", (IMP)g_originalPhysicalEmitSequence == (IMP)sequenciaFalsa, YES);
     conferir(@"ganchos: guarda a classe do nó físico", g_physicalClass == objc_getClass("BWMultiStreamCameraSourceNode"), YES);
@@ -159,7 +167,7 @@ static void instalaUmaVezSo(void) {
     reiniciar(NULL, NULL);
     installHooks();
     installHooks();
-    conferir(@"ganchos: a segunda chamada não instala de novo", quantidadeDeChamadas == 22, YES);
+    conferir(@"ganchos: a segunda chamada não instala de novo", quantidadeDeChamadas == 30, YES);
 }
 
 static void assinaturaObrigatoriaFaltando(const struct AssinaturaDeTeste *alvo, const char *abiQuebrada) {
@@ -174,14 +182,14 @@ static void assinaturaOpcionalFaltando(NSInteger indice, const char *abiQuebrada
     reiniciar(&esperados[indice].alvo, abiQuebrada);
     installHooks();
     NSString *rotuloDoCaso = [NSString stringWithFormat:@"%@%s", rotulo(esperados[indice].alvo), abiQuebrada ? " com assinatura diferente" : " ausente"];
-    conferir([@"ganchos: sem a assinatura opcional, instala os 21 outros na ordem: " stringByAppendingString:rotuloDoCaso],
-        quantidadeDeChamadas == 21 && chamadasNaOrdemSem(indice) && g_hooksReady && g_hookAttempted, YES);
+    conferir([@"ganchos: sem a assinatura opcional, instala os 29 outros na ordem: " stringByAppendingString:rotuloDoCaso],
+        quantidadeDeChamadas == 29 && chamadasNaOrdemSem(indice) && g_hooksReady && g_hookAttempted, YES);
 }
 
 static void semASequenciaDoEmitStill(void) {
     reiniciar(&emitStillDoTeste, NULL);
     installHooks();
-    conferir(@"ganchos: sem a assinatura do emitStill, instala os 22 e deixa a sequência nula", quantidadeDeChamadas == 22 && chamadasNaOrdemSem(-1) && g_originalPhysicalEmitSequence == NULL && g_hooksReady, YES);
+    conferir(@"ganchos: sem a assinatura do emitStill, instala os 30 e deixa a sequência nula", quantidadeDeChamadas == 30 && chamadasNaOrdemSem(-1) && g_originalPhysicalEmitSequence == NULL && g_hooksReady, YES);
 }
 
 static void originalQueNaoVolta(NSInteger indice) {
