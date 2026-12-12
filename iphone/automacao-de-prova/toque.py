@@ -1,4 +1,5 @@
 import os
+import re
 import shlex
 import socket
 import struct
@@ -10,6 +11,9 @@ from collections import namedtuple
 import humanizacao
 
 LOOPBACK = 'localhost'
+APP_DA_CAMERA = 'com.apple.camera'
+BUNDLE = re.compile(r'[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z0-9.-]+')
+ENDERECO_WEB = re.compile(r'https?://\S+')
 
 
 def medida(variavel, padrao):
@@ -45,7 +49,8 @@ def iniciar_rfb(conexao):
     return largura, altura
 
 
-Operador = namedtuple('Operador', 'mao abrir_camera')
+Operador = namedtuple('Operador', 'mao abrir')
+SequenciaDaCamera = namedtuple('SequenciaDaCamera', 'alvo caminho foco disparo')
 
 
 def base_da_captura(quadro):
@@ -75,15 +80,39 @@ def toque_de_mao(conexao, quadro, ponto, mao):
     ponteiro(conexao, 0, fim)
 
 
-def fotografar(conexao, quadro, valores, operador):
-    if len(valores) != 4:
+def pares(numeros):
+    return [tuple(numeros[i:i + 2]) for i in range(0, len(numeros), 2)]
+
+
+def alvo_aceito(alvo):
+    return bool(BUNDLE.fullmatch(alvo) or ENDERECO_WEB.fullmatch(alvo))
+
+
+def sequencia_pedida(valores, quadro):
+    pontos, alvo, caminho = valores[:4], (valores[4:5] or [APP_DA_CAMERA])[0], valores[5:]
+    if len(pontos) != 4:
         raise ValueError('O gesto camera pede x e y do foco e x e y do disparo.')
-    foco, disparo = tuple(map(int, valores[:2])), tuple(map(int, valores[2:]))
-    operador.abrir_camera()
-    time.sleep(operador.mao.intervalo('abrir_ate_o_foco') / 1000)
-    toque_de_mao(conexao, quadro, foco, operador.mao)
-    time.sleep(operador.mao.intervalo('espera_do_foco') / 1000)
-    toque_de_mao(conexao, quadro, disparo, operador.mao)
+    if not alvo_aceito(alvo):
+        raise ValueError(f'O app {alvo!r} não é bundle nem endereço web.')
+    if len(caminho) % 2:
+        raise ValueError('Cada botão do caminho até a câmera pede o par x e y.')
+    foco, disparo, *botoes = pares(list(map(int, pontos + caminho)))
+    for ponto in (foco, disparo, *botoes):
+        converter(ponto, quadro)
+    return SequenciaDaCamera(alvo, botoes, foco, disparo)
+
+
+def fotografar(conexao, quadro, valores, operador):
+    pedido = sequencia_pedida(valores, quadro)
+    mao = operador.mao
+    operador.abrir(pedido.alvo)
+    for posicao, botao in enumerate(pedido.caminho, 1):
+        time.sleep(mao.intervalo_do_caminho(posicao) / 1000)
+        toque_de_mao(conexao, quadro, botao, mao)
+    time.sleep(mao.intervalo('abrir_ate_o_foco') / 1000)
+    toque_de_mao(conexao, quadro, pedido.foco, mao)
+    time.sleep(mao.intervalo('espera_do_foco') / 1000)
+    toque_de_mao(conexao, quadro, pedido.disparo, mao)
 
 
 def executar(conexao, quadro, argumentos, operador):
@@ -131,17 +160,17 @@ def encaminhar(porta_mac, ssh):
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 
 
-def abrir_a_camera(ssh):
-    comando = '/var/jb/usr/bin/uiopen --bundleid com.apple.camera'
-    resposta = subprocess.run([ssh[0], '-n', *ssh[1:], comando], stdin=subprocess.DEVNULL,
+def abrir_o_app(ssh, alvo):
+    pedido = f'--bundleid {alvo}' if BUNDLE.fullmatch(alvo) else shlex.quote(alvo)
+    resposta = subprocess.run([ssh[0], '-n', *ssh[1:], f'/var/jb/usr/bin/uiopen {pedido}'], stdin=subprocess.DEVNULL,
                               capture_output=True, text=True)
     if resposta.returncode != 0:
-        raise ValueError(f'O iPhone não abriu a Câmera.\n{resposta.stderr.strip()}')
+        raise ValueError(f'O iPhone não abriu {alvo}.\n{resposta.stderr.strip()}')
 
 
 def tocar(ssh, argumentos):
     arquivo = humanizacao.arquivo_do_ritmo()
-    operador = Operador(humanizacao.carregar(arquivo), lambda: abrir_a_camera(ssh))
+    operador = Operador(humanizacao.carregar(arquivo), lambda alvo: abrir_o_app(ssh, alvo))
     with socket.socket() as ouvinte:
         ouvinte.bind((LOOPBACK, 0))
         ouvinte.listen(1)

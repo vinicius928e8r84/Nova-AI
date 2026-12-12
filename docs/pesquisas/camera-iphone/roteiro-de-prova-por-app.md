@@ -60,7 +60,7 @@ ssh -p 2222 $OPCOES -N -R 8765:127.0.0.1:8765 mobile@127.0.0.1 &
 TUNEL=$!
 ```
 
-No Safari do iPhone, abra `http://localhost:8765/pagina-de-prova.html?modo=ciclos` e deixe o aparelho parado, com a tela ligada. Parâmetros: `modo` (`ciclos`, `cores` ou `som`), `camera` (`environment` ou `user`), `vezes`, `aberta` e `fechada` (milissegundos), `largura`, `altura`, `fps` e `segundos` (modo `som`). A página mostra os eventos na tela e, ao fim, manda o resultado ao Mac, que o grava em `$PASTA/safari.jsonl`. No modo `som` o Safari pede um toque na tela para começar.
+No Safari do iPhone, abra `http://localhost:8765/pagina-de-prova.html?modo=ciclos` e deixe o aparelho parado, com a tela ligada. Parâmetros: `modo` (`ciclos`, `cores`, `som` ou `toques`), `camera` (`environment` ou `user`), `vezes`, `aberta` e `fechada` (milissegundos), `largura`, `altura`, `fps`, `segundos` (modos `som` e `toques`) e `toques` (quantos toques o modo `toques` espera, 2 por padrão). A página mostra os eventos na tela e, ao fim, manda o resultado ao Mac, que o grava em `$PASTA/safari.jsonl`. No modo `som` o Safari pede um toque na tela para começar.
 
 | Cenário | Endereço | Medidas |
 |---|---|---|
@@ -71,6 +71,7 @@ No Safari do iPhone, abra `http://localhost:8765/pagina-de-prova.html?modo=ciclo
 | Segundo plano | `?modo=ciclos&vezes=1&aberta=30000`, mandar o Safari ao segundo plano por 15 s e por 40 s, voltar | E1, E2; a faixa de vídeo fica `muda` ao esconder e volta (Quedas) |
 | Tamanhos | `?modo=ciclos&vezes=1&largura=1920&altura=1080&fps=30`, e 1280×720 e 3840×2160 | F6d |
 | Som | `?modo=som&segundos=5` com a fonte tocando o tom | F7b |
+| Toques com ritmo de mão (#454) | `?modo=toques`: a página abre a câmera e mede, de cada toque que recebe, quando o dedo desceu e subiu e quanto deslizou; no último toque registra a foto | intervalo entre o foco e o disparo e duração de cada toque, comparados com o `ritmo.json` da `iphone.sh camera` |
 | Luz da tela | `?modo=cores&camera=user` | F8e |
 | Localização | uma página que chama `getCurrentPosition` com o ponto simulado ligado | F5c |
 | Flash, lanterna e zoom | `applyConstraints` com `torch` e `zoom` | F8a (o Safari não oferece lanterna, zoom nem balanço de branco: o pedido resolve sem efeito, como na linha de base) |

@@ -44,6 +44,12 @@ class FaixasDaMao(unittest.TestCase):
                 self.assertTrue(all(menor <= valor <= maior for valor in valores), (nome, valores))
                 self.assertTrue(all(a != b for a, b in zip(valores, valores[1:])), (nome, valores))
 
+    def test_espera_ate_cada_botao_do_caminho_fica_entre_4600_e_7000_ms_e_nunca_repete_a_do_botao_anterior(self):
+        for mao in sessoes(200):
+            valores = [mao.intervalo_do_caminho(posicao) for posicao in range(1, 4)]
+            self.assertTrue(all(4600 <= valor <= 7000 for valor in valores), valores)
+            self.assertTrue(all(a != b for a, b in zip(valores, valores[1:])), valores)
+
     def test_deslocamento_no_8_plus_nunca_e_nulo_e_fica_entre_6_e_25_pixels(self):
         for mao in sessoes(200):
             for _ in range(30):
@@ -82,6 +88,12 @@ class ValorIgualAoAnterior(unittest.TestCase):
         mao = humanizacao.Mao(sorteador, anterior={'duracao': 100})
         self.assertEqual(mao.duracao_do_toque(), 130)
 
+    def test_o_botao_seguinte_do_caminho_sorteia_de_novo_se_repetir_a_espera_do_botao_anterior(self):
+        sorteador = Repetidor([0.5, 5000.0, 5000.0, 5100.0])
+        mao = humanizacao.Mao(sorteador)
+        self.assertEqual(mao.intervalo_do_caminho(1), 5000)
+        self.assertEqual(mao.intervalo_do_caminho(2), 5100)
+
 
 class RitmoNoArquivo(unittest.TestCase):
     def setUp(self):
@@ -111,6 +123,16 @@ class RitmoNoArquivo(unittest.TestCase):
         for nome in ('duracoes', 'deslocamentos'):
             fluxo = [valor for corrida in corridas for valor in corrida[nome]]
             self.assertTrue(all(a != b for a, b in zip(fluxo, fluxo[1:])), nome)
+
+    def test_o_mesmo_botao_do_caminho_em_sequencias_seguidas_nao_repete_a_espera(self):
+        anterior = None
+        for _ in range(300):
+            mao = humanizacao.carregar(self.arquivo)
+            atual = (mao.intervalo_do_caminho(1), mao.intervalo_do_caminho(2))
+            humanizacao.guardar(self.arquivo, mao)
+            if anterior:
+                self.assertTrue(all(a != b for a, b in zip(anterior, atual)), (anterior, atual))
+            anterior = atual
 
     def test_o_arquivo_guarda_so_o_ultimo_valor_de_cada_nome(self):
         self.sequencia()

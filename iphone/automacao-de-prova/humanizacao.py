@@ -8,6 +8,7 @@ INTERVALOS_MS = {
     'abrir_ate_o_foco': (2000, 4500),
     'espera_do_foco': (600, 1900),
 }
+ATE_O_BOTAO_DA_CAMERA_MS = (4600, 7000)
 ABERTURA_DA_JANELA = (0.3, 0.7)
 LARGURA_DA_JANELA = 0.3
 
@@ -18,9 +19,9 @@ class Mao:
         self.anterior = dict(anterior or {})
         self.centro = self.sorteador.uniform(*ABERTURA_DA_JANELA)
 
-    def novo_valor(self, nome, sortear):
+    def novo_valor(self, nome, sortear, tambem_evitar=None):
         valor = sortear()
-        while valor == self.anterior.get(nome):
+        while valor in (self.anterior.get(nome), tambem_evitar):
             valor = sortear()
         self.anterior[nome] = valor
         return valor
@@ -36,6 +37,10 @@ class Mao:
 
     def intervalo(self, nome):
         return self.novo_valor(nome, self.na_janela(INTERVALOS_MS[nome]))
+
+    def intervalo_do_caminho(self, posicao):
+        botao_anterior = self.anterior.get(f'ate_o_botao_{posicao - 1}') if posicao > 1 else None
+        return self.novo_valor(f'ate_o_botao_{posicao}', self.na_janela(ATE_O_BOTAO_DA_CAMERA_MS), botao_anterior)
 
     def deslocamento(self, menor_lado):
         return self.novo_valor('deslocamento', lambda: self.sortear_deslocamento(menor_lado))
