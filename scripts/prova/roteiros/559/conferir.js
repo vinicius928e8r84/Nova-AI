@@ -18,6 +18,17 @@ const TELAS_QUE_A_576_MUDA = {
   fazenda: { botoes: ['← Painel', 'Cópia de segurança', 'Restaurar', 'Iniciar fazenda'], textos: ['Destino e ação', 'Ritmo', 'Resumo da Fila'] },
   ajustes: { botoes: ['← Painel', 'Sair'], textos: ['Central de Controle'] },
 };
+const PR_QUE_MUDA_A_MOLDURA = 573;
+const TELAS_QUE_A_573_MUDA = {
+  controle: {
+    botoes: ['← Painel', 'Dispositivos', 'Controles', 'Aplicativos', 'Navegador', 'Identidade simulada', 'Sequestro de Câmera'],
+    textos: ['Encenario', 'Controle do Celular', 'Plataforma'],
+  },
+};
+const EXCECOES = [
+  { pr: PR_QUE_MUDA_TELAS, roteiro: 563, telas: TELAS_QUE_A_576_MUDA, permitidas: ['fazenda', 'ajustes'], coberturaDaMain: true },
+  { pr: PR_QUE_MUDA_A_MOLDURA, roteiro: 562, telas: TELAS_QUE_A_573_MUDA, permitidas: ['controle'], coberturaDaMain: false },
+];
 const COBERTURA_DA_TELA_CHEIA = 1;
 const FOLGA_DA_COBERTURA = 0.02;
 const ERRO_DE_CODIGO = /No handler registered|is not a function|Cannot read prop|is not defined/;
@@ -47,36 +58,54 @@ function problemasDoClique(medida, destino) {
 
 const faltaNaTela = (achados, esperados, tipo) => esperados.filter((marca) => !(achados && achados[marca] === true)).map((marca) => `falta ${tipo} "${marca}"`);
 
-function problemasDoConteudoNovo(head, tela) {
-  if (!head.novidades) return [`o conteúdo novo da #${PR_QUE_MUDA_TELAS} (roteiro 563) não foi medido`];
+const excecaoDaTela = (id, excecoes) => excecoes.find((excecao) => id in excecao.telas);
+const promessaDaTela = (id, excecoes = EXCECOES) => {
+  const excecao = excecaoDaTela(id, excecoes);
+  return excecao ? excecao.telas[id] : undefined;
+};
+
+function problemasDoConteudoNovo(head, tela, { pr, roteiro }) {
+  if (!head.novidades) return [`o conteúdo novo da #${pr} (roteiro ${roteiro}) não foi medido`];
   const faltas = [...faltaNaTela(head.novidades.botoes, tela.botoes, 'o botão'), ...faltaNaTela(head.novidades.textos, tela.textos, 'o texto')];
-  return faltas.map((falta) => `o que a #${PR_QUE_MUDA_TELAS} promete (roteiro 563) não apareceu: ${falta}`);
+  return faltas.map((falta) => `o que a #${pr} promete (roteiro ${roteiro}) não apareceu: ${falta}`);
 }
 
-function problemasDoTexto(main, head, destino) {
-  if (TELAS_QUE_A_576_MUDA[destino.id]) return problemasDoConteudoNovo(head, TELAS_QUE_A_576_MUDA[destino.id]);
+function problemasDoTexto(main, head, destino, excecoes) {
+  const excecao = excecaoDaTela(destino.id, excecoes);
+  if (excecao) return problemasDoConteudoNovo(head, excecao.telas[destino.id], excecao);
   return head.destino === main.destino ? [] : [`abriu "${head.destino}" e o botão da main abre "${main.destino}"`];
 }
 
-function problemasDoJeito(main, head, destino) {
+function problemasDoJeito(main, head, destino, excecoes) {
+  const excecao = excecaoDaTela(destino.id, excecoes);
   const problemas = [];
   if (destino.jeito && jeitoMedido(head.cobertura) !== destino.jeito) problemas.push(`abriu em ${jeitoMedido(head.cobertura)} e devia abrir em ${destino.jeito}`);
-  if (Math.abs(head.cobertura - main.cobertura) > FOLGA_DA_COBERTURA) problemas.push(`cobre ${porcento(head.cobertura)} da página e o botão da main cobre ${porcento(main.cobertura)}`);
-  return [...problemas, ...problemasDoTexto(main, head, destino)];
+  const coberturaLivre = excecao && !excecao.coberturaDaMain;
+  if (!coberturaLivre && Math.abs(head.cobertura - main.cobertura) > FOLGA_DA_COBERTURA) problemas.push(`cobre ${porcento(head.cobertura)} da página e o botão da main cobre ${porcento(main.cobertura)}`);
+  return [...problemas, ...problemasDoTexto(main, head, destino, excecoes)];
 }
 
-function problemasDoDestino(main, head, destino) {
+function problemasDoDestino(main, head, destino, excecoes) {
   const daMain = problemasDoClique(main, { head: destino.main });
   const doHead = problemasDoClique(head, destino);
-  const comparacao = daMain.length + doHead.length ? [] : problemasDoJeito(main, head, destino);
+  const comparacao = daMain.length + doHead.length ? [] : problemasDoJeito(main, head, destino, excecoes);
   return [...daMain.map((problema) => `main: ${problema}`), ...doHead.map((problema) => `head: ${problema}`), ...comparacao];
 }
 
-function problemasDaComparacao(main, head) {
-  return JANELAS.flatMap((janela) => DESTINOS.flatMap((destino) => {
-    const problemas = problemasDoDestino(medidaDe(main, janela, destino), medidaDe(head, janela, destino), destino);
+function problemasDasListas(excecoes) {
+  const nomes = excecoes.flatMap((excecao) => Object.keys(excecao.telas));
+  const repetidas = nomes.filter((nome, indice) => nomes.indexOf(nome) !== indice);
+  const demais = excecoes.flatMap((excecao) => Object.keys(excecao.telas).filter((nome) => !excecao.permitidas.includes(nome)).map((nome) => `a lista da #${excecao.pr} nomeia "${nome}", que só pode ser ${excecao.permitidas.join(' e ')}`));
+  return [...demais, ...repetidas.map((nome) => `a tela "${nome}" está em duas listas de exceção`)];
+}
+
+function problemasDaComparacao(main, head, excecoes = EXCECOES) {
+  const dasListas = problemasDasListas(excecoes).map((problema) => `lista de exceção: ${problema}`);
+  const dasTelas = JANELAS.flatMap((janela) => DESTINOS.flatMap((destino) => {
+    const problemas = problemasDoDestino(medidaDe(main, janela, destino), medidaDe(head, janela, destino), destino, excecoes);
     return problemas.map((problema) => `${nomeDaJanela(janela)} ${destino.id}: ${problema}`);
   }));
+  return [...dasListas, ...dasTelas];
 }
 
 function linhaDoDestino(janela, destino, head) {
@@ -89,4 +118,4 @@ function resumoDaComparacao(head) {
   return JANELAS.flatMap((janela) => DESTINOS.map((destino) => linhaDoDestino(janela, destino, medidaDe(head, janela, destino))));
 }
 
-module.exports = { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };
+module.exports = { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, PR_QUE_MUDA_A_MOLDURA, TELAS_QUE_A_573_MUDA, EXCECOES, promessaDaTela, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };

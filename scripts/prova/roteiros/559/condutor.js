@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow } = require('electron');
-const { JANELAS, DESTINOS, TELAS_QUE_A_576_MUDA, nomeDaJanela } = require('./conferir');
+const { JANELAS, DESTINOS, promessaDaTela, nomeDaJanela } = require('./conferir');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -116,7 +116,7 @@ async function fotografar(janela, nome) {
 }
 
 async function marcasDoQueAPrPromete(janela, destino) {
-  const tela = LADO === 'head' && TELAS_QUE_A_576_MUDA[destino.id];
+  const tela = LADO === 'head' && promessaDaTela(destino.id);
   return tela ? { novidades: await executar(janela, MARCAS_NOVAS(tela)) } : {};
 }
 

@@ -177,6 +177,13 @@ ETAPAS = (
         'children:"02 · Câmera do iPhone"',
         'children:"Também no app"',
     ), no_lugar(ENCENARIO / 'painel.py')),
+    Etapa('controle-do-celular-no-visual-a', ('controle-do-celular', 'abertura-do-encenario'), (
+        '{id:"controle-do-celular",className:"cc-moldura",children:[',
+        'className:"pm-drag encenario palco-camera cc-topo"',
+        'className:"cc-titulo"',
+        'className:"linha-fio","aria-pressed":c==="devices"',
+        'className:"cc-dispositivos space-y-6"',
+    ), no_lugar(ENCENARIO / 'controle-do-celular.py')),
     Etapa('studio-do-encenario', ('encenario-nos-textos',), (
         'className:"encenario palco-video studio-palco"',
         'className:"studio-estado",children:["Núcleo Pro"," ativo"]',
