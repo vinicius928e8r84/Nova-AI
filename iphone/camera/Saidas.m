@@ -119,6 +119,7 @@ void bridgeQueueSinkRender(id node, SEL selector, CMSampleBufferRef sample, id i
     if (!g_originalQueueSinkRender) return;
     @autoreleasepool {
         __atomic_add_fetch(&g_remoteQueueRenders, 1, __ATOMIC_RELAXED);
+        substituirPcmDaFila(sample);
         BOOL redirected = prepararAmostraDaFila(node, sample);
         @try {
             g_originalQueueSinkRender(node, selector, sample, input);

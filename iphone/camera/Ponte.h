@@ -13,6 +13,7 @@
 #import <CoreVideo/CoreVideo.h>
 #import <CoreImage/CoreImage.h>
 #import <ImageIO/ImageIO.h>
+#import <AudioToolbox/AudioToolbox.h>
 
 @interface OBSBridgeContext : NSObject
 @property (nonatomic, strong) id graph;
@@ -74,6 +75,22 @@ extern NSURLSession *g_audioSession;
 extern unsigned long g_audioReplaced;
 extern unsigned long g_audioDropped;
 extern unsigned long g_audioFetchFailures;
+extern unsigned long g_pcmSubstituido;
+extern unsigned long g_pcmSilenciado;
+extern unsigned long g_pcmNaoTrocado;
+extern unsigned long g_pcmFalhasDeBusca;
+extern void (*g_destinoDoPcm)(const uint8_t *, NSUInteger);
+extern BOOL g_unidadePelaRede;
+extern unsigned long g_unidadeSubstituida;
+extern unsigned long g_unidadeSilenciada;
+extern unsigned long g_unidadeNaoTrocada;
+extern unsigned long g_unidadeDescartadas;
+extern OSStatus (*g_originalAudioUnitRender)(AudioUnit, AudioUnitRenderActionFlags *, const AudioTimeStamp *, UInt32, UInt32, AudioBufferList *);
+extern OSStatus (*g_originalAudioUnitSetProperty)(AudioUnit, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement, const void *, UInt32);
+extern OSStatus (*g_originalAudioComponentInstanceNew)(AudioComponent, AudioUnit *);
+extern OSStatus (*g_originalAudioComponentInstanceDispose)(AudioUnit);
+extern void (*g_destinoDoPcm)(const uint8_t *, NSUInteger);
+extern BOOL g_unidadePelaRede;
 extern void (*g_originalMovieSinkRender)(id, SEL, CMSampleBufferRef, id);
 extern BOOL g_photoPrepareBypass;
 extern int g_frameRate;
@@ -201,6 +218,25 @@ void bridgeOutputEmit(id output, SEL selector, CMSampleBufferRef sample);
 void bridgeCoordinatorRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeGNRRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void fetchAudio(void);
+void fetchPcm(void);
+void limparFilaDePcm(void);
+void substituirPcmDaFila(CMSampleBufferRef sample);
+void iniciarUnidade(void);
+void limparUnidade(void);
+void saveStatusDaUnidade(void);
+void instalarGanchosDaUnidade(void);
+void pcmDoMacParaUnidade(const uint8_t *bytes, NSUInteger tamanho);
+BOOL descricaoEhDeCaptura(const AudioComponentDescription *descricao);
+void registrarUnidadeDeCaptura(AudioUnit unidade);
+void esquecerUnidade(AudioUnit unidade);
+void guardarFormatoDaUnidade(AudioUnit unidade, const AudioStreamBasicDescription *formato);
+OSStatus unidadeNovaHook(AudioComponent componente, AudioUnit *unidade);
+OSStatus unidadeDisposeHook(AudioUnit unidade);
+OSStatus unidadeSetPropertyHook(AudioUnit unidade, AudioUnitPropertyID propriedade, AudioUnitScope escopo, AudioUnitElement elemento, const void *dados, UInt32 tamanho);
+OSStatus unidadeRenderHook(AudioUnit unidade, AudioUnitRenderActionFlags *marcas, const AudioTimeStamp *tempo, UInt32 barramento, UInt32 quadros, AudioBufferList *blocos);
+void iniciarUnidade(void);
+void limparUnidade(void);
+void saveStatusDaUnidade(void);
 void bridgeMovieSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeCompressorRender(id node, SEL selector, CMSampleBufferRef sample, id input);
 void bridgeQueueSinkRender(id node, SEL selector, CMSampleBufferRef sample, id input);

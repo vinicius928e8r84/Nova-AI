@@ -4,6 +4,7 @@ const { AdtsParser } = require('./cam-live-iphone-adts');
 const { UsbMedia } = require('./cam-live-iphone-midia');
 const { iniciarCodificador } = require('./cam-live-iphone-codificador');
 const { enviarPcm } = require('./cam-live-iphone-pcm');
+const { AmbienteDaFonte } = require('./cam-live-iphone-ambiente');
 const tunel = require('./cam-live-iphone-tunel');
 const { RecuperacaoDaCamera } = require('./cam-live-iphone-recuperacao');
 const BLACK_FRAME = Buffer.from('/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAyAP/bAEMACAQEBAQEBQUFBQUFBgYGBgYGBgYGBgYGBgcHBwgICAcHBwYGBwcICAgICQkJCAgICAkKCgoKDAwLCw4ODhERFP/EAEsAAQEAAAAAAAAAAAAAAAAAAAAIAQEAAAAAAAAAAAAAAAAAAAAAEAEAAAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgAIAAgAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8An8AAAAAAAH//2Q==', 'base64');
@@ -163,6 +164,7 @@ class CamLiveIphone {
     if (!TAXAS_DE_AUDIO.includes(sampleRate)) throw new Error('Taxa de áudio da fonte não suportada.');
     this.sampleRate = sampleRate; this.fps = quadrosPorSegundo(cfg.fps);
     this.pcmAt = 0; this.droppedPcm = 0; this.pcmBlocked = false; this.active = false;
+    this.ambiente = new AmbienteDaFonte({ taxa: sampleRate });
     return sampleRate;
   }
   async _prepararTransporte(token) {

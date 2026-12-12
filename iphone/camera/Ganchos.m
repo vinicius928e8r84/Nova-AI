@@ -126,7 +126,12 @@ static void installHooks(void) {
 
 __attribute__((constructor)) static void iniciarPonte(void) {
     @autoreleasepool {
-        if (![[NSProcessInfo processInfo].processName isEqualToString:@"mediaserverd"]) return;
+        NSString *processo = [NSProcessInfo processInfo].processName;
+        if ([processo isEqualToString:@"com.apple.WebKit.GPU"]) {
+            iniciarUnidade();
+            return;
+        }
+        if (![processo isEqualToString:@"mediaserverd"]) return;
         g_lock = [NSRecursiveLock new];
         g_contexts = [NSMutableDictionary new];
         g_redirectedGraphs = [NSMutableSet new];
@@ -146,7 +151,7 @@ __attribute__((constructor)) static void iniciarPonte(void) {
             dispatch_resume(g_statusTimer);
             g_audioTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, g_controlQueue);
             dispatch_source_set_timer(g_audioTimer, DISPATCH_TIME_NOW, NSEC_PER_MSEC * 40, NSEC_PER_MSEC * 10);
-            dispatch_source_set_event_handler(g_audioTimer, ^{ fetchAudio(); });
+            dispatch_source_set_event_handler(g_audioTimer, ^{ fetchAudio(); fetchPcm(); });
             dispatch_resume(g_audioTimer);
         });
     }

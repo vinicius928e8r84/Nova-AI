@@ -28,7 +28,9 @@ static NSDictionary *estadoDoAudio(void) {
     return @{
         @"audioInjection":@(g_audioInjection), @"audioQueued":@(g_audioPackets.count),
         @"audioSequence":@(g_audioSequence), @"audioReplaced":@(g_audioReplaced),
-        @"audioDropped":@(g_audioDropped), @"audioFetchFailures":@(g_audioFetchFailures)
+        @"audioDropped":@(g_audioDropped), @"audioFetchFailures":@(g_audioFetchFailures),
+        @"audioPcmReplaced":@(g_pcmSubstituido), @"audioPcmSilenced":@(g_pcmSilenciado), @"audioPcmUnreplaced":@(g_pcmNaoTrocado),
+        @"audioPcmFetchFailures":@(g_pcmFalhasDeBusca)
     };
 }
 
