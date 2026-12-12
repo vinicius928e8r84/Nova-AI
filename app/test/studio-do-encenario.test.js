@@ -180,3 +180,12 @@ test('as classes do Studio moram na folha própria, carregada pelo index.html de
   const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   assert.ok(html.indexOf('./encenario-studio.css') > html.indexOf('./encenario.css'));
 });
+
+test('a folha do Criar vídeo existe e o index.html a carrega depois da folha do Studio', () => {
+  const dist = path.join(__dirname, '..', 'dist');
+  const folha = fs.readFileSync(path.join(dist, 'criar-video.css'), 'utf8');
+  assert.match(folha, /\.criar-video \{/);
+  const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  assert.ok(html.includes('<link rel="stylesheet" href="./criar-video.css">'), 'o index.html não carrega criar-video.css');
+  assert.ok(html.indexOf('./criar-video.css') > html.indexOf('./encenario-studio.css'));
+});
