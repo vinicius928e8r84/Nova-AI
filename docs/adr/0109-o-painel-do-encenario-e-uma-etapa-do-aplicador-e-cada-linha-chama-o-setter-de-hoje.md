@@ -14,6 +14,6 @@ A issue 559 troca o painel (Status do Sistema, relógio, selo "TODOS OS RECURSOS
 
 **A versão vem do canal `get-app-version`**, como na abertura. Sem resposta de texto, o topo fica sem versão.
 
-A folha é a `app/dist/encenario.css`, sob `#painel`. O título de cada palco é um `p.titulo`, porque a folha do Tailwind põe a Righteous em todo `h1` com `!important`.
+A folha é a `app/dist/encenario-painel.css`, sob `#painel`, carregada no `index.html` logo depois da `encenario.css`; ela mora à parte porque a soma com a `encenario.css` passaria do teto de 20000 bytes por arquivo. O título de cada palco é um `p.titulo`, porque a folha do Tailwind põe a Righteous em todo `h1` com `!important`.
 
 O roteiro de prova `scripts/prova/roteiros/559.md` abre o app inteiro na `main` e no head. Em 1920×1080 e 1280×800, ele clica com o mouse em cada linha e no Ajustes e confere que abre a mesma tela, do mesmo jeito.

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow } = require('electron');
-const { JANELAS, DESTINOS, nomeDaJanela } = require('./conferir');
+const { JANELAS, DESTINOS, TELAS_QUE_A_576_MUDA, nomeDaJanela } = require('./conferir');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -43,6 +43,15 @@ const O_QUE_ABRIU = `(() => {
   const raizes = [...document.querySelectorAll('*')].filter((elemento) => novo(elemento) && !novo(elemento.parentElement));
   const texto = raizes.map((raiz) => raiz.innerText || '').join(' ').replace(/\\s+/g, ' ').trim();
   return { cobertura: cobertos / pontos.length, destino: texto.slice(0, 60) };
+})()`;
+const MARCAS_NOVAS = ({ botoes, textos }) => `(() => {
+  const novo = (elemento) => Boolean(elemento) && !window.provaJaExistia.has(elemento);
+  const normal = (texto) => texto.replace(/\\s+/g, ' ').trim().toUpperCase();
+  const rotulos = [...document.querySelectorAll('button')].filter(novo).map((botao) => normal(botao.innerText));
+  const raizes = [...document.querySelectorAll('*')].filter((elemento) => novo(elemento) && !novo(elemento.parentElement));
+  const pagina = normal(raizes.map((raiz) => raiz.innerText || '').join(' '));
+  const achar = (marcas, tem) => Object.fromEntries(marcas.map((marca) => [marca, tem(normal(marca))]));
+  return { botoes: achar(${JSON.stringify(botoes)}, (marca) => rotulos.some((rotulo) => rotulo.startsWith(marca))), textos: achar(${JSON.stringify(textos)}, (marca) => pagina.includes(marca)) };
 })()`;
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
@@ -106,6 +115,11 @@ async function fotografar(janela, nome) {
   return arquivo;
 }
 
+async function marcasDoQueAPrPromete(janela, destino) {
+  const tela = LADO === 'head' && TELAS_QUE_A_576_MUDA[destino.id];
+  return tela ? { novidades: await executar(janela, MARCAS_NOVAS(tela)) } : {};
+}
+
 async function medirODestino(janela, tamanho, destino) {
   await recarregar(janela);
   await porNoTamanho(janela, tamanho);
@@ -114,7 +128,7 @@ async function medirODestino(janela, tamanho, destino) {
   const medida = { id: destino.id, botoes, clicado: botoes.find((botao) => botao.visivel) || null, cobertura: 0, destino: '' };
   await executar(janela, GUARDAR_O_QUE_JA_EXISTE);
   if (medida.clicado) await clicarComOMouse(janela, medida.clicado);
-  Object.assign(medida, await executar(janela, O_QUE_ABRIU));
+  Object.assign(medida, await executar(janela, O_QUE_ABRIU), await marcasDoQueAPrPromete(janela, destino));
   medida.foto = await fotografar(janela, `${nomeDaJanela(tamanho)}-${destino.id}`);
   medida.erros = diario.erros.slice(errosAntes);
   medida.pagina = await executar(janela, TAMANHO_DA_PAGINA);
