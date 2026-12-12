@@ -390,6 +390,47 @@ static void cenarioFrontalGravacao(void) {
     verificar(@"frontal gravação: 1920 x 1080, 420v, porta OBSBridgeRecord, última porta frontal", gravacoes.count >= 1 && [descreverAmostra((__bridge CMSampleBufferRef)gravacoes[0]) isEqual:descricaoEsperadaDaCamera(1920, 1080, '420v', @"OBSBridgeRecord", @"PortTypeFront")]);
 }
 
+static NSDictionary *metadadosDe(id amostra) {
+    return (__bridge NSDictionary *)CMGetAttachment((__bridge CMSampleBufferRef)amostra, CFSTR("MetadataDictionary"), NULL);
+}
+
+static BOOL exposicaoPlausivel(NSDictionary *metadados) {
+    double tempo = [metadados[@"ExposureTime"] doubleValue], iso = [metadados[@"ISOSpeedRating"] doubleValue];
+    BOOL tempoOk = tempo >= 1.0 / 8000 && tempo <= 1.0 / 30 + 1e-9;
+    return tempoOk && iso >= 20 && iso <= 2000 && [metadados[@"BrightnessValue"] isKindOfClass:[NSNumber class]];
+}
+
+static void cenarioFotoComExposicao(void) {
+    g_identificadorDoAparelho = @"iPhone10,2";
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoComFoto();
+    rodarPedidos(ctx, servidor, 3);
+    NSDictionary *foto = metadadosDe([fonte(ctx.stillSource) amostras].firstObject);
+    verificar(@"foto com exposição: no 8 Plus, traseira 3,99 mm f/1,8", [foto[@"Fnumber"] isEqual:@1.8] && [foto[@"FocalLength"] isEqual:@3.99]);
+    verificar(@"foto com exposição: tempo, ISO e brilho dentro dos limites do aparelho", exposicaoPlausivel(foto));
+    verificar(@"foto com exposição: a porta segue OBSBridgeStill, mestre", [foto[@"PortType"] isEqual:@"OBSBridgeStill"] && [foto[@"SynchronizedStreamsIsMaster"] isEqual:@YES]);
+    verificar(@"foto com exposição: o vídeo não leva exposição nem lente", !metadadosDe([fonte(ctx.videoSource) amostras].firstObject)[@"ExposureTime"] && !metadadosDe([fonte(ctx.videoSource) amostras].firstObject)[@"Fnumber"]);
+}
+
+static void cenarioFrontalFotoComExposicao(void) {
+    g_identificadorDoAparelho = @"iPhone10,5";
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoFrontal();
+    ctx.stillSource = [FonteFalsa fonteChamada:@"foto"];
+    rodarPedidos(ctx, servidor, 3);
+    NSDictionary *foto = metadadosDe([fonte(ctx.stillSource) amostras].firstObject);
+    verificar(@"frontal foto com exposição: no 8 Plus, 2,87 mm f/2,2", [foto[@"Fnumber"] isEqual:@2.2] && [foto[@"FocalLength"] isEqual:@2.87]);
+    verificar(@"frontal foto com exposição: tempo, ISO e brilho dentro dos limites do aparelho", exposicaoPlausivel(foto));
+}
+
+static void cenarioFotoSemAparelhoMedido(void) {
+    ServidorDeQuadros *servidor = [ServidorDeQuadros noSocketUnix:caminhoDoSocket corpo:jpegDeQuadrantes()];
+    OBSBridgeContext *ctx = contextoComFoto();
+    rodarPedidos(ctx, servidor, 3);
+    NSDictionary *foto = metadadosDe([fonte(ctx.stillSource) amostras].firstObject);
+    verificar(@"foto sem aparelho medido: só porta e mestre, como antes", [foto isEqual:@{@"PortType":@"OBSBridgeStill", @"SynchronizedStreamsIsMaster":@YES}]);
+}
+
 struct Cenario {
     const char *nome;
     void (*roda)(void);
@@ -403,7 +444,9 @@ static const struct Cenario cenarios[] = {
     {"tabela-de-tamanhos", cenarioTabelaDeTamanhos}, {"frontal-video", cenarioFrontalVideo},
     {"frontal-video-do-app", cenarioFrontalVideoNoTamanhoDoApp}, {"frontal-foto", cenarioFrontalFoto},
     {"frontal-gravacao", cenarioFrontalGravacao}, {"proporcao-pedida", cenarioProporcaoPedida},
-    {"foto-em-modo-video", cenarioFotoEmModoVideo}, {"previa-em-retrato", cenarioPreviaEmRetrato}
+    {"foto-em-modo-video", cenarioFotoEmModoVideo}, {"previa-em-retrato", cenarioPreviaEmRetrato},
+    {"foto-com-exposicao", cenarioFotoComExposicao}, {"frontal-foto-com-exposicao", cenarioFrontalFotoComExposicao},
+    {"foto-sem-aparelho-medido", cenarioFotoSemAparelhoMedido}
 };
 
 static int rodarCenario(const char *nome) {

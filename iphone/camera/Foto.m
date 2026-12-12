@@ -326,6 +326,7 @@ void bridgeOutputEmit(id output, SEL selector, CMSampleBufferRef sample) {
     registrarRotaDaFoto(output, owner, sample);
     contarEmissaoDoCoordenador(owner, sample);
     tratarEmissaoDaMaquinaDeTempo(output, owner, sample);
+    guardarMoldeDoSensor(owner, sample);
     g_originalOutputEmit(output, selector, sample);
 }
 
