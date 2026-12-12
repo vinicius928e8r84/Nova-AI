@@ -45,7 +45,7 @@ async function rodar(janela, codigo, espera = ESPERA_DO_CLIQUE_EM_MS) {
 async function abrirATela(janela) {
   await janela.loadFile(path.join(DIST, 'index.html'));
   await esperar(ESPERA_DA_ABERTURA_EM_MS);
-  await rodar(janela, pagina.clicarNoBotao('Envio com IA'));
+  await rodar(janela, pagina.clicarNoBotao('Criar vídeo com IA'));
   return rodar(janela, pagina.TELA_ABERTA, 0);
 }
 

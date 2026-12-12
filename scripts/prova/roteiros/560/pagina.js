@@ -102,7 +102,7 @@ const EXPORTADOS = `(() => {
 
 const TELA_ABERTA = `(() => {
   const tela = ${TELA_DE_CIMA};
-  const painel = [...document.querySelectorAll('button')].some((botao) => /envio com ia/i.test(botao.innerText || '') && botao.getClientRects().length);
+  const painel = [...document.querySelectorAll('button')].some((botao) => /criar vídeo com ia/i.test(botao.innerText || '') && botao.getClientRects().length);
   if (!tela) return { aberta: false, painel };
   const estilo = getComputedStyle(tela);
   const caixa = tela.getBoundingClientRect();
