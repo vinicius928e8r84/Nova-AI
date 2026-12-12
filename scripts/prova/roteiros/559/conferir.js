@@ -25,9 +25,17 @@ const TELAS_QUE_A_573_MUDA = {
     textos: ['Encenario', 'Controle do Celular', 'Plataforma'],
   },
 };
+const PR_QUE_MUDA_O_CRIAR_VIDEO = 575;
+const TELAS_QUE_A_575_MUDA = {
+  'criar-video': {
+    botoes: ['← Painel', 'Criador de IA', 'Foto ➔ Vídeo', 'Recortador Seguro', 'Mesclador de Vídeos', 'Arquivos exportados'],
+    textos: ['Encenario', '01 · Vídeo por IA', 'Criar vídeo com IA', 'Suíte e Estúdio de Vídeo'],
+  },
+};
 const EXCECOES = [
   { pr: PR_QUE_MUDA_TELAS, roteiro: 563, telas: TELAS_QUE_A_576_MUDA, permitidas: ['fazenda', 'ajustes'], coberturaDaMain: true },
   { pr: PR_QUE_MUDA_A_MOLDURA, roteiro: 562, telas: TELAS_QUE_A_573_MUDA, permitidas: ['controle'], coberturaDaMain: false },
+  { pr: PR_QUE_MUDA_O_CRIAR_VIDEO, roteiro: 560, telas: TELAS_QUE_A_575_MUDA, permitidas: ['criar-video'], coberturaDaMain: true },
 ];
 const COBERTURA_DA_TELA_CHEIA = 1;
 const FOLGA_DA_COBERTURA = 0.02;
@@ -118,4 +126,4 @@ function resumoDaComparacao(head) {
   return JANELAS.flatMap((janela) => DESTINOS.map((destino) => linhaDoDestino(janela, destino, medidaDe(head, janela, destino))));
 }
 
-module.exports = { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, PR_QUE_MUDA_A_MOLDURA, TELAS_QUE_A_573_MUDA, EXCECOES, promessaDaTela, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };
+module.exports = { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, PR_QUE_MUDA_A_MOLDURA, TELAS_QUE_A_573_MUDA, PR_QUE_MUDA_O_CRIAR_VIDEO, TELAS_QUE_A_575_MUDA, EXCECOES, promessaDaTela, nomeDaJanela, problemasDaComparacao, resumoDaComparacao };

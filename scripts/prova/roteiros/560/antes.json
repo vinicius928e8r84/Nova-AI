@@ -1,0 +1,248 @@
+{
+  "Criador de IA": {
+    "controles": [
+      {
+        "nome": "texto ex.: O espaço é um lugar misterioso cheio de maravilhas. Hoje exploramos os segredos de galáxias distantes. Acompanhe-nos!",
+        "desligado": false
+      },
+      {
+        "nome": "lista 🚀 Geração de Vídeo por IA (Estilo Flux/Sora) | 🎨 Estilo de Animação 3D | 🎥 Cinematográfico Realista",
+        "desligado": false
+      },
+      {
+        "nome": "botão Shorts (9:16)",
+        "desligado": false
+      },
+      {
+        "nome": "botão YouTube (16:9)",
+        "desligado": false
+      },
+      {
+        "nome": "lista Urdu (Paquistão) | Hindi (Índia) | Inglês dos EUA (América)",
+        "desligado": false
+      },
+      {
+        "nome": "lista ⭐ Asad - Voz Masculina Natural | ⭐ Uzma - Voz Feminina Natural",
+        "desligado": false
+      },
+      {
+        "nome": "botão Preview",
+        "desligado": false
+      },
+      {
+        "nome": "campo range ",
+        "desligado": false
+      },
+      {
+        "nome": "campo range ",
+        "desligado": false
+      },
+      {
+        "nome": "botão 👨 AdultoPadrão natural",
+        "desligado": false
+      },
+      {
+        "nome": "botão 👴 IdosoFirme",
+        "desligado": false
+      },
+      {
+        "nome": "botão 👧 CriançaEnérgica",
+        "desligado": false
+      },
+      {
+        "nome": "botão 👦 AdolescenteAnimada",
+        "desligado": false
+      },
+      {
+        "nome": "botão Escolher Áudio",
+        "desligado": false
+      },
+      {
+        "nome": "campo checkbox ",
+        "desligado": false
+      },
+      {
+        "nome": "botão Criar Vídeo Completo com IA",
+        "desligado": true
+      }
+    ],
+    "respondem": [
+      "botão Shorts (9:16)",
+      "botão YouTube (16:9)",
+      "botão 👨 AdultoPadrão natural",
+      "botão 👴 IdosoFirme",
+      "botão 👧 CriançaEnérgica",
+      "botão 👦 AdolescenteAnimada"
+    ]
+  },
+  "Foto ➔ Vídeo": {
+    "controles": [
+      {
+        "nome": "campo file image/*",
+        "desligado": false
+      },
+      {
+        "nome": "botão Procurar Arquivos",
+        "desligado": false
+      },
+      {
+        "nome": "botão 🔍Zoom Cinematográfico",
+        "desligado": false
+      },
+      {
+        "nome": "botão ➡️Mover para a Direita",
+        "desligado": false
+      },
+      {
+        "nome": "botão ⬅️Mover para a Esquerda",
+        "desligado": false
+      },
+      {
+        "nome": "botão 🌌Revelação de Zoom Out",
+        "desligado": false
+      },
+      {
+        "nome": "botão 💫Movimento de Órbita 3D",
+        "desligado": false
+      },
+      {
+        "nome": "texto ex.: Cinematic camera pan, dynamic motion, soft atmospheric lighting, photorealistic 4k",
+        "desligado": false
+      },
+      {
+        "nome": "botão Paisagem (16:9)",
+        "desligado": false
+      },
+      {
+        "nome": "botão Shorts / Reel (9:16)",
+        "desligado": false
+      },
+      {
+        "nome": "botão Quadrado (1:1)",
+        "desligado": false
+      },
+      {
+        "nome": "botão 5 Segundos",
+        "desligado": false
+      },
+      {
+        "nome": "botão 10 Segundos",
+        "desligado": false
+      },
+      {
+        "nome": "campo password Digite a Chave de API Kling AI ou deixe vazio para usar o Encenario Motion Engine",
+        "desligado": false
+      },
+      {
+        "nome": "botão Converter Imagem em Vídeo (Kling)",
+        "desligado": true
+      },
+      {
+        "nome": "botão Converter com IA fal.ai (anima a foto de verdade)",
+        "desligado": true
+      }
+    ],
+    "respondem": [
+      "botão 🔍Zoom Cinematográfico",
+      "botão ➡️Mover para a Direita",
+      "botão ⬅️Mover para a Esquerda",
+      "botão 🌌Revelação de Zoom Out",
+      "botão 💫Movimento de Órbita 3D",
+      "botão Paisagem (16:9)",
+      "botão Shorts / Reel (9:16)",
+      "botão Quadrado (1:1)",
+      "botão 5 Segundos",
+      "botão 10 Segundos"
+    ]
+  },
+  "Recortador Seguro": {
+    "controles": [
+      {
+        "nome": "campo text https://www.youtube.com/watch?v=...",
+        "desligado": false
+      },
+      {
+        "nome": "botão OriginalNo Crop",
+        "desligado": false
+      },
+      {
+        "nome": "botão Vertical (9:16)Shorts • Reels",
+        "desligado": false
+      },
+      {
+        "nome": "botão Horizontal (16:9)Standard",
+        "desligado": false
+      },
+      {
+        "nome": "botão Divisão automática",
+        "desligado": false
+      },
+      {
+        "nome": "botão Marcações de tempo personalizadas",
+        "desligado": false
+      },
+      {
+        "nome": "campo number ",
+        "desligado": false
+      },
+      {
+        "nome": "campo checkbox ",
+        "desligado": false
+      },
+      {
+        "nome": "campo checkbox ",
+        "desligado": false
+      },
+      {
+        "nome": "campo checkbox ",
+        "desligado": false
+      },
+      {
+        "nome": "botão Baixar e Criar Clipes",
+        "desligado": true
+      }
+    ],
+    "respondem": [
+      "botão OriginalNo Crop",
+      "botão Vertical (9:16)Shorts • Reels",
+      "botão Horizontal (16:9)Standard",
+      "botão Divisão automática",
+      "botão Marcações de tempo personalizadas"
+    ]
+  },
+  "Mesclador de Vídeos": {
+    "controles": [
+      {
+        "nome": "botão Vertical (9:16)Shorts • Reels • TikTok",
+        "desligado": false
+      },
+      {
+        "nome": "botão Horizontal (16:9)YouTube Padrão",
+        "desligado": false
+      },
+      {
+        "nome": "botão Voz TTS",
+        "desligado": false
+      },
+      {
+        "nome": "botão Áudio Personalizado",
+        "desligado": false
+      },
+      {
+        "nome": "botão Sem Áudio",
+        "desligado": false
+      },
+      {
+        "nome": "botão Mesclar e Exportar Vídeo",
+        "desligado": true
+      }
+    ],
+    "respondem": [
+      "botão Vertical (9:16)Shorts • Reels • TikTok",
+      "botão Horizontal (16:9)YouTube Padrão",
+      "botão Voz TTS",
+      "botão Áudio Personalizado",
+      "botão Sem Áudio"
+    ]
+  }
+}

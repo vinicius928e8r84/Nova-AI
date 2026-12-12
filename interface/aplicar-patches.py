@@ -200,6 +200,16 @@ ETAPAS = (
         'b.jsx("button",{type:"button",className:"pilula",onClick:()=>{XG(),l()},title:"Voltar",children:"← Painel"})',
         'b.jsxs("details",{className:"mais",children:[b.jsx("summary",{children:"Setup Guide / Tareeqa"})',
     ), em_sequencia(no_lugar(ENCENARIO / 'fazenda.py'), no_lugar(ENCENARIO / 'ajustes.py'))),
+    Etapa('criar-video-do-encenario', ('encenario-nos-textos',), (
+        'className:"encenario palco-video criar-video",children:[',
+        'onClick:()=>{G(),l()},title:"Voltar ao painel",children:"← Painel"',
+        'b.jsx("ul",{className:"linhas abas",children:[',
+        'className:`ficha-exportados${e==="library"?"":" escondida"}`',
+        'b.jsxs("footer",{className:"rodape",children:[b.jsxs("button",{type:"button",className:"pilula","aria-pressed":e==="library",',
+        'b.jsx("dl",{className:"dados",children:[b.jsxs("div",{children:[b.jsx("dt",{children:"Arquivos Exportados"})',
+        'b.jsx("summary",{children:"Ajuste fino da voz"})',
+        'b.jsxs("details",{className:"mais chave-kling",children:[b.jsxs("summary",{children:[',
+    ), no_lugar(ENCENARIO / 'criar_video.py')),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
