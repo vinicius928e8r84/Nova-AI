@@ -63,24 +63,30 @@ function itemDoApp(main, head) {
   return { nome: NOME_DO_APP, origem: 'comum', estado: ok ? 'passou' : 'falhou', detalhe: ok ? head.resultado.title : detalheDaAbertura(head), main: textoDaAbertura(main), head: textoDaAbertura(head) };
 }
 
-function declaracaoDoMenuVale(menuMain, menuHead, menuSem) {
-  return menuSem.every(entrada => menuMain.includes(entrada) && !menuHead.includes(entrada));
+function declaracaoDoMenuVale(menuMain, menuHead, menuSem, menuCom) {
+  const saiDeVerdade = menuSem.every(entrada => menuMain.includes(entrada) && !menuHead.includes(entrada));
+  return saiDeVerdade && menuCom.every(entrada => !menuMain.includes(entrada));
 }
 
-function detalheDaTela(mesmo, menuMain, menuHead, menuSem) {
+const ordenadas = entradas => [...entradas].sort().join('|');
+
+function detalheDaTela(mesmo, menuMain, menuHead, { menuSem, menuCom }) {
   if (!mesmo) return `menu da main: ${menuMain.length} entradas; do head: ${menuHead.length}`;
   const tiradas = menuSem.length ? `; a PR tira de propósito: ${menuSem.join(', ')}` : '';
-  return `${menuHead.length} entradas de menu iguais${tiradas}`;
+  const postas = menuCom.length ? `; a PR põe de propósito ${menuCom.length} entradas` : '';
+  return `${menuHead.length} entradas de menu iguais${tiradas}${postas}`;
 }
 
-function itemDaTela(main, head, menuSem = []) {
+function itemDaTela(main, head, menuSem = [], menuCom = []) {
   const menuMain = menuDaAbertura(main);
   const menuHead = menuDaAbertura(head);
   const esperado = menuMain.filter(entrada => !menuSem.includes(entrada));
-  const mesmo = menuHead.length > 0 && declaracaoDoMenuVale(menuMain, menuHead, menuSem) && esperado.join('|') === menuHead.join('|');
-  return { nome: NOME_DA_TELA, origem: 'comum', estado: mesmo ? 'passou' : 'falhou', detalhe: detalheDaTela(mesmo, menuMain, menuHead, menuSem), main: menuMain.join('\n'), head: menuHead.join('\n') };
+  const mantidas = menuHead.filter(entrada => menuMain.includes(entrada));
+  const novas = menuHead.filter(entrada => !menuMain.includes(entrada));
+  const mesmo = menuHead.length > 0 && declaracaoDoMenuVale(menuMain, menuHead, menuSem, menuCom) && esperado.join('|') === mantidas.join('|') && ordenadas(menuCom) === ordenadas(novas);
+  return { nome: NOME_DA_TELA, origem: 'comum', estado: mesmo ? 'passou' : 'falhou', detalhe: detalheDaTela(mesmo, menuMain, menuHead, { menuSem, menuCom }), main: menuMain.join('\n'), head: menuHead.join('\n') };
 }
 
-const itensDoApp = (main, head, roteiro) => [itemDoApp(main, head), itemDaTela(main, head, (roteiro && roteiro.menuSem) || [])];
+const itensDoApp = (main, head, roteiro) => [itemDoApp(main, head), itemDaTela(main, head, (roteiro && roteiro.menuSem) || [], (roteiro && roteiro.menuCom) || [])];
 
 module.exports = { abrirAMain, abrirSemMexerNosDadosDoDono, itemDaTela, itensDoApp, menuDe };

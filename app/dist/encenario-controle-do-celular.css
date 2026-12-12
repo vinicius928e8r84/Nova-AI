@@ -1,0 +1,51 @@
+#controle-do-celular { --cor: var(--anil); --leve: rgba(142, 162, 255, .14); --u: 1vw; display: grid; grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); width: 100%; height: 100%; overflow: hidden; background: var(--fundo); color: var(--tinta); border: 1px solid var(--fio); box-shadow: 0 30px 120px rgba(0, 0, 0, .7); }
+
+#controle-do-celular .cc-topo { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--fio); cursor: move; user-select: none; }
+#controle-do-celular .cc-topo-esquerda, #controle-do-celular .cc-topo-direita { display: flex; align-items: center; gap: 12px; }
+#controle-do-celular .cc-marca { display: flex; align-items: center; gap: .35em; font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+#controle-do-celular .cc-topo .pilula { font-size: 13px; padding: .5em 1em; }
+#controle-do-celular .cc-icone { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--fio); border-radius: 99px; text-align: center; color: var(--apagado); transition: color .18s, border-color .18s; }
+#controle-do-celular .cc-icone:hover { color: var(--tinta); border-color: var(--tinta); }
+#controle-do-celular .cc-icone:disabled { opacity: .4; }
+#controle-do-celular .cc-desligado, #controle-do-celular .cc-desligado:hover { opacity: .4; cursor: not-allowed; background: none; color: var(--tinta); border-color: var(--fio); }
+
+#controle-do-celular .cc-lombada { grid-column: 1; grid-row: 2; position: relative; padding: 32px 28px 8px; background: radial-gradient(120% 90% at 0% 0%, var(--leve), transparent 65%); border-right: 1px solid var(--fio); }
+#controle-do-celular .cc-lombada .arte { top: 28px; right: 24px; width: clamp(96px, 9vw, 150px); }
+#controle-do-celular .cc-titulo { margin: 20px 0 16px; font-family: var(--letra) !important; font-size: clamp(36px, 3.4vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: .95; color: var(--tinta); }
+#controle-do-celular .cc-faz { max-width: 26ch; margin: 0 0 24px; font-size: 13px; line-height: 1.45; color: var(--apagado); }
+#controle-do-celular .cc-lombada .pilula { font-size: 13px; }
+#controle-do-celular .cc-lombada .pilula svg { opacity: .8; }
+#controle-do-celular .cc-meios { margin: 14px 0 0; }
+
+#controle-do-celular .cc-abas { grid-column: 1; grid-row: 3; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding: 0 16px 24px; overflow: auto; border-right: 1px solid var(--fio); }
+#controle-do-celular .cc-abas .linha-fio { display: flex; align-items: center; gap: .6em; width: 100%; margin: 0; padding: 10px 14px; font-size: clamp(15px, 1.15vw, 20px); }
+#controle-do-celular .cc-abas .linha-fio:last-child { border-bottom: 1px solid var(--fio); }
+#controle-do-celular .cc-abas .linha-fio svg { display: none; }
+#controle-do-celular .cc-abas .linha-fio::after { content: "→"; margin-left: auto; opacity: .35; transition: transform .18s, opacity .18s; }
+#controle-do-celular .cc-abas .linha-fio:hover::after, #controle-do-celular .cc-abas .linha-fio[aria-pressed="true"]::after { opacity: 1; transform: translateX(4px); }
+#controle-do-celular .cc-abas .linha-fio:disabled { opacity: .3; pointer-events: none; }
+
+#controle-do-celular .cc-ficha { grid-column: 2; grid-row: 2 / 4; min-width: 0; min-height: 0; overflow: auto; padding: 24px 28px; }
+
+#controle-do-celular .cc-dispositivos { font-family: var(--letra); }
+#controle-do-celular .cc-dispositivos > .space-y-3 > span:first-child { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .16em; color: var(--cor); }
+#controle-do-celular .cc-dispositivos .border-dashed { align-items: flex-start; padding: 12px 0 18px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--fio); border-radius: 0; }
+#controle-do-celular .cc-dispositivos .border-dashed > svg { display: none; }
+#controle-do-celular .cc-dispositivos p { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--apagado); }
+#controle-do-celular .cc-dispositivos .grid > div { background: none; border-color: var(--fio); border-radius: 0; }
+#controle-do-celular .cc-dispositivos .grid > div.border-j-cyan\/50 { border-color: var(--cor); background: var(--leve); }
+#controle-do-celular .cc-dispositivos h4 { font-family: var(--mono) !important; color: var(--tinta); font-weight: 500; letter-spacing: .04em; text-transform: none; }
+#controle-do-celular .cc-dispositivos .border-t { border-color: var(--fio); }
+#controle-do-celular .cc-dispositivos .justify-between { flex-wrap: wrap; gap: 12px; }
+#controle-do-celular .cc-dispositivos .justify-between button { white-space: nowrap; }
+#controle-do-celular .cc-dispositivos button { border-radius: 99px; font-family: var(--letra); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; box-shadow: none; }
+#controle-do-celular .cc-dispositivos .border-t button { padding: .55em 1.1em; color: var(--tinta); background: none; border: 1px solid var(--fio); }
+#controle-do-celular .cc-dispositivos .border-t button:hover { color: var(--fundo); background: var(--tinta); border-color: var(--tinta); }
+#controle-do-celular .cc-dispositivos .border-t button[class*="/15 "] { color: #0b0b0d; background: var(--cor); border-color: var(--cor); }
+#controle-do-celular .cc-dispositivos .bg-j-cyan { color: #0b0b0d; background: var(--cor); }
+#controle-do-celular .cc-dispositivos input { font-family: var(--mono); font-weight: 400; letter-spacing: 0; color: var(--tinta); background: none; border: 0; border-bottom: 1px solid var(--fio); border-radius: 0; }
+#controle-do-celular .cc-dispositivos input:focus { border-color: var(--cor); }
+#controle-do-celular .cc-dispositivos label { font-family: var(--mono); font-weight: 500; letter-spacing: .14em; }
+#controle-do-celular .cc-dispositivos .rounded-xl.border-white\/10 { background: none; border-color: var(--fio); border-radius: 0; }
+#controle-do-celular .cc-dispositivos .rounded-xl.border-white\/10 .text-j-cyan { color: var(--cor); }
+#controle-do-celular .cc-dispositivos code { font-family: var(--mono); }

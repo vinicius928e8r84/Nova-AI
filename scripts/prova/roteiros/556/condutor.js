@@ -46,15 +46,15 @@ const TEXTO_VISIVEL = `(() => {
   return { texto: linhas.join('\\n'), largura: innerWidth, altura: innerHeight };
 })()`;
 
-const clicar = ({ botao }) => `(() => {
+const clicar = ({ botao, resumo }) => `(() => {
   const noTopo = (elemento) => {
     const caixa = elemento.getBoundingClientRect();
     if (!caixa.width || !caixa.height) return false;
     const topo = document.elementFromPoint(caixa.left + caixa.width / 2, caixa.top + caixa.height / 2);
     return Boolean(topo) && elemento.contains(topo);
   };
-  const comOTexto = (candidato) => (candidato.innerText || '').replace(/\\s+/g, ' ').trim().toLocaleUpperCase('pt-BR').startsWith(${JSON.stringify(botao || '')}.toLocaleUpperCase('pt-BR'));
-  const alvo = [...document.querySelectorAll('button')].filter(comOTexto).find(noTopo);
+  const comOTexto = (candidato) => (candidato.innerText || '').replace(/\\s+/g, ' ').trim().toLocaleUpperCase('pt-BR').startsWith(${JSON.stringify(botao || resumo || '')}.toLocaleUpperCase('pt-BR'));
+  const alvo = [...document.querySelectorAll(${JSON.stringify(resumo ? 'summary' : 'button')})].filter(comOTexto).find(noTopo);
   if (!alvo) return false;
   alvo.click();
   return 'visível';

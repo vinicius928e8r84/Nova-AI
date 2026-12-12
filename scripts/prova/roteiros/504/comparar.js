@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { PAINEIS } = require('./pagina');
+const { PAINEIS, PISO_DE_BOTOES_DA_TELA_INICIAL, botoesAbaixoDoPiso, semAjustesNaJanelaEstreita, resumoDosCliques, botoesMortos, ajustesSemCentral } = require('./pagina');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -98,21 +98,24 @@ async function provarPaineis(pasta) {
     assert.deepStrictEqual(erros, [], `head: o painel ${rotulo} deu erro de código no console: ${JSON.stringify(erros)}`);
     console.log(`head: ${rotulo} abriu com ${textos.map((texto) => `"${texto}"`).join(', ')}; erros de código no console ${JSON.stringify(erros)}`);
   }
-  return 'no app inteiro do head (main.js real, dados temporários) abrem os painéis de criação de vídeo com IA (ENVIO COM IA), CÂMERA VIRTUAL, PONTE DE CÂMERA MÓVEL, CONTROLE DO CELULAR (iPhone e Android) e NOVA STUDIO, cada um com o seu conteúdo e sem erro de código no console';
+  return 'no app inteiro do head (main.js real, dados temporários) abrem os painéis Criar vídeo com IA, Câmera Falsa, Ponte de Câmera ao Vivo, Controle do Celular (iPhone e Android) e Encenario Studio, cada um com o seu conteúdo e sem erro de código no console';
 }
 
 async function provarBotoes(pasta) {
   const head = await verNoApp({ lado: 'head', raiz: raizDoHead, pasta });
-  assert.ok(head.cliques.length > 10, `head: só achei ${head.cliques.length} botões na tela inicial`);
+  assert.strictEqual(botoesAbaixoDoPiso(head.cliques), false, `head: a tela inicial tem de ter ao menos ${PISO_DE_BOTOES_DA_TELA_INICIAL} botões e só achei ${head.cliques.length}`);
   const semBotao = head.cliques.filter((clique) => !clique.clicou);
   assert.deepStrictEqual(semBotao, [], `head: botões que sumiram ao recarregar: ${JSON.stringify(semBotao.map((clique) => clique.nome))}`);
-  const mortos = head.cliques.filter((clique) => !clique.mudouATela);
+  const mortos = botoesMortos(head.cliques);
   assert.deepStrictEqual(mortos, [], `head: botões que não fazem nada: ${JSON.stringify(mortos.map((clique) => clique.nome))}`);
+  assert.strictEqual(semAjustesNaJanelaEstreita(head.cliques), false, 'head: o clique do Ajustes do ícone na janela estreita não aconteceu');
+  const semCentral = ajustesSemCentral(head.cliques);
+  assert.deepStrictEqual(semCentral, [], `head: o Ajustes sozinho não abriu a Central: ${JSON.stringify(semCentral.map((clique) => clique.numero))}`);
   const comErro = head.cliques.filter((clique) => clique.erros.some((erro) => ERRO_DE_CODIGO.test(erro)));
   assert.deepStrictEqual(comErro, [], `head: botões com erro de código no console: ${JSON.stringify(comErro.map((clique) => [clique.nome, clique.erros]))}`);
   const estreitos = head.cliques.filter((clique) => clique.naJanelaEstreita).map((clique) => clique.nome);
-  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, todos mudam a tela e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
-  return `no app inteiro do head (main.js real, dados temporários) os ${head.cliques.length} botões da tela inicial mudam a tela ao clicar e nenhum deixa erro de código no console`;
+  console.log(`head: ${head.cliques.length} botões da tela inicial clicados, ${resumoDosCliques(head.cliques)}, e nenhum dá erro de código: ${JSON.stringify(head.cliques.map((clique) => clique.nome))}; clicados na janela estreita (barra de baixo): ${JSON.stringify(estreitos)}`);
+  return `no app inteiro do head (main.js real, dados temporários) dos ${head.cliques.length} botões da tela inicial, ${resumoDosCliques(head.cliques)} e o Ajustes do ícone abre a Central na janela estreita, e nenhum deixa erro de código no console`;
 }
 
 const PARTES = {
