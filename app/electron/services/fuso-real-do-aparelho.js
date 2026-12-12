@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { devolverFusoPelaCidade } = require('./fuso-pela-cidade');
 
 const ARQUIVO_DOS_FUSOS_REAIS = 'fuso-real-do-aparelho.json';
 
@@ -42,11 +43,29 @@ async function devolverORetratoDoAjudante(servico, deviceId) {
   return { avisoFuso: avisoDoRetratoQueNaoVoltou(resposta.error) };
 }
 
+const avisoDoFusoQueNaoVoltouPelaCidade = (fuso, motivo) => `${avisoDoFusoQueNaoVoltou(fuso, motivo)} Confira o fuso em Ajustes > Geral > Data e Hora.`;
+const avisoDoGpsQueFicouNaCidade = (fuso, erro) => `O GPS simulado ficou na cidade de ${fuso} (${erro}). Toque em Parar de novo.`;
+
+function respostaDaVoltaPelaCidade(fuso, volta) {
+  const avisoDoFuso = volta.voltou ? '' : avisoDoFusoQueNaoVoltouPelaCidade(fuso, volta.motivo);
+  const avisoDoGps = volta.gpsNaCidade ? avisoDoGpsQueFicouNaCidade(fuso, volta.gpsNaCidade) : '';
+  const avisos = [avisoDoFuso, avisoDoGps].filter(Boolean);
+  const resposta = volta.voltou ? { timezone: fuso } : {};
+  return avisos.length ? { ...resposta, avisoFuso: avisos.join(' ') } : resposta;
+}
+
+async function devolverSemOAjudante(servico, deviceId, fuso) {
+  const volta = await devolverFusoPelaCidade(servico, deviceId, fuso);
+  if (volta.voltou) esquecerFusoReal(servico, deviceId);
+  return respostaDaVoltaPelaCidade(fuso, volta);
+}
+
 async function devolverFusoReal(servico, deviceId) {
   const fuso = lerFusosReais(servico)[deviceId];
   if (!fuso) return devolverORetratoDoAjudante(servico, deviceId);
-  const resposta = await servico.iosApplyLocale(deviceId, fuso);
-  if (!resposta || !resposta.success) return { avisoFuso: avisoDoFusoQueNaoVoltou(fuso, resposta && resposta.error) };
+  const resposta = (await servico.iosApplyLocale(deviceId, fuso)) || {};
+  if (resposta.error === AJUDANTE_AUSENTE) return devolverSemOAjudante(servico, deviceId, fuso);
+  if (!resposta.success) return { avisoFuso: avisoDoFusoQueNaoVoltou(fuso, resposta.error) };
   esquecerFusoReal(servico, deviceId);
   return { timezone: fuso };
 }
