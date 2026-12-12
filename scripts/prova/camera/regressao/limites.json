@@ -1,0 +1,97 @@
+{
+  "linhaDeBase": "docs/pesquisas/camera-iphone/",
+  "medidas": {
+    "E0": {
+      "descricao": "a injeção entrega quadros ao app (contadores emittedVideo, emittedStill, emittedRecord e redirected sobem)",
+      "base": "quedas-da-camera.md: 0 quedas na Câmera e no Instagram com a injeção ligada",
+      "exigido": true,
+      "minimo": 1
+    },
+    "E1": {
+      "descricao": "o serviço de mídia não reinicia durante o cenário (um só pid)",
+      "base": "quedas-da-camera.md, Tabela de quedas: Safari reiniciou 4 vezes em 10 aberturas de 3 s",
+      "exigido": true,
+      "naoExigidoEm": { "safari-aberturas-rapidas": "#432" }
+    },
+    "E2": {
+      "descricao": "a marca de falha da ponte (faulted) termina desligada",
+      "base": "quedas-da-camera.md, Marca de falha presa",
+      "exigido": true
+    },
+    "E3": {
+      "descricao": "nenhuma falha de commit nem limite de contextos",
+      "base": "quedas-da-camera.md: graphCommitFailures 0 e contextLimitHits 0",
+      "exigido": true,
+      "maximo": 0
+    },
+    "E5": {
+      "descricao": "a página do Safari termina todos os ciclos, sem erro, sem quadro parado e com quadros recebidos",
+      "base": "quedas-da-camera.md: 10 aberturas de 3 s derrubaram o serviço de mídia 4 vezes; 6 aberturas espaçadas, 0",
+      "exigido": true,
+      "naoExigidoEm": { "safari-aberturas-rapidas": "#432" }
+    },
+    "F1a": {
+      "descricao": "o vídeo gravado roda a cerca de 30 quadros por segundo (ffprobe)",
+      "base": "dados-da-foto-e-do-video-com-injecao.md: 11,2 com injeção, 30,0 sem; quedas-da-camera.md: 13,3 a 13,5 com injeção",
+      "exigido": false,
+      "entrega": "#433",
+      "minimo": 28
+    },
+    "F2a": {
+      "descricao": "a foto traz os 14 campos de exposição e lente do EXIF",
+      "base": "dados-da-foto-e-do-video-com-injecao.md, Resposta curta: faltam 14 campos com a injeção",
+      "exigido": false,
+      "entrega": "#434",
+      "naoExigidoEm": { "camera-foto-frontal": "#438" },
+      "campos": [
+        "{Exif}.ExposureTime",
+        "{Exif}.FNumber",
+        "{Exif}.ISOSpeedRatings",
+        "{Exif}.BrightnessValue",
+        "{Exif}.ApertureValue",
+        "{Exif}.ShutterSpeedValue",
+        "{Exif}.ExposureProgram",
+        "{Exif}.ExposureMode",
+        "{Exif}.ExposureBiasValue",
+        "{Exif}.FocalLength",
+        "{Exif}.FocalLenIn35mmFilm",
+        "{Exif}.LensSpecification",
+        "{Exif}.SubjectArea",
+        "{Exif}.WhiteBalance"
+      ]
+    },
+    "F2b": {
+      "descricao": "o modelo da lente na foto é o da câmera em uso",
+      "base": "dados-da-foto-e-do-video-com-injecao.md: traseira real 'iPhone 8 Plus back dual camera 3.99mm f/1.8', frontal real 'iPhone 8 Plus front camera 2.87mm f/2.2', injetada 'iPhone 8 Plus back camera'",
+      "exigido": false,
+      "entrega": "#434",
+      "lente": {
+        "traseira": "^iPhone 8 Plus back dual camera 3\\.99mm f/1\\.8$",
+        "frontal": "^iPhone 8 Plus front camera 2\\.87mm f/2\\.2$"
+      }
+    },
+    "F2c": {
+      "descricao": "o MakerNote da Apple traz as chaves que a foto real traz",
+      "base": "dados-da-foto-e-do-video-com-injecao.md: 34 chaves {MakerApple} sem injeção, 16 com",
+      "exigido": false,
+      "entrega": "#434",
+      "minimo": 34
+    },
+    "F2d": {
+      "descricao": "a identidade da foto continua igual à de uma foto real",
+      "base": "dados-da-foto-e-do-video-com-injecao.md: marca, modelo, versão, horário com fuso e orientação saem iguais com e sem injeção",
+      "exigido": true,
+      "naoExigidoEm": { "camera-foto-frontal": "#438" },
+      "valores": {
+        "{TIFF}.Make": "Apple",
+        "{TIFF}.Model": "iPhone 8 Plus"
+      },
+      "presentes": [
+        "{TIFF}.Software",
+        "{TIFF}.Orientation",
+        "{Exif}.DateTimeOriginal",
+        "{Exif}.OffsetTime"
+      ]
+    }
+  }
+}
