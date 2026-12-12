@@ -130,3 +130,44 @@ test('o roteiro roda o binário que recebe e não o Electron cru', async () => {
 test('a conferência de "nenhum iPhone conectado" não mudou', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'roteiros', '562', 'conferir.js'), 'utf8'), /!depois\.aparelhos\.some\(\(aparelho\) => aparelho\.ios\)\) problemas\.push\('nenhum iPhone conectado/);
 });
+
+function condutorQueAnotaOsArgumentos(raiz) {
+  const arquivo = path.join(raiz, 'anota');
+  fs.writeFileSync(arquivo, `#!/bin/sh\nargs="$*"\nwhile [ "$1" != "--saida" ]; do shift; done\nmkdir -p "$2"\nprintf '{"argumentos":"%s"}' "$args" > "$2/head-aparelho.json"\n`, { mode: 0o755 });
+  return arquivo;
+}
+
+async function comOsDadosDoDono(pasta, corpo) {
+  const antes = process.env.NOVA_PROVA_DADOS_DO_DONO;
+  process.env.NOVA_PROVA_DADOS_DO_DONO = pasta;
+  try {
+    return await corpo();
+  } finally {
+    if (antes === undefined) delete process.env.NOVA_PROVA_DADOS_DO_DONO; else process.env.NOVA_PROVA_DADOS_DO_DONO = antes;
+  }
+}
+
+test('no Mac, o condutor recebe o preparo do iPhone do Nova do dono, que faz o cartão mostrar "Abrir controle"', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'preparo-562-'));
+  const dono = path.join(raiz, 'nova_dsktp');
+  fs.mkdirSync(path.join(dono, 'physical_mobile'), { recursive: true });
+  fs.writeFileSync(path.join(dono, 'physical_mobile', 'iphone-hosts.json'), '{"00008000":"ab"}');
+  const binario = condutorQueAnotaOsArgumentos(raiz);
+  const lido = await comOsDadosDoDono(dono, () => comPlataforma('darwin', binario, () => verNoApp({ lado: 'head', raiz, pasta: path.join(raiz, 'trabalho'), binario })));
+  assert.ok(lido.argumentos.includes(`--preparo ${path.join(dono, 'physical_mobile', 'iphone-hosts.json')}`), lido.argumentos);
+});
+
+test('no Mac, sem o iPhone preparado no Nova do dono, o roteiro para dizendo que o cartão mostraria "Conectar"', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'preparo-562-'));
+  const binario = condutorQueAnotaOsArgumentos(raiz);
+  const rodada = comOsDadosDoDono(path.join(raiz, 'sem-nova'), () => comPlataforma('darwin', binario, () => verNoApp({ lado: 'head', raiz, pasta: path.join(raiz, 'trabalho'), binario })));
+  await assert.rejects(rodada, /o iPhone não foi preparado no Nova deste Mac .*iphone-hosts\.json.*"Conectar"/);
+  assert.equal(fs.existsSync(path.join(raiz, 'trabalho', 'saida', 'head-aparelho.json')), false);
+});
+
+test('fora do Mac, o condutor não recebe preparo', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'preparo-562-'));
+  const binario = condutorQueAnotaOsArgumentos(raiz);
+  const lido = await comPlataforma('linux', binario, () => verNoApp({ lado: 'head', raiz, pasta: path.join(raiz, 'trabalho'), binario }));
+  assert.ok(!lido.argumentos.includes('--preparo'), lido.argumentos);
+});

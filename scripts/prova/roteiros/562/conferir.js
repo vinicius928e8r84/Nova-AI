@@ -14,6 +14,7 @@ const CANAL_DO_CONTROLE = /^(physical-mobile|spoofer|iphone|dialog|shell):/;
 const CANAIS_DE_FUNDO = new Set(['physical-mobile:get-status']);
 const ANIL = '#8ea2ff';
 const FUNDO = 'rgb(11, 11, 13)';
+const PREPARO_DO_IPHONE = 'physical_mobile/iphone-hosts.json';
 
 const semContador = (chave) => chave.replace(/\s*\(\d+\)$/, '').replace(/\s+\d+$/, '');
 const nomeDeHoje = (chave) => NOMES_NOVOS.get(chave) || chave;
@@ -89,11 +90,13 @@ function problemasDaComparacao(antes, depois) {
   return problemas;
 }
 
+const oQueOCartaoMostrou = (botoes) => (botoes && botoes.length ? botoes.map((botao) => `"${botao}"`).join(', ') : 'nenhum cartão do iPhone na aba Dispositivos');
+
 function problemasDoAparelho(antes, depois) {
   const problemas = [];
   if (!depois.aparelhos.some((aparelho) => aparelho.ios)) problemas.push('nenhum iPhone conectado: a prova com o aparelho não serve');
   if (!depois.abriu) problemas.push('com o iPhone: o botão do painel não abriu o Controle do Celular');
-  if (!depois.abrirControle) problemas.push('com o iPhone: o cartão não mostra "Abrir controle"');
+  if (!depois.abrirControle) problemas.push(`com o iPhone: o cartão não mostra "Abrir controle" (mostrou ${oQueOCartaoMostrou(depois.cartaoDoIphone)})`);
   for (const aba of ABAS_QUE_RESPONDEM) {
     const rotulo = `com o iPhone · ${aba}`;
     if (!depois.abas[aba].achou) problemas.push(`${rotulo}: a aba não foi achada`);
@@ -111,4 +114,4 @@ function resumoDaComparacao(antes, depois) {
   });
 }
 
-module.exports = { TAMANHOS, PLATAFORMAS, ABAS, ABAS_QUE_RESPONDEM, naoClicar, problemasDaComparacao, problemasDoAparelho, resumoDaComparacao };
+module.exports = { PREPARO_DO_IPHONE, TAMANHOS, PLATAFORMAS, ABAS, ABAS_QUE_RESPONDEM, naoClicar, problemasDaComparacao, problemasDoAparelho, resumoDaComparacao };

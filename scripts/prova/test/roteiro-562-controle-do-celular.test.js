@@ -79,6 +79,7 @@ function comOIphone({ novo }) {
     aparelhos: [{ id: 'ios-00008000', ios: true }],
     abriu: true,
     abrirControle: true,
+    cartaoDoIphone: ['ABRIR CONTROLE'],
     abas: Object.fromEntries(ABAS_QUE_RESPONDEM.map((aba) => [aba, { achou: true, controles: controles.map((item) => ({ ...item })) }])),
   };
 }
@@ -89,7 +90,8 @@ test('com o iPhone conectado, as mesmas abas e o Abrir controle no cartão passa
 
 const DESVIOS_COM_O_IPHONE = {
   'sem iPhone conectado': [(depois) => { depois.aparelhos = [{ id: 'emulator-5554', ios: false }]; }, 'nenhum iPhone conectado: a prova com o aparelho não serve'],
-  'o cartão sem Abrir controle': [(depois) => { depois.abrirControle = false; }, 'com o iPhone: o cartão não mostra "Abrir controle"'],
+  'o cartão que mostra Conectar no lugar de Abrir controle': [(depois) => { depois.abrirControle = false; depois.cartaoDoIphone = ['CONECTAR']; }, 'com o iPhone: o cartão não mostra "Abrir controle" (mostrou "CONECTAR")'],
+  'a aba Dispositivos sem o cartão do iPhone': [(depois) => { depois.abrirControle = false; depois.cartaoDoIphone = []; }, 'com o iPhone: o cartão não mostra "Abrir controle" (mostrou nenhum cartão do iPhone na aba Dispositivos)'],
   'um botão que sumiu da Identidade simulada': [(depois) => { depois.abas['Identidade simulada'].controles.splice(1, 1); }, 'com o iPhone · Identidade simulada: falta "REPARAR ADB" (antes 1, depois 0)'],
   'a aba Navegador que não aparece': [(depois) => { depois.abas.Navegador.achou = false; }, 'com o iPhone · Navegador: a aba não foi achada'],
 };

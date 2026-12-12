@@ -33,6 +33,13 @@ const botaoQueComeca = (lista, nome) => lista.find((botao) => normal(botao.inner
 const botaoDaMoldura = (nome) => botaoQueComeca(controles().filter((elemento) => elemento.matches('button')), nome);
 const botaoDoPainel = () => botaoQueComeca([...document.querySelectorAll('button')].filter((botao) => !raiz() || !raiz().contains(botao)), 'Controle do Celular');
 
+function cartao(id) {
+  const moldura = raiz();
+  let caixa = moldura ? [...moldura.querySelectorAll('h4')].find((titulo) => normal(titulo.innerText) === normal(id)) : null;
+  while (caixa && !caixa.querySelector('button')) caixa = caixa.parentElement;
+  return caixa ? [...caixa.querySelectorAll('button')].filter(visivel).map(chave) : [];
+}
+
 function clicar(botao) {
   if (!botao) return false;
   botao.click();
@@ -65,6 +72,7 @@ window.__p562 = {
   abrir: () => clicar(botaoDoPainel()),
   clicarNa: (nome) => clicar(botaoDaMoldura(nome)),
   inventario,
+  cartao,
   quantos: () => controles().length,
   clicarNoIndice,
   respondeu,

@@ -4,7 +4,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { problemasDoAparelho } = require('./conferir');
+const { PREPARO_DO_IPHONE, problemasDoAparelho } = require('./conferir');
 const { eletronComAsFerramentasDoMac } = require('./recursos-do-aparelho');
 
 const argumento = (nome) => {
@@ -17,6 +17,7 @@ const TEMPO_DO_ELETRON_EM_MS = 480000;
 const raizDoHead = path.resolve(process.env.NOVA_LOTE_RAIZ || process.cwd());
 const raizDaMain = path.resolve(argumento('main') || process.env.NOVA_PROVA_MAIN || path.join(path.dirname(raizDoHead), 'main'));
 const eletron = () => process.env.NOVA_PROVA_ELECTRON || require(path.join(raizDoHead, 'app', 'node_modules', 'electron'));
+const dadosDoNovaDoDono = () => process.env.NOVA_PROVA_DADOS_DO_DONO || path.join(os.userInfo().homedir, 'Library', 'Application Support', 'nova_dsktp');
 
 function pastaDeTrabalho() {
   const base = process.env.NOVA_LOTE_DADOS || fs.mkdtempSync(path.join(os.tmpdir(), `nova-prova-${NUMERO}-`));
@@ -49,9 +50,16 @@ function eletronDoApp(pasta, extra = {}) {
   return eletronComAsFerramentasDoMac({ binarioDoEletron: eletron(), destino: path.join(pasta, 'eletron'), ...extra });
 }
 
+function preparoDoIphone() {
+  if (process.platform !== 'darwin') return [];
+  const arquivo = path.join(dadosDoNovaDoDono(), PREPARO_DO_IPHONE);
+  if (!fs.existsSync(arquivo)) throw new Error(`o iPhone não foi preparado no Nova deste Mac (falta ${arquivo}); sem o preparo o cartão mostra "Conectar" e não "Abrir controle": prepare o aparelho pelo Conectar do Nova instalado`);
+  return ['--preparo', arquivo];
+}
+
 async function verNoApp({ lado, raiz, pasta, binario }) {
   const saida = path.join(pasta, 'saida');
-  await rodarOEletron(binario, [path.join(__dirname, 'condutor-do-aparelho.js'), '--raiz', raiz, '--dados', path.join(pasta, `${lado}-dados`), '--saida', saida, '--lado', lado, '--use-mock-keychain']);
+  await rodarOEletron(binario, [path.join(__dirname, 'condutor-do-aparelho.js'), '--raiz', raiz, '--dados', path.join(pasta, `${lado}-dados`), '--saida', saida, '--lado', lado, ...preparoDoIphone(), '--use-mock-keychain']);
   return JSON.parse(fs.readFileSync(path.join(saida, `${lado}-aparelho.json`), 'utf8'));
 }
 

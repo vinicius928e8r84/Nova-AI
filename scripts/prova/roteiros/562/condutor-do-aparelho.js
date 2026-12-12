@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow } = require('electron');
-const { ABAS_QUE_RESPONDEM } = require('./conferir');
+const { ABAS_QUE_RESPONDEM, PREPARO_DO_IPHONE } = require('./conferir');
 const { scriptDaPagina } = require('./injetar-pagina');
 
 const argumento = (nome) => {
@@ -15,6 +15,7 @@ const RAIZ = argumento('raiz');
 const DADOS = argumento('dados');
 const SAIDA = argumento('saida');
 const LADO = argumento('lado');
+const PREPARO = argumento('preparo');
 const PASTAS_DO_APP = ['userData', 'appData', 'documents', 'downloads', 'desktop', 'videos', 'music', 'pictures', 'logs'];
 const PRAZO_EM_MS = 400000;
 const TENTATIVAS = 240;
@@ -32,6 +33,15 @@ for (const nome of PASTAS_DO_APP) {
 fs.mkdirSync(SAIDA, { recursive: true });
 
 require(path.join(RAIZ, 'app', 'electron', 'main.js'));
+
+function levarOPreparoDoIphone() {
+  if (!PREPARO) return;
+  const destino = path.join(app.getPath('userData'), PREPARO_DO_IPHONE);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.copyFileSync(PREPARO, destino);
+}
+
+levarOPreparoDoIphone();
 
 const executar = (janela, codigo) => janela.webContents.executeJavaScript(codigo);
 const pedir = (janela, funcao, ...argumentos) => executar(janela, `window.__p562.${funcao}(${argumentos.map((valor) => JSON.stringify(valor)).join(',')})`);
@@ -71,6 +81,8 @@ async function conduzir() {
   }
   await clicarE(janela, 'clicarNa', 'Dispositivos');
   diario.abrirControle = (await pedir(janela, 'inventario')).some((controle) => controle.chave.startsWith('ABRIR CONTROLE'));
+  const iphone = diario.aparelhos.find((aparelho) => aparelho.ios);
+  diario.cartaoDoIphone = iphone ? await pedir(janela, 'cartao', iphone.id) : [];
   fs.writeFileSync(path.join(SAIDA, `${LADO}-aparelho.json`), JSON.stringify(diario, null, 2));
 }
 

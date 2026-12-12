@@ -19,6 +19,6 @@ test('o script injetado no app inteiro devolve algo que o Electron consegue clon
 
 test('o script injetado deixa a ponte da prova na página, com o contador de chamadas vazio', () => {
   const { janela } = injetar();
-  assert.deepEqual(Object.keys(janela.__p562).sort(), ['aberta', 'abrir', 'clicarNa', 'clicarNoIndice', 'estilo', 'inventario', 'quantos', 'respondeu']);
+  assert.deepEqual(Object.keys(janela.__p562).sort(), ['aberta', 'abrir', 'cartao', 'clicarNa', 'clicarNoIndice', 'estilo', 'inventario', 'quantos', 'respondeu']);
   assert.deepEqual(JSON.parse(JSON.stringify(janela.__prova562)), { chamadas: [] });
 });
