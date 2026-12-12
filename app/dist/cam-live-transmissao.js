@@ -17,6 +17,7 @@
   const motivoDaFalha = (resposta, padrao) => (resposta && resposta.error) || padrao;
   const pressaoDeVolta = (resposta) => respostaFalhou(resposta) && Boolean(resposta && resposta.backpressure);
   const esperar = (milissegundos) => new Promise((resolver) => setTimeout(resolver, milissegundos));
+  const novaSemente = () => crypto.getRandomValues(new Uint32Array(1))[0];
   const bytesDe = (dados) => (dados instanceof Uint8Array ? dados : new Uint8Array(dados.buffer ? dados.buffer.slice(dados.byteOffset, dados.byteOffset + dados.byteLength) : dados));
 
   window.CamLiveTransmissao = function (contexto) {
@@ -84,13 +85,18 @@
       }
     }
 
+    function guardarACamera(camera) {
+      if (contexto.imperfeicaoDoUsb) contexto.imperfeicaoDoUsb.camera = camera;
+    }
+
     function entrarNoArPeloUsb() {
       zerarAFila();
       R.streaming = true;
       R.status = 'Aguardando fonte';
       zerarOPainel();
       R.liveSince = 0;
-      contexto.enc = new JpegEncoder((erro) => pararPorErro(erro.message), (proporcao) => { contexto.proporcaoPedida = proporcao; });
+      contexto.imperfeicaoDoUsb = { semente: novaSemente(), camera: null, apoio: contexto.P.video.apoio || 'suporte' };
+      contexto.enc = new JpegEncoder((erro) => pararPorErro(erro.message), (proporcao) => { contexto.proporcaoPedida = proporcao; }, guardarACamera);
       contexto.t0 = performance.now();
       reiniciarRitmo();
       playAll();
@@ -283,6 +289,7 @@
       R.status = 'Pronto';
       R.liveSince = 0;
       contexto.proporcaoPedida = null;
+      contexto.imperfeicaoDoUsb = null;
       await soltarOCodificador();
       await soltarOAudio();
       if (!R.open) pauseAll();

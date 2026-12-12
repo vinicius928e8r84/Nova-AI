@@ -116,12 +116,8 @@
     }
 
     class JpegEncoder {
-      constructor(aoFalhar, aoPedirProporcao = () => {}) {
-        this.aoFalhar = aoFalhar;
-        this.aoPedirProporcao = aoPedirProporcao;
-        this.frames = 0;
-        this.vivo = true;
-        this.ocupado = false;
+      constructor(aoFalhar, aoPedirProporcao = () => {}, aoSaberACamera = () => {}) {
+        Object.assign(this, { aoFalhar, aoPedirProporcao, aoSaberACamera, frames: 0, vivo: true, ocupado: false });
       }
 
       async start() {}
@@ -147,8 +143,13 @@
         if (!this.vivo) return;
         const resposta = await bridge.invoke('camlive:frame', dados);
         if (this.vivo && respostaFalhou(resposta)) throw new Error(motivoDaFalha(resposta, AVISO_DO_ENVIO_USB));
-        if (this.vivo) this.aoPedirProporcao(resposta.proporcao || null);
+        if (this.vivo) this.repassarOPedidoDaPonte(resposta);
         this.frames++;
+      }
+
+      repassarOPedidoDaPonte(resposta) {
+        this.aoPedirProporcao(resposta.proporcao || null);
+        if (resposta.camera) this.aoSaberACamera(resposta.camera);
       }
 
       requestKey() {}
