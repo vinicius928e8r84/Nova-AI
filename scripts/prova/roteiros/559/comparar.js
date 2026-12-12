@@ -4,7 +4,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { JANELAS, DESTINOS, nomeDaJanela, problemasDaComparacao, resumoDaComparacao } = require('./conferir');
+const { JANELAS, DESTINOS, PR_QUE_MUDA_TELAS, TELAS_QUE_A_576_MUDA, nomeDaJanela, problemasDaComparacao, resumoDaComparacao } = require('./conferir');
 
 const argumento = (nome) => {
   const indice = process.argv.indexOf(`--${nome}`);
@@ -77,7 +77,7 @@ async function principal() {
     return;
   }
   const janelas = JANELAS.map(nomeDaJanela).join(' e ');
-  console.log(`PASSOU: no app inteiro (main.js real no Electron ${head.eletron}, ${head.plataforma}, dados temporários, zoom em 100%), em ${janelas}, cada um dos ${DESTINOS.length} botões do painel novo, clicado com o mouse no centro (ponto conferido com elementFromPoint), abre a mesma tela que o botão de hoje da main, do mesmo jeito (mesma cobertura da página e mesmo texto), sem erro de código no console; capturas do painel e de cada destino em ${fotos}`);
+  console.log(`PASSOU: no app inteiro (main.js real no Electron ${head.eletron}, ${head.plataforma}, dados temporários, zoom em 100%), em ${janelas}, cada um dos ${DESTINOS.length} botões do painel novo, clicado com o mouse no centro (ponto conferido com elementFromPoint), abre a mesma tela que o botão de hoje da main, do mesmo jeito (mesma cobertura da página e mesmo texto), sem erro de código no console, menos ${Object.keys(TELAS_QUE_A_576_MUDA).join(' e ')}, que a #${PR_QUE_MUDA_TELAS} muda de propósito e têm o conteúdo novo do roteiro 563 no lugar do texto da main; capturas do painel e de cada destino em ${fotos}`);
 }
 
 principal().catch((erro) => {

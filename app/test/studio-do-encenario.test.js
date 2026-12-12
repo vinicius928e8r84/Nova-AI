@@ -170,3 +170,13 @@ test('escondido, o Studio não desenha nada e nenhuma tela chama o CAM LIVE', ()
   for (const botao of acharPor(aberto.desenhar(), (no) => no.tipo === 'button')) botao.props.onClick();
   assert.deepStrictEqual([...escondido.camLive, ...aberto.camLive], []);
 });
+
+test('as classes do Studio moram na folha própria, carregada pelo index.html depois da base do Encenario', () => {
+  const dist = path.join(__dirname, '..', 'dist');
+  const folha = fs.readFileSync(path.join(dist, 'encenario-studio.css'), 'utf8');
+  assert.match(folha, /\.studio-moldura \{/);
+  assert.match(folha, /\.studio-palco \.studio-visor \{/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dist, 'encenario.css'), 'utf8'), /studio-/);
+  const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  assert.ok(html.indexOf('./encenario-studio.css') > html.indexOf('./encenario.css'));
+});

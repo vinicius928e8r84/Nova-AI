@@ -190,6 +190,16 @@ ETAPAS = (
         'default:janelaDoStudio()',
         'b.jsxs("h1",{children:["Encenario",b.jsx("br",{}),"Studio"]})',
     ), no_lugar(ENCENARIO / 'studio.py')),
+    Etapa('fazenda-e-ajustes-do-encenario', ('sem-assistente', 'sem-baixador-fotos-gravador-e-sinais', 'encenario-nos-textos'), (
+        ',hG=b.jsxs("div",{className:"encenario palco-aberto tela-da-fazenda",children:[',
+        'const pEscFazenda=pE=>{pE.key==="Escape"&&(O?lI(null):l())}',
+        'b.jsx("button",{type:"button",className:"pilula",onClick:l,children:"← Painel"})',
+        'b.jsxs("footer",{className:"rodape",children:[b.jsx("button",{type:"button",className:"pilula",onClick:ul,children:"Cópia de segurança"})',
+        'b.jsxs("div",{className:"encenario palco-aberto solta tela-dos-ajustes",role:"dialog","aria-label":"Ajustes",children:[',
+        'const pEscAjustes=pE=>{pE.key==="Escape"&&l()}',
+        'b.jsx("button",{type:"button",className:"pilula",onClick:()=>{XG(),l()},title:"Voltar",children:"← Painel"})',
+        'b.jsxs("details",{className:"mais",children:[b.jsx("summary",{children:"Setup Guide / Tareeqa"})',
+    ), em_sequencia(no_lugar(ENCENARIO / 'fazenda.py'), no_lugar(ENCENARIO / 'ajustes.py'))),
 )
 POR_NOME = {etapa.nome: etapa for etapa in ETAPAS}
 
