@@ -30,16 +30,20 @@ function lerAssinatura(arquivo, nome) {
   return fs.readFileSync(`${arquivo}.sig`, 'utf8');
 }
 
+function exigir(condicao, mensagem) {
+  if (!condicao) throw new Error(mensagem);
+}
+
 async function conferirManifesto({ pasta, manifesto, versao, chavePublica }) {
   const lido = lerManifesto(pasta, manifesto);
   const { nome } = lido;
-  if (lido.versao !== versao) throw new Error(`${manifesto} diz versão ${lido.versao} e a release é ${versao}`);
+  exigir(lido.versao === versao, `${manifesto} diz versão ${lido.versao} e a release é ${versao}`);
   const arquivo = path.join(pasta, nome);
-  if (!fs.existsSync(arquivo)) throw new Error(`${manifesto} aponta para ${nome}, que não está na release`);
+  exigir(fs.existsSync(arquivo), `${manifesto} aponta para ${nome}, que não está na release`);
   const resumo = await resumirArquivo(arquivo);
-  if (resumo.sha512 !== lido.sha512) throw new Error(`${manifesto}: o SHA-512 de ${nome} não bate com o do arquivo`);
+  exigir(resumo.sha512 === lido.sha512, `${manifesto}: o SHA-512 de ${nome} não bate com o do arquivo`);
   const assinatura = lerAssinatura(arquivo, nome);
-  if (!assinaturaConfere({ chavePublica, assinatura, versao, ...resumo })) throw new Error(`A assinatura de ${nome} não confere com a chave pública do app`);
+  exigir(assinaturaConfere({ chavePublica, assinatura, versao, ...resumo }), `A assinatura de ${nome} não confere com a chave pública do app`);
   return nome;
 }
 
