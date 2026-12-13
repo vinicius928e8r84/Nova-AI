@@ -19,16 +19,26 @@ function conferirChave({ chavePrivada, chavePublicaDoApp }) {
   if (impressaoDaChave(publicaDaPrivada) !== impressaoDaChave(chavePublicaDoApp)) throw new Error('A chave privada do Environment release não é a par da chave pública que está dentro do app: o app instalado recusaria a atualização. Nada foi assinado.');
 }
 
-async function conferirManifesto({ pasta, manifesto, versao, chavePublica }) {
+function lerManifesto(pasta, manifesto) {
   const texto = fs.readFileSync(path.join(pasta, manifesto), 'utf8');
-  const [versaoDoManifesto, nome, sha512] = ['version', 'path', 'sha512'].map((campo) => campoDoManifesto(texto, campo));
-  if (versaoDoManifesto !== versao) throw new Error(`${manifesto} diz versão ${versaoDoManifesto} e a release é ${versao}`);
+  const [versao, nome, sha512] = ['version', 'path', 'sha512'].map((campo) => campoDoManifesto(texto, campo));
+  return { versao, nome, sha512 };
+}
+
+function lerAssinatura(arquivo, nome) {
+  if (!fs.existsSync(`${arquivo}.sig`)) throw new Error(`${nome} está sem a assinatura (${nome}.sig)`);
+  return fs.readFileSync(`${arquivo}.sig`, 'utf8');
+}
+
+async function conferirManifesto({ pasta, manifesto, versao, chavePublica }) {
+  const lido = lerManifesto(pasta, manifesto);
+  const { nome } = lido;
+  if (lido.versao !== versao) throw new Error(`${manifesto} diz versão ${lido.versao} e a release é ${versao}`);
   const arquivo = path.join(pasta, nome);
   if (!fs.existsSync(arquivo)) throw new Error(`${manifesto} aponta para ${nome}, que não está na release`);
   const resumo = await resumirArquivo(arquivo);
-  if (resumo.sha512 !== sha512) throw new Error(`${manifesto}: o SHA-512 de ${nome} não bate com o do arquivo`);
-  const assinatura = fs.existsSync(`${arquivo}.sig`) ? fs.readFileSync(`${arquivo}.sig`, 'utf8') : null;
-  if (!assinatura) throw new Error(`${nome} está sem a assinatura (${nome}.sig)`);
+  if (resumo.sha512 !== lido.sha512) throw new Error(`${manifesto}: o SHA-512 de ${nome} não bate com o do arquivo`);
+  const assinatura = lerAssinatura(arquivo, nome);
   if (!assinaturaConfere({ chavePublica, assinatura, versao, ...resumo })) throw new Error(`A assinatura de ${nome} não confere com a chave pública do app`);
   return nome;
 }
