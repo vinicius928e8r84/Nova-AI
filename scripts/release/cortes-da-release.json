@@ -1,0 +1,290 @@
+{
+  "electron/main.js": [
+    {
+      "de": "  require('./main.celular').registrarCelular({ janela: janelaAtual });\n\n"
+    },
+    {
+      "de": "registrarMidia({ janela: janelaAtual, cameraVirtual: () => estado.cameraVirtual })",
+      "para": "registrarMidia()"
+    },
+    {
+      "entre": [
+        "function subirOServidorRtmp() {",
+        "function aoAtivar() {"
+      ],
+      "tamanho": 588
+    },
+    {
+      "de": "  subirOServidorRtmp();\n  subirAPonteDoIos();\n\n  registrarCanalDeIdioma();\n"
+    },
+    {
+      "de": "const { app, BrowserWindow, ipcMain, powerSaveBlocker }",
+      "para": "const { app, BrowserWindow, powerSaveBlocker }"
+    }
+  ],
+  "electron/main.estado.js": [
+    {
+      "de": "  cameraVirtual: null,\n"
+    }
+  ],
+  "electron/main.janela.js": [
+    {
+      "de": "  { chave: 'cameraVirtual', nomeNoApp: 'globalSpoofService', classe: () => require('./services/global-spoof-service'), extras: () => [estado.farm] },\n"
+    },
+    {
+      "entre": [
+        "function abrirConsoleDoIphone() {",
+        "function mostrarJanela() {"
+      ],
+      "tamanho": 349
+    },
+    {
+      "entre": [
+        "function consoleDoIphoneNoMenu() {",
+        "function itensDoMenuDaBandeja() {"
+      ],
+      "tamanho": 196
+    },
+    {
+      "de": "    ...consoleDoIphoneNoMenu(),\n"
+    },
+    {
+      "entre": [
+        "function garantirServicoDoApp(nome, criar) {",
+        "function garantirControladores() {"
+      ],
+      "tamanho": 621
+    },
+    {
+      "de": "  garantirServicosDoCelular();\n"
+    }
+  ],
+  "electron/main.encerramento.js": [
+    {
+      "de": "const RtmpServerService = require('./services/rtmp-server');\n"
+    },
+    {
+      "de": "const { extraShutdownTasks, runShutdownTasks, guardBeforeQuit }",
+      "para": "const { runShutdownTasks, guardBeforeQuit }"
+    },
+    {
+      "entre": [
+        "const tarefasExtras = () => extraShutdownTasks({",
+        "const encerrarServicos = "
+      ],
+      "tamanho": 205
+    },
+    {
+      "de": "runShutdownTasks([pararServicosDaJanela, ...tarefasExtras()])",
+      "para": "runShutdownTasks([pararServicosDaJanela])"
+    },
+    {
+      "de": "  require('./services/iproxy-do-app').ligarAoFimDaSessao(app);\n"
+    }
+  ],
+  "electron/services/nova-desktop-parity.js": [
+    {
+      "entre": [
+        "function extraShutdownTasks(",
+        "async function runShutdownTasks("
+      ],
+      "tamanho": 367
+    },
+    {
+      "de": "module.exports = {menuTemplate, extraShutdownTasks, runShutdownTasks, guardBeforeQuit};",
+      "para": "module.exports = {menuTemplate, runShutdownTasks, guardBeforeQuit};"
+    }
+  ],
+  "electron/services/paridade-utils.js": [
+    {
+      "de": "const MAC_CAM_SPOOF_KILL_PATTERN = '^/.*/Contents/MacOS/(Google Chrome|Chromium)[^/]* (.* )?--use-file-for-fake-video-capture=[^=]*/nova_webcam_hijack/';\n\n"
+    },
+    {
+      "de": "module.exports = { hasUpdateConfig, edgeTtsBinary, MAC_CAM_SPOOF_KILL_PATTERN };",
+      "para": "module.exports = { hasUpdateConfig, edgeTtsBinary };"
+    }
+  ],
+  "electron/services/tool-paths.js": [
+    {
+      "entre": [
+        "function iosTool(name, opts) {",
+        "module.exports = {"
+      ],
+      "tamanho": 1582
+    },
+    {
+      "de": "module.exports = { gpsTool, ssh,",
+      "para": "module.exports = { ssh,"
+    },
+    {
+      "de": "ffmpeg, tool, iosTool, exe,",
+      "para": "ffmpeg, tool, exe,"
+    }
+  ],
+  "electron/main.midia.js": [
+    {
+      "de": "const { app, ipcMain, shell, desktopCapturer } = require('electron');\nconst RtmpServerService = require('./services/rtmp-server');\n",
+      "para": "const { ipcMain } = require('electron');\n"
+    },
+    {
+      "entre": [
+        "const PREFIXO_DE_CAMERA_SEM_DRIVER",
+        "function caminhoDoPreloadFurtivo("
+      ],
+      "tamanho": 353
+    },
+    {
+      "entre": [
+        "function criarPassoDeTransmissao(",
+        "function registrarMidia("
+      ],
+      "tamanho": 2986
+    },
+    {
+      "de": "function registrarMidia(contextoDoMain) {\n  contexto = contextoDoMain;\n\n",
+      "para": "function registrarMidia() {\n"
+    },
+    {
+      "entre": [
+        "  ipcMain.handle('rtmp:start-broadcast'",
+        "}\n\nmodule.exports"
+      ],
+      "tamanho": 485
+    }
+  ],
+  "electron/preload.js": [
+    {
+      "entre": [
+        "    \n    virtualCam: {",
+        "    farm: {"
+      ],
+      "tamanho": 350
+    },
+    {
+      "entre": [
+        "    \n    rtmp: {",
+        "\n});"
+      ],
+      "tamanho": 247
+    },
+    {
+      "de": "\ntry {\n    const { attach: attachIphoneSetup } = require('./services/iphone-setup/inapp');\n    attachIphoneSetup({ ipcRenderer });\n} catch (error) {\n    console.error('[Nova] Não foi possível preparar o modal do iPhone:', error);\n}\n"
+    }
+  ],
+  "dist/index.html": [
+    {
+      "entre": [
+        "          \n          virtualCam: {",
+        "          farm: {"
+      ],
+      "tamanho": 516
+    },
+    {
+      "entre": [
+        "\n          rtmp: {",
+        "          \n          invoke: async"
+      ],
+      "tamanho": 222
+    },
+    {
+      "entre": [
+        "              if (channel === 'live-cam-bridge:get-status'",
+        "              return { success: true };\n            } catch(err)"
+      ],
+      "tamanho": 588
+    },
+    {
+      "de": "  <link rel=\"stylesheet\" href=\"./encenario-controle-do-celular.css\">\n"
+    },
+    {
+      "entre": [
+        "  <script src=\"./cam-live-audio.js\" defer></script>",
+        "</head>"
+      ],
+      "tamanho": 753
+    }
+  ],
+  "electron/services/farm-disfarce.js": [
+    {
+      "de": "  ruidoDosDispositivos: 'mediaDeviceNoise',\n"
+    },
+    {
+      "entre": [
+        "const DISPOSITIVOS_VIRTUAIS = {",
+        "const SEMENTE_PADRAO_DO_CANVAS"
+      ],
+      "tamanho": 356
+    },
+    {
+      "entre": [
+        "function dispositivoVirtual(",
+        "function sementesEDispositivosDoPerfil(perfil) {"
+      ],
+      "tamanho": 220
+    },
+    {
+      "de": "    camera: dispositivoVirtual(perfil, DISPOSITIVOS_VIRTUAIS.camera),\n    microfone: dispositivoVirtual(perfil, DISPOSITIVOS_VIRTUAIS.microfone),\n    altoFalante: dispositivoVirtual(perfil, DISPOSITIVOS_VIRTUAIS.altoFalante),\n"
+    },
+    {
+      "entre": [
+        "function secaoDosDispositivosDeMidia(",
+        "function secaoDosRetangulos("
+      ],
+      "tamanho": 1932
+    },
+    {
+      "de": "  secaoDosDispositivosDeMidia,\n"
+    }
+  ],
+  "electron/services/farm-perfil.js": [
+    {
+      "entre": [
+        "const DISPOSITIVOS_DE_MIDIA = [",
+        "const SEMENTES_DE_RUIDO = ["
+      ],
+      "tamanho": 606
+    },
+    {
+      "entre": [
+        "function completarDispositivosDeMidia(perfil) {",
+        "const PASSOS_DA_ESPECIFICACAO"
+      ],
+      "tamanho": 254
+    },
+    {
+      "de": "  completarDispositivosDeMidia,\n"
+    },
+    {
+      "de": "const crypto = require('crypto');\n"
+    }
+  ],
+  "electron/services/nova-shutdown.js": [
+    {
+      "de": "'ffmpeg', 'ffprobe', 'scrcpy', 'adb', 'iproxy', 'ssh',",
+      "para": "'ffmpeg', 'ffprobe', 'ssh',"
+    }
+  ],
+  "electron/services/farm-lancador.js": [
+    {
+      "de": "    geolocation: { latitude: geografia.latitude, longitude: geografia.longitude, accuracy: 1 },\n    permissions: ['geolocation'],\n"
+    }
+  ],
+  "electron/services/browser-ferramentas-contexto.js": [
+    {
+      "entre": [
+        "    async setGeolocation(",
+        "    async getConsoleMessages("
+      ],
+      "tamanho": 771
+    }
+  ],
+  "electron/services/browser-manager.js": [
+    {
+      "entre": [
+        "    ipcMain.handle('browser-set-geolocation',",
+        "\n    ipcMain.handle('browser-get-console'"
+      ],
+      "tamanho": 216
+    }
+  ]
+}

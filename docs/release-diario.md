@@ -1,5 +1,7 @@
 # Release diário do Nova (Mac e Windows)
 
+> Este é o fluxo antigo, feito a partir do PC. A release agora sai pelo GitHub Actions, sem as ferramentas de câmera: ver `docs/atualizacao-automatica.md`.
+
 Um script de `scripts/release/` roda uma vez por dia no PC do release, sem chamar modelo de IA. Se nada relevante mudou, termina sem fazer nada e tenta no dia seguinte.
 
 ## O que conta como mudança relevante

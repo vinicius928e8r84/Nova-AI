@@ -1,0 +1,9 @@
+{
+  "descricao": "Impressões (SHA-256 do PEM da chave pública, sem espaços nas pontas) de chaves que nunca mais assinam uma release. A release para antes de assinar se a chave pública do app for uma destas.",
+  "recusadas": [
+    {
+      "impressao": "b20d772b75080a2e4554c7e94557b438fac62ac5f8e25202a2eb01886f887741",
+      "motivo": "chave antiga, feita no PC que ficou comprometido"
+    }
+  ]
+}

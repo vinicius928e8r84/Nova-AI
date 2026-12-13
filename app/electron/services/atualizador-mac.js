@@ -104,10 +104,17 @@ function criarClasseDoAtualizador(AppUpdater) {
 
 const carregarAppUpdater = () => require('electron-updater').AppUpdater;
 
-function escolherAtualizador(carregarPadrao, { plataforma = process.platform, carregarBase = carregarAppUpdater } = {}) {
+const carregarNsisUpdater = () => require('electron-updater').NsisUpdater;
+
+function escolherAtualizador(carregarPadrao, { plataforma = process.platform, carregarBase = carregarAppUpdater, carregarNsis = carregarNsisUpdater } = {}) {
+  if (plataforma === 'win32') {
+    const { criarClasseDoAtualizadorDoWindows } = require('./atualizador-windows');
+    const AtualizadorAssinadoDoWindows = criarClasseDoAtualizadorDoWindows(carregarNsis());
+    return new AtualizadorAssinadoDoWindows();
+  }
   if (plataforma !== 'darwin') return carregarPadrao();
   const AtualizadorProprioDoMac = criarClasseDoAtualizador(carregarBase());
   return new AtualizadorProprioDoMac();
 }
 
-module.exports = { escolherAtualizador, criarClasseDoAtualizador, lerChavePublica };
+module.exports = { escolherAtualizador, criarClasseDoAtualizador, lerChavePublica, enderecoDaAssinatura, MENSAGENS };
