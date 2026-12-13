@@ -1,0 +1,43 @@
+{
+  "descricao": "O que NUNCA entra numa release automática: câmera, som e GPS injetados no celular, o CAM LIVE, o spoof, o controle do celular que leva tudo isso junto. Os caminhos são relativos a app/. Em dúvida, o arquivo entra aqui e fica fora da release. A montagem só apaga e põe módulo inerte no lugar; o código das ferramentas não é editado.",
+  "excluir": [
+    "electron/main.celular.js",
+    "electron/services/cam-live-*.js",
+    "electron/services/camera-*.js",
+    "electron/services/live-cam-*.js",
+    "electron/services/global-spoof-*.js",
+    "electron/services/android-*.js",
+    "electron/services/ios-*.js",
+    "electron/services/ios*.json",
+    "electron/services/iphone-*.js",
+    "electron/services/iphone-setup/**",
+    "electron/services/physicalMobileService.js",
+    "electron/services/celular-gps.js",
+    "electron/services/geo-proxy.js",
+    "electron/services/fuso-real-do-aparelho.js",
+    "electron/services/pais-das-coordenadas.js",
+    "electron/services/iproxy-do-app.js",
+    "electron/services/rtmp-server.js",
+    "electron/services/idioma-ipc.js",
+    "electron/services/spooferDatabase.json",
+    "dist/cam-live*.js",
+    "physical_mobile/**",
+    "**/*.apk",
+    "**/idevicesetlocation*",
+    "test/**",
+    "electron/services/test/**"
+  ],
+  "nomesQueNaoPodemEntrar": "(cam-live|camera|live-cam|spoof|frida|magisk|mjpeg|geo-?proxy|gps|setlocation|virtual-?cam|webcam|rtmp|y4m|ios-|iphone|android-|physical)",
+  "canaisQueNaoPodemSerRegistrados": "^(virtual-cam|camlive|rtmp|cam-live|live-cam-bridge|physical-mobile|spoofer|iphone|ios|android|gps|geo|idioma|celular)[:-]|^enable-physical-cameras$|geolocation|gps",
+  "textosQueNaoPodemAparecerNaTela": [
+    "Câmera Falsa",
+    "Ponte de Câmera",
+    "Controle do Celular",
+    "Câmera do iPhone",
+    "Spoof",
+    "CAM LIVE",
+    "Sequestro de câmera",
+    "GPS",
+    "Localização falsa"
+  ]
+}
