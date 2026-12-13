@@ -1,7 +1,6 @@
 'use strict';
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { listarArquivos, ehExcluido, LISTA, RAIZ_DO_APP } = require('./montar-pacote');
@@ -14,6 +13,8 @@ const MODULO_INERTE = fs.readFileSync(path.join(__dirname, 'modulo-inerte.js'));
 const JSON_INERTE = '{}\n';
 const CANAIS_QUE_PROVAM_O_ARRANQUE = ['handle check-for-update', 'handle get-app-version', 'handle farm:run'];
 const TEMPO_DO_ARRANQUE_EM_MS = 120000;
+const PASTAS_QUE_NAO_SAO_DO_APP = new Set(['app', 'browsers', 'python', 'python-runtime-portable']);
+const FERRAMENTA_DO_CELULAR = /\.apk$|idevicesetlocation|iproxy|ios-tools|platform-tools|scrcpy|(^|\/)adb(\.exe)?$/i;
 
 function ehInerte(pacote, relativo) {
   const conteudo = fs.readFileSync(path.join(pacote, relativo));
@@ -31,6 +32,13 @@ function violacoesDosArquivos(pacote) {
   const principal = JSON.parse(fs.readFileSync(path.join(pacote, 'package.json'), 'utf8')).main;
   if (principal !== 'electron/main-de-release.js') mensagens.push(`o pacote abre por ${principal} e não pelo main-de-release.js`);
   return mensagens;
+}
+
+function violacoesDoInstalado(recursos) {
+  const raiz = path.resolve(recursos);
+  const soltos = listarArquivos(raiz).filter((relativo) => !PASTAS_QUE_NAO_SAO_DO_APP.has(relativo.split('/')[0]) && FERRAMENTA_DO_CELULAR.test(relativo));
+  const doApp = violacoesDosArquivos(path.join(raiz, 'app'));
+  return [...soltos.map((relativo) => `foi parar nos recursos do instalador uma ferramenta do celular: ${relativo}`), ...doApp];
 }
 
 function ligarAsDependencias(pacote) {
@@ -78,15 +86,19 @@ async function conferirPacote(pacote, { telas = true } = {}) {
   return mensagens;
 }
 
+function conferirSegundoOModo([primeiro, segundo]) {
+  return primeiro === '--instalado' ? Promise.resolve(violacoesDoInstalado(segundo)) : conferirPacote(primeiro);
+}
+
 if (require.main === module) {
-  conferirPacote(process.argv[2] || os.tmpdir()).then((mensagens) => {
+  conferirSegundoOModo(process.argv.slice(2)).then((mensagens) => {
     mensagens.forEach((mensagem) => console.error(`BARRADO: ${mensagem}`));
     if (mensagens.length) process.exit(1);
-    console.log('Pacote conferido: nenhuma ferramenta de câmera/GPS entrou, nenhum canal dela foi registrado e nenhuma tela dela aparece.');
+    console.log('Conferido: nenhuma ferramenta de câmera/GPS entrou e, no pacote montado, nenhum canal nem tela dela aparece.');
   }).catch((erro) => {
     console.error(erro.message);
     process.exit(1);
   });
 }
 
-module.exports = { conferirPacote, violacoesDosArquivos, violacoesDosCanais, violacoesDaTela, canaisDoArranque };
+module.exports = { violacoesDoInstalado, conferirPacote, violacoesDosArquivos, violacoesDosCanais, violacoesDaTela, canaisDoArranque };

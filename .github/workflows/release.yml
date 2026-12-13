@@ -1,0 +1,203 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '!app/**/test/**'
+      - '!app/**/*.md'
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/release/**'
+      - 'scripts/atualizacao/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_OPTIONS: --no-warnings
+
+jobs:
+  pacote:
+    name: Montar o pacote sem as ferramentas de câmera
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Instalar as dependências de app/ (sem scripts de instalação)
+        working-directory: app
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Descobrir a versão
+        id: versao
+        run: echo "versao=$(node scripts/release/proxima-versao.js)" >> "$GITHUB_OUTPUT"
+      - name: Montar o pacote
+        run: node scripts/release/montar-pacote.js --saida "$RUNNER_TEMP/pacote" --versao "${{ steps.versao.outputs.versao }}"
+      - name: Barrar a release se uma ferramenta de câmera ou GPS entrou
+        run: node scripts/release/conferir-pacote.js "$RUNNER_TEMP/pacote"
+      - name: Guardar o pacote
+        run: tar -C "$RUNNER_TEMP/pacote" -czf "$RUNNER_TEMP/pacote.tgz" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/pacote.tgz
+          retention-days: 3
+          if-no-files-found: error
+
+  windows:
+    name: Instalador do Windows
+    needs: pacote
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: fonte
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/baixado
+      - name: Abrir o pacote
+        run: |
+          mkdir pacote
+          tar --force-local -xzf "$RUNNER_TEMP/baixado/pacote.tgz" -C pacote
+      - name: Instalar as dependências do pacote (sem scripts de instalação)
+        working-directory: pacote
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Insumos (ffmpeg conferido por SHA-256, Python embutido e Chromium)
+        run: |
+          node fonte/scripts/release/montar-insumos-da-nuvem.js windows pacote/resources
+          node fonte/scripts/release/montar-python-do-windows.js pacote/resources/python pacote/requirements.txt
+          npm --prefix pacote run browsers
+      - name: Construir o instalador
+        working-directory: pacote
+        env:
+          VERSAO: ${{ needs.pacote.outputs.versao }}
+        run: node node_modules/electron-builder/cli.js --win nsis --x64 --publish never --config.npmRebuild=false "--config.extraMetadata.version=$VERSAO" "--config.directories.output=$RUNNER_TEMP/saida"
+      - name: Conferir o instalador montado (Python, Chromium e nenhuma ferramenta de câmera)
+        run: |
+          node -e "require('./fonte/scripts/release/pacote-windows').conferirPacoteWindows(process.argv[1])" "$RUNNER_TEMP/saida/win-unpacked/resources"
+          node fonte/scripts/release/conferir-pacote.js --instalado "$RUNNER_TEMP/saida/win-unpacked/resources"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows
+          path: |
+            ${{ runner.temp }}/saida/Encenario-Setup-*.exe
+            ${{ runner.temp }}/saida/Encenario-Setup-*.exe.blockmap
+            ${{ runner.temp }}/saida/latest.yml
+          retention-days: 3
+          if-no-files-found: error
+
+  mac:
+    name: Pacote do Mac
+    needs: pacote
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: fonte
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/baixado
+      - name: Abrir o pacote
+        run: |
+          mkdir pacote
+          tar -xzf "$RUNNER_TEMP/baixado/pacote.tgz" -C pacote
+      - name: Instalar as dependências do pacote (sem scripts de instalação)
+        working-directory: pacote
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Insumos (ffmpeg conferido por SHA-256 e Python embutido)
+        run: |
+          node fonte/scripts/release/montar-insumos-da-nuvem.js mac pacote/resources
+          node fonte/scripts/release/python-embutido-mac.js "$RUNNER_TEMP/python-embutido" pacote/requirements.txt pacote/resources
+      - name: Construir o pacote
+        working-directory: pacote
+        env:
+          VERSAO: ${{ needs.pacote.outputs.versao }}
+        run: node node_modules/electron-builder/cli.js --mac zip --arm64 --publish never "--config.extraMetadata.version=$VERSAO" "--config.directories.output=$RUNNER_TEMP/saida"
+      - name: Conferir o pacote montado (Python e nenhuma ferramenta de câmera)
+        run: |
+          "$RUNNER_TEMP/saida/mac-arm64/Encenario.app/Contents/Resources/python-runtime-portable/run-python" -c 'import edge_tts'
+          node fonte/scripts/release/conferir-pacote.js --instalado "$RUNNER_TEMP/saida/mac-arm64/Encenario.app/Contents/Resources"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mac
+          path: |
+            ${{ runner.temp }}/saida/Encenario-AppleSilicon-*.zip
+            ${{ runner.temp }}/saida/latest-mac.yml
+          retention-days: 3
+          if-no-files-found: error
+
+  publicar:
+    name: Assinar e publicar
+    needs: [pacote, windows, mac]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSAO: ${{ needs.pacote.outputs.versao }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: '{windows,mac}'
+          path: ${{ runner.temp }}/saida
+          merge-multiple: true
+      - name: Conferir que a chave do Environment é a par da chave que está no app
+        env:
+          CHAVE_PRIVADA_DE_ATUALIZACAO: ${{ secrets.CHAVE_PRIVADA_DE_ATUALIZACAO }}
+        run: |
+          umask 077
+          printf '%s\n' "$CHAVE_PRIVADA_DE_ATUALIZACAO" > "$RUNNER_TEMP/chave.pem"
+          node scripts/release/conferir-release.js chave "$RUNNER_TEMP/chave.pem"
+      - name: Assinar o instalador e o zip
+        run: |
+          node scripts/atualizacao/assinar.js "$RUNNER_TEMP/saida/Encenario-Setup-$VERSAO.exe" "$VERSAO" "$RUNNER_TEMP/chave.pem"
+          node scripts/atualizacao/assinar.js "$RUNNER_TEMP/saida/Encenario-AppleSilicon-$VERSAO.zip" "$VERSAO" "$RUNNER_TEMP/chave.pem"
+      - name: Apagar a chave do disco do runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.pem"
+      - name: Conferir o manifesto, as somas e as assinaturas antes de publicar
+        run: node scripts/release/conferir-release.js artefatos "$RUNNER_TEMP/saida" "$VERSAO"
+      - name: Publicar o release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSAO" --target "$GITHUB_SHA" --title "Encenario $VERSAO" --notes "Commit: $GITHUB_SHA" --draft \
+            "$RUNNER_TEMP"/saida/Encenario-Setup-"$VERSAO".exe "$RUNNER_TEMP"/saida/Encenario-Setup-"$VERSAO".exe.sig "$RUNNER_TEMP"/saida/Encenario-Setup-"$VERSAO".exe.blockmap "$RUNNER_TEMP"/saida/latest.yml \
+            "$RUNNER_TEMP"/saida/Encenario-AppleSilicon-"$VERSAO".zip "$RUNNER_TEMP"/saida/Encenario-AppleSilicon-"$VERSAO".zip.sig "$RUNNER_TEMP"/saida/latest-mac.yml
+          gh release edit "v$VERSAO" --draft=false --latest
