@@ -172,10 +172,12 @@ test('a próxima busca conta uma falha deixada pelo script da troca, uma vez só
   assert.strictEqual(atualizador.checagens, 2);
 });
 
-test('escolherAtualizador usa o do electron-updater fora do Mac e o próprio no Mac', () => {
+test('escolherAtualizador usa o do electron-updater no Linux, o próprio no Mac e o assinado no Windows', () => {
   const padrao = { nome: 'electron-updater' };
-  assert.strictEqual(escolherAtualizador(() => padrao, { plataforma: 'win32' }), padrao);
   assert.strictEqual(escolherAtualizador(() => padrao, { plataforma: 'linux' }), padrao);
+  const assinadoDoWindows = escolherAtualizador(() => padrao, { plataforma: 'win32', carregarNsis: () => AppUpdaterFalso });
+  assert.ok(assinadoDoWindows instanceof AppUpdaterFalso);
+  assert.strictEqual(typeof assinadoDoWindows.verifySignature, 'function');
   const proprio = escolherAtualizador(() => padrao, { plataforma: 'darwin', carregarBase: () => AppUpdaterFalso });
   assert.ok(proprio instanceof AppUpdaterFalso);
   assert.strictEqual(typeof proprio.quitAndInstall, 'function');
