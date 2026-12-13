@@ -16,9 +16,12 @@ const TEMPO_DO_ARRANQUE_EM_MS = 120000;
 const PASTAS_QUE_NAO_SAO_DO_APP = new Set(['app', 'browsers', 'python', 'python-runtime-portable']);
 const FERRAMENTA_DO_CELULAR = /\.apk$|idevicesetlocation|iproxy|ios-tools|platform-tools|scrcpy|(^|\/)adb(\.exe)?$/i;
 
+const semRetornoDeCarro = (texto) => texto.replace(/\r\n/g, '\n');
+
 function ehInerte(pacote, relativo) {
   const conteudo = fs.readFileSync(path.join(pacote, relativo));
-  return conteudo.equals(MODULO_INERTE) || conteudo.toString('utf8') === JSON_INERTE;
+  const texto = semRetornoDeCarro(conteudo.toString('utf8'));
+  return texto === semRetornoDeCarro(MODULO_INERTE.toString('utf8')) || texto === JSON_INERTE;
 }
 
 function violacoesDosArquivos(pacote) {

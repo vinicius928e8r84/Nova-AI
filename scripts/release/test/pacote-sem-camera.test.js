@@ -71,6 +71,13 @@ test('a barreira recusa arquivo novo com nome de câmera, módulo de verdade no 
   assert.match(mensagens, /ainda carrega o CAM LIVE/);
 });
 
+test('o módulo inerte com fim de linha do Windows (CRLF) continua valendo como inerte', () => {
+  const comCrlf = copiarPacote('com-crlf');
+  const inerte = path.join(comCrlf, 'electron', 'services', 'rtmp-server.js');
+  fs.writeFileSync(inerte, fs.readFileSync(inerte, 'utf8').replace(/\n/g, '\r\n'));
+  assert.deepStrictEqual(violacoesDosArquivos(comCrlf), []);
+});
+
 test('a barreira recusa pacote que abre pelo main de sempre em vez do main da release', () => {
   const sabotado = copiarPacote('sabotado-main');
   const arquivo = path.join(sabotado, 'package.json');
