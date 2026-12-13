@@ -9,39 +9,72 @@ const { lerAsTelasDoPacote } = require('./navegador-do-pacote');
 
 const NOME_PROIBIDO = new RegExp(LISTA.nomesQueNaoPodemEntrar, 'i');
 const CANAL_PROIBIDO = new RegExp(LISTA.canaisQueNaoPodemSerRegistrados, 'i');
-const MODULO_INERTE = fs.readFileSync(path.join(__dirname, 'modulo-inerte.js'));
-const JSON_INERTE = '{}\n';
 const CANAIS_QUE_PROVAM_O_ARRANQUE = ['handle check-for-update', 'handle get-app-version', 'handle farm:run'];
 const TEMPO_DO_ARRANQUE_EM_MS = 120000;
 const PASTAS_QUE_NAO_SAO_DO_APP = new Set(['app', 'browsers', 'python', 'python-runtime-portable']);
 const FERRAMENTA_DO_CELULAR = /\.apk$|idevicesetlocation|iproxy|ios-tools|platform-tools|scrcpy|(^|\/)adb(\.exe)?$/i;
+const EXTENSOES_DE_TEXTO = new Set(['.js', '.cjs', '.mjs', '.json', '.html', '.css', '.md', '.txt', '.yml', '.yaml', '.py', '.sh', '.plist', '.svg']);
+const ERRO_QUE_JA_EXISTIA = /Minified React error #185/;
+const ARQUIVO_DO_ASAR = /\.asar$/;
 
-const semRetornoDeCarro = (texto) => texto.replace(/\r\n/g, '\n');
+const ehDeDependencia = (relativo) => relativo.startsWith('node_modules/');
+const ehTexto = (relativo) => EXTENSOES_DE_TEXTO.has(path.extname(relativo).toLowerCase());
+const abrirTexto = (arquivo) => fs.readFileSync(arquivo, 'utf8');
 
-function ehInerte(pacote, relativo) {
-  const conteudo = fs.readFileSync(path.join(pacote, relativo));
-  const texto = semRetornoDeCarro(conteudo.toString('utf8'));
-  return texto === semRetornoDeCarro(MODULO_INERTE.toString('utf8')) || texto === JSON_INERTE;
+function violacoesDeNomes(nomes, origem) {
+  return nomes.filter((relativo) => ehExcluido(relativo) || NOME_PROIBIDO.test(relativo)).map((relativo) => `entrou ${origem} uma ferramenta de câmera/GPS: ${relativo}`);
+}
+
+function violacoesDosTextos(arquivos, origem) {
+  return arquivos.flatMap(({ relativo, texto }) => LISTA.textosQueNaoPodemEstarNoPacote
+    .filter((proibido) => texto.includes(proibido))
+    .map((proibido) => `o arquivo ${relativo} ${origem} traz "${proibido}"`));
+}
+
+function violacoesDasDependencias(pacote) {
+  const declaradas = Object.keys(JSON.parse(abrirTexto(path.join(pacote, 'package.json'))).dependencies || {});
+  const instaladas = fs.existsSync(path.join(pacote, 'node_modules')) ? fs.readdirSync(path.join(pacote, 'node_modules')) : [];
+  return LISTA.dependenciasQueNaoPodemEntrar
+    .filter((nome) => declaradas.includes(nome) || instaladas.includes(nome) || fs.existsSync(path.join(pacote, 'node_modules', nome)))
+    .map((nome) => `a dependência ${nome} está no pacote`);
+}
+
+function lerOAsar(arquivo) {
+  const asar = require(path.join(RAIZ_DO_APP, 'node_modules', '@electron', 'asar'));
+  const nomes = asar.listPackage(arquivo).map((nome) => normalizarDoAsar(nome));
+  const textos = nomes.filter((nome) => ehTexto(nome) && !ehDeDependencia(nome)).map((nome) => ({ relativo: `${path.basename(arquivo)}:${nome}`, texto: asar.extractFile(arquivo, nome).toString('utf8') }));
+  return { nomes, textos };
+}
+
+const normalizarDoAsar = (nome) => nome.split(path.sep).join('/').replace(/^\/+/, '');
+
+function violacoesDosAsares(pacote, arquivos) {
+  return arquivos.filter((relativo) => ARQUIVO_DO_ASAR.test(relativo)).flatMap((relativo) => {
+    const { nomes, textos } = lerOAsar(path.join(pacote, relativo));
+    return [...violacoesDeNomes(nomes.filter((nome) => !ehDeDependencia(nome)), `dentro de ${relativo}`), ...violacoesDosTextos(textos, `dentro de ${relativo}`)];
+  });
 }
 
 function violacoesDosArquivos(pacote) {
-  const arquivos = listarArquivos(pacote).filter((relativo) => !relativo.startsWith('node_modules/'));
-  const proibidos = arquivos.filter((relativo) => ehExcluido(relativo) || NOME_PROIBIDO.test(relativo));
-  const reais = proibidos.filter((relativo) => !ehInerte(pacote, relativo));
-  const mensagens = reais.map((relativo) => `entrou no pacote uma ferramenta de câmera/GPS: ${relativo}`);
-  const html = fs.readFileSync(path.join(pacote, 'dist', 'index.html'), 'utf8');
-  if (/cam-live/i.test(html)) mensagens.push('dist/index.html ainda carrega o CAM LIVE');
-  if (!html.includes('guarda-de-release.js')) mensagens.push('dist/index.html está sem a guarda da release');
-  const principal = JSON.parse(fs.readFileSync(path.join(pacote, 'package.json'), 'utf8')).main;
-  if (principal !== 'electron/main-de-release.js') mensagens.push(`o pacote abre por ${principal} e não pelo main-de-release.js`);
-  return mensagens;
+  const arquivos = listarArquivos(pacote);
+  const doApp = arquivos.filter((relativo) => !ehDeDependencia(relativo));
+  const textos = doApp.filter(ehTexto).map((relativo) => ({ relativo, texto: abrirTexto(path.join(pacote, relativo)) }));
+  const principal = JSON.parse(abrirTexto(path.join(pacote, 'package.json'))).main;
+  return [
+    ...violacoesDeNomes(doApp, 'no pacote'),
+    ...violacoesDosTextos(textos, 'do pacote'),
+    ...violacoesDasDependencias(pacote),
+    ...violacoesDosAsares(pacote, arquivos),
+    ...(principal === 'electron/main.js' ? [] : [`o pacote abre por ${principal} e não pelo electron/main.js`]),
+  ];
 }
 
 function violacoesDoInstalado(recursos) {
   const raiz = path.resolve(recursos);
   const soltos = listarArquivos(raiz).filter((relativo) => !PASTAS_QUE_NAO_SAO_DO_APP.has(relativo.split('/')[0]) && FERRAMENTA_DO_CELULAR.test(relativo));
-  const doApp = violacoesDosArquivos(path.join(raiz, 'app'));
-  return [...soltos.map((relativo) => `foi parar nos recursos do instalador uma ferramenta do celular: ${relativo}`), ...doApp];
+  const asaresSoltos = listarArquivos(raiz).filter((relativo) => ARQUIVO_DO_ASAR.test(relativo) && !relativo.includes('/'));
+  const doApp = fs.existsSync(path.join(raiz, 'app')) ? violacoesDosArquivos(path.join(raiz, 'app')) : [];
+  return [...soltos.map((relativo) => `foi parar nos recursos do instalador uma ferramenta do celular: ${relativo}`), ...violacoesDosAsares(raiz, asaresSoltos), ...doApp];
 }
 
 function ligarAsDependencias(pacote) {
@@ -78,6 +111,7 @@ function violacoesDaTela(telas) {
     ...LISTA.textosQueNaoPodemAparecerNaTela.filter((texto) => tela.texto.includes(texto)).map((texto) => `a tela (${nome}) mostra "${texto}"`),
     ...tela.entradas.filter((entrada) => LISTA.textosQueNaoPodemAparecerNaTela.some((texto) => entrada.includes(texto))).map((entrada) => `a tela (${nome}) tem a entrada "${entrada.slice(0, 40)}"`),
     ...(tela.entradas.length ? [] : [`a tela (${nome}) abriu sem nenhuma entrada: o app não carregou`]),
+    ...tela.erros.filter((erro) => !ERRO_QUE_JA_EXISTIA.test(erro)).map((erro) => `a tela (${nome}) deu erro: ${erro.slice(0, 80)}`),
   ].filter(Boolean));
 }
 

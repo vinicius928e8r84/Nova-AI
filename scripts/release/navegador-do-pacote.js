@@ -31,15 +31,15 @@ function servir(raiz) {
   return new Promise((resolver) => servidor.listen(0, '127.0.0.1', () => resolver(servidor)));
 }
 
-async function lerATela(navegador, endereco, largura, abrirAjustes) {
+async function lerATela(navegador, endereco, largura, abrir) {
   const pagina = await navegador.newPage({ viewport: { width: largura, height: 900 } });
   const erros = [];
   pagina.on('pageerror', (erro) => erros.push(erro.message));
   await pagina.goto(endereco);
   await pagina.waitForTimeout(ESPERA_DA_TELA_EM_MS);
-  if (abrirAjustes) {
-    await pagina.locator('button.ajustes').first().click();
-    await pagina.waitForTimeout(800);
+  if (abrir) {
+    await pagina.locator(abrir).first().click();
+    await pagina.waitForTimeout(1200);
   }
   const texto = await pagina.evaluate(() => document.body.innerText);
   const entradas = await pagina.evaluate(() => [...document.querySelectorAll('button.entrada')].map((botao) => botao.textContent));
@@ -54,9 +54,10 @@ async function lerAsTelasDoPacote(pacote) {
   try {
     const endereco = `http://127.0.0.1:${servidor.address().port}/`;
     return {
-      computador: await lerATela(navegador, endereco, LARGURA_DO_COMPUTADOR, false),
-      ajustes: await lerATela(navegador, endereco, LARGURA_DO_COMPUTADOR, true),
-      celular: await lerATela(navegador, endereco, LARGURA_DO_CELULAR, false),
+      computador: await lerATela(navegador, endereco, LARGURA_DO_COMPUTADOR, null),
+      'criar-video': await lerATela(navegador, endereco, LARGURA_DO_COMPUTADOR, 'button.entrada'),
+      ajustes: await lerATela(navegador, endereco, LARGURA_DO_COMPUTADOR, 'button.ajustes'),
+      celular: await lerATela(navegador, endereco, LARGURA_DO_CELULAR, null),
     };
   } finally {
     await navegador.close();

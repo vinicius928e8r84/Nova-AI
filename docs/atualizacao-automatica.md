@@ -4,7 +4,7 @@ A cada merge na `main` que muda `app/`, o fluxo `.github/workflows/release.yml` 
 
 ## O que o fluxo faz
 
-1. **pacote** (Linux): descobre a versão (a maior entre `app/package.json` e as tags `vX.Y.Z`, mais um), copia `app/` para uma pasta de trabalho e tira tudo o que está em `scripts/release/ferramentas-de-camera.json`. Depois confere o pacote (ver "Sem ferramentas de câmera") e só então o guarda.
+1. **pacote** (Linux): descobre a versão (a maior entre `app/package.json` e as tags `vX.Y.Z`, mais um), copia `app/` para uma pasta de trabalho e tira tudo o que está em `scripts/release/ferramentas-de-camera.json`. Corta o que chamava as ferramentas e confere o pacote (ver "Sem ferramentas de câmera") e só então o guarda.
 2. **windows** e **mac**: constroem a partir do pacote conferido. O ffmpeg vem com SHA-256 fixado; o Python embutido e o Chromium (Windows) vêm dos scripts de `scripts/release/`. Depois de construir, conferem de novo o que foi parar dentro do instalador.
 3. **publicar**: roda no Environment `release`, só na `main`. Confere que a chave privada do Environment é a par da chave pública que está no app, assina o `.exe` e o `.zip`, confere os manifestos, as somas e as assinaturas e só então cria o release. Se qualquer passo falha, nada é publicado.
 
@@ -20,12 +20,12 @@ Em PR que mexe no fluxo ou em `scripts/release/` só os três primeiros trabalho
 
 Nenhuma release leva a câmera falsa, a ponte de câmera, o CAM LIVE, o spoof, o frida, o magisk, o apk do spoofer, o `idevicesetlocation`, o `geo-proxy`, o GPS do celular nem o fuso do aparelho. Em dúvida, o arquivo entra na lista e fica de fora.
 
-- A montagem só apaga: o código de `app/` não é editado. Onde outro arquivo ainda dá `require` num módulo apagado, a montagem põe um módulo inerte (`scripts/release/modulo-inerte.js`) no mesmo caminho, para o app abrir.
-- `dist/index.html` do pacote perde as tags do CAM LIVE e ganha `guarda-de-release.js`, que tira da tela as entradas da câmera e ignora os eventos que as abririam.
-- `electron/main-de-release.js` abre o `main.js` de sempre, mas recusa registrar canal IPC da câmera, do spoof, do GPS ou do celular.
-- `scripts/release/conferir-pacote.js` barra o fluxo se um arquivo da lista (ou com nome de câmera/GPS) entrar sem ser o módulo inerte, se o processo principal registrar um canal dessas ferramentas ou se a tela mostrar uma delas. O teste `scripts/release/test/pacote-sem-camera.test.js` prova que a barreira funciona, inclusive com o pacote sabotado.
+- A montagem trabalha numa cópia de `app/` (o código das ferramentas em `app/` não é editado) e faz três coisas: apaga os arquivos de `ferramentas-de-camera.json`; corta, por âncora, de dentro dos arquivos que ficam tudo o que chamava as ferramentas (`scripts/release/cortes-da-release.json`: `main.js`, `main.janela.js`, `main.midia.js`, `preload.js`, `main.encerramento.js`, `tool-paths.js`, o `index.html`, o disfarce de dispositivos de mídia e a geolocalização do navegador); e corta do bundle da interface as telas, rotas, menus, textos e chamadas dessas ferramentas (`interface/sem-ferramentas-de-camera/cortes_da_release.py`, no mesmo mecanismo da [0105](adr/0105-o-nova-nao-tem-mais-baixador-estudio-de-fotos-gravacao-de-tela-nem-sinais.md)). Não sobra módulo "inerte" com o nome das ferramentas.
+- Se uma âncora não casar, ou se sobrar um `require` para um arquivo que saiu, a montagem falha e não deixa pasta pela metade: a release não sai.
+- `package.json` do pacote perde `node-media-server` e `@capacitor/android` (e o lock é refeito), a descrição e os avisos do macOS deixam de falar em câmera do iPhone e câmera virtual.
+- `scripts/release/conferir-pacote.js` barra o fluxo se um arquivo, um nome ou um texto de `ferramentas-de-camera.json` (`textosQueNaoPodemEstarNoPacote`) aparecer no pacote — inclusive dentro de um `app.asar` — se uma dependência proibida entrar, se o processo principal registrar um canal dessas ferramentas, se o app chamar um canal que ninguém registra ou se a tela mostrar uma delas ou der erro. O teste `scripts/release/test/pacote-sem-camera.test.js` prova que a barreira funciona, inclusive com o pacote sabotado e com a âncora quebrada.
 
-Limite: as telas dessas ferramentas continuam dentro do bundle minificado `app/dist/assets/index-*.js`, que não se edita. Na release elas ficam inacessíveis (nenhuma entrada, nenhum evento que as abra), mas o código está lá.
+Limite: a versão de desenvolvimento não muda; só a release é cortada. Como o bundle não tem fonte, a tabela de cortes casa com o bundle de hoje: quando o bundle mudar e uma âncora não casar, a montagem para e alguém refaz a tabela. O que a release corta além dos arquivos: o disfarce de câmera/microfone do navegador da fazenda (`farm-disfarce.js`/`farm-perfil.js`) e a geolocalização do navegador (`browser-set-geolocation`, `setGeolocation`, a geolocalização do lançamento da fazenda). O resto do disfarce da fazenda (canvas, WebGL, plataforma) continua.
 
 ## Passo a passo do dono: a chave nova
 

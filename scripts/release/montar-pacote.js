@@ -2,17 +2,22 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { casaAlgum } = require('../regras/globs');
+const { cortarOsArquivos } = require('./cortar-codigo');
 
 const RAIZ_DO_APP = path.join(__dirname, '..', '..', 'app');
+const RAIZ_DO_REPOSITORIO = path.join(__dirname, '..', '..');
 const LISTA = require('./ferramentas-de-camera.json');
+const CORTES = require('./cortes-da-release.json');
 
+const CORTE_DO_BUNDLE = path.join(RAIZ_DO_REPOSITORIO, 'interface', 'sem-ferramentas-de-camera', 'cortes_da_release.py');
+const BUNDLE = path.join('dist', 'assets', 'index-Dun7lr2S.js');
 const PASTAS_QUE_NAO_VAO = new Set(['node_modules', 'release', 'resources', 'browsers']);
 const EXTENSOES_COM_REQUIRE = new Set(['.js', '.cjs', '.mjs']);
 const PEDIDO_RELATIVO = /require\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
-const TAG_DE_SCRIPT_DA_CAMERA = /^[ \t]*<script src="\.\/cam-live[^"]*"[^>]*><\/script>\r?\n/gm;
-const ABERTURA_DO_HEAD = /<head>/;
 const SUFIXOS_DE_MODULO = ['', '.js', '.json', '/index.js'];
+const SO_DO_CELULAR = /iphone/i;
 
 const normalizar = (caminho) => caminho.split(path.sep).join('/');
 const ehExcluido = (relativo) => casaAlgum(LISTA.excluir, relativo);
@@ -41,58 +46,66 @@ function podarPastasVazias(pasta) {
 
 function pedidosRelativos(destino, relativo) {
   const texto = fs.readFileSync(path.join(destino, relativo), 'utf8');
-  return [...texto.matchAll(PEDIDO_RELATIVO)].map((achado) => normalizar(path.posix.join(path.posix.dirname(relativo), achado[2])));
+  return [...texto.matchAll(PEDIDO_RELATIVO)].map((achado) => ({ de: relativo, alvo: path.posix.join(path.posix.dirname(relativo), achado[2]) }));
 }
 
-function alvosPedidos(destino, mantidos) {
-  const lidos = mantidos.filter((relativo) => EXTENSOES_COM_REQUIRE.has(path.extname(relativo)));
-  return new Set(lidos.flatMap((relativo) => pedidosRelativos(destino, relativo)));
+function pedidosQueApontamParaOQueSaiu(destino, removidos) {
+  const lidos = listarArquivos(destino).filter((relativo) => EXTENSOES_COM_REQUIRE.has(path.extname(relativo)));
+  const saiu = (alvo) => removidos.some((removido) => SUFIXOS_DE_MODULO.some((sufixo) => removido === alvo + sufixo));
+  return lidos.flatMap((relativo) => pedidosRelativos(destino, relativo)).filter((pedido) => saiu(pedido.alvo));
 }
 
-function substitutoInerte(destino, removido) {
-  const conteudo = removido.endsWith('.json') ? '{}\n' : fs.readFileSync(path.join(__dirname, 'modulo-inerte.js'));
-  fs.mkdirSync(path.dirname(path.join(destino, removido)), { recursive: true });
-  fs.writeFileSync(path.join(destino, removido), conteudo);
+function cortarOBundle(destino) {
+  try {
+    execFileSync('python3', ['-I', CORTE_DO_BUNDLE, path.join(destino, BUNDLE)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (erro) {
+    throw new Error(`O corte do bundle falhou e a release não sai: ${String(erro.stderr || erro.stdout || erro.message).trim()}`);
+  }
 }
 
-function colocarModulosInertes(destino, removidos, mantidos) {
-  const alvos = alvosPedidos(destino, mantidos);
-  const pedidos = removidos.filter((removido) => SUFIXOS_DE_MODULO.some((sufixo) => removido.endsWith(sufixo) && alvos.has(removido.slice(0, removido.length - sufixo.length))));
-  pedidos.forEach((removido) => substitutoInerte(destino, removido));
-  return pedidos;
-}
-
-function ajustarOIndexHtml(destino) {
+function tirarDoIndexHtml(destino) {
   const caminho = path.join(destino, 'dist', 'index.html');
-  const html = fs.readFileSync(caminho, 'utf8').replace(TAG_DE_SCRIPT_DA_CAMERA, '').replace(ABERTURA_DO_HEAD, '<head>\n  <script src="./guarda-de-release.js"></script>');
-  fs.writeFileSync(caminho, html);
-  const guarda = fs.readFileSync(path.join(__dirname, 'guarda-de-release.js'), 'utf8').replace("'__TEXTOS_DA_CAMERA__'", JSON.stringify(LISTA.textosQueNaoPodemAparecerNaTela));
-  fs.writeFileSync(path.join(destino, 'dist', 'guarda-de-release.js'), guarda);
+  const html = fs.readFileSync(caminho, 'utf8');
+  if (/cam-live|encenario-controle-do-celular|virtualCam/i.test(html)) throw new Error('O index.html da release ainda cita as ferramentas de câmera e a release não sai');
 }
 
 function ajustarOPacote(destino, versao) {
   const caminho = path.join(destino, 'package.json');
   const pacote = JSON.parse(fs.readFileSync(caminho, 'utf8'));
   delete pacote.scripts.postinstall;
-  const ajustado = { ...pacote, main: 'electron/main-de-release.js', ...(versao ? { version: versao } : {}) };
+  LISTA.dependenciasQueNaoPodemEntrar.forEach((nome) => { delete pacote.dependencies[nome]; });
+  pacote.build.files = pacote.build.files.filter((entrada) => !SO_DO_CELULAR.test(entrada));
+  const aviso = pacote.build.mac.extendInfo;
+  aviso.NSCameraUsageDescription = 'O Encenario usa a câmera nas funções de vídeo.';
+  aviso.NSMicrophoneUsageDescription = 'O Encenario usa o microfone quando uma página aberta nele pede o som.';
+  const ajustado = { ...pacote, description: 'Encenario - vídeo por IA.', ...(versao ? { version: versao } : {}) };
   fs.writeFileSync(caminho, `${JSON.stringify(ajustado, null, 2)}\n`);
-  fs.copyFileSync(path.join(__dirname, 'main-de-release.js'), path.join(destino, 'electron', 'main-de-release.js'));
-  fs.writeFileSync(path.join(destino, 'electron', 'main-de-release.json'), `${JSON.stringify({ canaisProibidos: LISTA.canaisQueNaoPodemSerRegistrados }, null, 2)}\n`);
+}
+
+function refazerOLock(destino) {
+  execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: destino, stdio: 'pipe', shell: process.platform === 'win32' });
 }
 
 function montarPacote({ destino, origem = RAIZ_DO_APP, versao }) {
   if (!destino) throw new Error('Uso: node scripts/release/montar-pacote.js --saida <pasta> [--versao X.Y.Z]');
   fs.rmSync(destino, { recursive: true, force: true });
-  copiarSemAsPastasDeFora(origem, destino);
-  const todos = listarArquivos(destino);
-  const removidos = todos.filter(ehExcluido);
-  removidos.forEach((relativo) => fs.rmSync(path.join(destino, relativo)));
-  podarPastasVazias(destino);
-  const mantidos = todos.filter((relativo) => !ehExcluido(relativo));
-  const inertes = colocarModulosInertes(destino, removidos, mantidos);
-  ajustarOIndexHtml(destino);
-  ajustarOPacote(destino, versao);
-  return { removidos, inertes };
+  try {
+    copiarSemAsPastasDeFora(origem, destino);
+    const removidos = listarArquivos(destino).filter(ehExcluido);
+    removidos.forEach((relativo) => fs.rmSync(path.join(destino, relativo)));
+    podarPastasVazias(destino);
+    cortarOsArquivos(destino, CORTES);
+    cortarOBundle(destino);
+    const sobras = pedidosQueApontamParaOQueSaiu(destino, removidos);
+    if (sobras.length) throw new Error(`Sobrou chamada de módulo que a release não leva: ${sobras.map((pedido) => `${pedido.de} -> ${pedido.alvo}`).join(', ')}`);
+    tirarDoIndexHtml(destino);
+    ajustarOPacote(destino, versao);
+    refazerOLock(destino);
+    return { removidos };
+  } catch (erro) {
+    fs.rmSync(destino, { recursive: true, force: true });
+    throw erro;
+  }
 }
 
 function lerOpcoes(argumentos) {
@@ -104,8 +117,8 @@ function lerOpcoes(argumentos) {
 if (require.main === module) {
   try {
     const { saida, versao } = lerOpcoes(process.argv.slice(2));
-    const { removidos, inertes } = montarPacote({ destino: saida, versao });
-    console.log(`Pacote em ${saida}: ${removidos.length} arquivos das ferramentas de câmera ficaram de fora, ${inertes.length} foram trocados por módulo inerte`);
+    const { removidos } = montarPacote({ destino: saida, versao });
+    console.log(`Pacote em ${saida}: ${removidos.length} arquivos das ferramentas de câmera ficaram de fora e o código que os chamava foi cortado`);
   } catch (erro) {
     console.error(erro.message);
     process.exit(1);
