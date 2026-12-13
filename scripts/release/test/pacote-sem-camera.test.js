@@ -56,6 +56,7 @@ test('o pacote montado não leva ferramenta de câmera, abre sem canal dela, sem
   const dados = JSON.parse(fs.readFileSync(path.join(pacote, 'package.json'), 'utf8'));
   assert.strictEqual(dados.version, '9.9.9');
   assert.strictEqual(dados.main, 'electron/main.js');
+  assert.strictEqual(fs.existsSync(path.join(pacote, 'requirements.txt')), true);
   LISTA.dependenciasQueNaoPodemEntrar.forEach((nome) => assert.strictEqual(dados.dependencies[nome], undefined, nome));
   assert.deepStrictEqual(await conferirPacote(pacote, { telas: false }), []);
   const telas = await telasOuPular(t, pacote);

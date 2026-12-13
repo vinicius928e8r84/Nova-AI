@@ -27,8 +27,7 @@
     "test/**",
     "electron/services/test/**",
     "README.md",
-    ".gitignore",
-    "requirements.txt"
+    ".gitignore"
   ],
   "nomesQueNaoPodemEntrar": "(cam-live|camera|live-cam|spoof|frida|magisk|mjpeg|geo-?proxy|gps|setlocation|virtual-?cam|webcam|rtmp|y4m|ios-|iphone|android-|physical)",
   "canaisQueNaoPodemSerRegistrados": "^(virtual-cam|camlive|rtmp|cam-live|live-cam-bridge|physical-mobile|spoofer|iphone|ios|android|gps|geo|idioma|celular)[:-]|^enable-physical-cameras$|geolocation|gps",
